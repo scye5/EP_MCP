@@ -1,0 +1,45 @@
+# M0 decision log
+
+2026-11-29 — Schema 0.1 represents internal processed metadata. Synthetic IDs and examples establish validation behavior only. Original localization and flux fields retain provider units and conventions. A radius is optional. Preserve ellipses or maps in the original representation pending verified mappings. Confidence is an optional probability fraction. Preserve native sigma conventions separately until a justified conversion exists.
+
+Preserve lexical observation epochs and their stated scales. Normalize evidence retrieval timestamps to UTC. Signed finite flux estimates, measured zero, a reported bound and absent measurements carry distinct meanings. Coverage and operation status are independent. A pointing or empty catalogue query alone leaves sensitivity unknown.
+
+Scientific calculations and classifications await later milestones. The scientific workflow requires comparable bands and absorption conventions, evidence for association, separate host and transient assessments, and human review of population thresholds. The maintainer must approve EP semantics before M1.
+
+2026-11-30 — Adopt the maintainer's confirmed J2000, degree, UTC, flux-unit and percentile conventions. Apply inferred metadata per attribute and instrument. Quick-tool position errors already use arcseconds. The native 45-field inventory remains a separate evidence requirement. Fixture and offline development may proceed before authorized candidate access.
+
+2026-11-30 — Located the DSH v1.2 report and pinned its section 4 field names and document digest. Use this inventory for export coverage and TDIC 0.1.0 for serializer semantics. Preserve ambiguous position-error units for review. The v1.2 report's proposed interpretations of frac_flux are superseded by maintainer policy.
+
+## M1 offline observation normalization
+
+A snapshot carries its origin, release, retrieval time, synthetic flag and serializer. Detection lookup is scoped to that snapshot and rejects duplicate detection IDs. The native payload and field locators share the snapshot provenance. A conflict between an explicit measurement unit and the quick-tool serializer leaves the radius unresolved and retains both the measurement evidence and serializer identity. An instrument conflict suppresses instrument-specific defaults. The field-only inventory provides no authorized row fixture for SO 3116547.
+
+2026-11-30 — Mark rows with invalid RA, Dec or historical percentile as quarantined in serialized provenance and retain their original payload for inspection. Missing values alone do not trigger quarantine. Record per-attribute conflicts when verified measurement metadata overrides an applicable inferred WXT convention. The documented quick-tool serializer conflict rule still applies.
+
+## M2.1 SIMBAD
+
+Use the CDS-listed IDIA mirror for bounded read-only TAP queries. Keep SIMBAD object types and their associated measurement references on catalogue rows. For cone queries, record separation from the supplied ICRS center and preserve distinct object IDs even at identical positions. A catalogue association or source classification requires separate assessment.
+
+## M1.1 local shortcut — 2026-12-01
+
+Use SO id for snapshot-level duplicate checks and preserve each occurrence and revision. Keep the two light-curve columns as distinct product roles. Treat no_match as an upstream classification label. The workbook supplies direct evidence for these mappings and retains all inferred WXT metadata under the existing policy. [Validation report](M1.1_VALIDATION.md)
+
+## M2.0 shared archive outcomes
+
+Reuse the existing Provenance and ProviderOutcome records. Preserve a reported X-ray quantity, unit and measurement kind independently. Permit an archive nondetection to carry a published upper limit and leave unknown coverage explicit. Require an explicit frame for coordinate transformations. The process-local TTL cache is replaceable through ArchiveCache.
+
+## M2.2 NED catalogue semantics
+
+Use NED's overview for name resolution and its published activity and morphology references. Keep physical type, activity class and signed heliocentric redshift independent. Use FK5 J2000 at the service boundary and ICRS in the shared localization. A blank activity field is missing evidence. A cone row is a candidate association. NED's successful empty cone and its explicit name-resolution error have separate outcomes. [Verified contract](provider-capabilities.md)
+
+## M2.3 Gaia astrometry and association
+
+Preserve signed parallaxes, nullable uncertainties, RUWE and published classifications. Use the Bailer-Jones geometric distance posterior when available. Leave suitability for a stellar-flare interpretation to the scientific assessment. For epoch-dependent separations, record the target epoch and caller-selected search padding, preserve native astrometry and require both proper-motion components. An absent cross-identifier or an empty cone supplies no physical identification. [Gaia query and measurement contract](provider-capabilities.md#gaia-m23)
+
+## ROSAT and eROSITA survey measurements
+
+Keep a ROSAT source's count rate and optional published fit flux as separate measurements. Preserve the release and fitted-model context. A catalogue cone can include unrelated detections and has unknown sensitivity at its centre. For native eROSITA positional bounds, preserve both background treatments and the nearby-source flag. Report successful bounds as upper-limit measurements with covered status and leave the detection assessment to the vetting workflow. [Survey provider contract](provider-capabilities.md#rosat-and-erosita-processed-survey-providers)
+
+## ROSAT targeted limits and eROSITA release-specific errors
+
+Use a published rate-limit qualifier for ROSAT nondetections. Catalogue absence and ROSMASTER observation discovery each retain their own outcome. Use the selection-band flux of each eRODat catalogue as the detection measurement. Keep native multi-band rows, identifiers and likelihoods with that measurement. For DR2 Hard, retain the inconsistent published flux-error units and return partial evidence until the archive or maintainer confirms the mapping. [Inspected schemas and release-specific fields](provider-capabilities.md#pointed-observations-explicit-nondetections-and-release-selection)

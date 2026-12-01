@@ -1,0 +1,68 @@
+<VOTABLE version="1.0">
+  <DEFINITIONS>
+    <COOSYS system="ICRS" />
+  </DEFINITIONS>
+  <RESOURCE ID="TODO-12345">
+    <DESCRIPTION>
+      eROSITA catalogue search.
+      For problems visit https://erosita-forum.mpe.mpg.de/
+    </DESCRIPTION>
+    <TABLE ID="DR2_Main">
+      <DESCRIPTION>eROSITA DR2 eRASS:3 Main Catalogue (Ramos-Ceja et al. 2026)</DESCRIPTION>
+      <FIELD name="iauname" datatype="char" arraysize="*" ucd="ID_MAIN">
+        <DESCRIPTION>Official IAU name of source</DESCRIPTION>
+      </FIELD>
+      <FIELD name="skytile" datatype="char" arraysize="*">
+        <DESCRIPTION>Sky tile ID</DESCRIPTION>
+      </FIELD>
+      <FIELD name="detuid" datatype="char" arraysize="*">
+        <DESCRIPTION>Unique detection ID</DESCRIPTION>
+      </FIELD>
+      <FIELD name="uid" datatype="long">
+        <DESCRIPTION>Integer unique detection ID</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ra" datatype="double" unit="deg" ucd="POS_EQ_RA_MAIN">
+        <DESCRIPTION>Right ascension (ICRS), corrected</DESCRIPTION>
+      </FIELD>
+      <FIELD name="dec" datatype="double" unit="deg" ucd="POS_EQ_DEC_MAIN">
+        <DESCRIPTION>Declination (ICRS), corrected</DESCRIPTION>
+      </FIELD>
+      <FIELD name="det_like_0" datatype="float">
+        <DESCRIPTION>Detection likelihood (band 0)</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_1" datatype="float" unit="erg.s**-1.cm**-2">
+        <DESCRIPTION>Source flux (band 1)</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_err_1" datatype="float" unit="erg.s**-1.cm**-2">
+        <DESCRIPTION>1-sigma error on ML_FLUX_1</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_lowerr_1" datatype="float" unit="erg.s**-1.cm**-2">
+        <DESCRIPTION>1-sigma ML_FLUX_1 lower bound</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_uperr_1" datatype="float" unit="erg.s**-1.cm**-2">
+        <DESCRIPTION>1-sigma ML_FLUX_1 upper bound</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_exp_1" datatype="float" unit="s">
+        <DESCRIPTION>Vignetted exposure at source position (band 1)</DESCRIPTION>
+      </FIELD>
+      <DATA>
+        <TABLEDATA>
+          <TR>
+            <TD>3eRASS J132533.2-430030</TD>
+            <TD>200132</TD>
+            <TD>sm03_200132_020_ML00003_001_c030</TD>
+            <TD>320013200003</TD>
+            <TD>201.3884080530564</TD>
+            <TD>-43.008579018643786</TD>
+            <TD>634.3264770507812</TD>
+            <TD>0.0000000000007402676562018318</TD>
+            <TD>0.00000000000004290452609617863</TD>
+            <TD>0.00000000000004225633921548996</TD>
+            <TD>0.000000000000043552709588735514</TD>
+            <TD>505.86859130859375</TD>
+          </TR>
+        </TABLEDATA>
+      </DATA>
+    </TABLE>
+  </RESOURCE>
+</VOTABLE>

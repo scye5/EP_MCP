@@ -1,0 +1,188 @@
+"""Replay archived catalogue tables and synthetic native limit responses."""
+
+import asyncio
+import json
+from pathlib import Path
+
+import httpx
+import pytest
+
+from ep_mcp.adapters.http import HttpPolicy
+from ep_mcp.adapters.providers import XRayArchiveProvider
+from ep_mcp.adapters.xray_surveys import (
+    ErositaLimitProvider,
+    ErositaProvider,
+    RosatProvider,
+)
+from ep_mcp.models.archive import (
+    ArchiveQueryResult,
+    EquatorialPosition,
+    TimeWindow,
+    XRayMeasurement,
+)
+
+FIXTURES = Path(__file__).parents[2] / "xray_archive/fixtures"
+POS = EquatorialPosition(ra_deg=194, dec_deg=-5.7, frame="ICRS")
+
+
+def run(provider_type, content, *, status=200, window=None, **kwargs):
+    requests = []
+
+    def handle(request):
+        requests.append(request)
+        return httpx.Response(status, content=content)
+
+    async def query():
+        async with provider_type(
+            policy=HttpPolicy(retries=0),
+            transport=httpx.MockTransport(handle),
+            **kwargs,
+        ) as client:
+            common: XRayArchiveProvider = client
+            assert common.capabilities().operations == ("query_history",)
+            result = await common.query_history(POS, window)
+            ArchiveQueryResult[XRayMeasurement].model_validate_json(
+                result.model_dump_json()
+            )
+            return result
+
+    return asyncio.run(query()), requests
+
+
+def test_rosat_count_rate_and_optional_fit():
+    data = (FIXTURES / "ros.xml").read_bytes()
+    result, requests = run(RosatProvider, data)
+    assert requests[0].url.path == "/viz-bin/votable"
+    rate, flux = result.items
+    assert result.outcome.status == "ok" and rate.measurement.unit == "ct/s"
+    assert (rate.measurement.value, rate.measurement.error_plus) == (7.8635, 0.1474)
+    assert (
+        flux.measurement.value == 9.8390e-11
+        and flux.absorption == "absorption corrected"
+    )
+    assert flux.position.original["frame"] == "FK5_J2000"
+    assert flux.provenance[0].record_id == "2RXS J122906.6+020309"
+    nullable, _ = run(RosatProvider, data.replace(b"9.8390e-11", b"NaN"))
+    assert len(nullable.items) == 1 and nullable.outcome.status == "ok"
+
+
+def test_erass_flux_and_truncation():
+    data = (FIXTURES / "eros.xml").read_bytes()
+    result, _ = run(ErositaProvider, data, limit=1)
+    (item,) = result.items
+    assert result.truncated and result.outcome.status == "partial"
+    assert item.measurement.value == 1.55737944e-13 and item.band.high_kev == 2.3
+    assert item.measurement.error_minus > 0
+    assert item.original["native_unit"] == "mW.m**-2"
+
+
+@pytest.mark.parametrize(
+    "payload,status,expected",
+    [
+        ((FIXTURES / "no_match.xml").read_bytes(), 200, "empty"),
+        (b"<VOTABLE><INFO name='Error'/></VOTABLE>", 200, "unavailable"),
+        (b"<VOTABLE>", 200, "partial"),
+        (b"", 503, "unavailable"),
+        (
+            (FIXTURES / "eros.xml").read_bytes().replace(b"mW.m**-2", b"Jy"),
+            200,
+            "partial",
+        ),
+    ],
+)
+def test_catalogue_outcomes(payload, status, expected):
+    result, _ = run(ErositaProvider, payload, status=status)
+    assert result.outcome.status == expected and result.outcome.coverage == "unknown"
+    assert not result.items
+
+
+@pytest.mark.parametrize(
+    "provider", [RosatProvider, ErositaProvider, ErositaLimitProvider]
+)
+def test_time_filter(provider):
+    window = TimeWindow(start="2024-01-01T00:00:00Z", end="2025-01-01T00:00:00Z")
+    result, requests = run(provider, b"", window=window)
+    assert result.outcome.status == "unsupported" and not requests
+
+
+LIMIT = dict(
+    ra=194,
+    dec=-5.7,
+    band="024",
+    dr_survey="DR1_eRASS1",
+    de_sky=True,
+    Exposure=124,
+    UL_B=2.1e-13,
+    UL_S=1.3e-13,
+    Flag_pos=1,
+)
+
+
+def test_native_limit():
+    result, requests = run(ErositaLimitProvider, json.dumps(LIMIT))
+    assert requests[0].url.path == "/erodat/upperlimit/service"
+    b, s = result.items
+    assert result.outcome.status == "ok" and result.outcome.coverage == "covered"
+    assert (
+        b.kind == "upper_limit" and b.confidence == 0.9987 and b.exposure.value == 124
+    )
+    assert s.measurement.value == 1.3e-13 and "additional source" in s.statistic
+    assert s.quality_flags == ("near detected source",)
+
+
+@pytest.mark.parametrize(
+    "changes,status,coverage",
+    [
+        ({"de_sky": False}, "empty", "outside_release"),
+        ({"Exposure": 0}, "empty", "no_coverage"),
+        ({"Exposure": None}, "partial", "unknown"),
+        ({"band": "023"}, "partial", "unknown"),
+        ({"Flag_pos": 2}, "partial", "unknown"),
+        ({"error": "bad request"}, "unavailable", "unknown"),
+    ],
+)
+def test_positional_limit_outcomes(changes, status, coverage):
+    result, _ = run(ErositaLimitProvider, json.dumps({**LIMIT, **changes}))
+    assert (result.outcome.status, result.outcome.coverage) == (status, coverage)
+    assert not result.items
+
+
+def test_dr2_limit_band_contract():
+    result, req = run(
+        ErositaLimitProvider,
+        json.dumps({**LIMIT, "dr_survey": "DR2_eRASSc3", "band": "023"}),
+        release="DR2_eRASSc3",
+        band="023",
+    )
+    assert req[0].url.params["dr_survey"] == "DR2_eRASSc3"
+    assert all(
+        i.band.low_kev == 2.3
+        and i.band.high_kev == 5.0
+        and i.kind == "upper_limit"
+        and i.instrument == "eROSITA"
+        for i in result.items
+    )
+    assert len(result.items) == 2 and result.outcome.release == "DR2_eRASSc3"
+
+
+def test_pleiades_qualifier_controls_detection():
+    from ep_mcp.adapters.mission_tables import RosatPleiadesProvider
+    from xml.etree import ElementTree as ET
+
+    # Hand-built inline data for the inspected HEASARC schema.
+    root = ET.parse(
+        Path(__file__).parents[1] / "fixtures/mission_tables/pleiades.xml"
+    ).getroot()
+    table = root.find(".//{*}TABLE")
+    body = table.find("{*}DATA")
+    body.clear()
+    tr = ET.SubElement(ET.SubElement(body, "TABLEDATA"), "TR")
+    for value in ("synthetic star", "194", "-5.7", "", "0", "3.5"):
+        ET.SubElement(tr, "TD").text = value
+    result, _ = run(RosatPleiadesProvider, ET.tostring(root))
+    (star,) = result.items
+    assert result.outcome.status == "ok" and star.kind == "detection"
+    assert star.measurement.value == 0 and star.signal_to_noise == 3.5
+    tr[3].text = "?"
+    result, _ = run(RosatPleiadesProvider, ET.tostring(root))
+    assert result.outcome.status == "partial" and not result.items

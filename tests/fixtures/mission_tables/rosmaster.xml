@@ -1,0 +1,22 @@
+<ns0:VOTABLE xmlns:ns0="http://www.ivoa.net/xml/VOTable/v1.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.4" xsi:schemaLocation="http://www.ivoa.net/xml/VOTable/v1.3 http://www.ivoa.net/xml/VOTable/VOTable-1.4.xsd">
+ <ns0:RESOURCE type="results">
+  <INFO name="QUERY_STATUS" value="OK" /><ns0:TABLE>
+   <ns0:FIELD ID="obs_id" arraysize="*" datatype="char" name="obs_id" ucd="meta.id" utype="obscore:DataID.observationID" xtype="adql:VARCHAR" />
+   <ns0:FIELD ID="instrument_name" arraysize="*" datatype="char" name="instrument_name" ucd="meta.id;instr" utype="obscore:Provenance.ObsConfig.Instrument.name" xtype="adql:VARCHAR" />
+   <ns0:FIELD ID="s_region" arraysize="*" datatype="char" name="s_region" ucd="pos.outline;obs.field" unit="deg" utype="obscore:Char.SpatialAxis.Coverage.Support.Area" xtype="adql:REGION" />
+   <ns0:FIELD ID="s_ra" datatype="double" name="s_ra" ucd="pos.eq.ra" unit="deg" utype="obscore:Char.SpatialAxis.Coverage.Location.Coord.Position2D.Value2.C1" xtype="adql:DOUBLE" />
+   <ns0:FIELD ID="s_dec" datatype="double" name="s_dec" ucd="pos.eq.dec" unit="deg" utype="obscore:Char.SpatialAxis.Coverage.Location.Coord.Position2D.Value2.C2" xtype="adql:DOUBLE" />
+   <ns0:FIELD ID="t_exptime" datatype="double" name="t_exptime" ucd="time.duration;obs.exposure" unit="s" utype="obscore:Char.TimeAxis.Coverage.Support.Extent" xtype="adql:DOUBLE" />
+   <ns0:FIELD ID="t_min" datatype="double" name="t_min" ucd="time.start;obs.exposure" unit="d" utype="obscore:Char.TimeAxis.Coverage.Bounds.Limits.StartTime" xtype="adql:DOUBLE" />
+   <ns0:FIELD ID="t_max" datatype="double" name="t_max" ucd="time.end;obs.exposure" unit="d" utype="obscore:Char.TimeAxis.Coverage.Bounds.Limits.StopTime" xtype="adql:DOUBLE" />
+   <ns0:FIELD ID="obs_collection" arraysize="*" datatype="char" name="obs_collection" ucd="meta.id" utype="obscore:DataID.collection" xtype="adql:VARCHAR" />
+   <ns0:FIELD ID="target_name" arraysize="*" datatype="char" name="target_name" ucd="meta.id;src" utype="obscore:Target.Name" xtype="adql:VARCHAR" />
+   <ns0:DATA>
+    <ns0:BINARY>
+     <ns0:STREAM encoding="base64">
+AAAAC1JINzAxOTcxTjAwAAAAA0hSSQAAAABAZ2jdLxqfvkAAakqMFUyYQJrgAAAAAABA6EbBGVDIQ0DoRsHK51keAAAACVJPU0FUIEhSSQAAAAUzQzI3MwAAAAtSSDcwMTk3MU4wMAAAAANIUkkAAAAAQGdo3S8an75AAGpKjBVMmECa4AAAAAAAQOhGwRlQyENA6EbByudZHgAAAAlST1NBVCBIUkkAAAAFM0MyNzM=     </ns0:STREAM>
+    </ns0:BINARY>
+   </ns0:DATA>
+  </ns0:TABLE>
+ </ns0:RESOURCE>
+</ns0:VOTABLE>

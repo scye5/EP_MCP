@@ -1,0 +1,39 @@
+[project]
+name = "ep-mcp-server"
+version = "0.1.0"
+description = "Processed Einstein Probe candidate vetting models"
+requires-python = ">=3.11"
+dependencies = ["astropy>=6", "httpx>=0.27,<1", "openpyxl>=3.1,<4", "pydantic>=2.10,<3", "pyyaml"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-dir]
+ep_mcp = "src/ep_mcp"
+ep_survey_contract = "xray_archive/ep_survey_contract"
+
+[tool.setuptools.packages.find]
+where = ["src", "xray_archive"]
+include = ["ep_mcp*", "ep_survey_contract"]
+
+[dependency-groups]
+dev = ["ruff", "pytest", "mypy", "pyyaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "xray_archive"]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src/ep_mcp", "xray_archive/ep_survey_contract"]
+mypy_path = "xray_archive"
+strict = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.setuptools.package-data]
+"ep_mcp.adapters" = ["data/*.json"]

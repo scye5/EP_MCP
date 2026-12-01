@@ -1,0 +1,146 @@
+<VOTABLE xmlns="http://www.ivoa.net/xml/VOTable/v1.3" version="1.5">
+  <RESOURCE type="results">
+    <LINK content-role="query" href="/NED::API/OverviewOfObject?TARGET=Abell 1656&amp;HCONST=67.8&amp;OMEGAM=0.308&amp;OMEGAV=0.692" />
+    <TABLE ID="allbyname" name="OverviewOfObject" nrows="1">
+      <GROUP ID="QUERY" name="QUERY">
+        <PARAM name="TARGET" datatype="char" arraysize="*" value="Abell 1656" />
+        <PARAM name="HCONST" datatype="char" arraysize="*" value="67.8" />
+        <PARAM name="OMEGAM" datatype="char" arraysize="*" value="0.308" />
+        <PARAM name="OMEGAV" datatype="char" arraysize="*" value="0.692" />
+      </GROUP>
+      <GROUP ID="RESPONSE" name="RESPONSE">
+        <PARAM name="QUERY_STATUS" datatype="char" arraysize="*" value="OK" />
+        <PARAM name="QUERY_TIME" datatype="char" arraysize="*" xtype="timestamp" value="20261201T075941Z" />
+        <PARAM name="RECORDS_AVAILABLE" datatype="int" value="1" />
+        <PARAM name="RECORDS_RETURNED" datatype="int" value="1" />
+      </GROUP>
+      <GROUP ID="Curation" name="Curation">
+        <PARAM ID="Publisher" datatype="char" name="Publisher" ucd="meta.curation" value="NASA/IPAC Extragalactic Database (NED)" arraysize="*">
+</PARAM>
+        <PARAM name="queryEngineInfo" datatype="char" arraysize="*" value="https://ned.ipac.caltech.edu/NED::API/OverviewOfObject" />
+      </GROUP>
+      <FIELD ID="CrossID_list" name="Cross-identifications" ucd="meta.id.cross" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="enotes" name="NED Notes" ucd="meta.note" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="equ_j2000_lon_s" name="Lon (Equatorial J2000) in sexagesimal" ucd="pos.eq.ra" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="equ_j2000_lat_s" name="Lat (Equatorial J2000) in sexagesimal" ucd="pos.eq.dec" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="equ_j2000_lon" name="Lon (Equatorial J2000)" ucd="pos.eq.ra" datatype="double" unit="deg" precision="6">
+</FIELD>
+      <FIELD ID="equ_j2000_lat" name="Lat (Equatorial J2000)" ucd="pos.eq.dec" datatype="double" unit="deg" precision="6">
+</FIELD>
+      <FIELD ID="unc_sma" name="Semi-Major Unc" ucd="stat.error;phys.angSize.smajAxis" datatype="double" unit="arcsec" precision="5">
+</FIELD>
+      <FIELD ID="unc_smi" name="Semi-Minor Unc" ucd="stat.error;phys.angSize.sminAxis" datatype="double" unit="arcsec" precision="5">
+</FIELD>
+      <FIELD ID="equ_j2000_unc_pa" name="PA of Unc (Equatorial J2000)" ucd="stat.error;pos.posAng;pos.eq" datatype="double" unit="deg" precision="0">
+</FIELD>
+      <FIELD ID="pos_refcode" name="Position Refcode" ucd="meta.bib.bibcode" datatype="char" arraysize="*">
+        <LINK content-role="query;encode:values" content-type="text/xml" href="/reflookup?refcode=" />
+      </FIELD>
+      <FIELD ID="gal_lon" name="Lon (Galactic)" ucd="pos.galactic.lon" datatype="double" unit="deg" precision="6">
+</FIELD>
+      <FIELD ID="gal_lat" name="Lat (Galactic)" ucd="pos.galactic.lat" datatype="double" unit="deg" precision="6">
+</FIELD>
+      <FIELD ID="z" name="Redshift" ucd="src.redshift" datatype="double" precision="6">
+</FIELD>
+      <FIELD ID="unc_z" name="Redshift Unc" ucd="stat.error;src.redshift" datatype="double" precision="6">
+</FIELD>
+      <FIELD ID="v_Sun" name="v (Heliocentric)" ucd="phys.veloc;pos.heliocentric" datatype="double" unit="km/s" precision="0">
+</FIELD>
+      <FIELD ID="unc_v_Sun" name="v Unc (Heliocentric)" ucd="stat.error;phys.veloc;pos.heliocentric" datatype="double" unit="km/s" precision="0">
+</FIELD>
+      <FIELD ID="z_refcode" name="Redshift Refcode" ucd="meta.bib.bibcode" datatype="char" arraysize="*">
+        <LINK content-role="query;encode:values" content-type="text/xml" href="/reflookup?refcode=" />
+      </FIELD>
+      <FIELD ID="v_Sun_3K" name="v (3K CMB)" ucd="phys.veloc;pos.cmb;arith.variation" datatype="double" unit="km/s" precision="0">
+</FIELD>
+      <FIELD ID="unc_v_Sun_3K" name="v Unc (3K CMB)" ucd="stat.error;phys.veloc;pos.cmb;arith.variation" datatype="double" unit="km/s" precision="0">
+</FIELD>
+      <FIELD ID="d_Sun_3K" name="D (3K CMB)" ucd="pos.distance;pos.cmb;hubble.flow" datatype="double" unit="Mpc" precision="2">
+</FIELD>
+      <FIELD ID="unc_d_Sun_3K" name="D Unc (3K CMB)" ucd="stat.error;pos.distance;pos.cmb;hubble.flow" datatype="double" unit="Mpc" precision="2">
+</FIELD>
+      <FIELD ID="mean_distance" name="Mean Distance" ucd="pos.distance;stat.mean" datatype="double" unit="Mpc" precision="3">
+</FIELD>
+      <FIELD ID="SEM_distance" name="SEM Distance" ucd="pos.distance;stat.mean" datatype="double" unit="Mpc" precision="3">
+</FIELD>
+      <FIELD ID="emtype" name="EM Region" ucd="instr;em" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="ptype" name="Physical Type" ucd="src.class" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="o_class_morph" name="Morphology" ucd="src.morph;src.morph.type" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="morph_refcode" name="Morphology Refcode" ucd="meta.bib.bibcode" datatype="char" arraysize="*">
+        <LINK content-role="query;encode:values" content-type="text/xml" href="/reflookup?refcode=" />
+      </FIELD>
+      <FIELD ID="o_class_activity" name="Activity Type" ucd="src.class" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="activity_refcode" name="Activity Refcode" ucd="meta.bib.bibcode" datatype="char" arraysize="*">
+        <LINK content-role="query;encode:values" content-type="text/xml" href="/reflookup?refcode=" />
+      </FIELD>
+      <FIELD ID="o_class_other" name="Other" ucd="meta;src.class" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="o_diam_passband" name="Bandpass" ucd="obs.param;instr.bandpass;phys.size.diameter" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="o_diam_maj_dia" name="Major Axis" ucd="phys.size.diameter;phys.size.smajAxis" datatype="double" unit="arcsec" precision="2">
+</FIELD>
+      <FIELD ID="diameter_refcode" name="Diameter Refcode" ucd="meta.bib.bibcode" datatype="char" arraysize="*">
+        <LINK content-role="query;encode:values" content-type="text/xml" href="/reflookup?refcode=" />
+      </FIELD>
+      <FIELD ID="diameter_kpc" name="Physical Major Axis" ucd="pos.distance;phys.angSize" datatype="double" unit="kpc" precision="2">
+</FIELD>
+      <FIELD ID="a_lambda_V" name="Galactic Extinction (Landolt V)" ucd="phys.absorption.gal" datatype="double" unit="mag" precision="3">
+</FIELD>
+      <FIELD ID="a_lambda_K" name="Galactic Extinction (UKIRT K)" ucd="phys.absorption.gal" datatype="double" unit="mag" precision="3">
+</FIELD>
+      <FIELD ID="o_footnote" name="Overview Footnote" ucd="meta.note" datatype="char" arraysize="*">
+</FIELD>
+      <DATA>
+        <TABLEDATA>
+          <TR>
+            <TD>Coma cluster; Coma Cluster; COMA Cluster; COMA CLUSTER; Abell 1656</TD>
+            <TD />
+            <TD>12h59m48.7200s</TD>
+            <TD>+27d58m51.600s</TD>
+            <TD>194.953</TD>
+            <TD>27.981</TD>
+            <TD>2.1318</TD>
+            <TD>2.1318</TD>
+            <TD>0</TD>
+            <TD>2016ApJS..223...15B</TD>
+            <TD>58.0885397728957</TD>
+            <TD>87.9575021884816</TD>
+            <TD>0.023997</TD>
+            <TD>6.3e-05</TD>
+            <TD>7194.119614626</TD>
+            <TD>18.886924854</TD>
+            <TD>2018A&amp;A...609A..72D</TD>
+            <TD>7462.86547700856</TD>
+            <TD>26.6573665114277</TD>
+            <TD>110.071762197766</TD>
+            <TD>7.72007596404586</TD>
+            <TD>109.350000762939</TD>
+            <TD>8.26104961141775</TD>
+            <TD>Gamma,IR,X-ray</TD>
+            <TD>GClstr</TD>
+            <TD />
+            <TD />
+            <TD />
+            <TD />
+            <TD>II     [BM]</TD>
+            <TD />
+            <TD />
+            <TD />
+            <TD />
+            <TD>0.0226866416633129</TD>
+            <TD>0.00249867467209697</TD>
+            <TD />
+          </TR>
+        </TABLEDATA>
+      </DATA>
+    </TABLE>
+  </RESOURCE>
+</VOTABLE>

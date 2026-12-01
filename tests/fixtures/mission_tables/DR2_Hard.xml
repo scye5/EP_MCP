@@ -1,0 +1,120 @@
+<VOTABLE version="1.0">
+  <DEFINITIONS>
+    <COOSYS system="ICRS" />
+  </DEFINITIONS>
+  <RESOURCE ID="TODO-12345">
+    <DESCRIPTION>
+      eROSITA catalogue search.
+      For problems visit https://erosita-forum.mpe.mpg.de/
+    </DESCRIPTION>
+    <TABLE ID="DR2_Hard">
+      <DESCRIPTION>eROSITA DR2 eRASS:3 Hard Catalogue (Ramos-Ceja et al. 2026)</DESCRIPTION>
+      <FIELD name="iauname" datatype="char" arraysize="*" ucd="ID_MAIN">
+        <DESCRIPTION>Official IAU name of source</DESCRIPTION>
+      </FIELD>
+      <FIELD name="detuid" datatype="char" arraysize="*">
+        <DESCRIPTION>Unique detection ID</DESCRIPTION>
+      </FIELD>
+      <FIELD name="skytile" datatype="char" arraysize="*">
+        <DESCRIPTION>Sky tile ID</DESCRIPTION>
+      </FIELD>
+      <FIELD name="uid" datatype="long">
+        <DESCRIPTION>Integer unique detection ID</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ra" datatype="double" unit="deg" ucd="POS_EQ_RA_MAIN">
+        <DESCRIPTION>Right ascension (ICRS), corrected</DESCRIPTION>
+      </FIELD>
+      <FIELD name="dec" datatype="double" unit="deg" ucd="POS_EQ_DEC_MAIN">
+        <DESCRIPTION>Declination (ICRS), corrected</DESCRIPTION>
+      </FIELD>
+      <FIELD name="det_like_0" datatype="float">
+        <DESCRIPTION>Detection likelihood (band 0)</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_1" datatype="float" unit="erg.s**-1.cm**-2">
+        <DESCRIPTION>Source flux (band 1)</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_err_1" datatype="double" unit="count.s**-1">
+        <DESCRIPTION>1-sigma error on ML_FLUX_1</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_lowerr_1" datatype="double" unit="count.s**-1">
+        <DESCRIPTION>1-sigma ML_FLUX_1 lower bound</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_uperr_1" datatype="float" unit="erg.s**-1.cm**-2">
+        <DESCRIPTION>1-sigma ML_FLUX_1 upper bound</DESCRIPTION>
+      </FIELD>
+      <FIELD name="det_like_1" datatype="float">
+        <DESCRIPTION>Detection likelihood (band 1)</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_exp_1" datatype="float" unit="s">
+        <DESCRIPTION>Vignetted exposure at source position (band 1)</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_2" datatype="float" unit="erg.s**-1.cm**-2">
+        <DESCRIPTION>Source flux (band 2)</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_err_2" datatype="double" unit="count.s**-1">
+        <DESCRIPTION>1-sigma error on ML_FLUX_2</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_lowerr_2" datatype="double" unit="count.s**-1">
+        <DESCRIPTION>1-sigma ML_FLUX_2 lower bound</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_uperr_2" datatype="float" unit="erg.s**-1.cm**-2">
+        <DESCRIPTION>1-sigma ML_FLUX_2 upper bound</DESCRIPTION>
+      </FIELD>
+      <FIELD name="det_like_2" datatype="float">
+        <DESCRIPTION>Detection likelihood (band 2)</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_exp_2" datatype="float" unit="s">
+        <DESCRIPTION>Vignetted exposure at source position (band 2)</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_3" datatype="float" unit="erg.s**-1.cm**-2">
+        <DESCRIPTION>Source flux (band 3)</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_err_3" datatype="double" unit="count.s**-1">
+        <DESCRIPTION>1-sigma error on ML_FLUX_3</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_lowerr_3" datatype="double" unit="count.s**-1">
+        <DESCRIPTION>1-sigma ML_FLUX_3 lower bound</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_flux_uperr_3" datatype="float" unit="erg.s**-1.cm**-2">
+        <DESCRIPTION>1-sigma ML_FLUX_3 upper bound</DESCRIPTION>
+      </FIELD>
+      <FIELD name="det_like_3" datatype="float">
+        <DESCRIPTION>Detection likelihood (band 3)</DESCRIPTION>
+      </FIELD>
+      <FIELD name="ml_exp_3" datatype="float" unit="s">
+        <DESCRIPTION>Vignetted exposure at source position (band 3)</DESCRIPTION>
+      </FIELD>
+      <DATA>
+        <TABLEDATA>
+          <TR>
+            <TD>3eRASS J132527.6-430109</TD>
+            <TD>sm03_200132_020_ML00002_001_c030</TD>
+            <TD>200132</TD>
+            <TD>420013200002</TD>
+            <TD>201.36504469084048</TD>
+            <TD>-43.019304083453065</TD>
+            <TD>7867.068359375</TD>
+            <TD>0.00000000000003658839453201529</TD>
+            <TD>0.000000000000010662883486145607</TD>
+            <TD>0.00000000000000982533910733823</TD>
+            <TD>0.000000000000011500428905085285</TD>
+            <TD>17.521642684936523</TD>
+            <TD>512.5021362304688</TD>
+            <TD>0.0000000000012080595855265552</TD>
+            <TD>0.0000000000000510580807769502</TD>
+            <TD>0.000000000000050284851722971915</TD>
+            <TD>0.00000000000005183130807146982</TD>
+            <TD>1608.9576416015625</TD>
+            <TD>508.2106628417969</TD>
+            <TD>0.000000000027838762545195905</TD>
+            <TD>0.0000000000008479401122484012</TD>
+            <TD>0.0000000000008402161921970054</TD>
+            <TD>0.0000000000008556640096989143</TD>
+            <TD>6253.76318359375</TD>
+            <TD>377.8730773925781</TD>
+          </TR>
+        </TABLEDATA>
+      </DATA>
+    </TABLE>
+  </RESOURCE>
+</VOTABLE>

@@ -1,0 +1,97 @@
+# Provider capability matrix
+
+Reviewed 2026-11-29. The EP row records a direct HTTP probe. Other rows inventory published interfaces and local code. See the M2.1 record below for subsequent SIMBAD verification.
+
+| Provider | Documented capability or access result | Local reuse and remaining verification |
+|---|---|---|
+| [EP](../contracts/README.md) | OpenAPI 3.1.0 retrieved. Role-gated WXT/SY01 detection listing documented. | Verify public redistribution, individual detection retrieval and unresolved scientific fields. |
+| [GCN](https://gcn.nasa.gov/docs) | Circular archive for event announcements and follow-up | Verify supported archive search, date and alias handling, pagination, and circular identifiers. Check positions against quoted source text. |
+| [SIMBAD](https://docs.astropy.org/projects/astroquery/en/stable/simbad/simbad.html) | Synchronous TAP exact identifier and ICRS cone queries | Implemented in M2.1. See the query limits and field mappings below. |
+| [NED](https://docs.astropy.org/projects/astroquery/en/stable/ipac/ned/ned.html) | Astroquery object and region lookup for extragalactic counterparts | Inspect masked redshifts, classifications, literature and coordinate conventions in authorized samples. |
+| [ROSAT](https://heasarc.gsfc.nasa.gov/docs/archive/apis.html) | HEASARC archive discovery and VO queries | 2RXS, pointed PSPC, targeted Pleiades upper limits and ROSMASTER observation discovery. See the verified contracts below. |
+| [eROSITA](https://erosita.mpe.mpg.de/erodat/apis/) | eRODat cone search in degrees (maximum 5°), release-specific native upper limits | DR1 and DR2 Main/Hard catalogues and release-specific positional limits. See the verified contracts below. |
+| [Gaia](https://gea.esac.esa.int/archive/) | DR3 TAP identifier and cone queries | M2.3 implemented and tested offline. See the live verification limit below. |
+| [ESA HILIGT](https://xmmuls.esac.esa.int/hiligt/) | Position-based multi-mission flux history with spectral and band options | archive.query_hiligt and hiligt.py distinguish measured flux and upper limits in local fixtures. Verify authorized machine interface, mission IDs, units, exposure, sigma convention and empty responses. |
+
+For every future adapter record endpoint, method, operation, access terms, release, input units, time systems, output columns, request limits, pagination, truncation, errors and a dated redacted sample. Existing archive CLI download, arbitrary TAP and product-access functions fall outside the proposed MCP surface. Local archive fixture checks exercise parsers with mocked transport.
+
+## SIMBAD M2.1
+
+Use `SimbadProvider().resolve_name(name)` for an exact SIMBAD identifier, or `cone_search(ra_deg, dec_deg, radius_deg)` for a cone in ICRS. The adapter issues an anonymous GET to the IDIA mirror at `https://simbad.idia.ac.za/simbad/sim-tap/sync` using TAP ADQL and JSON. It follows the identifier join and spherical predicate used in Astroquery. The returned ADQL records the precise search. [CDS mirror notice](https://simbad.cds.unistra.fr/) · [Astroquery SIMBAD documentation](https://astroquery.readthedocs.io/en/stable/simbad/simbad.html)
+
+| Returned fields | Interpretation |
+|---|---|
+| `oid`, `main_id`, `matched_id` | SIMBAD internal object key, primary identifier, and exact matched alias for name searches. |
+| `ra`, `dec`, `coo_bibcode` | ICRS position in degrees at catalogue epoch J2000 and its coordinate reference. Cone results include great-circle separation in arcseconds. Name searches have no positional center. |
+| `otype`, `sp_type`, `morph_type` | Published SIMBAD object-type code, MK spectral type, and morphological classification, retained as returned. |
+| `sp_bibcode`, `morph_bibcode` | References specific to spectral type and morphology. Missing values remain null. |
+
+Each result extends the common ProviderOutcome with matches, endpoint, UTC retrieval time and a digest of the received body when available. The database release is unknown. Every matching row within the budget is independently eligible for inspection, including distinct objects at identical positions. The SIMBAD database citation is Wenger et al. (2000), 2000A&AS..143....9W. [CDS database and terms](https://simbad.cds.unistra.fr/simbad/) · [CDS type definitions](https://simbad.cds.unistra.fr/Pages/guide/otypes.htx)
+
+The adapter accepts radii up to one degree and returns 50 rows by default (maximum 100). These are client budgets. It requests one extra row to detect truncation. A valid zero-row table gives `empty` with unknown coverage. Surplus rows, malformed responses or rejected rows give `partial` with failure kind `incomplete`. Valid rows in a partially valid table remain available. Never infer completeness or nearest-object rank from a capped set. Transport and TAP/HTTP failures give `unavailable` with distinct `network` and `service` failure kinds. The default socket timeout is 15 seconds. Transient network and selected HTTP failures receive at most one retry, after one second. Responses are capped at one million bytes. There is no automatic mirror switching or pagination.
+
+The repository includes earlier verbatim [IDIA captures](../Simbad/README.md) and an [invented full-column response](../tests/fixtures/simbad_synthetic_cone.json) for deterministic mapping tests. The live check is opt-in with `EP_SIMBAD_LIVE=1 uv run pytest -q tests/integration/test_simbad_live.py`.
+
+## NED M2.2
+
+Use one shared `NedProvider` async context per running service. It implements `CatalogueProvider.cone_search(Cone)` and adds `resolve_name(name)`. Both return `ArchiveQueryResult[Counterpart]`. The adapter calls the current NASA/IPAC DBR GET services. Astroquery's current documentation uses a zero-radius target cone for its main source table. This adapter uses the documented object overview for richer classification evidence and the position cone for neighbours. [NED API specification](https://ned.ipac.caltech.edu/Docs::API/) · [Astroquery query implementation](https://docs.astropy.org/projects/astroquery/en/latest/_modules/astroquery/ipac/ned/core.html)
+
+| Query | Input and mapping verified on 2026-12-01 UTC |
+|---|---|
+| OverviewOfObject | TARGET accepts names and aliases. The overview supplies a subset of cross-identifications. The adapter displays the first listed identifier and retains the full returned list. It reads heliocentric z and its uncertainty, physical type, morphology, activity, other classifications and the corresponding available field-specific bibcodes. |
+| ConeSearchByPosition | LON and LAT are explicit degree strings in FK5 J2000, RADIUS is in arcminutes and MAXREC requests one extra row. Each row preserves the preferred name, physical type, nullable z, z flag and native separation. Canonical coordinates are ICRS degrees. The angular separation is computed in arcseconds from the query center. |
+
+Local budgets are a one-degree maximum radius and 1–100 returned rows (default 50). Share the instance across callers so retries and concurrent requests use a single serial queue with at least one second after each response. Timeouts, retry counts and byte limits come from HttpPolicy. Multi-process deployments must coordinate their NED traffic. [Automated-query guidance](https://ned.ipac.caltech.edu/Documents/Guides/Interface/QueryAuto)
+
+A validated OK response with zero available and returned rows yields empty with unknown coverage. An unresolved name produced a NED QUERY_STATUS error in the live probe. Transport and service failures return unavailable with a diagnostic. Malformed or inconsistent responses and truncated row sets return partial. Valid rows retain their order and no physical association is assigned. Returned data carry source URLs, retrieval UTC, request/response digests, row locators and original cells. The release was unspecified in the tested responses.
+
+The offline fixtures are reduced VOTable extracts from the benchmark requests; explanatory descriptions and derived-diameter footnote text were omitted. The capture manifest records source payload digests and query information. The error capture used the invented identifier “EP MCP invented missing identifier”. The data are from the NASA/IPAC Extragalactic Database, funded by NASA and operated by Caltech. [Fixture manifest](../tests/fixtures/ned/captures.json) · [Acknowledging NED](https://ned.ipac.caltech.edu/Documents/Overview/Acknowledgments)
+
+## Gaia M2.3
+
+Use `GaiaProvider` as an async context manager. Both operations return `ArchiveQueryResult[Counterpart]`. A direct DR3 designation or numeric ID uses ESA TAP. Other names use an exact SIMBAD TAP identifier join to obtain DR3 cross-identifiers first. Multiple cross-identifiers are retained. An empty alias result means SIMBAD supplied no DR3 cross-identifier. Source identifiers are serialized as decimal strings to preserve all 64 bits.
+
+Anonymous synchronous GET requests use ADQL, a maximum cone of one degree including padding, a default result limit of 50 (configurable to 100), and one extra row to detect truncation. Default transport limits are a 5-second connect timeout, 15-second read timeout, 45-second total budget per TAP call, two transient retries and 2 MB per response. The adapter records the ADQL, release, request URL, retrieval time and response digest. Overflow, malformed responses and rejected rows yield partial outcomes. Network, HTTP and TAP service failures have distinct details. Successful empty queries retain unknown coverage.
+
+| Source | Fields and interpretation |
+|---|---|
+| `gaiadr3.gaia_source` | ICRS degrees at J2016.0 TCB, signed parallax and uncertainty in mas, two proper-motion components in mas/yr, G and BP−RP in magnitudes, dimensionless RUWE and available DSC Combmod star, galaxy and quasar probabilities. |
+| `gaiadr3.vari_classifier_result` | Published variability type when available. The DSC probabilities are separate numeric fields in `original`. |
+| `external.gaiaedr3_distance` | Published geometric posterior median and lower/upper quantiles in pc. EDR3 and DR3 share source identifiers and astrometry. The catalogue inference uses parallax uncertainty, zero-point treatment and a distance prior. A missing joined estimate stays null. |
+
+For a catalogue-epoch search call `await gaia.cone_search(region)`. For a historical association pass the observation epoch as a TCB Julian year and an explicit discovery margin, e.g. `await gaia.cone_search(region, epoch_jyear=2024.5, motion_padding_arcsec=100)`. Choose the margin for the epoch baseline and motion range of interest. Candidates whose catalogue positions lie beyond that margin can be missed. Within the padded search, the adapter advances measured directions using constant transverse velocity, then computes great-circle separations and filters to the requested radius. The original coordinates remain in each row. Missing motion at a different epoch produces a partial result. Perspective acceleration and covariance propagation are outside this positional comparison.
+
+[Gaia DR3 source data model](https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_main_source_catalogue/ssec_dm_gaia_source.html) · [Gaia DSC](https://gea.esac.esa.int/archive/documentation/GDR3/Data_analysis/chap_cu8par/sec_cu8par_apsis/ssec_cu8par_apsis_dsc.html) · [Bailer-Jones distance catalogue and ESA join guidance](https://bailer-jones.www3.mpia.de/gedr3_distances.html)
+
+## ROSAT and eROSITA processed survey providers
+
+Import `RosatProvider`, `ErositaProvider`, or `ErositaLimitProvider` from `ep_mcp.adapters.xray_surveys`. Use each as an async context manager and call `await provider.query_history(position)` to receive `ArchiveQueryResult[XRayMeasurement]`. The survey products represent integrated measurements. Passing a time window returns `unsupported` before contacting the service.
+
+| Provider | Request and returned measurements |
+|---|---|
+| ROSAT | VizieR 2RXS. Each source may supply a 0.1–2.4 keV count rate and a separate absorption-corrected power-law fit flux. Their provenance shares the source ID and identifies each original field. |
+| eROSITA catalogue | VizieR eRASS1 DR1 main catalogue. Each measured flux carries the 0.2–2.3 keV band and the published combined 1σ uncertainty when available. |
+| eROSITA native limits | eRODat single-position GET for DR1 or DR2. Select a published band with the `band` constructor argument (default `024`). UL_B uses the smooth background. UL_S constrains a hypothetical additional source with the source-map background. Both retain exposure, confidence, spectral assumptions and the proximity flag. |
+
+Catalogue providers accept `radius_arcsec` (default 90, maximum 3600) and `limit` (default 100, maximum 1000 source rows). The row budget applies before expansion into measurements. Results retain query parameters, response digest, retrieval time, release, source position and angular separation. Native catalogue flux units of mW m⁻² are numerically equivalent to erg cm⁻² s⁻¹. A successful empty cone leaves coverage unknown. The positional service distinguishes outside-release coordinates, zero exposure, usable limits, and incomplete or failed responses. A positional limit can coexist with a nearby catalogue detection.
+
+[2RXS catalogue paper](https://doi.org/10.1051/0004-6361/201525648) · [eRODat API](https://erosita.mpe.mpg.de/erodat/apis/) · [DR1 upper-limit definitions and confidence](https://erosita.mpe.mpg.de/dr1/AllSkySurveyData_dr1/UpperLimitServer_dr1/)
+
+### Pointed observations, explicit nondetections and release selection
+
+All measurement providers implement `query_history(position)`. For a release-specific eRODat search, use `ErositaCatalogueProvider("DR2_Hard")` as an async context manager. Its `cone_search(region)` accepts the common `Cone` model and returns X-ray measurements. Observation discovery has a separate typed result, `ArchiveQueryResult[ObservationCoverage]`.
+
+| Python provider | Verified schema and semantics |
+|---|---|
+| `xray_surveys.RosatProvider` | VizieR 2RXS. The provider requests ExiML (detection likelihood), ExpTime and Seq (survey field number) in addition to the source position, count rate, error and optional power-law fit flux. |
+| `xray_surveys.RosatPointedProvider` | VizieR IX/30/2rxp. Crate and e_Crate are PSPC counts/s. ObsID identifies the observation. Seq, DetML, LhMdet, sequence/source flags and exposure are retained. LhMdet is a catalogue likelihood. The broad PSPC rate uses pulse-height channels 11–235. |
+| `mission_tables.RosatPleiadesProvider` | HEASARC PLEIADXRAY. An explicit less-than qualifier on count_rate yields a PSPC upper limit for the named star. An all-limit result has status `nondetection`; a blank qualifier denotes a detection. Published S/N is retained when present. The count-rate band and limit confidence remain nullable. The paper's converted luminosity has a separate band definition. |
+| `mission_tables.RosatCoverageProvider` | HEASARC SIA ROSMASTER. `query_coverage(region)` requests a discovery box of width twice the cone radius in degrees. Results retain the sequence ID, instrument, reported footprint, time metadata and exposure; repeated product rows for the same observation, instrument and footprint are collapsed. A box match leaves sensitivity and coverage at the target unknown. |
+| `mission_tables.ErositaCatalogueProvider` | eRODat SCS VERB=3, with catalogue choices DR1_Main, DR1_Hard, DR2_Main and DR2_Hard. Main returns the detection-run 0.2–2.3 keV flux (band 1). Hard returns the selected 2.3–5.0 keV flux (band 3). Other native photometry, native units, DETUID, sky tile, exposure, catalogue likelihoods and errors remain in the original row. DETUID identifies a catalogue detection. |
+| `xray_surveys.ErositaLimitProvider` | Pass `release="DR1_eRASS1"` or `"DR2_eRASSc3"`. DR1 accepts 021 (0.2–0.6), 022 (0.6–2.3), 023 (2.3–5), 024 (0.2–2.3) and 02e (0.2–5 keV). DR2 accepts 023 and 024. Both UL_B and UL_S retain the selected band and their background conventions. |
+
+The provider reads native flux uncertainties only when the declared unit is flux-compatible. The DR2 Hard schema labels ML_FLUX_ERR_3 and ML_FLUX_LOWERR_3 as count/s, and ML_FLUX_UPERR_3 as energy flux. The result is partial with a warning. The lower uncertainty stays null; the upper uncertainty and original cells and units remain available. DR1 and DR2 remain separate releases. No inter-band or count-rate conversion is applied.
+
+Fixture projections in `tests/fixtures/mission_tables/` retain observed FIELD names and units. The four Cen A SCS extracts contain one TABLEDATA row each. The VizieR samples near 3C 273 were bounded to one source and retain the provider overflow marker. The HEASARC Pleiades and ROSMASTER extracts project two rows into inline binary VOTables. Archive attribution belongs to VizieR/CDS and the catalogue authors, HEASARC, and the eROSITA-DE consortium. Tests generate empty, malformed and service-error variants locally.
+
+[Pointed PSPC catalogue](https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rospspc.html) · [Pleiades detections and upper limits](https://heasarc.gsfc.nasa.gov/W3Browse/all/pleiadxray.html) · [ROSMASTER](https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rosmaster.html) · [eRODat service contracts](https://erosita.mpe.mpg.de/erodat/apis/) · [DR2 Hard field definitions](https://erosita.mpe.mpg.de/dr2/AllSkySurveyData_dr2/Catalogues_dr2/RamosM_DR2/eRASS3_Hard_v1.2.html) · [DR2 upper limits](https://erosita.mpe.mpg.de/dr2/AllSkySurveyData_dr2/UpperLimitServer_dr2/)

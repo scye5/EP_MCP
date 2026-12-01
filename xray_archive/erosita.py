@@ -8,8 +8,8 @@ from urllib.parse import urljoin
 
 from archive_io import cli, coordinates, download, download_command, request, validate_position, votable
 
-BASE = "https://erosita.mpe.mpg.de/erodat/"
-BANDS = {"DR1_eRASS1": ("021", "022", "023", "024", "02e"), "DR2_eRASSc3": ("023", "024")}
+from ep_survey_contract import DR1_BANDS, ERODAT as BASE
+BANDS = {"DR1_eRASS1": tuple(DR1_BANDS), "DR2_eRASSc3": ("023", "024")}
 
 
 class ProductLinks(HTMLParser):

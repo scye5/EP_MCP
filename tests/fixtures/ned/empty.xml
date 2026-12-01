@@ -1,0 +1,75 @@
+<VOTABLE xmlns="http://www.ivoa.net/xml/VOTable/v1.3" version="1.5">
+  <RESOURCE type="results">
+    <LINK content-role="query" href="/NED::API/ConeSearchByPosition?LON=13.12345d&amp;LAT=-52.54321d&amp;CSYS=Equatorial&amp;EQUINOX=J2000&amp;RADIUS=0.001&amp;Z_CONSTRAINT=Unconstrained&amp;MAXREC=6" />
+    <TABLE ID="conesearch" name="ConeSearch" nrows="0">
+      <GROUP ID="QUERY" name="QUERY">
+        <PARAM name="MAXREC" datatype="char" arraysize="*" value="6" />
+        <PARAM name="CSYS" datatype="char" arraysize="*" value="Equatorial" />
+        <PARAM name="EQUINOX" datatype="char" arraysize="*" value="J2000" />
+        <PARAM name="LAT" datatype="char" arraysize="*" value="-52.54321d" />
+        <PARAM name="LON" datatype="char" arraysize="*" value="13.12345d" />
+        <PARAM name="RADIUS" datatype="char" arraysize="*" value="0.001" />
+        <PARAM name="Z_CONSTRAINT" datatype="char" arraysize="*" value="Unconstrained" />
+      </GROUP>
+      <GROUP ID="RESPONSE" name="RESPONSE">
+        <PARAM name="QUERY_STATUS" datatype="char" arraysize="*" value="OK" />
+        <PARAM name="QUERY_TIME" datatype="char" arraysize="*" xtype="timestamp" value="20261201T075949Z" />
+        <PARAM name="RECORDS_AVAILABLE" datatype="int" value="0" />
+        <PARAM name="RECORDS_RETURNED" datatype="int" value="0" />
+      </GROUP>
+      <GROUP ID="Curation" name="Curation">
+        <PARAM ID="Publisher" datatype="char" name="Publisher" ucd="meta.curation" value="NASA/IPAC Extragalactic Database (NED)" arraysize="*">
+</PARAM>
+        <PARAM name="queryEngineInfo" datatype="char" arraysize="*" value="https://ned.ipac.caltech.edu/NED::API/ConeSearchByPosition" />
+      </GROUP>
+      <FIELD ID="row" name="No." ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="prefname" name="Object Name" ucd="meta.id.cross" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="equ_j2000_lon_s" name="RA-s" ucd="pos.eq.ra" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="equ_j2000_lat_s" name="Dec-s" ucd="pos.eq.dec" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="ra" name="RA" ucd="pos.eq.ra" datatype="double" unit="deg" precision="6">
+</FIELD>
+      <FIELD ID="dec" name="Dec" ucd="pos.eq.dec" datatype="double" unit="deg" precision="6">
+</FIELD>
+      <FIELD ID="z" name="Redshift (z)" ucd="src.redshift" datatype="double" precision="6">
+</FIELD>
+      <FIELD ID="velocity" name="cz" ucd="phys.veloc" datatype="double" unit="km/s" precision="0">
+</FIELD>
+      <FIELD ID="zflag" name="z flag" ucd="meta.code;src.redshift" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="ptype" name="Phys Type" ucd="src.class" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="emtype" name="EM Region" ucd="instr;em" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="sep" name="Separation" ucd="pos.angDistance" datatype="double" unit="arcmin" precision="3">
+</FIELD>
+      <FIELD ID="n_ref" name="Reference" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_notes" name="Note" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_gphot" name="Photometry" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_posd" name="Position" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_zdf" name="Redshift" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_ddf" name="Diameter" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_dist" name="Distances" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_class" name="Classification" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_images" name="Images" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_spectra" name="Spectra" ucd="meta.number" datatype="int">
+</FIELD>
+      <DATA>
+        <TABLEDATA>
+</TABLEDATA>
+      </DATA>
+    </TABLE>
+  </RESOURCE>
+</VOTABLE>

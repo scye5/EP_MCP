@@ -1,0 +1,223 @@
+<VOTABLE xmlns="http://www.ivoa.net/xml/VOTable/v1.3" version="1.5">
+  <RESOURCE type="results">
+    <LINK content-role="query" href="/NED::API/ConeSearchByPosition?LON=182.63575d&amp;LAT=39.40573d&amp;CSYS=Equatorial&amp;EQUINOX=J2000&amp;RADIUS=0.1&amp;Z_CONSTRAINT=Unconstrained&amp;MAXREC=6" />
+    <TABLE ID="conesearch" name="ConeSearch" nrows="6">
+      <GROUP ID="QUERY" name="QUERY">
+        <PARAM name="MAXREC" datatype="char" arraysize="*" value="6" />
+        <PARAM name="CSYS" datatype="char" arraysize="*" value="Equatorial" />
+        <PARAM name="EQUINOX" datatype="char" arraysize="*" value="J2000" />
+        <PARAM name="LAT" datatype="char" arraysize="*" value="39.40573d" />
+        <PARAM name="LON" datatype="char" arraysize="*" value="182.63575d" />
+        <PARAM name="RADIUS" datatype="char" arraysize="*" value="0.1" />
+        <PARAM name="Z_CONSTRAINT" datatype="char" arraysize="*" value="Unconstrained" />
+      </GROUP>
+      <GROUP ID="RESPONSE" name="RESPONSE">
+        <PARAM name="QUERY_STATUS" datatype="char" arraysize="*" value="OK">
+          <DESCRIPTION>
+The result is truncated. The full result is available at the Resource Link.
+</DESCRIPTION>
+        </PARAM>
+        <PARAM name="QUERY_TIME" datatype="char" arraysize="*" xtype="timestamp" value="20261201T075945Z" />
+        <PARAM name="RECORDS_AVAILABLE" datatype="int" value="15" />
+        <PARAM name="RECORDS_RETURNED" datatype="int" value="6" />
+      </GROUP>
+      <GROUP ID="Curation" name="Curation">
+        <PARAM ID="Publisher" datatype="char" name="Publisher" ucd="meta.curation" value="NASA/IPAC Extragalactic Database (NED)" arraysize="*">
+</PARAM>
+        <PARAM name="queryEngineInfo" datatype="char" arraysize="*" value="https://ned.ipac.caltech.edu/NED::API/ConeSearchByPosition" />
+      </GROUP>
+      <FIELD ID="row" name="No." ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="prefname" name="Object Name" ucd="meta.id.cross" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="equ_j2000_lon_s" name="RA-s" ucd="pos.eq.ra" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="equ_j2000_lat_s" name="Dec-s" ucd="pos.eq.dec" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="ra" name="RA" ucd="pos.eq.ra" datatype="double" unit="deg" precision="6">
+</FIELD>
+      <FIELD ID="dec" name="Dec" ucd="pos.eq.dec" datatype="double" unit="deg" precision="6">
+</FIELD>
+      <FIELD ID="z" name="Redshift (z)" ucd="src.redshift" datatype="double" precision="6">
+</FIELD>
+      <FIELD ID="velocity" name="cz" ucd="phys.veloc" datatype="double" unit="km/s" precision="0">
+</FIELD>
+      <FIELD ID="zflag" name="z flag" ucd="meta.code;src.redshift" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="ptype" name="Phys Type" ucd="src.class" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="emtype" name="EM Region" ucd="instr;em" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="sep" name="Separation" ucd="pos.angDistance" datatype="double" unit="arcmin" precision="3">
+</FIELD>
+      <FIELD ID="n_ref" name="Reference" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_notes" name="Note" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_gphot" name="Photometry" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_posd" name="Position" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_zdf" name="Redshift" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_ddf" name="Diameter" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_dist" name="Distances" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_class" name="Classification" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_images" name="Images" ucd="meta.number" datatype="int">
+</FIELD>
+      <FIELD ID="n_spectra" name="Spectra" ucd="meta.number" datatype="int">
+</FIELD>
+      <DATA>
+        <TABLEDATA>
+          <TR>
+            <TD>1</TD>
+            <TD>NGC 4151:[BKB2006] 0001</TD>
+            <TD>12h10m32.5800s</TD>
+            <TD>+39d24m20.600s</TD>
+            <TD>182.63575</TD>
+            <TD>39.40572222222</TD>
+            <TD />
+            <TD />
+            <TD />
+            <TD>HII</TD>
+            <TD />
+            <TD>0.00046669488574794</TD>
+            <TD>4</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>1</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+          </TR>
+          <TR>
+            <TD>2</TD>
+            <TD>NGC 4151:[ZBF2015] 002</TD>
+            <TD>12h10m32.6000s</TD>
+            <TD>+39d24m20.800s</TD>
+            <TD>182.635833333333</TD>
+            <TD>39.4057777777778</TD>
+            <TD />
+            <TD />
+            <TD />
+            <TD>HII</TD>
+            <TD />
+            <TD>0.00481092169424978</TD>
+            <TD>1</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>1</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+          </TR>
+          <TR>
+            <TD>3</TD>
+            <TD>NGC 4151</TD>
+            <TD>12h10m32.5812s</TD>
+            <TD>+39d24m21.056s</TD>
+            <TD>182.635755</TD>
+            <TD>39.405849</TD>
+            <TD>0.00332563402912558</TD>
+            <TD>997.000000000001</TD>
+            <TD>UUN</TD>
+            <TD>G</TD>
+            <TD>Gamma,IR,Radio,Vis,X-ray</TD>
+            <TD>0.00714346853686911</TD>
+            <TD>2758</TD>
+            <TD>51</TD>
+            <TD>558</TD>
+            <TD>138</TD>
+            <TD>215</TD>
+            <TD>18</TD>
+            <TD>15</TD>
+            <TD>63</TD>
+            <TD>98</TD>
+            <TD>28</TD>
+          </TR>
+          <TR>
+            <TD>4</TD>
+            <TD>NGC 4151:[ZBF2015] 021</TD>
+            <TD>12h10m32.6000s</TD>
+            <TD>+39d24m21.000s</TD>
+            <TD>182.635833333333</TD>
+            <TD>39.4058333333333</TD>
+            <TD />
+            <TD />
+            <TD />
+            <TD>HII</TD>
+            <TD />
+            <TD>0.00730511003749462</TD>
+            <TD>1</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>1</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+          </TR>
+          <TR>
+            <TD>5</TD>
+            <TD>WISEA J121032.57+392421.0</TD>
+            <TD>12h10m32.5713s</TD>
+            <TD>+39d24m21.057s</TD>
+            <TD>182.6357141</TD>
+            <TD>39.4058493</TD>
+            <TD />
+            <TD />
+            <TD />
+            <TD />
+            <TD>IR</TD>
+            <TD>0.00734880427546907</TD>
+            <TD>2</TD>
+            <TD>0</TD>
+            <TD>12</TD>
+            <TD>1</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+          </TR>
+          <TR>
+            <TD>6</TD>
+            <TD>NGC 4151:[ZBF2015] 001</TD>
+            <TD>12h10m32.6000s</TD>
+            <TD>+39d24m21.100s</TD>
+            <TD>182.635833333333</TD>
+            <TD>39.4058611111111</TD>
+            <TD />
+            <TD />
+            <TD />
+            <TD>HII</TD>
+            <TD />
+            <TD>0.00876435971088967</TD>
+            <TD>1</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>1</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+          </TR>
+        </TABLEDATA>
+      </DATA>
+    </TABLE>
+  </RESOURCE>
+</VOTABLE>

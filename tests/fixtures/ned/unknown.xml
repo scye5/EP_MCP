@@ -1,0 +1,10 @@
+<VOTABLE xmlns="http://www.ivoa.net/xml/VOTable/v1.3" version="1.5">
+  <RESOURCE type="results">
+    <PARAM name="QUERY_STATUS" datatype="char" arraysize="*" value="ERROR">
+      <DESCRIPTION>
+GeneralFault:
+Service could not complete request; Failed to resolve input object name (6)
+</DESCRIPTION>
+    </PARAM>
+  </RESOURCE>
+</VOTABLE>

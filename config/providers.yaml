@@ -1,0 +1,14 @@
+version: "1"
+ep:
+  default_mode: fixture
+  mode_env: EP_PROVIDER_MODE
+  modes:
+    fixture:
+      candidate: tests/fixtures/synthetic_candidate.json
+      synthetic: true
+    offline:
+      record_path_env: EP_OFFLINE_RECORD_PATH
+    live:
+      enabled: false
+      token_env: EP_TDIC_TOKEN
+      contract: contracts/ep-openapi.json

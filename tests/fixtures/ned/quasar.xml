@@ -1,0 +1,146 @@
+<VOTABLE xmlns="http://www.ivoa.net/xml/VOTable/v1.3" version="1.5">
+  <RESOURCE type="results">
+    <LINK content-role="query" href="/NED::API/OverviewOfObject?TARGET=3C 273&amp;HCONST=67.8&amp;OMEGAM=0.308&amp;OMEGAV=0.692" />
+    <TABLE ID="allbyname" name="OverviewOfObject" nrows="1">
+      <GROUP ID="QUERY" name="QUERY">
+        <PARAM name="TARGET" datatype="char" arraysize="*" value="3C 273" />
+        <PARAM name="HCONST" datatype="char" arraysize="*" value="67.8" />
+        <PARAM name="OMEGAM" datatype="char" arraysize="*" value="0.308" />
+        <PARAM name="OMEGAV" datatype="char" arraysize="*" value="0.692" />
+      </GROUP>
+      <GROUP ID="RESPONSE" name="RESPONSE">
+        <PARAM name="QUERY_STATUS" datatype="char" arraysize="*" value="OK" />
+        <PARAM name="QUERY_TIME" datatype="char" arraysize="*" xtype="timestamp" value="20261201T075933Z" />
+        <PARAM name="RECORDS_AVAILABLE" datatype="int" value="1" />
+        <PARAM name="RECORDS_RETURNED" datatype="int" value="1" />
+      </GROUP>
+      <GROUP ID="Curation" name="Curation">
+        <PARAM ID="Publisher" datatype="char" name="Publisher" ucd="meta.curation" value="NASA/IPAC Extragalactic Database (NED)" arraysize="*">
+</PARAM>
+        <PARAM name="queryEngineInfo" datatype="char" arraysize="*" value="https://ned.ipac.caltech.edu/NED::API/OverviewOfObject" />
+      </GROUP>
+      <FIELD ID="CrossID_list" name="Cross-identifications" ucd="meta.id.cross" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="enotes" name="NED Notes" ucd="meta.note" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="equ_j2000_lon_s" name="Lon (Equatorial J2000) in sexagesimal" ucd="pos.eq.ra" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="equ_j2000_lat_s" name="Lat (Equatorial J2000) in sexagesimal" ucd="pos.eq.dec" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="equ_j2000_lon" name="Lon (Equatorial J2000)" ucd="pos.eq.ra" datatype="double" unit="deg" precision="6">
+</FIELD>
+      <FIELD ID="equ_j2000_lat" name="Lat (Equatorial J2000)" ucd="pos.eq.dec" datatype="double" unit="deg" precision="6">
+</FIELD>
+      <FIELD ID="unc_sma" name="Semi-Major Unc" ucd="stat.error;phys.angSize.smajAxis" datatype="double" unit="arcsec" precision="5">
+</FIELD>
+      <FIELD ID="unc_smi" name="Semi-Minor Unc" ucd="stat.error;phys.angSize.sminAxis" datatype="double" unit="arcsec" precision="5">
+</FIELD>
+      <FIELD ID="equ_j2000_unc_pa" name="PA of Unc (Equatorial J2000)" ucd="stat.error;pos.posAng;pos.eq" datatype="double" unit="deg" precision="0">
+</FIELD>
+      <FIELD ID="pos_refcode" name="Position Refcode" ucd="meta.bib.bibcode" datatype="char" arraysize="*">
+        <LINK content-role="query;encode:values" content-type="text/xml" href="/reflookup?refcode=" />
+      </FIELD>
+      <FIELD ID="gal_lon" name="Lon (Galactic)" ucd="pos.galactic.lon" datatype="double" unit="deg" precision="6">
+</FIELD>
+      <FIELD ID="gal_lat" name="Lat (Galactic)" ucd="pos.galactic.lat" datatype="double" unit="deg" precision="6">
+</FIELD>
+      <FIELD ID="z" name="Redshift" ucd="src.redshift" datatype="double" precision="6">
+</FIELD>
+      <FIELD ID="unc_z" name="Redshift Unc" ucd="stat.error;src.redshift" datatype="double" precision="6">
+</FIELD>
+      <FIELD ID="v_Sun" name="v (Heliocentric)" ucd="phys.veloc;pos.heliocentric" datatype="double" unit="km/s" precision="0">
+</FIELD>
+      <FIELD ID="unc_v_Sun" name="v Unc (Heliocentric)" ucd="stat.error;phys.veloc;pos.heliocentric" datatype="double" unit="km/s" precision="0">
+</FIELD>
+      <FIELD ID="z_refcode" name="Redshift Refcode" ucd="meta.bib.bibcode" datatype="char" arraysize="*">
+        <LINK content-role="query;encode:values" content-type="text/xml" href="/reflookup?refcode=" />
+      </FIELD>
+      <FIELD ID="v_Sun_3K" name="v (3K CMB)" ucd="phys.veloc;pos.cmb;arith.variation" datatype="double" unit="km/s" precision="0">
+</FIELD>
+      <FIELD ID="unc_v_Sun_3K" name="v Unc (3K CMB)" ucd="stat.error;phys.veloc;pos.cmb;arith.variation" datatype="double" unit="km/s" precision="0">
+</FIELD>
+      <FIELD ID="d_Sun_3K" name="D (3K CMB)" ucd="pos.distance;pos.cmb;hubble.flow" datatype="double" unit="Mpc" precision="2">
+</FIELD>
+      <FIELD ID="unc_d_Sun_3K" name="D Unc (3K CMB)" ucd="stat.error;pos.distance;pos.cmb;hubble.flow" datatype="double" unit="Mpc" precision="2">
+</FIELD>
+      <FIELD ID="mean_distance" name="Mean Distance" ucd="pos.distance;stat.mean" datatype="double" unit="Mpc" precision="3">
+</FIELD>
+      <FIELD ID="SEM_distance" name="SEM Distance" ucd="pos.distance;stat.mean" datatype="double" unit="Mpc" precision="3">
+</FIELD>
+      <FIELD ID="emtype" name="EM Region" ucd="instr;em" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="ptype" name="Physical Type" ucd="src.class" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="o_class_morph" name="Morphology" ucd="src.morph;src.morph.type" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="morph_refcode" name="Morphology Refcode" ucd="meta.bib.bibcode" datatype="char" arraysize="*">
+        <LINK content-role="query;encode:values" content-type="text/xml" href="/reflookup?refcode=" />
+      </FIELD>
+      <FIELD ID="o_class_activity" name="Activity Type" ucd="src.class" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="activity_refcode" name="Activity Refcode" ucd="meta.bib.bibcode" datatype="char" arraysize="*">
+        <LINK content-role="query;encode:values" content-type="text/xml" href="/reflookup?refcode=" />
+      </FIELD>
+      <FIELD ID="o_class_other" name="Other" ucd="meta;src.class" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="o_diam_passband" name="Bandpass" ucd="obs.param;instr.bandpass;phys.size.diameter" datatype="char" arraysize="*">
+</FIELD>
+      <FIELD ID="o_diam_maj_dia" name="Major Axis" ucd="phys.size.diameter;phys.size.smajAxis" datatype="double" unit="arcsec" precision="2">
+</FIELD>
+      <FIELD ID="diameter_refcode" name="Diameter Refcode" ucd="meta.bib.bibcode" datatype="char" arraysize="*">
+        <LINK content-role="query;encode:values" content-type="text/xml" href="/reflookup?refcode=" />
+      </FIELD>
+      <FIELD ID="diameter_kpc" name="Physical Major Axis" ucd="pos.distance;phys.angSize" datatype="double" unit="kpc" precision="2">
+</FIELD>
+      <FIELD ID="a_lambda_V" name="Galactic Extinction (Landolt V)" ucd="phys.absorption.gal" datatype="double" unit="mag" precision="3">
+</FIELD>
+      <FIELD ID="a_lambda_K" name="Galactic Extinction (UKIRT K)" ucd="phys.absorption.gal" datatype="double" unit="mag" precision="3">
+</FIELD>
+      <FIELD ID="o_footnote" name="Overview Footnote" ucd="meta.note" datatype="char" arraysize="*">
+</FIELD>
+      <DATA>
+        <TABLEDATA>
+          <TR>
+            <TD>3C 273; PG 1226+023; 4C +02.32; PKS 1226+02; WISEA J122906.69+020308.6</TD>
+            <TD />
+            <TD>12h29m06.6997s</TD>
+            <TD>+02d03m08.598s</TD>
+            <TD>187.27791541667</TD>
+            <TD>2.05238833333</TD>
+            <TD>0.0001</TD>
+            <TD>7e-05</TD>
+            <TD>0</TD>
+            <TD>1995AJ....110..880J</TD>
+            <TD>289.950889408028</TD>
+            <TD>64.3599707694038</TD>
+            <TD>0.158338994</TD>
+            <TD>6.70000009e-05</TD>
+            <TD>47468.8362085073</TD>
+            <TD>20.0860949558132</TD>
+            <TD>1992ApJS...83...29S</TD>
+            <TD>47814.6227454311</TD>
+            <TD>31.4537123922004</TD>
+            <TD>705.230423973911</TD>
+            <TD>49.3691983667476</TD>
+            <TD />
+            <TD />
+            <TD>Gamma,IR,Radio,UV,Vis,X-ray</TD>
+            <TD>QSO</TD>
+            <TD />
+            <TD />
+            <TD>Flat-Spectrum Radio Source</TD>
+            <TD>2007ApJS..171...61H</TD>
+            <TD>blazar;Sy1;LPQ FSRQ</TD>
+            <TD>K_s (LGA/2MASS "total")</TD>
+            <TD>44.4</TD>
+            <TD>2003AJ....125..525J</TD>
+            <TD>152.156438064437</TD>
+            <TD>0.0569430403411388</TD>
+            <TD>0.00627162586897612</TD>
+            <TD />
+          </TR>
+        </TABLEDATA>
+      </DATA>
+    </TABLE>
+  </RESOURCE>
+</VOTABLE>

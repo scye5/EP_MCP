@@ -1,0 +1,110 @@
+<!-- Synthetic Gaia-like rows, invented for offline tests. -->
+<VOTABLE>
+  <RESOURCE type="results">
+    <INFO name="QUERY_STATUS" value="OK" />
+    <TABLE>
+      <FIELD name="source_id" datatype="long" />
+      <FIELD name="ref_epoch" datatype="double" unit="yr" />
+      <FIELD name="ra" datatype="double" unit="deg" />
+      <FIELD name="dec" datatype="double" unit="deg" />
+      <FIELD name="parallax" datatype="double" unit="mas" />
+      <FIELD name="parallax_error" datatype="double" unit="mas" />
+      <FIELD name="pmra" datatype="double" unit="mas/yr" />
+      <FIELD name="pmdec" datatype="double" unit="mas/yr" />
+      <FIELD name="phot_g_mean_mag" datatype="double" unit="mag" />
+      <FIELD name="bp_rp" datatype="double" unit="mag" />
+      <FIELD name="ruwe" datatype="double" />
+      <FIELD name="classprob_dsc_combmod_star" datatype="float" />
+      <FIELD name="classprob_dsc_combmod_galaxy" datatype="float" />
+      <FIELD name="classprob_dsc_combmod_quasar" datatype="float" />
+      <FIELD name="best_class_name" datatype="char" arraysize="*" />
+      <FIELD name="r_med_geo" datatype="double" unit="pc" />
+      <FIELD name="r_lo_geo" datatype="double" unit="pc" />
+      <FIELD name="r_hi_geo" datatype="double" unit="pc" />
+      <DATA>
+        <TABLEDATA>
+          <TR>
+            <TD>9007199254740993</TD>
+            <TD>2016</TD>
+            <TD>10</TD>
+            <TD>0</TD>
+            <TD>100</TD>
+            <TD>0.2</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>9</TD>
+            <TD>1.4</TD>
+            <TD>1.0</TD>
+            <TD>0.99</TD>
+            <TD>0.003</TD>
+            <TD>0.002</TD>
+            <TD>SOLAR_LIKE</TD>
+            <TD>10.02</TD>
+            <TD>9.98</TD>
+            <TD>10.05</TD>
+          </TR>
+          <TR>
+            <TD>9007199254740994</TD>
+            <TD>2016</TD>
+            <TD>9.99</TD>
+            <TD>0</TD>
+            <TD>50</TD>
+            <TD>1</TD>
+            <TD>3600</TD>
+            <TD>0</TD>
+            <TD>11</TD>
+            <TD>1.7</TD>
+            <TD>1.1</TD>
+            <TD>0.99</TD>
+            <TD>0.003</TD>
+            <TD>0.002</TD>
+            <TD>SOLAR_LIKE</TD>
+            <TD>20.1</TD>
+            <TD>19.7</TD>
+            <TD>20.6</TD>
+          </TR>
+          <TR>
+            <TD>9007199254740995</TD>
+            <TD>2016</TD>
+            <TD>10.001</TD>
+            <TD>0</TD>
+            <TD>-0.3</TD>
+            <TD>1</TD>
+            <TD>0</TD>
+            <TD>0</TD>
+            <TD>18</TD>
+            <TD>0.4</TD>
+            <TD>8</TD>
+            <TD>0.99</TD>
+            <TD>0.003</TD>
+            <TD>0.002</TD>
+            <TD />
+            <TD>1700</TD>
+            <TD>900</TD>
+            <TD>3500</TD>
+          </TR>
+          <TR>
+            <TD>9007199254740996</TD>
+            <TD>2016</TD>
+            <TD>10.002</TD>
+            <TD>0</TD>
+            <TD />
+            <TD />
+            <TD />
+            <TD />
+            <TD>20</TD>
+            <TD />
+            <TD />
+            <TD>0.99</TD>
+            <TD>0.003</TD>
+            <TD>0.002</TD>
+            <TD />
+            <TD />
+            <TD />
+            <TD />
+          </TR>
+        </TABLEDATA>
+      </DATA>
+    </TABLE>
+  </RESOURCE>
+</VOTABLE>

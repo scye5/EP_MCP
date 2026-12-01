@@ -1,0 +1,85 @@
+# Development status — 2026-12-01
+
+| Milestone | Status | Evidence or next gate |
+|---|---|---|
+| M0 foundation | Complete for the offline M0 scope. All 45 v1.2 export fields mapped. | Existing src layout and synthetic models retained. Lockfile, config and contract regression tests verified. |
+| M1 EP data layer | Complete for offline inputs | SourceObservation, canonical projections, versioned metadata resolution and fixture/offline providers. |
+| M1.1 real candidate validation | Complete for the 99-row local shortcut | [Validation report](M1.1_VALIDATION.md), XLSX and CSV loader, typed product references, nested parsing and workbook regression. |
+| M2.0 shared archive infrastructure | Complete | Typed async provider interfaces, normalized evidence records, bounded HTTP, coordinates, cache and offline capability reporting. |
+| M2.1 SIMBAD | Implemented and tested | Independent TAP adapter with offline contract tests and an opt-in mirror check. |
+| M2.2 NED | Implemented and verified | Common async catalogue interface, NED overview and position cone. See the provider verification record below. |
+| M2.3 Gaia | Implemented and verified offline | Common catalogue protocol, DR3 astrometry, distance posteriors and epoch-aware cones. Live ESA response verification remains open. |
+| ROSAT and eROSITA survey providers | Implemented and live-tested | 2RXS, pointed PSPC, Pleiades limits, ROSMASTER image discovery, eROSITA DR1/DR2 Main and Hard catalogues and positional limits. See expanded verification below. |
+| Remaining M2–M5 | Deferred | Counterparts, scientific assessments, historical constraints and integrated release follow the roadmap. |
+
+## Documentation review and decisions
+
+The M1.1 shortcut satisfies the local real-candidate validation gate. M0 live probes remain pending. The current maintainer policy permits offline development. The engineering layout's server registration and transport dependencies belong to later implementation. Provider configuration describes intended modes. The reference archive and AGN packages are separate from the EP package.
+
+The workflow's requirement for verified localization metadata coexists with provisional WXT calculations under the approved policy. Preserve assumptions and verification status through every calculation. The inventory documents external survey products and differing energy bands. Its catalogue nondetections and pointing metadata cannot establish an EP flux limit.
+
+The original discovery note reports the serializer's available metadata. AGENTS.md subsequently supplies the confirmed flux unit, coordinate convention and UTC observation scale. A rounded arcsecond display is compatible with a native WXT arcminute default. See the [field contract](EP_DATA_CONTRACT.md), [verification checklist](API_VERIFICATION.md) and [decision log](decisions.md).
+
+## Verification record
+
+A clean environment was created from uv.lock with uv 0.13.10 and Python 3.12.16. The lock consistency check passed. The offline suite passed all 24 tests, including the quick-tool property inventory, YAML configuration, normalized synthetic records and existing mocked archive responses. Ruff passed across the repository and strict mypy passed on six EP package files. Python 3.11 compatibility has not been exercised here.
+
+## Remaining verification
+
+The supplied contract declares 17 quick-tool properties. The DSH v1.2 export inventory adds 28 fields beyond the named quick-tool properties. The exact field-set regression covers both groups. Physical flux interpretation, duration, identifier stability, historical metrics and processed light curves remain open. Live candidate access, redistribution, MCP Inspector and external integrations were outside this run.
+
+## M1 offline acceptance
+
+Construct MetadataResolver with the path to config/scientific_defaults.yaml. Pass it to FixtureEPProvider(resolver) or OfflineEPProvider(path, resolver). The offline JSON file contains a context object and a records array, as illustrated in [the synthetic export](../src/ep_mcp/adapters/data/synthetic_export.json). Both providers support list_candidates() and get_candidate(detection_id). A missing local ID yields None. Verified per-measurement attributes may be supplied directly to normalize().
+
+Six invented detections exercise missing fields, artifacts, conflicting review labels, high flux, invalid coordinates and instrument conflicts. The supplied inventory extract contains field names only. Incorporating SO 3116547 awaits an authorized row and release terms. Verification used local contracts and synthetic inputs. The next integration milestone can consume these records offline while live EP acceptance remains deferred.
+
+On Python 3.12.16, uv run pytest passed all 27 tests, uv run ruff check . passed, and uv run mypy passed for all ten EP package source files.
+
+## M2.1 SIMBAD verification — 2026-11-30 UTC
+
+Reviewed official CDS and Astroquery documentation and queried IDIA's TAP_SCHEMA.columns for all ten selected basic fields. The mirror confirmed degree units and separate coordinate, spectral-type and morphology references. A Harvard capabilities request timed out. The final opt-in integration test passed in 4.13 seconds on IDIA. It resolved HD 283750, recovered its object key within a five-arcsecond cone centered on its returned coordinates, and verified a successful empty lookup for an invented identifier. Live availability and database contents are mirror- and time-dependent.
+
+The default suite passed 42 tests with the live test skipped. Ruff and strict mypy passed. Mocked tests cover mapping, input validation, error classes, bounded retries, malformed responses and truncation. The implementation and limits are recorded in the [provider documentation](provider-capabilities.md). Remaining catalogue adapters are separate milestones.
+
+## M2.0 shared archive infrastructure
+
+The [archive models](../src/ep_mcp/models/archive.py) provide typed catalogue, X-ray and event records with required source provenance. ArchiveQueryResult carries the original operation outcome, query, coverage, warnings and continuation information. A nondetection may carry a published upper limit. Native count rates retain their quantity and unit.
+
+The [async provider interfaces](../src/ep_mcp/adapters/providers.py) expose catalogue cone, historical X-ray and time-window event queries. Use report_capabilities on configured adapters to inspect their declared operations and limits offline. These are internal contracts. Each adapter still needs verified upstream mappings.
+
+Use one [ArchiveHTTP](../src/ep_mcp/adapters/http.py) async context per provider and event loop to share request spacing and Retry-After cooldowns. HttpPolicy sets timeout, attempt, backoff and response-size budgets. Errors include the failure category, attempt count, retryability and available HTTP status and delay. [Coordinate utilities](../src/ep_mcp/services/coordinates.py) require an explicit ICRS or FK5 J2000 frame and an angular unit for each cone. The caller must resolve the native frame from evidence before transformation.
+
+The [cache interface](../src/ep_mcp/repositories/cache.py) supports configurable TTL and capacity. Its initial backend stores bytes in process memory. Use a separate cache instance per access scope, and include the full normalized scientific query, provider, operation and release in each key. Read and write failures can be reported as warnings while the provider continues.
+
+Verification used installed conda packages with Python 3.12.16, Astropy 8.0.3 and HTTPX 0.28.1. The full offline suite passed 59 tests, including 13 shared-infrastructure cases. One opt-in SIMBAD live test was skipped. Repository Ruff and strict mypy checks passed. The existing synchronous SIMBAD adapter is still accessed through its original interface. Its migration to the async protocol is the next adapter integration task.
+
+## SIMBAD query and fixture verification — 2026-12-01 UTC
+
+The live IDIA test passed for exact-name resolution, a five-arcsecond cone and an empty lookup. The captured request/response pairs now run through the synchronous adapter offline. All 30 SIMBAD unit cases passed and exercised all 203 executable source lines measured by Python 3.12 stdlib trace (positive line numbers only). Branch coverage was not measured. The repository suite passed 75 tests with the opt-in live test skipped, and that test passed separately against IDIA. Ruff and strict mypy passed. Async CatalogueProvider conformance remains pending. [Captured queries and outcomes](../Simbad/README.md)
+
+## M2.2 NED verification — 2026-12-01 UTC
+
+Both local fixture replay and the live provider recovered NGC 4151 (G, Sy 1, z≈0.003326), 3C 273 (QSO, z≈0.158339), M 33 (G, z≈−0.000598, blank activity) and Abell 1656 (GClstr, z≈0.023997). The six-arcsecond cone near NGC 4151 returned multiple catalogue entries and exceeded the local five-row test limit. A 0.06-arcsecond cone at FK5 J2000 (13.12345°, −52.54321°) returned zero rows. Both cones retain unknown observational coverage.
+
+The default suite passed 91 tests, with the two opt-in live tests skipped. The final six-query NED integration test passed separately in 19.01 seconds using EP_NED_LIVE=1. Ruff and strict mypy passed. Source contracts, fixture attribution and remaining release uncertainty are recorded in the [capability matrix](provider-capabilities.md). No release or counterpart identification was inferred. The next archive milestone can use the shared provider protocol.
+
+## M2.3 Gaia verification
+
+Ruff and strict mypy passed. The default suite passed 103 tests with three opt-in tests skipped. Synthetic TAP fixtures exercised a nearby star with precise positive parallax, a moving star entering a historical cone, high RUWE with negative parallax, missing parallax, and multiple matches. Name resolution, retries, bounded results, malformed responses and shared-interface behavior were tested with mocked transport.
+
+The opt-in Proxima Centauri test (`EP_GAIA_LIVE=1`) was attempted with network access. The DR3 identifier query did not return parseable VOTable XML. A separate one-row ESA format probe returned HTTP 200 with content type text/html. The live cone assertion was never reached. Live verification of the ESA joins, returned column metadata and SIMBAD alias path remains pending. Only synthetic Gaia fixtures were stored. Work stopped at Gaia.
+
+## ROSAT and eROSITA survey verification
+
+Ruff and strict mypy passed. The default suite passed 120 tests with six opt-in live cases skipped. Catalogue tests replayed repository VOTables. Native-limit tests used synthetic JSON, including a flagged position, absent exposure and outside-release coordinates. Both standalone mission CLIs loaded with the system Python. A wheel build included the shared catalogue parser and the provider module.
+
+All three opt-in live checks passed with `EP_XRAY_SURVEYS_LIVE=1`. VizieR returned a ROSAT 2RXS count rate near (187.2779°, +2.0524°) and an eRASS1 flux near (140.7857°, −61.7383°). eRODat returned DR1 band 024 positional limits at (194°, −5.7°). Live verification covered these three queries. Time-window filtering and DR2 mappings are outside the implemented provider capabilities. The next historical-constraints milestone is the common ESA HiLIGT adapter for observation-level detections and limits.
+
+## Expanded ROSAT and eROSITA verification
+
+Inspected VizieR field definitions before selecting source measurements, HEASARC TAP metadata and returned binary VOTables for targeted photometry and observation discovery, and actual eRODat SCS VOTables for all four release/catalogue combinations. Schema projections are stored as test fixtures. The earlier DR2 deferral is superseded.
+
+Ruff and strict mypy passed. The default suite passed **135 tests** with **14 opt-in cases skipped**. Running `EP_XRAY_SURVEYS_LIVE=1 uv run pytest -q tests/integration/test_xray_surveys_live.py` separately passed **11 live cases**. These recovered ROSAT all-sky and pointed detections and PSPC/HRI observation metadata near 3C 273, a published PSPC upper limit for HCG 245, DR1/DR2 Main and Hard measurements near Centaurus A, a VizieR DR1 flux and both releases' native positional bounds. The DR2 Hard case verifies a partial scientific result with a usable flux and an incompatible native error unit.
+
+Blank ROSMASTER footprint cells leave point coverage unknown. PLEIADXRAY limits apply only to targets in its published sample. Observation-level time-window filtering remains unsupported for these measurement providers. The DR2 Hard error-unit discrepancy needs archive or maintainer confirmation before changing its interpretation. [Contracts and limitations](provider-capabilities.md#pointed-observations-explicit-nondetections-and-release-selection)

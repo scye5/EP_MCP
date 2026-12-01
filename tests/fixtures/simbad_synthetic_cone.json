@@ -1,0 +1,18 @@
+{
+  "metadata": [
+    {"name":"oid","datatype":"LONG"},
+    {"name":"main_id","datatype":"CHAR"},
+    {"name":"ra","datatype":"DOUBLE","unit":"deg","utype":"mango:EpochPosition.longitude[CS.spaceSys=ICRS CT.epoch=J2000]"},
+    {"name":"dec","datatype":"DOUBLE","unit":"deg","utype":"mango:EpochPosition.latitude[CS.spaceSys=ICRS CT.epoch=J2000]"},
+    {"name":"otype","datatype":"CHAR"},
+    {"name":"coo_bibcode","datatype":"CHAR"},
+    {"name":"sp_type","datatype":"CHAR"},
+    {"name":"sp_bibcode","datatype":"CHAR"},
+    {"name":"morph_type","datatype":"CHAR"},
+    {"name":"morph_bibcode","datatype":"CHAR"}
+  ],
+  "data": [
+    [1,"Synthetic A",0.01,0,"*", "synthetic-coordinates","K5", "synthetic-spectrum",null,null],
+    [2,"Synthetic B",0.01,0,"G",null,null,null,"Sa","synthetic-morphology"]
+  ]
+}

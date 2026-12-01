@@ -1,0 +1,172 @@
+"""Bounded read-only transport. Construct one client per provider and event loop."""
+
+import asyncio
+import math
+import time
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+from contextlib import asynccontextmanager, nullcontext
+from datetime import UTC
+from email.utils import parsedate_to_datetime
+from typing import Annotated, Literal, Self
+
+import httpx
+from pydantic import Field
+
+from ep_mcp.models import Positive, Record
+
+
+class HttpPolicy(Record):
+    connect_seconds: Positive = 5
+    read_seconds: Positive = 15
+    total_seconds: Positive = 45
+    retries: Annotated[int, Field(ge=0, le=5)] = 2
+    interval_seconds: Annotated[float, Field(ge=0)] = 1
+    after_response_seconds: Annotated[float, Field(ge=0)] = 0
+    backoff_seconds: Positive = 0.5
+    max_bytes: Annotated[int, Field(gt=0)] = 2_000_000
+
+
+class ArchiveHTTPError(Exception):
+    """Safe failure metadata without URLs, response text or request headers."""
+
+    def __init__(
+        self,
+        kind: Literal["timeout", "network", "http", "oversize", "rate_limit"],
+        attempts: int,
+        retryable: bool,
+        status: int | None = None,
+        retry_after: float | None = None,
+    ):
+        super().__init__(kind)
+        self.kind = kind
+        self.attempts = attempts
+        self.retryable = retryable
+        self.status = status
+        self.retry_after = retry_after
+
+
+def _retry_after(header: str | None, now: float) -> float | None:
+    if header is None:
+        return None
+    header = header.strip()
+    if header.isascii() and header.isdigit():
+        return float(header)
+    try:
+        stamp = parsedate_to_datetime(header)
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=UTC)
+        return max(0.0, stamp.timestamp() - now)
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+
+class ArchiveHTTP:
+    def __init__(
+        self,
+        base_url: str,
+        policy: HttpPolicy,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        clock: Callable[[], float] = time.monotonic,
+        wall_time: Callable[[], float] = time.time,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    ):
+        self.policy = policy
+        self.client = httpx.AsyncClient(
+            base_url=base_url,
+            transport=transport,
+            timeout=httpx.Timeout(policy.read_seconds, connect=policy.connect_seconds),
+        )
+        self.clock, self.wall_time, self.sleep = clock, wall_time, sleep
+        self._next = -math.inf
+        self._lock = asyncio.Lock()
+        self._serial = asyncio.Lock()
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(self, *args: object) -> None:
+        await self.client.aclose()
+
+    async def _slot(self, deadline: float, attempts: int) -> None:
+        while True:
+            async with self._lock:
+                now = self.clock()
+                delay = self._next - now
+                if now >= deadline:
+                    raise ArchiveHTTPError("timeout", attempts, True)
+                if delay <= 0:
+                    self._next = now + self.policy.interval_seconds
+                    return
+                if self._next >= deadline:
+                    raise ArchiveHTTPError(
+                        "rate_limit", attempts, True, retry_after=delay
+                    )
+            await self.sleep(delay)
+
+    @asynccontextmanager
+    async def _turn(self, deadline: float, attempts: int) -> AsyncIterator[None]:
+        """Optionally serialize complete responses and space the following attempt."""
+        pause = self.policy.after_response_seconds
+        async with self._serial if pause else nullcontext():
+            await self._slot(deadline, attempts)
+            try:
+                yield
+            finally:
+                if pause:
+                    self._next = max(self._next, self.clock() + pause)
+
+    async def get(self, path: str, params: Mapping[str, str] | None = None) -> bytes:
+        """Read one relative resource, respecting a shared start interval and cooldown."""
+        url = httpx.URL(path)
+        if url.scheme or url.host or path.startswith("//"):
+            raise ValueError("expected a provider-relative path")
+        attempts = 0
+        deadline = self.clock() + self.policy.total_seconds
+        try:
+            async with asyncio.timeout(self.policy.total_seconds):
+                while True:
+                    async with self._turn(deadline, attempts):
+                        attempts += 1
+                        try:
+                            async with self.client.stream(
+                                "GET", path, params=params
+                            ) as response:
+                                status = response.status_code
+                                if 200 <= status < 300:
+                                    data = bytearray()
+                                    async for chunk in response.aiter_bytes():
+                                        if (
+                                            len(data) + len(chunk)
+                                            > self.policy.max_bytes
+                                        ):
+                                            raise ArchiveHTTPError(
+                                                "oversize", attempts, False, status
+                                            )
+                                        data.extend(chunk)
+                                    return bytes(data)
+                                retryable = status in (408, 429, 500, 502, 503, 504)
+                                after = _retry_after(
+                                    response.headers.get("Retry-After"),
+                                    self.wall_time(),
+                                )
+                                if retryable and after is not None:
+                                    self._next = max(self._next, self.clock() + after)
+                                failure = ArchiveHTTPError(
+                                    "http", attempts, retryable, status, after
+                                )
+                        except httpx.TimeoutException:
+                            failure = ArchiveHTTPError("timeout", attempts, True)
+                        except httpx.TransportError:
+                            failure = ArchiveHTTPError("network", attempts, True)
+                    if not failure.retryable or attempts > self.policy.retries:
+                        raise failure
+                    delay = max(
+                        self.policy.backoff_seconds * 2 ** (attempts - 1),
+                        failure.retry_after or 0,
+                    )
+                    if self.clock() + delay >= deadline:
+                        raise failure
+                    await self.sleep(delay)
+        except TimeoutError:
+            raise ArchiveHTTPError("timeout", attempts, True) from None

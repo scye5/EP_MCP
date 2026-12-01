@@ -1,0 +1,26 @@
+version: "1"
+source: AGENTS.md
+confirmed:
+  coordinate_reference: equatorial J2000
+  ra_unit: deg
+  dec_unit: deg
+  observation_time_scale: UTC
+  flux_unit: erg cm^-2 s^-1
+  frac_flux:
+    meaning: historical flux percentile ranking
+    range: [0, 100]
+inferred:
+  WXT:
+    native_pos_err_unit: arcmin
+    pos_err_containment_probability: 0.90
+    flux_energy_band_kev: [0.5, 4.0]
+unknown:
+  flux_statistic: null
+  flux_absorption: null
+  physical_duration: null
+  candidate_id_persistence: null
+  source_id_physical_identity: null
+  known_flux_definition: null
+  ratio_flux_definition: null
+  numerical_light_curve_format: null
+  numerical_light_curve_access: null

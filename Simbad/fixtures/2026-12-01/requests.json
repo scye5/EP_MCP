@@ -1,0 +1,17 @@
+{
+  "name": {
+    "url": "https://simbad.idia.ac.za/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&MAXREC=11&QUERY=SELECT+TOP+11+b.oid%2C+b.main_id%2C+b.ra%2C+b.dec%2C+b.otype%2C+b.coo_bibcode%2C+b.sp_type%2C+b.sp_bibcode%2C+b.morph_type%2C+b.morph_bibcode%2C+i.id+AS+matched_id+FROM+basic+AS+b+JOIN+ident+AS+i+ON+b.oid%3Di.oidref+WHERE+i.id%3D%27HD+283750%27",
+    "captured": "2026-12-01T07:47:02.532150+00:00",
+    "sha256": "421662a7415e18b5edd2ff8a7b99586e2ef6f854361c704f13e47844a4d2f5c8"
+  },
+  "cone": {
+    "url": "https://simbad.idia.ac.za/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&MAXREC=11&QUERY=SELECT+TOP+11+b.oid%2C+b.main_id%2C+b.ra%2C+b.dec%2C+b.otype%2C+b.coo_bibcode%2C+b.sp_type%2C+b.sp_bibcode%2C+b.morph_type%2C+b.morph_bibcode+FROM+basic+AS+b+WHERE+CONTAINS%28POINT%28%27ICRS%27%2C+b.ra%2C+b.dec%29%2C+CIRCLE%28%27ICRS%27%2C+69.20100895942%2C+27.132191170700004%2C+0.001388888888888889%29%29%3D1",
+    "captured": "2026-12-01T07:47:03.877957+00:00",
+    "sha256": "23bd4728561fd0e1257437de76e9beb4dd6b8d66eba27fc1467f608b6e54f505"
+  },
+  "empty": {
+    "url": "https://simbad.idia.ac.za/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&MAXREC=11&QUERY=SELECT+TOP+11+b.oid%2C+b.main_id%2C+b.ra%2C+b.dec%2C+b.otype%2C+b.coo_bibcode%2C+b.sp_type%2C+b.sp_bibcode%2C+b.morph_type%2C+b.morph_bibcode%2C+i.id+AS+matched_id+FROM+basic+AS+b+JOIN+ident+AS+i+ON+b.oid%3Di.oidref+WHERE+i.id%3D%27EP-MCP+fixture+nonexistent+identifier%27",
+    "captured": "2026-12-01T07:47:05.160689+00:00",
+    "sha256": "8bbfe8d0f661d84782077e733f5bbe5eb25ea9522b8e3b759060633ea57c8077"
+  }
+}

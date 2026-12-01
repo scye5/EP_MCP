@@ -1,0 +1,37 @@
+{
+  "name": {
+    "upstream_sha256": "caf83d0dd389b60c06e844cea7dc6cbe772dacedea360c4cf51ecc8f9ec60856",
+    "query": "/NED::API/OverviewOfObject?TARGET=NGC 4151&HCONST=67.8&OMEGAM=0.308&OMEGAV=0.692",
+    "utc": "20261201T075834Z"
+  },
+  "quasar": {
+    "upstream_sha256": "68c154929edb1349fb098d55f92e4cde0b63f3ba81804a66d937ed079607867c",
+    "query": "/NED::API/OverviewOfObject?TARGET=3C 273&HCONST=67.8&OMEGAM=0.308&OMEGAV=0.692",
+    "utc": "20261201T075933Z"
+  },
+  "normal": {
+    "upstream_sha256": "aecaa56bbe413a4ef52c8652a1706d2b649fd0434b15d71cde4f8722917bd96b",
+    "query": "/NED::API/OverviewOfObject?TARGET=M 33&HCONST=67.8&OMEGAM=0.308&OMEGAV=0.692",
+    "utc": "20261201T075937Z"
+  },
+  "cluster": {
+    "upstream_sha256": "d6213bcfa58c1ea063c12a7f5397918b2ba7372b20e75559888aef2f70639548",
+    "query": "/NED::API/OverviewOfObject?TARGET=Abell 1656&HCONST=67.8&OMEGAM=0.308&OMEGAV=0.692",
+    "utc": "20261201T075941Z"
+  },
+  "cone": {
+    "upstream_sha256": "fc99340861f480787e42c5f4e1c48b36c3965bf548ca7fc2a4d60be96e537af8",
+    "query": "/NED::API/ConeSearchByPosition?LON=182.63575d&LAT=39.40573d&CSYS=Equatorial&EQUINOX=J2000&RADIUS=0.1&Z_CONSTRAINT=Unconstrained&MAXREC=6",
+    "utc": "20261201T075945Z"
+  },
+  "empty": {
+    "upstream_sha256": "3cbbe3a11b34cdcb46863f355a332ef411a28165f764544820d1ee3bd0a3a46d",
+    "query": "/NED::API/ConeSearchByPosition?LON=13.12345d&LAT=-52.54321d&CSYS=Equatorial&EQUINOX=J2000&RADIUS=0.001&Z_CONSTRAINT=Unconstrained&MAXREC=6",
+    "utc": "20261201T075949Z"
+  },
+  "unknown": {
+    "upstream_sha256": "d0b6fd5ffc4e9ec2c1417d07b0c071e870c3860253e4344b717e7eee27663157",
+    "query": null,
+    "utc": null
+  }
+}

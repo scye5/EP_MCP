@@ -1,0 +1,11 @@
+{
+  "candidate_id": "synthetic:001", "provider": "synthetic", "provider_id": "001",
+  "localization": {"ra_deg": 359.99, "dec_deg": -12, "radius_arcsec": 8,
+    "confidence": 0.9, "original": {"radius": "8 arcsec at 90%"}},
+  "event_epoch": {"value": "59000.000", "format": "MJD", "scale": "TT"},
+  "fluxes": [{"kind": "measurement", "value": 0, "unit": "erg cm-2 s-1",
+    "band": {"low_kev": 0.5, "high_kev": 4}, "original": {"flux": "0.0"}}],
+  "provenance": [{"evidence_id": "synthetic:e1", "provider": "synthetic",
+    "record_id": "001", "retrieved_at": "2026-01-01T08:00:00+08:00",
+    "field_locator": "/", "extraction_method": "hand-authored synthetic example"}]
+}

@@ -1,0 +1,42 @@
+<ns0:VOTABLE xmlns:ns0="http://www.ivoa.net/xml/VOTable/v1.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.4" xsi:schemaLocation="http://www.ivoa.net/xml/VOTable/v1.3 http://www.ivoa.net/xml/VOTable/VOTable-1.4.xsd">
+ <ns0:RESOURCE type="results">
+  <INFO name="QUERY_STATUS" value="OK" /><ns0:TABLE>
+   <ns0:FIELD ID="name" arraysize="*" datatype="char" name="name" ucd="meta.id;meta.main">
+    <ns0:DESCRIPTION>
+     Source Designation
+    </ns0:DESCRIPTION>
+   </ns0:FIELD>
+   <ns0:FIELD ID="ra" datatype="double" name="ra" precision="F5" ucd="pos.eq.ra;meta.main" unit="deg">
+    <ns0:DESCRIPTION>
+     Right Ascension
+    </ns0:DESCRIPTION>
+   </ns0:FIELD>
+   <ns0:FIELD ID="dec" datatype="double" name="dec" precision="F5" ucd="pos.eq.dec;meta.main" unit="deg">
+    <ns0:DESCRIPTION>
+     Declination
+    </ns0:DESCRIPTION>
+   </ns0:FIELD>
+   <ns0:FIELD ID="limit_count_rate" arraysize="*" datatype="char" name="limit_count_rate">
+    <ns0:DESCRIPTION>
+     Flag Indicates Upper Limit for Count Rate
+    </ns0:DESCRIPTION>
+   </ns0:FIELD>
+   <ns0:FIELD ID="count_rate" datatype="double" name="count_rate" precision="F5" ucd="phot.count;em.X-ray" unit="ct/s" width="7">
+    <ns0:DESCRIPTION>
+     Count Rate (ct/s)
+    </ns0:DESCRIPTION>
+   </ns0:FIELD>
+   <ns0:FIELD ID="snr" datatype="double" name="snr" precision="F2" ucd="stat.snr" width="5">
+    <ns0:DESCRIPTION>
+     Signal-to-Noise Ratio
+    </ns0:DESCRIPTION>
+   </ns0:FIELD>
+   <ns0:DATA>
+    <ns0:BINARY>
+     <ns0:STREAM encoding="base64">
+AAAAB0hDRyAyNDVATFn5LGa7S0A3EavN+Z2QAAAAATw/gfs/pt78en/4AAAAAAAAAAAABlNLIDQ2NUBMUzMzMzMzQDcSXjU/fO4AAAABPD+C8an752yLf/gAAAAAAAA=     </ns0:STREAM>
+    </ns0:BINARY>
+   </ns0:DATA>
+  </ns0:TABLE>
+ </ns0:RESOURCE>
+</ns0:VOTABLE>

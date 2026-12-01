@@ -1,5 +1,4 @@
 """HTTP and CLI helpers for the mission archive clients (Python 3.10+)."""
-import argparse
 import json
 import os
 import shutil

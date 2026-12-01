@@ -1,0 +1,33 @@
+"""Opt-in Gaia DR3 TAP lookup and catalogue-epoch cone around Proxima Centauri."""
+
+import asyncio
+import os
+
+import pytest
+from ep_mcp.adapters.gaia import GaiaProvider
+from ep_mcp.models.archive import Cone, EquatorialPosition
+
+
+@pytest.mark.skipif(os.getenv("EP_GAIA_LIVE") != "1", reason="requires live ESA TAP")
+def test_proxima():
+    async def run():
+        async with GaiaProvider() as gaia:
+            name = "Gaia DR3 5853498713190525696"
+            result = await gaia.resolve_name(name)
+            assert result.outcome.status == "ok", result.outcome
+            (star,) = result.items
+            assert star.original["parallax"] > 0 and star.original["parallax_error"] > 0
+            assert star.original["r_med_geo"] > 0
+            loc = star.localization
+            cone = Cone(
+                center=EquatorialPosition(
+                    ra_deg=loc.ra_deg, dec_deg=loc.dec_deg, frame="ICRS"
+                ),
+                radius=2,
+                unit="arcsec",
+            )
+            nearby = await gaia.cone_search(cone)
+            assert nearby.outcome.status == "ok", nearby.outcome
+            assert any(item.name == name for item in nearby.items)
+
+    asyncio.run(run())

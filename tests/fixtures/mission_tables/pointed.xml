@@ -1,0 +1,92 @@
+<ns0:VOTABLE xmlns:ns0="http://www.ivoa.net/xml/VOTable/v1.3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.4" xsi:schemaLocation="http://www.ivoa.net/xml/VOTable/v1.3 http://www.ivoa.net/xml/VOTable/v1.3">
+  <ns0:DESCRIPTION>
+   VizieR Astronomical Server vizier.cfa.harvard.edu
+    Date: 2026-12-01T11:02:16 [V7.6.1]
+   Explanations and Statistics of UCDs:			See LINK below
+   In case of problem, please report to:	cds-question@unistra.fr
+ </ns0:DESCRIPTION>
+  <ns0:INFO name="service_protocol" value="ASU">  IVOID of the protocol through which the data was retrieved</ns0:INFO>
+  <ns0:INFO name="request_date" value="2026-12-01T11:02:16">  Query execution date</ns0:INFO>
+  <ns0:INFO name="request" value="https://vizier.cfa.harvard.edu/viz-bin/votable?-source=IX%2F30%2F2rxp&amp;-out.all=1&amp;-out.max=1&amp;-c=187.2779+%2B2.0524&amp;-c.rs=90">  Full request URL</ns0:INFO>
+  <ns0:INFO name="contact" value="cds-question@unistra.fr">  Email or URL to contact publisher</ns0:INFO>
+  <ns0:INFO name="server_software" value="VizieR/7.6.1">  Software version</ns0:INFO>
+  <ns0:INFO name="publisher" value="CDS">  Data centre that produced the VOTable</ns0:INFO>
+  <ns0:INFO ID="Target" name="-c" value="187.277900+02.052400,rs=90.">
+Constraint -c.rs=90</ns0:INFO>
+  <ns0:RESOURCE ID="yCat_9030" name="IX/30" type="results">
+    <ns0:DESCRIPTION>Second ROSAT PSPC Catalog (ROSAT, 2000)</ns0:DESCRIPTION>
+    <ns0:INFO name="ivoid" value="ivo://cds.vizier/ix/30">    IVOID of underlying data collection  </ns0:INFO>
+    <ns0:INFO name="data_ivoid" value="ivo://cds.vizier/ix/30">    IVOID of underlying data collection  </ns0:INFO>
+    <ns0:INFO name="creator" value="ROSAT Consortium">    First author or institution  </ns0:INFO>
+    <ns0:INFO name="reference_url" value="https://cdsarc.cds.unistra.fr/viz-bin/cat/IX/30">    Dataset landing page  </ns0:INFO>
+    <ns0:INFO name="publication_date" value="2001-09-04">    Date of first publication in the data centre  </ns0:INFO>
+    <ns0:INFO name="rights_uri" value="https://cds.unistra.fr/vizier-org/licences_vizier.html">    Licence URI  </ns0:INFO>
+    <ns0:COOSYS ID="J2000" system="eq_FK5" equinox="J2000" />
+    <ns0:TABLE ID="IX_30_2rxp" name="IX/30/2rxp">
+      <ns0:DESCRIPTION>The 2RXP Catalog</ns0:DESCRIPTION>
+      <ns0:FIELD name="_r" ucd="pos.angDistance" datatype="double" width="4" precision="1">
+        <ns0:DESCRIPTION>Distance from center (187.2779+02.0524)[FK5/J2000]</ns0:DESCRIPTION>
+      </ns0:FIELD>
+      <ns0:FIELD name="Seq" ucd="meta.id" datatype="char" arraysize="16*">
+        <ns0:DESCRIPTION>ROSAT detection sequence number</ns0:DESCRIPTION>
+        <ns0:LINK href="http://vizier.cfa.harvard.edu/viz-bin/VizieR-5?-info=XML&amp;-out.add=.&amp;-source=IX/30/seqp&amp;RDF==%2a/${Seq$2-9}%2a" />
+      </ns0:FIELD>
+      <ns0:FIELD name="2RXP" ucd="meta.id;meta.main" datatype="char" arraysize="16*">
+        <ns0:DESCRIPTION>2RXP designation (Jhhmmss.s+ddmmss)</ns0:DESCRIPTION>
+      </ns0:FIELD>
+      <ns0:FIELD name="Crate" ucd="phot.count;em.X-ray" datatype="float" width="10" precision="E3" unit="ct/s">
+        <ns0:DESCRIPTION>Estimate of net count rate</ns0:DESCRIPTION>
+      </ns0:FIELD>
+      <ns0:FIELD name="e_Crate" ucd="stat.error" datatype="float" width="9" precision="E2" unit="ct/s">
+        <ns0:DESCRIPTION>? Error of Crate (G1)</ns0:DESCRIPTION>
+        <ns0:VALUES null="NaN" />
+      </ns0:FIELD>
+      <ns0:FIELD name="LhMdet" ucd="stat.likelihood" datatype="float" width="5" precision="1">
+        <ns0:DESCRIPTION>Source likelihood from the L/MDETEC algorithm (MD_LIKE, truncated at 999.9)</ns0:DESCRIPTION>
+      </ns0:FIELD>
+      <ns0:FIELD name="ExpTime" ucd="time.duration;obs.exposure" datatype="int" width="5" unit="s">
+        <ns0:DESCRIPTION>Exposure time</ns0:DESCRIPTION>
+      </ns0:FIELD>
+      <ns0:FIELD name="SrcFlags" ucd="meta.code" datatype="char" arraysize="13*">
+        <ns0:DESCRIPTION>[cdefislmnpavw.] Source Flags</ns0:DESCRIPTION>
+      </ns0:FIELD>
+      <ns0:FIELD name="SeqFlags" ucd="meta.code" datatype="char" arraysize="8*">
+        <ns0:DESCRIPTION>[DABEFMSX.] Sequence flags</ns0:DESCRIPTION>
+      </ns0:FIELD>
+      <ns0:FIELD name="ObsID" ucd="meta.id;obs" datatype="char" arraysize="15*">
+        <ns0:DESCRIPTION>Observation ID (e.g. US400623H.N1)</ns0:DESCRIPTION>
+      </ns0:FIELD>
+      <ns0:FIELD name="RAJ2000" ucd="pos.eq.ra;meta.main" ref="J2000" datatype="double" width="8" precision="4" unit="deg">
+        <ns0:DESCRIPTION>Source Right ascension (J2000)</ns0:DESCRIPTION>
+      </ns0:FIELD>
+      <ns0:FIELD name="DEJ2000" ucd="pos.eq.dec;meta.main" ref="J2000" datatype="double" width="8" precision="4" unit="deg">
+        <ns0:DESCRIPTION>Source Declination (J2000)</ns0:DESCRIPTION>
+      </ns0:FIELD>
+      <ns0:FIELD name="DetML" ucd="instr.bandpass" datatype="char" arraysize="1">
+        <ns0:DESCRIPTION>[ABCDb ] band in which ML detection occurred</ns0:DESCRIPTION>
+      </ns0:FIELD>
+      <ns0:DATA>
+        <ns0:TABLEDATA>
+          <ns0:TR>
+            <ns0:TD>87.2</ns0:TD>
+            <ns0:TD>2rp141509n00.005</ns0:TD>
+            <ns0:TD>J122903.0+020416</ns0:TD>
+            <ns0:TD>8.401e-02</ns0:TD>
+            <ns0:TD>5.62e-03</ns0:TD>
+            <ns0:TD>13.0</ns0:TD>
+            <ns0:TD>3183</ns0:TD>
+            <ns0:TD>.....sl.n..v.</ns0:TD>
+            <ns0:TD>....F...</ns0:TD>
+            <ns0:TD>CA141509P.N1</ns0:TD>
+            <ns0:TD>187.2625</ns0:TD>
+            <ns0:TD>+02.0711</ns0:TD>
+            <ns0:TD>b</ns0:TD>
+          </ns0:TR>
+        </ns0:TABLEDATA>
+      </ns0:DATA>
+    </ns0:TABLE>
+    <ns0:INFO name="matches" value="1">matching records</ns0:INFO>
+    <ns0:INFO name="Warning" value="truncated result (maxtup=1)" />
+    <ns0:INFO name="QUERY_STATUS" value="OVERFLOW"> value="truncated result (maxtup=1)"</ns0:INFO>
+  </ns0:RESOURCE>
+</ns0:VOTABLE>

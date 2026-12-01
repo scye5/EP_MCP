@@ -1,0 +1,392 @@
+"""Read-only Gaia DR3 TAP queries with release-specific identifier resolution."""
+
+import math
+import re
+from datetime import UTC, datetime
+from hashlib import sha256
+from typing import Self
+from urllib.parse import urlencode
+from uuid import uuid4
+from xml.etree import ElementTree as ET
+
+import httpx
+from pydantic import JsonValue
+
+from ep_mcp.adapters.http import ArchiveHTTP, ArchiveHTTPError, HttpPolicy
+from ep_mcp.adapters.simbad import ENDPOINT as SIMBAD
+from ep_mcp.models import Epoch, Localization, Provenance, ProviderOutcome
+from ep_mcp.models.archive import (
+    ArchiveQueryResult,
+    Cone,
+    Counterpart,
+    EquatorialPosition,
+    ProviderCapabilities,
+)
+from ep_mcp.services.coordinates import (
+    propagate_transverse_motion,
+    radius_in,
+    separation_arcsec,
+    transform,
+)
+
+ESA = "https://gea.esac.esa.int/tap-server/tap/sync"
+DISTANCE = "https://doi.org/10.3847/1538-3881/abd806"
+CATALOGUE = "https://doi.org/10.1051/0004-6361/202243940"
+UNITS = {
+    "source_id": "",
+    "ref_epoch": "yr",
+    "ra": "deg",
+    "dec": "deg",
+    "parallax": "mas",
+    "parallax_error": "mas",
+    "pmra": "mas/yr",
+    "pmdec": "mas/yr",
+    "phot_g_mean_mag": "mag",
+    "bp_rp": "mag",
+    "ruwe": "",
+    "classprob_dsc_combmod_star": "",
+    "classprob_dsc_combmod_galaxy": "",
+    "classprob_dsc_combmod_quasar": "",
+    "best_class_name": "",
+    "r_med_geo": "pc",
+    "r_lo_geo": "pc",
+    "r_hi_geo": "pc",
+}
+SELECT = ", ".join(
+    ("a." if key == "best_class_name" else "d." if key.startswith("r_") else "g.") + key
+    for key in UNITS
+)
+TABLES = (
+    "gaiadr3.gaia_source AS g LEFT OUTER JOIN gaiadr3.vari_classifier_result AS a "
+    "ON a.source_id=g.source_id LEFT OUTER JOIN external.gaiaedr3_distance AS d "
+    "ON d.source_id=g.source_id"
+)
+Result = ArchiveQueryResult[Counterpart]
+Row = dict[str, str | None]
+
+
+class TapServiceError(Exception):
+    """A TAP QUERY_STATUS error."""
+
+
+def _rows(data: bytes, units: dict[str, str]) -> tuple[list[Row], bool]:
+    if b"<html" in data[:1024].lower():
+        raise ValueError("received HTML instead of a TAP result")
+    root = ET.fromstring(data)
+    resources = root.findall(".//{*}RESOURCE[@type='results']")
+    if len(resources) != 1:
+        raise ValueError("expected one TAP results resource")
+    resource = resources[0]
+    statuses = [
+        i.get("value") for i in resource.findall("{*}INFO[@name='QUERY_STATUS']")
+    ]
+    if "ERROR" in statuses:
+        raise TapServiceError
+    if not statuses or any(s not in ("OK", "OVERFLOW") for s in statuses):
+        raise ValueError("missing or unknown TAP status")
+    tables = resource.findall("{*}TABLE")
+    if len(tables) != 1:
+        raise ValueError("expected one result table")
+    fields = tables[0].findall("{*}FIELD")
+    names = [f.get("name", "").lower() for f in fields]
+    if len(names) != len(units) or set(names) != set(units):
+        raise ValueError("unexpected result columns")
+    for name, field in zip(names, fields):
+        if (field.get("unit") or "").replace(" ", "") != units[name]:
+            raise ValueError(f"unexpected {name} unit")
+    body = tables[0].find("{*}DATA/{*}TABLEDATA")
+    if body is None:
+        raise ValueError("missing TABLEDATA")
+    rows = [
+        dict(zip(names, [c.text for c in tr.findall("{*}TD")], strict=True))
+        for tr in body.findall("{*}TR")
+    ]
+    return rows, "OVERFLOW" in statuses
+
+
+def _source_id(value: str) -> int:
+    if not re.fullmatch(r"[0-9]{1,19}", value) or not 0 < int(value) < 2**63:
+        raise ValueError("invalid Gaia source identifier")
+    return int(value)
+
+
+def _item(
+    row: Row,
+    evidence: Provenance,
+    center: EquatorialPosition | None,
+    epoch: float | None,
+) -> Counterpart:
+    sid = _source_id(row["source_id"] or "")
+    values = {
+        k: float(v) if v is not None else None
+        for k, v in row.items()
+        if k not in ("source_id", "best_class_name")
+    }
+    if any(v is not None and not math.isfinite(v) for v in values.values()):
+        raise ValueError("nonfinite catalogue value")
+    ra, dec, ref = values["ra"], values["dec"], values["ref_epoch"]
+    if ra is None or dec is None or ref != 2016.0:
+        raise ValueError("invalid DR3 position or reference epoch")
+    for k in ("ruwe", "parallax_error"):
+        value = values[k]
+        if value is not None and value < 0:
+            raise ValueError(f"negative {k}")
+    lo, med, hi = (values[k] for k in ("r_lo_geo", "r_med_geo", "r_hi_geo"))
+    if any(v is not None for v in (lo, med, hi)) and not (
+        lo is not None and med is not None and hi is not None and 0 < lo <= med <= hi
+    ):
+        raise ValueError("invalid posterior quantiles")
+    pos = EquatorialPosition(ra_deg=ra, dec_deg=dec, frame="ICRS")
+    loc = Localization(
+        ra_deg=ra,
+        dec_deg=dec,
+        original={"frame": "ICRS", "unit": "deg"},
+        reference_epoch=Epoch(value=str(ref), format="jyear", scale="TCB"),
+    )
+    if epoch is not None and epoch != ref:
+        east, north = values["pmra"], values["pmdec"]
+        if east is None or north is None:
+            raise ValueError("missing proper motion for epoch comparison")
+        pos = propagate_transverse_motion(pos, east, north, epoch - ref)
+        loc.ra_deg, loc.dec_deg = pos.ra_deg, pos.dec_deg
+        loc.reference_epoch = Epoch(value=str(epoch), format="jyear", scale="TCB")
+    for key, value in values.items():
+        if key.startswith("classprob_") and value is not None and not 0 <= value <= 1:
+            raise ValueError("invalid DSC probability")
+    label = row["best_class_name"]
+    return Counterpart(
+        name=f"Gaia DR3 {sid}",
+        aliases=(str(sid),),
+        localization=loc,
+        object_type=label,
+        classifications={"variability": label} if label else {},
+        references={"catalogue": CATALOGUE, "geometric_distance": DISTANCE},
+        original={
+            "source_id": str(sid),
+            "best_class_name": label,
+            **values,
+            "units": dict(UNITS),
+        },
+        separation_arcsec=separation_arcsec(pos, center) if center else None,
+        provenance=[
+            evidence.model_copy(
+                update={"record_id": str(sid), "field_locator": f"source_id={sid}"}
+            )
+        ],
+    )
+
+
+class GaiaProvider:
+    """Use as an async context manager. Epochs are TCB Julian years."""
+
+    def __init__(
+        self,
+        *,
+        limit: int = 50,
+        policy: HttpPolicy | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ):
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("limit must be 1 through 100")
+        self.limit = limit
+        self.gaia = ArchiveHTTP(
+            ESA.rsplit("/", 1)[0], policy or HttpPolicy(), transport=transport
+        )
+        self.simbad = ArchiveHTTP(
+            SIMBAD.rsplit("/", 1)[0], policy or HttpPolicy(), transport=transport
+        )
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(self, *args: object) -> None:
+        await self.gaia.__aexit__(*args)
+        await self.simbad.__aexit__(*args)
+
+    def capabilities(self) -> ProviderCapabilities:
+        return ProviderCapabilities(
+            provider="Gaia",
+            release="DR3",
+            operations=("resolve_name", "cone_search"),
+            max_rows=self.limit,
+            max_radius_deg=1,
+            supported_frames=("ICRS", "FK5_J2000"),
+        )
+
+    def _result(self, operation: str, query: dict[str, JsonValue]) -> Result:
+        return Result(
+            request_id=str(uuid4()),
+            outcome=ProviderOutcome(
+                provider="Gaia",
+                release="DR3",
+                operation=operation,
+                query=query,
+                status="invalid_input",
+            ),
+        )
+
+    async def _tap(
+        self, result: Result, adql: str, alias: bool = False
+    ) -> list[Row] | None:
+        endpoint = SIMBAD if alias else ESA
+        params = dict(
+            REQUEST="doQuery",
+            LANG="ADQL",
+            FORMAT="votable" if alias else "votable_plain",
+            MAXREC=str(self.limit + 1),
+            QUERY=adql,
+        )
+        result.outcome.query["resolver_adql" if alias else "adql"] = adql
+        try:
+            data = await (self.simbad if alias else self.gaia).get("sync", params)
+            digest = sha256(data).hexdigest()
+            url = endpoint + "?" + urlencode(params)
+            result.evidence += (
+                Provenance(
+                    evidence_id="sha256:" + digest,
+                    provider="SIMBAD" if alias else "Gaia",
+                    record_id="TAP",
+                    source_url=url,
+                    release=None if alias else "DR3",
+                    field_locator="TABLE",
+                    retrieved_at=datetime.now(UTC),
+                    response_sha256=digest,
+                    request_sha256=sha256(url.encode()).hexdigest(),
+                    extraction_method="TAP TABLEDATA",
+                ),
+            )
+            rows, overflow = _rows(data, {"id": ""} if alias else UNITS)
+            result.truncated |= overflow or len(rows) > self.limit
+            return rows[: self.limit]
+        except ArchiveHTTPError as exc:
+            result.outcome.status = (
+                "partial" if exc.kind == "oversize" else "unavailable"
+            )
+            result.outcome.detail = (
+                f"{exc.kind} (HTTP {exc.status}, attempts={exc.attempts})"
+            )
+            result.outcome.retryable = exc.retryable
+        except TapServiceError:
+            result.outcome.status, result.outcome.detail = (
+                "unavailable",
+                "TAP service error",
+            )
+        except (ValueError, ET.ParseError) as exc:
+            result.outcome.status, result.outcome.detail = (
+                "partial",
+                f"Incomplete TAP response: {exc}",
+            )
+        return None
+
+    async def resolve_name(self, name: str) -> Result:
+        result = self._result("resolve_name", {})
+        if (
+            not isinstance(name, str)
+            or not name.strip()
+            or len(name) > 256
+            or not name.isprintable()
+        ):
+            result.outcome.detail = (
+                "expected a printable object name (1–256 characters)"
+            )
+            return result
+        name = name.strip()
+        result.outcome.query["name"] = name
+        direct = re.fullmatch(r"(?:Gaia DR3 )?([0-9]+)", name, re.I)
+        try:
+            if direct:
+                ids = [_source_id(direct[1])]
+            else:
+                literal = name.replace("'", "''")
+                rows = await self._tap(
+                    result,
+                    f"SELECT TOP {self.limit + 1} b.id FROM ident AS a "
+                    "JOIN ident AS b ON a.oidref=b.oidref "
+                    f"WHERE a.id='{literal}' AND b.id LIKE 'Gaia DR3 %'",
+                    True,
+                )
+                if rows is None:
+                    return result
+                ids = [
+                    _source_id((r["id"] or "").removeprefix("Gaia DR3 ")) for r in rows
+                ]
+                if not ids:
+                    result.outcome.status = "partial" if result.truncated else "empty"
+                    result.outcome.detail = "No SIMBAD Gaia DR3 cross-identifier"
+                    return result
+        except ValueError as exc:
+            result.outcome.status = "invalid_input" if direct else "partial"
+            result.outcome.detail = str(exc)
+            return result
+        return await self._query(
+            result,
+            "g.source_id IN (" + ",".join(map(str, ids)) + ")",
+            expected_ids=set(ids),
+        )
+
+    async def cone_search(
+        self,
+        region: Cone,
+        *,
+        epoch_jyear: float | None = None,
+        motion_padding_arcsec: float = 0,
+    ) -> Result:
+        radius = radius_in(region, "deg")
+        result = self._result("cone_search", {"region": region.model_dump(mode="json")})
+        search_radius = radius + motion_padding_arcsec / 3600
+        if not (0 < search_radius <= 1 and motion_padding_arcsec >= 0) or (
+            epoch_jyear is not None
+            and (
+                not math.isfinite(epoch_jyear)
+                or (epoch_jyear != 2016 and motion_padding_arcsec == 0)
+            )
+        ):
+            result.outcome.detail = "Expected a finite epoch and a cone within one degree; epoch shifts require positive search padding"
+            return result
+        center = transform(region.center, "ICRS")
+        result.outcome.query.update(
+            epoch_jyear=epoch_jyear, motion_padding_arcsec=motion_padding_arcsec
+        )
+        where = (
+            "1=CONTAINS(POINT('ICRS',g.ra,g.dec),"
+            f"CIRCLE('ICRS',{center.ra_deg},{center.dec_deg},{search_radius}))"
+        )
+        return await self._query(result, where, center, epoch_jyear, radius)
+
+    async def _query(
+        self,
+        result: Result,
+        where: str,
+        center: EquatorialPosition | None = None,
+        epoch: float | None = None,
+        radius: float = 0,
+        expected_ids: set[int] | None = None,
+    ) -> Result:
+        rows = await self._tap(
+            result, f"SELECT TOP {self.limit + 1} {SELECT} FROM {TABLES} WHERE {where}"
+        )
+        if rows is None:
+            return result
+        warnings = []
+        for i, row in enumerate(rows, 1):
+            try:
+                item = _item(row, result.evidence[-1], center, epoch)
+                if (
+                    expected_ids is not None
+                    and int(item.aliases[0]) not in expected_ids
+                ):
+                    raise ValueError("unexpected source identifier")
+                if (
+                    item.separation_arcsec is None
+                    or item.separation_arcsec <= radius * 3600
+                ):
+                    result.items.append(item)
+            except ValueError as exc:
+                warnings.append(f"Row {i}: {exc}")
+        result.warnings = tuple(warnings)
+        result.outcome.status = (
+            "partial"
+            if result.truncated or warnings
+            else ("ok" if result.items else "empty")
+        )
+        return result
