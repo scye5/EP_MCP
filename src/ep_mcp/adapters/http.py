@@ -116,11 +116,20 @@ class ArchiveHTTP:
                 if pause:
                     self._next = max(self._next, self.clock() + pause)
 
-    async def get(self, path: str, params: Mapping[str, str] | None = None) -> bytes:
+    async def get(
+        self,
+        path: str,
+        params: Mapping[str, str] | None = None,
+        *,
+        prefix_bytes: int | None = None,
+    ) -> bytes:
         """Read one relative resource, respecting a shared start interval and cooldown."""
         url = httpx.URL(path)
         if url.scheme or url.host or path.startswith("//"):
             raise ValueError("expected a provider-relative path")
+        if prefix_bytes is not None and not 0 < prefix_bytes <= self.policy.max_bytes:
+            raise ValueError("invalid prefix byte budget")
+        headers = {"Range": f"bytes=0-{prefix_bytes - 1}"} if prefix_bytes else {}
         attempts = 0
         deadline = self.clock() + self.policy.total_seconds
         try:
@@ -130,12 +139,20 @@ class ArchiveHTTP:
                         attempts += 1
                         try:
                             async with self.client.stream(
-                                "GET", path, params=params
+                                "GET", path, params=params, headers=headers
                             ) as response:
                                 status = response.status_code
                                 if 200 <= status < 300:
                                     data = bytearray()
                                     async for chunk in response.aiter_bytes():
+                                        if (
+                                            prefix_bytes
+                                            and len(data) + len(chunk) >= prefix_bytes
+                                        ):
+                                            data.extend(
+                                                chunk[: prefix_bytes - len(data)]
+                                            )
+                                            return bytes(data)
                                         if (
                                             len(data) + len(chunk)
                                             > self.policy.max_bytes

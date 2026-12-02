@@ -50,3 +50,12 @@ def propagate_transverse_motion(
         math.atan2(pmra_mas_yr, pmdec_mas_yr) * u.rad, angle * u.rad
     )
     return EquatorialPosition(ra_deg=moved.ra.deg, dec_deg=moved.dec.deg, frame="ICRS")
+
+
+def circles_intersect(first: Cone, second: Cone) -> bool:
+    """Test geometric intersection of two closed circular regions on the sky."""
+    distance = separation_arcsec(first.center, second.center)
+    extent = radius_in(first, "arcsec") + radius_in(second, "arcsec")
+    return distance <= extent or math.isclose(
+        distance, extent, rel_tol=1e-14, abs_tol=1e-9
+    )

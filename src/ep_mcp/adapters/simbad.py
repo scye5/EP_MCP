@@ -6,15 +6,25 @@ import math
 import time
 from datetime import UTC, datetime
 from http.client import HTTPException, IncompleteRead
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import urlopen
 from xml.etree import ElementTree
 
+import httpx
 from pydantic import Field
+from ep_mcp.adapters.http import ArchiveHTTP, ArchiveHTTPError, HttpPolicy
 
-from ep_mcp.models import ProviderOutcome, Record, Text
+from ep_mcp.models import Localization, Provenance, ProviderOutcome, Record, Text
+from ep_mcp.models.archive import (
+    ArchiveQueryResult,
+    Cone,
+    Counterpart,
+    ProviderCapabilities,
+)
+from ep_mcp.services.coordinates import radius_in, transform
+from uuid import uuid4
 
 ENDPOINT = "https://simbad.idia.ac.za/simbad/sim-tap/sync"
 COLUMNS = (
@@ -58,6 +68,7 @@ class SimbadResult(ProviderOutcome):
     retrieved_at: datetime | None = None
     response_sha256: str | None = None
     failure_kind: Literal["network", "service", "incomplete"] | None = None
+    truncated: bool = False
     matches: list[SimbadMatch] = Field(default_factory=list)
 
 
@@ -98,6 +109,9 @@ class SimbadProvider:
         self.limit, self.timeout, self.retries = limit, timeout, retries
 
     def resolve_name(self, name: str) -> SimbadResult:
+        return self._query(self._name_request(name), None)
+
+    def _name_request(self, name: str) -> SimbadResult:
         result = SimbadResult(
             operation="resolve_name", query={}, status="invalid_input"
         )
@@ -114,14 +128,20 @@ class SimbadProvider:
         name = name.strip()
         result.query["name"] = name
         literal = name.replace("'", "''")
-        return self._query(
+        return self._prepare(
             result,
             ", i.id AS matched_id",
             f" JOIN ident AS i ON b.oid=i.oidref WHERE i.id='{literal}'",
-            None,
         )
 
     def cone_search(
+        self, ra_deg: float, dec_deg: float, radius_deg: float
+    ) -> SimbadResult:
+        return self._query(
+            self._cone_request(ra_deg, dec_deg, radius_deg), (ra_deg, dec_deg)
+        )
+
+    def _cone_request(
         self, ra_deg: float, dec_deg: float, radius_deg: float
     ) -> SimbadResult:
         result = SimbadResult(operation="cone_search", query={}, status="invalid_input")
@@ -137,31 +157,35 @@ class SimbadProvider:
             " WHERE CONTAINS(POINT('ICRS', b.ra, b.dec), "
             f"CIRCLE('ICRS', {ra_deg}, {dec_deg}, {radius_deg}))=1"
         )
-        return self._query(result, "", where, (ra_deg, dec_deg))
+        return self._prepare(result, "", where)
 
-    def _query(
+    def _prepare(
         self,
         result: SimbadResult,
         extra: str,
         clause: str,
-        center: tuple[float, float] | None,
     ) -> SimbadResult:
         columns = ", ".join("b." + c for c in COLUMNS)
         query = f"SELECT TOP {self.limit + 1} {columns}{extra} FROM basic AS b{clause}"
         result.query.update(adql=query, maxrec=self.limit + 1)
-        url = (
-            ENDPOINT
-            + "?"
-            + urlencode(
-                dict(
-                    REQUEST="doQuery",
-                    LANG="ADQL",
-                    FORMAT="json",
-                    MAXREC=self.limit + 1,
-                    QUERY=query,
-                )
-            )
+        return result
+
+    @staticmethod
+    def _params(result: SimbadResult) -> dict[str, str]:
+        return dict(
+            REQUEST="doQuery",
+            LANG="ADQL",
+            FORMAT="json",
+            MAXREC=str(result.query["maxrec"]),
+            QUERY=str(result.query["adql"]),
         )
+
+    def _query(
+        self, result: SimbadResult, center: tuple[float, float] | None
+    ) -> SimbadResult:
+        if "adql" not in result.query:
+            return result
+        url = ENDPOINT + "?" + urlencode(self._params(result))
         for attempt in range(self.retries + 1):
             try:
                 data = _fetch(url, self.timeout)
@@ -253,8 +277,127 @@ class SimbadProvider:
         result.failure_kind = None
         result.detail = None
         result.retryable = False
-        if rejected or len(rows) > self.limit:
+        result.truncated = len(rows) > self.limit
+        if rejected or result.truncated:
             result.status, result.failure_kind = "partial", "incomplete"
             result.detail = f"Rejected rows: {rejected}. Row limit exceeded: {len(rows) > self.limit}."
         else:
             result.status = "ok" if rows else "empty"
+
+
+class AsyncSimbadProvider:
+    """Shared catalogue interface over the bounded SIMBAD TAP client."""
+
+    def __init__(
+        self,
+        *,
+        limit: int = 50,
+        mirror: Literal["idia", "harvard"] = "idia",
+        transport: httpx.AsyncBaseTransport | None = None,
+    ):
+        self.client = SimbadProvider(limit=limit)
+        self.endpoint = (
+            ENDPOINT
+            if mirror == "idia"
+            else "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync"
+        )
+        self.http = ArchiveHTTP(
+            self.endpoint.rsplit("/", 1)[0],
+            HttpPolicy(max_bytes=BYTE_LIMIT, retries=1),
+            transport=transport,
+        )
+
+    async def __aenter__(self) -> Self:
+        return self
+
+    async def __aexit__(self, *args: object) -> None:
+        await self.http.__aexit__(*args)
+
+    def capabilities(self) -> ProviderCapabilities:
+        return ProviderCapabilities(
+            provider="SIMBAD",
+            operations=("cone_search", "resolve_name"),
+            supported_frames=("ICRS", "FK5_J2000"),
+            max_rows=self.client.limit,
+            max_radius_deg=1,
+        )
+
+    async def cone_search(self, region: Cone) -> ArchiveQueryResult[Counterpart]:
+        pos = transform(region.center, "ICRS")
+        native = self.client._cone_request(
+            pos.ra_deg, pos.dec_deg, radius_in(region, "deg")
+        )
+        return await self._execute(native, (pos.ra_deg, pos.dec_deg))
+
+    async def resolve_name(self, name: str) -> ArchiveQueryResult[Counterpart]:
+        return await self._execute(self.client._name_request(name), None)
+
+    async def _execute(
+        self, native: SimbadResult, center: tuple[float, float] | None
+    ) -> ArchiveQueryResult[Counterpart]:
+        native.endpoint = self.endpoint
+        if "adql" in native.query:
+            try:
+                data = await self.http.get("sync", self.client._params(native))
+                native.retrieved_at = datetime.now(UTC)
+                native.response_sha256 = hashlib.sha256(data).hexdigest()
+                self.client._parse(data, native, center)
+            except ArchiveHTTPError as exc:
+                native.status = "unavailable"
+                native.retryable = exc.retryable
+                native.detail = f"{exc.kind} (HTTP {exc.status})"
+            except ServiceError as exc:
+                native.status = "unavailable"
+                native.detail = str(exc)
+            except (ValueError, ElementTree.ParseError) as exc:
+                native.status = "partial"
+                native.detail = f"Incomplete TAP response: {exc}"
+        return self._result(native)
+
+    def _result(self, native: SimbadResult) -> ArchiveQueryResult[Counterpart]:
+        outcome = ProviderOutcome.model_validate(
+            native.model_dump(include=set(ProviderOutcome.model_fields))
+        )
+        result = ArchiveQueryResult[Counterpart](
+            request_id=str(uuid4()), outcome=outcome, truncated=native.truncated
+        )
+        if native.retrieved_at and native.response_sha256:
+            evidence = Provenance(
+                provider="SIMBAD",
+                evidence_id="sha256:" + native.response_sha256,
+                record_id="TAP",
+                source_url=native.endpoint,
+                retrieved_at=native.retrieved_at,
+                response_sha256=native.response_sha256,
+                field_locator="data",
+                extraction_method="SIMBAD TAP JSON",
+            )
+            result.evidence = (evidence,)
+            for row in native.matches:
+                loc = (
+                    Localization(
+                        ra_deg=row.ra,
+                        dec_deg=row.dec,
+                        original={"frame": "ICRS", "unit": "deg"},
+                    )
+                    if row.ra is not None and row.dec is not None
+                    else None
+                )
+                result.items.append(
+                    Counterpart(
+                        name=row.main_id,
+                        object_type=row.otype,
+                        localization=loc,
+                        separation_arcsec=row.separation_arcsec,
+                        original=row.model_dump(mode="json"),
+                        provenance=[
+                            evidence.model_copy(
+                                update={
+                                    "record_id": str(row.oid),
+                                    "field_locator": f"oid={row.oid}",
+                                }
+                            )
+                        ],
+                    )
+                )
+        return result

@@ -38,7 +38,11 @@ class XRayArchiveProvider(ArchiveProvider, Protocol):
 
 class EventArchiveProvider(ArchiveProvider, Protocol):
     async def search_events(
-        self, window: TimeWindow, *, name: str | None = None
+        self,
+        window: TimeWindow | None = None,
+        *,
+        name: str | None = None,
+        cursor: str | None = None,
     ) -> ArchiveQueryResult[EventRecord]: ...
 
 

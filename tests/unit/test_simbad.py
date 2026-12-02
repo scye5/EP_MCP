@@ -243,3 +243,35 @@ def test_legacy_projection_cannot_establish_current_query_outcome(filename, fetc
     assert (
         result.failure_kind == "incomplete" and "unexpected column set" in result.detail
     )
+
+
+def test_async_shared_catalogue_preserves_rows_and_limit(body):
+    import asyncio
+    from ep_mcp.adapters.providers import CatalogueProvider
+    from ep_mcp.models.archive import Cone, EquatorialPosition
+
+    import httpx
+
+    transport = httpx.MockTransport(lambda req: httpx.Response(200, json=body))
+    provider: CatalogueProvider = simbad.AsyncSimbadProvider(
+        limit=1, transport=transport
+    )
+    result = asyncio.run(
+        provider.cone_search(
+            Cone(
+                center=EquatorialPosition(ra_deg=359.99, dec_deg=0, frame="ICRS"),
+                radius=3,
+                unit="arcmin",
+            )
+        )
+    )
+    assert result.truncated and result.outcome.status == "partial"
+    (star,) = result.items
+    assert (
+        star.name == "Synthetic A"
+        and star.original["sp_bibcode"] == "synthetic-spectrum"
+    )
+    assert star.separation_arcsec == pytest.approx(72)
+    assert (
+        star.localization.radius_arcsec is None and star.provenance[0].response_sha256
+    )

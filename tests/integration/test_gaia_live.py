@@ -9,15 +9,20 @@ from ep_mcp.models.archive import Cone, EquatorialPosition
 
 
 @pytest.mark.skipif(os.getenv("EP_GAIA_LIVE") != "1", reason="requires live ESA TAP")
-def test_proxima():
+@pytest.mark.parametrize("archive", ["esa", "aip"])
+def test_proxima(archive):
     async def run():
-        async with GaiaProvider() as gaia:
+        async with GaiaProvider(archive=archive) as gaia:
             name = "Gaia DR3 5853498713190525696"
             result = await gaia.resolve_name(name)
             assert result.outcome.status == "ok", result.outcome
             (star,) = result.items
             assert star.original["parallax"] > 0 and star.original["parallax_error"] > 0
-            assert star.original["r_med_geo"] > 0
+            if archive == "esa":
+                assert star.original["r_med_geo"] > 0
+            else:
+                assert star.original["ra_error"] > 0 and star.original["dec_error"] > 0
+                assert -1 <= star.original["ra_dec_corr"] <= 1
             loc = star.localization
             cone = Cone(
                 center=EquatorialPosition(

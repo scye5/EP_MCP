@@ -58,4 +58,30 @@ No general HTTP historical replay contract for modern Kafka JSON topics was veri
 
 The opt-in probe followed the archive’s “Next page” link once per search with one result per page. The EP250109a keyword search returned 38920 then 38915. The 2025-01-09 to 2025-01-11 submission-date search returned 38913 then 38912. Both second pages advertised a third page, so both samples are truncated. Each continuation retained the search filters and page size. The probe checked the event subjects and the UTC submission dates against individual JSON records. These samples do not establish date boundary inclusivity or completeness of event associations. [NASA Circulars archive search documentation](https://gcn.nasa.gov/docs/circulars/archive)
 
-Reproduce with `EP_GCN_LIVE=1 uv run pytest -qs tests/integration/test_gcn_discovery_live.py`. Each case allows two search pages and two record reads, capped at 150,000 decoded bytes per response.
+Exercise the integrated provider with `EP_GCN_LIVE=1 uv run pytest -qs tests/integration/test_gcn_discovery_live.py`. The event test reads two one-row pages. The date test reads two five-row pages. Both cap each response at 150,000 decoded bytes.
+
+## Local WXT candidate exercise, 2026-12-02
+
+Run `uv run python examples/local_candidate_discovery.py` to emit a JSON report with the workbook row, query geometry, per-provider outcomes, source identifiers and provenance. This example selects the first source-labelled row of the validated shortcut workbook. SO 3181393 (Sheet1 row 2) was observed at 2026-11-18 09:10:43 UTC at J2000 (77.663°, +16.517°). The positional search used FK5 J2000 and a 169.14 arcsec radius derived from the inferred native WXT arcminute unit. SIMBAD received the transformed ICRS position. Gaia used its catalogue epoch.
+
+| Query | Live outcome |
+|---|---|
+| GCN Circulars, 24 hours after observation | Two five-row pages yielded five submissions inside the exact window, IDs 46320, 46319, 46318, 46317 and 46316. A third page remained. Temporal context only. |
+| NED cone | Five entries retained, truncated. The closest returned entry was WISEA J051038.68+163103.4 at 6.65 arcsec. Association remains unresolved. |
+| SIMBAD cone | Unavailable, transport reported URLError. |
+| Gaia DR3 cone | Partial, TAP returned HTML and provided no usable rows. |
+
+The 24-hour interval and two-page budget are exercise parameters. Trigger-time search, notice ingestion and position-based association of reports remain open.
+
+### Positional comparison for SO 3181393
+
+The offline regression reads the normalized workbook row and uses manually reviewed coordinates from the five Circulars above. J2000 equatorial coordinates are treated as FK5 J2000 for this calculation. The WXT radius is 169.14 arcsec with inferred 90% containment. Separations are great-circle distances. The test includes synthetic overlap, tangency and disjoint cases across RA zero.
+
+| Report | Center separation | Reported localization and interpretation |
+|---|---:|---|
+| [46316, EP261115a](https://gcn.nasa.gov/circulars/46316) | 63.2460° | FXT gives an approximately 10 arcsec radius at 90% confidence including statistical and systematic uncertainty. The two reported circles are disjoint. |
+| [46317, GRB 261118A](https://gcn.nasa.gov/circulars/46317) | 80.4522° | GBM quotes a 7.7° statistical uncertainty. Containment is unspecified. |
+| [46319, GRB 261118B](https://gcn.nasa.gov/circulars/46319) | 101.9020° | GBM quotes a 14.7° statistical uncertainty. Containment is unspecified. |
+| [46318](https://gcn.nasa.gov/circulars/46318) and [46320](https://gcn.nasa.gov/circulars/46320) | Unknown | These bodies reference other localizations without supplying numerical coordinates for this comparison. |
+
+The GBM separations exceed the quoted statistical scales. Probability within the WXT region requires evaluating the linked systematic-inclusive localization maps. The sample retains the original two-page discovery limit.

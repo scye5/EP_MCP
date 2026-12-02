@@ -4,7 +4,7 @@ import math
 import re
 from datetime import UTC, datetime
 from hashlib import sha256
-from typing import Self
+from typing import Literal, Self
 from urllib.parse import urlencode
 from uuid import uuid4
 from xml.etree import ElementTree as ET
@@ -30,6 +30,7 @@ from ep_mcp.services.coordinates import (
 )
 
 ESA = "https://gea.esac.esa.int/tap-server/tap/sync"
+AIP = "https://gaia.aip.de/tap/sync"
 DISTANCE = "https://doi.org/10.3847/1538-3881/abd806"
 CATALOGUE = "https://doi.org/10.1051/0004-6361/202243940"
 UNITS = {
@@ -61,6 +62,18 @@ TABLES = (
     "ON a.source_id=g.source_id LEFT OUTER JOIN external.gaiaedr3_distance AS d "
     "ON d.source_id=g.source_id"
 )
+AIP_UNITS = {key: value for key, value in UNITS.items() if not key.startswith("r_")}
+AIP_UNITS.update(
+    pmra="mas.yr**-1",
+    pmdec="mas.yr**-1",
+    ra_error="mas",
+    dec_error="mas",
+    ra_dec_corr="",
+)
+AIP_SELECT = ", ".join(
+    ("a." if k == "best_class_name" else "g.") + k for k in AIP_UNITS
+)
+AIP_TABLES = TABLES.split(" LEFT OUTER JOIN external.")[0]
 Result = ArchiveQueryResult[Counterpart]
 Row = dict[str, str | None]
 
@@ -131,7 +144,7 @@ def _item(
         value = values[k]
         if value is not None and value < 0:
             raise ValueError(f"negative {k}")
-    lo, med, hi = (values[k] for k in ("r_lo_geo", "r_med_geo", "r_hi_geo"))
+    lo, med, hi = (values.get(k) for k in ("r_lo_geo", "r_med_geo", "r_hi_geo"))
     if any(v is not None for v in (lo, med, hi)) and not (
         lo is not None and med is not None and hi is not None and 0 < lo <= med <= hi
     ):
@@ -160,12 +173,15 @@ def _item(
         localization=loc,
         object_type=label,
         classifications={"variability": label} if label else {},
-        references={"catalogue": CATALOGUE, "geometric_distance": DISTANCE},
+        references={
+            "catalogue": CATALOGUE,
+            **({"geometric_distance": DISTANCE} if "r_med_geo" in row else {}),
+        },
         original={
             "source_id": str(sid),
             "best_class_name": label,
             **values,
-            "units": dict(UNITS),
+            "units": {k: (AIP_UNITS if "ra_error" in row else UNITS)[k] for k in row},
         },
         separation_arcsec=separation_arcsec(pos, center) if center else None,
         provenance=[
@@ -183,14 +199,16 @@ class GaiaProvider:
         self,
         *,
         limit: int = 50,
+        archive: Literal["esa", "aip"] = "esa",
         policy: HttpPolicy | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ):
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("limit must be 1 through 100")
+        self.endpoint = AIP if archive == "aip" else ESA
         self.limit = limit
         self.gaia = ArchiveHTTP(
-            ESA.rsplit("/", 1)[0], policy or HttpPolicy(), transport=transport
+            self.endpoint.rsplit("/", 1)[0], policy or HttpPolicy(), transport=transport
         )
         self.simbad = ArchiveHTTP(
             SIMBAD.rsplit("/", 1)[0], policy or HttpPolicy(), transport=transport
@@ -211,6 +229,9 @@ class GaiaProvider:
             max_rows=self.limit,
             max_radius_deg=1,
             supported_frames=("ICRS", "FK5_J2000"),
+            limitations=("AIP projection omits geometric distance posteriors",)
+            if self.endpoint == AIP
+            else (),
         )
 
     def _result(self, operation: str, query: dict[str, JsonValue]) -> Result:
@@ -228,11 +249,11 @@ class GaiaProvider:
     async def _tap(
         self, result: Result, adql: str, alias: bool = False
     ) -> list[Row] | None:
-        endpoint = SIMBAD if alias else ESA
+        endpoint = SIMBAD if alias else self.endpoint
         params = dict(
             REQUEST="doQuery",
             LANG="ADQL",
-            FORMAT="votable" if alias else "votable_plain",
+            FORMAT="votable" if alias or self.endpoint == AIP else "votable_plain",
             MAXREC=str(self.limit + 1),
             QUERY=adql,
         )
@@ -255,7 +276,10 @@ class GaiaProvider:
                     extraction_method="TAP TABLEDATA",
                 ),
             )
-            rows, overflow = _rows(data, {"id": ""} if alias else UNITS)
+            rows, overflow = _rows(
+                data,
+                {"id": ""} if alias else (AIP_UNITS if self.endpoint == AIP else UNITS),
+            )
             result.truncated |= overflow or len(rows) > self.limit
             return rows[: self.limit]
         except ArchiveHTTPError as exc:
@@ -362,8 +386,12 @@ class GaiaProvider:
         radius: float = 0,
         expected_ids: set[int] | None = None,
     ) -> Result:
+        projection, tables = (
+            (AIP_SELECT, AIP_TABLES) if self.endpoint == AIP else (SELECT, TABLES)
+        )
         rows = await self._tap(
-            result, f"SELECT TOP {self.limit + 1} {SELECT} FROM {TABLES} WHERE {where}"
+            result,
+            f"SELECT TOP {self.limit + 1} {projection} FROM {tables} WHERE {where}",
         )
         if rows is None:
             return result
