@@ -5,13 +5,13 @@ Reviewed 2026-11-29. The EP row records a direct HTTP probe. Other rows inventor
 | Provider | Documented capability or access result | Local reuse and remaining verification |
 |---|---|---|
 | [EP](../contracts/README.md) | OpenAPI 3.1.0 retrieved. Role-gated WXT/SY01 detection listing documented. | Verify public redistribution, individual detection retrieval and unresolved scientific fields. |
-| [GCN](https://gcn.nasa.gov/docs) | Circular archive for event announcements and follow-up | Verify supported archive search, date and alias handling, pagination, and circular identifiers. Check positions against quoted source text. |
+| [GCN](https://gcn.nasa.gov/docs) | Planned historical event context via EventArchiveProvider. Search archived notices and circulars, including follow-up reports. | See the [bounded record probes and per-type gaps](GCN_ARCHIVE_VERIFICATION.md). Trigger-window completeness remains unverified. Circular date filters use submission time. See the GCN decision in [the decision log](decisions.md). |
 | [SIMBAD](https://docs.astropy.org/projects/astroquery/en/stable/simbad/simbad.html) | Synchronous TAP exact identifier and ICRS cone queries | Implemented in M2.1. See the query limits and field mappings below. |
 | [NED](https://docs.astropy.org/projects/astroquery/en/stable/ipac/ned/ned.html) | Astroquery object and region lookup for extragalactic counterparts | Inspect masked redshifts, classifications, literature and coordinate conventions in authorized samples. |
 | [ROSAT](https://heasarc.gsfc.nasa.gov/docs/archive/apis.html) | HEASARC archive discovery and VO queries | 2RXS, pointed PSPC, targeted Pleiades upper limits and ROSMASTER observation discovery. See the verified contracts below. |
 | [eROSITA](https://erosita.mpe.mpg.de/erodat/apis/) | eRODat cone search in degrees (maximum 5°), release-specific native upper limits | DR1 and DR2 Main/Hard catalogues and release-specific positional limits. See the verified contracts below. |
 | [Gaia](https://gea.esac.esa.int/archive/) | DR3 TAP identifier and cone queries | M2.3 implemented and tested offline. See the live verification limit below. |
-| [ESA HILIGT](https://xmmuls.esac.esa.int/hiligt/) | Position-based multi-mission flux history with spectral and band options | archive.query_hiligt and hiligt.py distinguish measured flux and upper limits in local fixtures. Verify authorized machine interface, mission IDs, units, exposure, sigma convention and empty responses. |
+| [ESA HILIGT](https://xmmuls.esac.esa.int/hiligt/) | Position-based multi-mission flux history with spectral and band options | Dedicated async provider replays the observed ESA client protocol. ROSAT survey and eROSITA results verified live. See the contract and overlap rules below. |
 
 For every future adapter record endpoint, method, operation, access terms, release, input units, time systems, output columns, request limits, pagination, truncation, errors and a dated redacted sample. Existing archive CLI download, arbitrary TAP and product-access functions fall outside the proposed MCP surface. Local archive fixture checks exercise parsers with mocked transport.
 
@@ -95,3 +95,40 @@ The provider reads native flux uncertainties only when the declared unit is flux
 Fixture projections in `tests/fixtures/mission_tables/` retain observed FIELD names and units. The four Cen A SCS extracts contain one TABLEDATA row each. The VizieR samples near 3C 273 were bounded to one source and retain the provider overflow marker. The HEASARC Pleiades and ROSMASTER extracts project two rows into inline binary VOTables. Archive attribution belongs to VizieR/CDS and the catalogue authors, HEASARC, and the eROSITA-DE consortium. Tests generate empty, malformed and service-error variants locally.
 
 [Pointed PSPC catalogue](https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rospspc.html) · [Pleiades detections and upper limits](https://heasarc.gsfc.nasa.gov/W3Browse/all/pleiadxray.html) · [ROSMASTER](https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rosmaster.html) · [eRODat service contracts](https://erosita.mpe.mpg.de/erodat/apis/) · [DR2 Hard field definitions](https://erosita.mpe.mpg.de/dr2/AllSkySurveyData_dr2/Catalogues_dr2/RamosM_DR2/eRASS3_Hard_v1.2.html) · [DR2 upper limits](https://erosita.mpe.mpg.de/dr2/AllSkySurveyData_dr2/UpperLimitServer_dr2/)
+
+## ESA HiLIGT
+
+`HiligtProvider` in `ep_mcp.adapters.hiligt` implements the common async X-ray history interface. Configure one mission per instance. The CLI and provider use the same mission list, request parameters and measurement-type rules.
+
+```python
+from ep_mcp.adapters.hiligt import HiligtProvider
+from ep_mcp.models.archive import EquatorialPosition
+from ep_mcp.services.history import group_history
+
+position = EquatorialPosition(ra_deg=187.2779, dec_deg=2.0524, frame="ICRS")
+async with HiligtProvider("RosatSurvey", sigma=3) as provider:
+    history = await provider.query_history(position)
+# Supply all native and HiLIGT results for this target in the same call.
+groups = group_history([history])
+```
+
+### Transport contract checked 2026-12-01
+
+ESA's implementation paper describes command-line URL queries. Inspection of the public web application showed that Submit dispatches one jQuery getJSON call per selected mission. The active JavaScript constructs an HTTPS GET to `https://xmmuls.esac.esa.int/ULSnewservice_passthru` with `mission, ra, dec, label, bands, FORMAT=JSON, ulsig, model, specparam, nh, usecat`. The observed single-target path returned a JSON array directly without a job token, credentials or a polling step. The version 1.7 changelog refers to the web client. Future backend compatibility is unverified. [ESA web application](https://xmmuls.esac.esa.int/upperlimitserver/) · [Submission code](https://xmmuls.esac.esa.int/upperlimitserver/index.js) · [Results view](https://xmmuls.esac.esa.int/upperlimitserver/output.js) · [ESA implementation paper](https://xmmuls.esac.esa.int/hiligt/hiligt_living_doco.pdf)
+
+The adapter sends ICRS decimal degrees and the CLI defaults of 3 sigma, power-law slope 1.7, NH 3×10²⁰ cm⁻² and catalogue values enabled. Blackbody temperatures are converted from eV to keV for the request. Numeric fluxes, energies and errors come from each response. The common HTTP transport bounds retries, elapsed time and response size.
+
+| Returned evidence | Common measurement |
+|---|---|
+| Populated count rate with its derived model flux | Separate count-rate and energy-flux detections. Both reference the same observation and band. Zero-valued upper-limit placeholders on eROSITA detections remain in the raw row. |
+| Upper-limit rate or flux | Separate `upper_limit` quantities in ct/s and erg cm⁻² s⁻¹ where supplied. The reported `_ulsig` supplies the sigma convention. Fractional confidence stays nullable because the statistical procedure can depend on the mission. |
+| Dates, model and observing context | Start and end epochs retain their lexical precision. The response row retains instrument, observation ID, exposure, filter, band, spectral shape, parameter and absorbing column. Time-window filtering is unsupported while the time scale of timezone-free strings is unverified. |
+| Operation outcomes | A verified NoDataFound response yields empty with unknown coverage; an all-limit result yields nondetection. Inconsistent rows or incomplete metadata yield partial results. HTTP, network and mission failures remain distinct from empty responses. |
+
+### Combining histories for one candidate
+
+Use `group_history` before summarizing observations from more than one provider. Exact replayed measurements appear once. A count rate, its converted flux, alternative spectra and multiple energy bands remain individually inspectable. Group basis `observation_id` uses the mission and observation ID. Basis `overlapping_dataset` identifies evidence with an unresolved independent observation count.
+
+For a single candidate the service groups ROSAT survey evidence with 2RXS and groups HiLIGT eRASS1 with native eROSITA survey products, including DR2 products that include the first scan. The eROSITA observation string in the verified response was a bracketed sky-tile number. It cannot establish a unique native source match. When both HiLIGT and native ROSAT pointed photometry are present, the service groups by instrument conservatively because the identifier namespaces can differ. The groups retain the underlying measurements, dates, IDs, flux units, releases and provenance.
+
+The preserved Centaurus A response is in `tests/fixtures/hiligt/erass1-cen-a.json`. It is an actual response for eROSITA at (201.365°, −43.019°) with the defaults above, SHA-256 `ce22709a34cd0c6320bf06f4de6065f125f2046b12b244c2d2d2fd0487ea8c6b`. The existing ROSAT detection, limit and empty-response fixtures remain in `xray_archive/fixtures/`. The inspected submission script had SHA-256 `348b506a3ae2df0297d3c601f3ac0c5c090457631a1c2d9fcc77fd532831ca14`.

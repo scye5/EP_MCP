@@ -10,6 +10,7 @@
 | M2.2 NED | Implemented and verified | Common async catalogue interface, NED overview and position cone. See the provider verification record below. |
 | M2.3 Gaia | Implemented and verified offline | Common catalogue protocol, DR3 astrometry, distance posteriors and epoch-aware cones. Live ESA response verification remains open. |
 | ROSAT and eROSITA survey providers | Implemented and live-tested | 2RXS, pointed PSPC, Pleiades limits, ROSMASTER image discovery, eROSITA DR1/DR2 Main and Hard catalogues and positional limits. See expanded verification below. |
+| ESA HiLIGT history provider | Implemented; ROSAT survey and eROSITA live-tested | Shared CLI request contract, typed detections and limits, observation dates, spectral assumptions and grouped multi-provider evidence. |
 | Remaining M2–M5 | Deferred | Counterparts, scientific assessments, historical constraints and integrated release follow the roadmap. |
 
 ## Documentation review and decisions
@@ -83,3 +84,11 @@ Inspected VizieR field definitions before selecting source measurements, HEASARC
 Ruff and strict mypy passed. The default suite passed **135 tests** with **14 opt-in cases skipped**. Running `EP_XRAY_SURVEYS_LIVE=1 uv run pytest -q tests/integration/test_xray_surveys_live.py` separately passed **11 live cases**. These recovered ROSAT all-sky and pointed detections and PSPC/HRI observation metadata near 3C 273, a published PSPC upper limit for HCG 245, DR1/DR2 Main and Hard measurements near Centaurus A, a VizieR DR1 flux and both releases' native positional bounds. The DR2 Hard case verifies a partial scientific result with a usable flux and an incompatible native error unit.
 
 Blank ROSMASTER footprint cells leave point coverage unknown. PLEIADXRAY limits apply only to targets in its published sample. Observation-level time-window filtering remains unsupported for these measurement providers. The DR2 Hard error-unit discrepancy needs archive or maintainer confirmation before changing its interpretation. [Contracts and limitations](provider-capabilities.md#pointed-observations-explicit-nondetections-and-release-selection)
+
+## ESA HiLIGT verification
+
+Verified the ESA browser's active GET construction and JSON dispatch against its public client code. The CLI and async adapter share request construction and measurement classification. Automated checks ran against the common provider interface and fixtures for detected, upper-limit, duplicate, malformed, empty and failed responses. Cross-provider tests cover RASS, eROSITA DR1 and ROSAT pointed data with unequal identifiers.
+
+Ruff and strict mypy passed. The default suite passed **155 tests** with **17 opt-in cases skipped**. A separate `EP_HILIGT_LIVE=1 uv run pytest -q tests/integration/test_hiligt_live.py` run passed **all three live cases** in 13.43 seconds. ROSAT returned a detection near 3C 273 and an upper limit at (15.234°, +5.678°); eROSITA returned three eRASS1 detection bands near Centaurus A. Only these mission paths and the tested request settings were verified end to end.
+
+Remaining limits are the unversioned browser transport, unverified uniform time scale for observation-window filtering and mission-dependent confidence conventions. The next historical-assessment milestone can consume grouped evidence while preserving each measurement's original band and model. [Contract and overlap handling](provider-capabilities.md#esa-hiligt)

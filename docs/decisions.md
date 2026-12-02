@@ -43,3 +43,13 @@ Keep a ROSAT source's count rate and optional published fit flux as separate mea
 ## ROSAT targeted limits and eROSITA release-specific errors
 
 Use a published rate-limit qualifier for ROSAT nondetections. Catalogue absence and ROSMASTER observation discovery each retain their own outcome. Use the selection-band flux of each eRODat catalogue as the detection measurement. Keep native multi-band rows, identifiers and likelihoods with that measurement. For DR2 Hard, retain the inconsistent published flux-error units and return partial evidence until the archive or maintainer confirms the mapping. [Inspected schemas and release-specific fields](provider-capabilities.md#pointed-observations-explicit-nondetections-and-release-selection)
+
+## HiLIGT measurement type and shared observations
+
+Use the observed ESA client protocol with bounded single-mission requests. Preserve the returned spectral model, dates, count rates, fluxes and limit significance. A zero placeholder accompanying a measured rate contributes no upper limit. A flux conversion and its underlying rate share observing data. When native and HiLIGT products can reuse a survey scan or pointed observation, retain their measurements in an overlap group and leave the number of independent observations unresolved. [Provider contract](provider-capabilities.md#esa-hiligt)
+
+## 2026-12-02 — GCN historical event context
+
+Use the existing EventArchiveProvider interface for the first GCN adapter. Search both archived notices and circulars. Preserve each report’s original URL, event identifier, reported trigger time, coordinates and positional uncertainty, reporting instrument, event classification, fluence, spectral parameters and follow-up observations when supplied. Keep units, confidence levels and spectral model with the reported values. Missing fields remain nullable. Keep later follow-up and revised localizations attributable to their individual reports.
+
+Prefer New GCN historical sources. The Circulars archive groups reports by event and filters dates by submission time. Retrieve associated follow-up circulars even when published after the trigger search window. GCN Viewer links events to Classic-format notices. Verify historical access for each notice type and record partial coverage when a relevant archive is unavailable. Kafka JSON streaming belongs to a future background service. [Circulars archive](https://gcn.nasa.gov/docs/circulars/archive) · [Notices archive](https://gcn.nasa.gov/docs/notices/archive) · [Notice distribution](https://gcn.nasa.gov/docs/notices)
