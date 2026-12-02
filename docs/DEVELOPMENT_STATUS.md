@@ -12,6 +12,7 @@
 | ROSAT and eROSITA survey providers | Implemented and live-tested | 2RXS, pointed PSPC, Pleiades limits, ROSMASTER image discovery, eROSITA DR1/DR2 Main and Hard catalogues and positional limits. See expanded verification below. |
 | ESA HiLIGT history provider | Implemented; ROSAT survey and eROSITA live-tested | Shared CLI request contract, typed detections and limits, observation dates, spectral assumptions and grouped multi-provider evidence. |
 | GCN and candidate dossier | Bounded live exercise complete | Classic notices and Circulars, historical Viewer event groups, WXT snapshot ingestion and an unresolved multi-match [candidate dossier](SO_3181393_DOSSIER.md). |
+| M2.9 archive reliability | Implemented and tested | [Provider audit](provider-capabilities.md#m29-archive-reliability-audit) and [candidate counts](SO_3181393_DOSSIER.md). |
 | Remaining M2–M5 | Deferred | Counterparts, scientific assessments, historical constraints and integrated release follow the roadmap. |
 
 ## Documentation review and decisions
@@ -97,3 +98,9 @@ Remaining limits are the unversioned browser transport, unverified uniform time 
 ## 2026-12-02 candidate dossier verification
 
 The local SO 3181393 run returned five entries apiece from Harvard SIMBAD, NED and AIP Gaia DR3. Each query was truncated. The live GCN Viewer benchmark recovered historical notice bodies, a normalized localization and Circular 32681 through archive event 4124. The candidate search independently recovered a later GBM correction through the Circulars archive. Offline verification passed 173 tests with 21 opt-in cases skipped. Ruff and strict mypy passed. Separate live Proxima tests passed at AIP and failed at ESA, where the response was HTML. AIP distance posteriors and modern WXT HTTP history remain unverified. [Dossier and reproduction](SO_3181393_DOSSIER.md)
+
+## M2.9 verification
+
+The normalized archive result now carries returned and upstream counts, query limit, pagination support, cursor, truncation, completion and attempted endpoint. The dossier reports these alongside per-query diagnostics. SIMBAD and Gaia have bounded numeric-key cone traversal. NED verifies its available count against the returned rows. The candidate cone yielded 35 SIMBAD, 173 NED and 133 Gaia entries. The Harvard single-page request was verified separately after a sorted cone timed out. The Classic notice prefix remains incomplete.
+
+Ruff and strict mypy passed. The default suite passed 181 tests with 22 opt-in cases skipped. The initial full live run passed 18 of 21. Retests passed for IDIA SIMBAD and the AIP identifier and cone. The added three-page AIP live test passed with seven distinct sources and a correctly flagged budget limit. The ESA benchmark failed at the identifier request. A separate one-row ESA probe confirmed HTTP 200 HTML announcing DR4 maintenance. ESA distance joins remain fixture-tested. No later milestone was started.

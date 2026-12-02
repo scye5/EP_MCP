@@ -36,3 +36,23 @@ def test_proxima(archive):
             assert any(item.name == name for item in nearby.items)
 
     asyncio.run(run())
+
+
+@pytest.mark.skipif(os.getenv("EP_GAIA_LIVE") != "1", reason="requires live AIP TAP")
+def test_aip_bounded_continuation():
+    async def run():
+        async with GaiaProvider(archive="aip", page_size=3, limit=7) as gaia:
+            return await gaia.cone_search(
+                Cone(
+                    center=EquatorialPosition(
+                        ra_deg=77.663, dec_deg=16.517, frame="ICRS"
+                    ),
+                    radius=169,
+                    unit="arcsec",
+                )
+            )
+
+    result = asyncio.run(run())
+    assert result.returned_count == 7 and len(result.evidence) == 3, result.outcome
+    ids = [int(item.original["source_id"]) for item in result.items]
+    assert ids == sorted(set(ids)) and result.truncated and not result.query_complete

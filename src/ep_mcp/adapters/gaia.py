@@ -85,9 +85,11 @@ class TapServiceError(Exception):
 
 
 def _rows(data: bytes, units: dict[str, str]) -> tuple[list[Row], bool]:
-    if b"<html" in data[:1024].lower():
+    if re.search(rb"<(?:!doctype\s+html|html)\b", data[:1024], re.I):
         raise ValueError("received HTML instead of a TAP result")
     root = ET.fromstring(data)
+    if root.tag.split("}")[-1] != "VOTABLE":
+        raise ValueError("expected VOTABLE root")
     resources = root.findall(".//{*}RESOURCE[@type='results']")
     if len(resources) != 1:
         raise ValueError("expected one TAP results resource")
@@ -205,11 +207,22 @@ class GaiaProvider:
         *,
         limit: int = 50,
         archive: Literal["esa", "aip"] = "esa",
+        fallback_to_aip: bool = False,
+        page_size: int | None = None,
         policy: HttpPolicy | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ):
-        if type(limit) is not int or not 1 <= limit <= 100:
-            raise ValueError("limit must be 1 through 100")
+        if type(limit) is not int or not 1 <= limit <= 500:
+            raise ValueError("limit must be 1 through 500")
+        if archive not in ("esa", "aip"):
+            raise ValueError("unknown Gaia archive")
+        if page_size is not None and (
+            type(page_size) is not int or not 1 <= page_size <= limit
+        ):
+            raise ValueError("page_size must be between one and limit")
+        self.page_size = page_size or min(limit, 100)
+        self.fallback = fallback_to_aip and archive == "esa"
+        self.policy, self.transport = policy, transport
         self.endpoint = AIP if archive == "aip" else ESA
         self.limit = limit
         self.gaia = ArchiveHTTP(
@@ -242,6 +255,9 @@ class GaiaProvider:
     def _result(self, operation: str, query: dict[str, JsonValue]) -> Result:
         return Result(
             request_id=str(uuid4()),
+            endpoint=self.endpoint,
+            query_limit=self.limit,
+            pagination_supported=operation == "cone_search",
             outcome=ProviderOutcome(
                 provider="Gaia",
                 release="DR3",
@@ -252,19 +268,22 @@ class GaiaProvider:
         )
 
     async def _tap(
-        self, result: Result, adql: str, alias: bool = False
+        self, result: Result, adql: str, alias: bool = False, budget: int | None = None
     ) -> list[Row] | None:
         endpoint = SIMBAD if alias else self.endpoint
+        budget = self.limit if budget is None else budget
         params = dict(
             REQUEST="doQuery",
             LANG="ADQL",
             FORMAT="votable" if alias or self.endpoint == AIP else "votable_plain",
-            MAXREC=str(self.limit + 1),
+            MAXREC=str(budget + 1),
             QUERY=adql,
         )
         result.outcome.query["resolver_adql" if alias else "adql"] = adql
         try:
-            data = await (self.simbad if alias else self.gaia).get("sync", params)
+            data = await (self.simbad if alias else self.gaia).get(
+                "sync", params, xml_response=True
+            )
             digest = sha256(data).hexdigest()
             url = endpoint + "?" + urlencode(params)
             result.evidence += (
@@ -285,8 +304,8 @@ class GaiaProvider:
                 data,
                 {"id": ""} if alias else (AIP_UNITS if self.endpoint == AIP else UNITS),
             )
-            result.truncated |= overflow or len(rows) > self.limit
-            return rows[: self.limit]
+            result.truncated |= overflow or len(rows) > budget
+            return rows[:budget]
         except ArchiveHTTPError as exc:
             result.outcome.status = (
                 "partial" if exc.kind == "oversize" else "unavailable"
@@ -305,6 +324,7 @@ class GaiaProvider:
                 "partial",
                 f"Incomplete TAP response: {exc}",
             )
+        result.outcome.detail = f"{endpoint}: {result.outcome.detail}"
         return None
 
     async def resolve_name(self, name: str) -> Result:
@@ -394,16 +414,72 @@ class GaiaProvider:
         projection, tables = (
             (AIP_SELECT, AIP_TABLES) if self.endpoint == AIP else (SELECT, TABLES)
         )
-        rows = await self._tap(
-            result,
-            f"SELECT TOP {self.limit + 1} {projection} FROM {tables} WHERE {where}",
-        )
-        if rows is None:
-            return result
-        warnings = []
-        for i, row in enumerate(rows, 1):
+        warnings: list[str] = []
+        seen: set[int] = set()
+        records: list[tuple[Row, Provenance]] = []
+        cursor = 0
+        alias_truncated = result.truncated
+        while len(records) < self.limit:
+            budget = min(
+                self.page_size if center else self.limit, self.limit - len(records)
+            )
+            condition = f" AND g.source_id > {cursor}" if cursor else ""
+            result.truncated = False
+            # The equivalent arithmetic sort avoids an AIP full source-ID index scan
+            # that times out on narrow cones. Keep exact integer ordering.
+            rows = await self._tap(
+                result,
+                f"SELECT TOP {budget + 1} {projection} FROM {tables} WHERE {where}{condition} ORDER BY g.source_id + 0",
+                budget=budget,
+            )
+            if rows is None:
+                if self.fallback and not records:
+                    primary_detail = result.outcome.detail
+                    async with GaiaProvider(
+                        archive="aip",
+                        limit=self.limit,
+                        page_size=self.page_size,
+                        policy=self.policy,
+                        transport=self.transport,
+                    ) as alternate:
+                        result.outcome.detail = None
+                        result.outcome.retryable = None
+                        result.endpoint = AIP
+                        result.truncated = alias_truncated
+                        result = await alternate._query(
+                            result, where, center, epoch, radius, expected_ids
+                        )
+                    result.warnings += (f"ESA fallback to AIP: {primary_detail}",)
+                    return result
+                if not records:
+                    result.truncated = alias_truncated
+                    return result
+                warnings.append(result.outcome.detail or "Continuation failed")
+                result.truncated = True
+                break
+            previous = cursor
+            for row in rows:
+                try:
+                    sid = _source_id(row["source_id"] or "")
+                except ValueError as exc:
+                    warnings.append(str(exc))
+                    continue
+                if sid <= previous and sid not in seen:
+                    warnings.append("Gaia returned an out-of-order continuation row")
+                if sid in seen or sid <= previous:
+                    continue
+                seen.add(sid)
+                cursor = max(cursor, sid)
+                records.append((row, result.evidence[-1]))
+            if not result.truncated or not center or len(records) >= self.limit:
+                break
+            if cursor == previous:
+                warnings.append("Gaia continuation did not advance")
+                break
+        result.truncated |= alias_truncated
+        for i, (row, evidence) in enumerate(records, 1):
             try:
-                item = _item(row, result.evidence[-1], center, epoch)
+                item = _item(row, evidence, center, epoch)
                 if (
                     expected_ids is not None
                     and int(item.aliases[0]) not in expected_ids

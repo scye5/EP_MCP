@@ -13,7 +13,7 @@ from urllib.request import urlopen
 from xml.etree import ElementTree
 
 import httpx
-from pydantic import Field
+from pydantic import Field, JsonValue
 from ep_mcp.adapters.http import ArchiveHTTP, ArchiveHTTPError, HttpPolicy
 
 from ep_mcp.models import Localization, Provenance, ProviderOutcome, Record, Text
@@ -73,6 +73,7 @@ class SimbadResult(ProviderOutcome):
     response_sha256: str | None = None
     failure_kind: Literal["network", "service", "incomplete"] | None = None
     truncated: bool = False
+    rejected_rows: int = 0
     matches: list[SimbadMatch] = Field(default_factory=list)
 
 
@@ -292,6 +293,7 @@ class SimbadProvider:
         result.detail = None
         result.retryable = False
         result.truncated = len(rows) > self.limit
+        result.rejected_rows = rejected
         if rejected or result.truncated:
             result.status, result.failure_kind = "partial", "incomplete"
             result.detail = f"Rejected rows: {rejected}. Row limit exceeded: {len(rows) > self.limit}."
@@ -306,10 +308,18 @@ class AsyncSimbadProvider:
         self,
         *,
         limit: int = 50,
+        page_size: int | None = None,
         mirror: Literal["idia", "harvard"] = "idia",
         transport: httpx.AsyncBaseTransport | None = None,
     ):
-        self.client = SimbadProvider(limit=limit, include_errors=True)
+        if type(limit) is not int or not 1 <= limit <= 100:
+            raise ValueError("limit must be 1 through 100")
+        if page_size is not None and (
+            type(page_size) is not int or not 1 <= page_size <= limit
+        ):
+            raise ValueError("page_size must be between one and limit")
+        self.limit = limit
+        self.client = SimbadProvider(limit=page_size or limit, include_errors=True)
         self.endpoint = (
             ENDPOINT
             if mirror == "idia"
@@ -332,7 +342,7 @@ class AsyncSimbadProvider:
             provider="SIMBAD",
             operations=("cone_search", "resolve_name"),
             supported_frames=("ICRS", "FK5_J2000"),
-            max_rows=self.client.limit,
+            max_rows=self.limit,
             max_radius_deg=1,
         )
 
@@ -341,7 +351,56 @@ class AsyncSimbadProvider:
         native = self.client._cone_request(
             pos.ra_deg, pos.dec_deg, radius_in(region, "deg")
         )
-        return await self._execute(native, (pos.ra_deg, pos.dec_deg))
+        center = (pos.ra_deg, pos.dec_deg)
+        if "adql" not in native.query:
+            return self._result(native)
+        base = str(native.query["adql"])
+        paged = self.client.limit < self.limit
+        if paged:
+            native.query["adql"] = base + " ORDER BY oid"
+        result = await self._execute(native, center)
+        result.pagination_supported = True
+        indexed = {int(item.provenance[0].record_id): item for item in result.items}
+        seen = set(indexed)
+        result.items = [indexed[key] for key in sorted(indexed)]
+        continuations: list[JsonValue] = []
+        while paged and result.truncated and seen and len(result.items) < self.limit:
+            cursor = max(seen)
+            page = self.client._cone_request(
+                pos.ra_deg, pos.dec_deg, radius_in(region, "deg")
+            )
+            page.query["adql"] = f"{base} AND b.oid > {cursor} ORDER BY oid"
+            response = await self._execute(page, center)
+            result.evidence += response.evidence
+            result.warnings += response.warnings
+            continuations.append(page.query["adql"])
+            result.outcome.query["continuations"] = continuations
+            fresh = []
+            for item in response.items:
+                oid = int(item.provenance[0].record_id)
+                if oid > cursor and oid not in seen:
+                    seen.add(oid)
+                    fresh.append(item)
+                elif oid not in seen:
+                    result.warnings += (
+                        "SIMBAD returned an out-of-order continuation row",
+                    )
+            capacity = self.limit - len(result.items)
+            result.items.extend(fresh[:capacity])
+            if response.outcome.status not in ("ok", "empty", "partial") or (
+                response.outcome.status == "partial" and not response.truncated
+            ):
+                result.warnings += (
+                    response.outcome.detail or "Incomplete SIMBAD page",
+                )
+                break
+            result.truncated = response.truncated or len(fresh) > capacity
+            if response.truncated and not fresh:
+                result.warnings += ("SIMBAD continuation did not advance",)
+                break
+        if result.items and not result.truncated and not result.warnings:
+            result.outcome.status, result.outcome.detail = "ok", None
+        return result
 
     async def resolve_name(self, name: str) -> ArchiveQueryResult[Counterpart]:
         return await self._execute(self.client._name_request(name), None)
@@ -373,14 +432,25 @@ class AsyncSimbadProvider:
             native.model_dump(include=set(ProviderOutcome.model_fields))
         )
         result = ArchiveQueryResult[Counterpart](
-            request_id=str(uuid4()), outcome=outcome, truncated=native.truncated
+            request_id=str(uuid4()),
+            outcome=outcome,
+            truncated=native.truncated,
+            endpoint=self.endpoint,
+            query_limit=self.client.limit
+            if native.operation == "resolve_name"
+            else self.limit,
+            warnings=(f"Rejected {native.rejected_rows} SIMBAD rows",)
+            if native.rejected_rows
+            else (),
         )
         if native.retrieved_at and native.response_sha256:
             evidence = Provenance(
                 provider="SIMBAD",
                 evidence_id="sha256:" + native.response_sha256,
                 record_id="TAP",
-                source_url=native.endpoint,
+                source_url=native.endpoint
+                + "?"
+                + urlencode(self.client._params(native)),
                 retrieved_at=native.retrieved_at,
                 response_sha256=native.response_sha256,
                 field_locator="data",

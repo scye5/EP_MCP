@@ -123,7 +123,7 @@ def test_outcomes(mode, expected):
 
     result = asyncio.run(run())
     assert result.outcome.status == expected
-    assert len(calls) == (2 if mode in ("network", "http") else 1)
+    assert len(calls) == (2 if mode in ("network", "http", "overflow") else 1)
     assert result.truncated == (mode in ("overflow", "limit"))
     if mode in ("network", "http", "service"):
         assert mode in result.outcome.detail.lower()
@@ -176,7 +176,9 @@ def test_aip_projection_preserves_reported_covariance():
             req.url.host == "gaia.aip.de"
             and "external.gaiaedr3_distance" not in req.url.params["QUERY"]
         )
-        return httpx.Response(200, text=data)
+        return httpx.Response(
+            200, content=data, headers={"Content-Type": "application/x-votable+xml"}
+        )
 
     async def run():
         async with provider(handle, archive="aip") as gaia:
@@ -189,3 +191,106 @@ def test_aip_projection_preserves_reported_covariance():
         item.original["units"]["dec_error"] == "mas"
         and item.localization.radius_arcsec is None
     )
+
+
+def test_keyset_pages_deduplicate_and_keep_page_provenance():
+    from copy import deepcopy
+
+    pages = iter([[1, 2, 3, 4], [3, 4, 5, 6], [6, 7]])
+    queries = []
+
+    def handle(req):
+        queries.append(req.url.params["QUERY"])
+        root = ET.fromstring(DATA)
+        body = root.find(".//TABLEDATA")
+        template = body[0]
+        body.clear()
+        for sid in next(pages):
+            row = deepcopy(template)
+            row[0].text = str(sid)
+            body.append(row)
+        return httpx.Response(200, content=ET.tostring(root))
+
+    async def run():
+        async with provider(handle, page_size=3, limit=8) as gaia:
+            return await gaia.cone_search(REGION)
+
+    result = asyncio.run(run())
+    assert [i.original["source_id"] for i in result.items] == list(
+        map(str, range(1, 8))
+    )
+    assert result.returned_count == 7 and result.query_complete
+    assert (
+        result.pagination_supported
+        and not result.truncated
+        and result.total_count is None
+    )
+    assert "g.source_id > 3" in queries[1] and "g.source_id > 5" in queries[2]
+    assert len({i.provenance[0].response_sha256 for i in result.items}) == 3
+
+
+@pytest.mark.parametrize("media", ["text/html", "application/xml"])
+def test_html_is_endpoint_specific_failure(media):
+    async def run():
+        async with provider(
+            lambda req: httpx.Response(
+                200,
+                headers={"Content-Type": media},
+                content=b"<html>maintenance</html>",
+            )
+        ) as gaia:
+            return await gaia.cone_search(REGION)
+
+    result = asyncio.run(run())
+    assert not result.query_complete and result.outcome.status == "partial"
+    assert (
+        result.endpoint in result.outcome.detail
+        and "html" in result.outcome.detail.lower()
+    )
+
+
+def test_fallback_keeps_primary_diagnostic():
+    from ep_mcp.adapters.gaia import AIP, AIP_UNITS, ESA
+
+    def handle(req):
+        if str(req.url).startswith(ESA):
+            return httpx.Response(
+                200, headers={"Content-Type": "text/html"}, content=b"<html/>"
+            )
+        fields = "".join(
+            f'<FIELD name="{key}" unit="{unit}"/>' for key, unit in AIP_UNITS.items()
+        )
+        return httpx.Response(
+            200,
+            content=f'<VOTABLE><RESOURCE type="results"><INFO name="QUERY_STATUS" value="OK"/><TABLE>{fields}<DATA><TABLEDATA/></DATA></TABLE></RESOURCE></VOTABLE>',
+        )
+
+    async def run():
+        async with provider(handle, fallback_to_aip=True) as gaia:
+            return await gaia.cone_search(REGION)
+
+    result = asyncio.run(run())
+    assert (
+        result.query_complete and result.returned_count == 0 and result.endpoint == AIP
+    )
+    assert ESA in result.warnings[0]
+
+
+@pytest.mark.parametrize("status", [429, 503])
+def test_failed_continuation_retains_first_page(status):
+    attempts = []
+
+    def reply(req):
+        attempts.append(req)
+        if len(attempts) == 1:
+            return httpx.Response(200, content=DATA)
+        return httpx.Response(status)
+
+    async def run():
+        async with provider(reply, page_size=2, limit=4) as gaia:
+            return await gaia.cone_search(REGION)
+
+    result = asyncio.run(run())
+    assert len(attempts) == 3 and result.returned_count == 2
+    assert result.truncated and not result.query_complete and result.outcome.retryable
+    assert str(status) in result.outcome.detail and result.outcome.status == "partial"

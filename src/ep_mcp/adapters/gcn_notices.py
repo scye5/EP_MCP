@@ -118,6 +118,9 @@ class ClassicNoticeProvider:
         """Use the index trigger column, with optional exact mission trigger number."""
         result = ArchiveQueryResult[EventRecord](
             request_id=str(uuid4()),
+            query_limit=self.limit,
+            pagination_supported=True,
+            endpoint=BASE + "/" + INDEX[self.mission],
             outcome=ProviderOutcome(
                 provider=self.capabilities().provider,
                 operation="search_events",

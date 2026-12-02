@@ -108,6 +108,10 @@ def test_catalogue_protocol(empty):
 
     result = asyncio.run(run())
     assert result.outcome.coverage == "unknown"
+    assert result.total_count == (0 if empty else 15)
+    assert result.returned_count == (0 if empty else 5)
+    assert result.query_limit == 5 and result.query_complete == empty
+    assert not result.pagination_supported
     if empty:
         assert (
             result.outcome.status == "empty"

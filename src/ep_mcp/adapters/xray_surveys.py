@@ -76,6 +76,8 @@ class _History:
     ) -> Result:
         result = Result(
             request_id=str(uuid4()),
+            endpoint=self.endpoint,
+            query_limit=self.capabilities().max_rows,
             outcome=ProviderOutcome(
                 provider=self.mission,
                 operation="query_history",

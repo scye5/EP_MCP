@@ -58,15 +58,18 @@ async def main(wxt_capture: Path | None = None) -> None:
     )
     async with (
         GcnProvider(limit=5) as gcn,
-        AsyncSimbadProvider(limit=5, mirror="harvard") as simbad,
-        NedProvider(limit=5) as ned,
-        GaiaProvider(limit=5, archive="aip") as gaia,
+        AsyncSimbadProvider(limit=100, page_size=100, mirror="harvard") as simbad,
+        NedProvider(limit=250) as ned,
+        GaiaProvider(limit=500, page_size=100, archive="aip") as gaia,
     ):
         events: EventArchiveProvider = gcn
         page = await events.search_events(window)
         pages = [page]
-        if page.next_cursor:
-            pages.append(await events.search_events(window, cursor=page.next_cursor))
+        cursors = set()
+        while page.next_cursor and page.next_cursor not in cursors and len(pages) < 10:
+            cursors.add(page.next_cursor)
+            page = await events.search_events(window, cursor=page.next_cursor)
+            pages.append(page)
         trigger_window = TimeWindow(
             start=window.start - timedelta(hours=12),
             end=window.start + timedelta(hours=12),
@@ -94,7 +97,13 @@ async def main(wxt_capture: Path | None = None) -> None:
                     trigger_window
                 )
             )
-        circulars = [event for page in pages for event in page.items]
+        circulars = list(
+            {
+                event.provenance[0].record_id: event
+                for page in pages
+                for event in page.items
+            }.values()
+        )
         associations = []
         for search in notice_results:
             for notice in search.items:
@@ -158,6 +167,35 @@ async def main(wxt_capture: Path | None = None) -> None:
     print(
         json.dumps(
             {
+                "provider_summary": [
+                    {
+                        "provider": r.outcome.provider,
+                        "operation": r.outcome.operation,
+                        "endpoint": r.endpoint,
+                        "status": r.outcome.status,
+                        "returned_count": r.returned_count,
+                        "total_count": r.total_count,
+                        "query_limit": r.query_limit,
+                        "query_complete": r.query_complete,
+                        "truncated": r.truncated,
+                        "warnings": list(
+                            dict.fromkeys(
+                                [
+                                    *r.warnings,
+                                    *([r.outcome.detail] if r.outcome.detail else []),
+                                ]
+                            )
+                        ),
+                    }
+                    for r in [
+                        *pages,
+                        *notice_results,
+                        *viewer_links,
+                        *followups,
+                        *history,
+                        *catalogues,
+                    ]
+                ],
                 "candidate": row.identity.id,
                 "observation_utc": window.start.isoformat(),
                 "table": row.provenance.table.model_dump(mode="json"),

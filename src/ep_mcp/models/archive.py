@@ -2,7 +2,7 @@
 
 from typing import Annotated, Generic, Literal, Self, TypeVar
 
-from pydantic import AwareDatetime, Field, JsonValue, model_validator
+from pydantic import AwareDatetime, Field, JsonValue, computed_field, model_validator
 
 from ep_mcp.models import (
     EnergyBand,
@@ -126,11 +126,47 @@ class ArchiveQueryResult(Record, Generic[Item]):
     items: list[Item] = Field(default_factory=list)
     warnings: tuple[str, ...] = ()
     evidence: tuple[Provenance, ...] = ()
+    endpoint: Text | None = None
+    total_count: Annotated[int, Field(ge=0)] | None = None
+    query_limit: Annotated[int, Field(gt=0)] | None = None
+    pagination_supported: bool = False
     truncated: bool = False
     next_cursor: Text | None = None
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def returned_count(self) -> int:
+        return len(self.items)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def query_complete(self) -> bool:
+        return (
+            self.outcome.status in ("ok", "empty", "nondetection")
+            and not self.truncated
+            and self.next_cursor is None
+        )
+
+    @model_validator(mode="before")
+    @classmethod
+    def read_snapshot(cls, value: object) -> object:
+        # Recompute derived fields when reading a serialized dossier.
+        if isinstance(value, dict):
+            return {
+                k: v
+                for k, v in value.items()
+                if k not in ("returned_count", "query_complete")
+            }
+        return value
+
     @model_validator(mode="after")
     def consistent_items(self) -> Self:
+        if (self.truncated or self.next_cursor) and self.outcome.status in (
+            "ok",
+            "empty",
+            "nondetection",
+        ):
+            raise ValueError("unfinished queries require a partial outcome")
         if self.outcome.status == "nondetection":
             if any(
                 not isinstance(item, XRayMeasurement) or item.kind != "upper_limit"

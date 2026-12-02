@@ -1,12 +1,32 @@
 # WXT candidate SO 3181393
 
-**Counterpart unresolved.** All three catalogue queries exceeded their five-row budgets. Keep the 15 catalogue entries as possible positional associations. Some may describe the same astrophysical object. No posterior counterpart probabilities or physical classifications were derived.
+**Counterpart unresolved.** The M2.9 rerun retrieved 35 SIMBAD, 173 NED and 133 Gaia DR3 records inside the candidate cone. Each query completed within its configured budget. Entries across catalogues can describe the same object. The five-row samples and their provenance below are retained from the original investigation.
+
+## M2.9 query results on 2026-12-02 UTC
+
+| Provider and endpoint | Normalized records | Complete | Truncated | Scope or warning |
+|---|---:|---|---|---|
+| [Harvard SIMBAD](https://simbad.cfa.harvard.edu/simbad/sim-tap/sync) | 35 | Yes | No | Single-page verification after an ordered request timed out. Budget 100. |
+| [NED DBR](https://ned.ipac.caltech.edu/NED::API/ConeSearchByPosition) | 173 | Yes | No | 173 available, budget 250. |
+| [AIP Gaia DR3](https://gaia.aip.de/tap/sync) | 133 | Yes | No | Two pages, budget 500. No geometric-distance join. |
+| [GCN Circulars](https://gcn.nasa.gov/circulars) | 5 | Yes | No after traversal | All three index pages read. Five of 15 submissions passed the UTC filter. Follow-up searches returned two and one. |
+| [Fermi](https://gcn.gsfc.nasa.gov/fermi_grbs.html), [Swift](https://gcn.gsfc.nasa.gov/swift_grbs.html), [INTEGRAL](https://gcn.gsfc.nasa.gov/integral_grbs.html) | 16, 0, 0 | No | Yes | Each Classic index reached 65,536 bytes. |
+| [GCN Viewer](https://heasarc.gsfc.nasa.gov/wsgi-scripts/tach/gcn_v2/tach.wsgi/graphql) | 0 | Yes | No | Zero matching indexed rows. |
+| [ESA HiLIGT](https://xmmuls.esac.esa.int/ULSnewservice_passthru) | 2 ROSAT, 6 eROSITA | Yes | No | Normalized measurement quantities. |
+| [VizieR](https://vizier.cfa.harvard.edu/viz-bin/votable) | 0 ROSAT, 0 eROSITA | Yes | No | Both catalogue cones empty, sensitivity unknown. |
+| [eRODat native limits](https://erosita.mpe.mpg.de/erodat/upperlimit/service) | 2 | Yes | No | Two background conventions at the requested position. |
+
+Catalogue response digests for the M2.9 verification, in retrieval order within each query:
+
+- SIMBAD — 2026-12-02T06:43:23.413188Z `d37b93b215e6d7515c40d9f38ad3a71672a0c421cae5346b40c2e8ccbb47d337`
+- NED — 2026-12-02T06:42:25.142854Z `199ff6e93e8bf6822c044e45fe6d31e2995d82afc7054362c458710fdcb10278`
+- Gaia — 2026-12-02T06:42:29.492718Z `4b195429809a766450032ba62ffe695d42ab7dfc8f2566c9c91bafc4806fb3fd`, 2026-12-02T06:42:49.719303Z `3d7c81092a118acf405a3dd30ba23e908365f67fd12010ae5a993f675a6ea490`
 
 ## EP measurement
 
 The local shortcut workbook, Sheet1 row 2, records 2026-11-18 09:10:43 UTC at J2000 (77.663°, +16.517°). The cone used FK5 J2000 and a 169.14 arcsec radius. The WXT native arcminute unit, 90% containment and 0.5–4 keV band are inferred defaults. The recorded flux is 2.66 × 10⁻¹¹ erg cm⁻² s⁻¹. Its statistic and absorption convention are unresolved. The workbook SHA-256 is `19cef1972120a068c9c32ba25b4d39da79ed1d6e74c6a44ebcfb891652a0fee0`.
 
-## Catalogue entries
+## Catalogue entries from the original five-row samples
 
 Separations are great-circle distances from the WXT center. Rows are sorted by separation within each returned sample. SIMBAD coordinate-error axes use mas and angle in degrees, with unspecified containment. Gaia lists its reference-epoch (J2016.0 TCB) RA and Dec errors in mas and their dimensionless correlation. Gaia separations use that epoch. The NED cone did not return per-object coordinate errors. No joint positional likelihood was calculated.
 
@@ -38,7 +58,7 @@ The trigger search covered ±12 hours around the WXT observation. The direct Fer
 | 816659441 | [46319](https://gcn.nasa.gov/circulars/46319) | Center separation 101.90°, reported statistical uncertainty 14.7°. |
 | 816654613 and 816645341 | No explicit trigger match in the retrieved Circulars | Each notice revision remains independently addressable in the JSON output. |
 
-Circular discovery read two five-row pages in the 24 hours after observation. Five submissions passed the exact timestamp filter. A third page remained. Separate exact-phrase searches without date limits retrieved the correction and retained reports with the same archive event identifier. The reported scalar GBM errors omit the localization systematics included in their probability maps. No map probability was integrated. The earlier FXT report gave a center 63.25° away and an approximately 10″ radius at 90% confidence. [FXT report](https://gcn.nasa.gov/circulars/46316)
+The original circular discovery read two five-row pages in the 24 hours after observation. Five submissions passed the exact timestamp filter. A third page remained. Separate exact-phrase searches without date limits retrieved the correction and retained reports with the same archive event identifier. The reported scalar GBM errors omit the localization systematics included in their probability maps. No map probability was integrated. The earlier FXT report gave a center 63.25° away and an approximately 10″ radius at 90% confidence. [FXT report](https://gcn.nasa.gov/circulars/46316)
 
 ## Historical X-ray context
 

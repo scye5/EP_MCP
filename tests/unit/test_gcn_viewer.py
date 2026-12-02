@@ -99,3 +99,18 @@ def test_filter_continue_and_group():
             )
 
     asyncio.run(run())
+
+
+def test_missing_page_metadata_is_incomplete():
+    async def run():
+        def reply(req):
+            return httpx.Response(
+                200, json={"data": {"allCirculars": {"edges": [], "totalCount": 12}}}
+            )
+
+        async with GcnViewerProvider(transport=httpx.MockTransport(reply)) as viewer:
+            return await viewer.event_circulars(12)
+
+    result = asyncio.run(run())
+    assert not result.query_complete and result.total_count == 12
+    assert result.pagination_supported and result.outcome.detail

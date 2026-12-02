@@ -165,8 +165,8 @@ class NedProvider:
         policy: HttpPolicy | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ):
-        if type(limit) is not int or not 1 <= limit <= 100:
-            raise ValueError("limit must be 1 through 100")
+        if type(limit) is not int or not 1 <= limit <= 250:
+            raise ValueError("limit must be 1 through 250")
         self.limit = limit
         policy = policy or HttpPolicy()
         policy = policy.model_copy(
@@ -250,6 +250,8 @@ class NedProvider:
         if region:
             query["region"] = region.model_dump(mode="json")
         result = self._result("cone_search" if region else "resolve_name", query)
+        result.endpoint = BASE + service
+        result.query_limit = self.limit if region else None
         outcome = result.outcome
         try:
             data = await self.http.get(service, params)
@@ -307,6 +309,7 @@ class NedProvider:
                 )
             except ValueError:
                 warnings.append(f"Rejected invalid NED row {i}")
+        result.total_count = available
         result.truncated = available > min(self.limit, len(rows))
         result.warnings = tuple(warnings)
         outcome.status = (

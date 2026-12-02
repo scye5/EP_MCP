@@ -121,6 +121,7 @@ class ArchiveHTTP:
         path: str,
         params: Mapping[str, str] | None = None,
         *,
+        xml_response: bool = False,
         prefix_bytes: int | None = None,
     ) -> bytes:
         """Read one relative resource, respecting a shared start interval and cooldown."""
@@ -143,6 +144,23 @@ class ArchiveHTTP:
                             ) as response:
                                 status = response.status_code
                                 if 200 <= status < 300:
+                                    media = (
+                                        response.headers.get("content-type", "")
+                                        .partition(";")[0]
+                                        .strip()
+                                        .lower()
+                                    )
+                                    if (
+                                        xml_response
+                                        and media
+                                        and not (
+                                            media in {"text/xml", "application/xml"}
+                                            or media.endswith("+xml")
+                                        )
+                                    ):
+                                        raise ValueError(
+                                            f"Expected VOTable XML, received {media}"
+                                        )
                                     data = bytearray()
                                     async for chunk in response.aiter_bytes():
                                         if (

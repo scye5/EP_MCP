@@ -281,3 +281,46 @@ def test_async_shared_catalogue_preserves_rows_and_limit(body):
         star.localization.radius_arcsec is None and star.provenance[0].response_sha256
     )
     assert star.localization.original["coo_err_min"] == 0.05
+
+
+def test_async_keyset_replays_boundary_and_preserves_previous_rows(body):
+    import asyncio
+
+    import httpx
+
+    from ep_mcp.models.archive import Cone, EquatorialPosition
+
+    body["metadata"].extend(
+        {"name": k, "unit": v} for k, v in simbad.ELLIPSE_UNITS.items()
+    )
+    template = body["data"][0] + [0.1, 0.05, 10]
+    pages = iter([[1, 2, 3, 4], [3, 4, 5, 6], [6, 7]])
+
+    def reply(req):
+        adql = req.url.params["QUERY"]
+        assert adql.endswith("ORDER BY oid")
+        ids = next(pages)
+        if ids[0] != 1:
+            assert "AND b.oid > " in adql
+        return httpx.Response(
+            200, json={**body, "data": [[oid, *template[1:]] for oid in ids]}
+        )
+
+    async def run():
+        async with simbad.AsyncSimbadProvider(
+            limit=8, page_size=3, transport=httpx.MockTransport(reply)
+        ) as provider:
+            return await provider.cone_search(
+                Cone(
+                    center=EquatorialPosition(ra_deg=359.99, dec_deg=0, frame="ICRS"),
+                    radius=3,
+                    unit="arcmin",
+                )
+            )
+
+    result = asyncio.run(run())
+    assert [r.original["oid"] for r in result.items] == list(range(1, 8))
+    assert (
+        result.query_complete and result.returned_count == 7 and result.query_limit == 8
+    )
+    assert len(result.evidence) == 3 and not result.truncated

@@ -116,6 +116,9 @@ class GcnViewerProvider:
     ) -> ArchiveQueryResult[EventRecord]:
         result = ArchiveQueryResult[EventRecord](
             request_id=str(uuid4()),
+            query_limit=self.limit,
+            pagination_supported=True,
+            endpoint=BASE + "/graphql",
             outcome=ProviderOutcome(
                 provider="GCN Viewer",
                 operation="search_events",
@@ -165,7 +168,7 @@ class GcnViewerProvider:
             + connection
             + "("
             + " ".join(args)
-            + "){pageInfo{hasNextPage endCursor} edges{node{"
+            + "){totalCount pageInfo{hasNextPage endCursor} edges{node{"
             + fields
             + "}}}}"
         )
@@ -175,6 +178,10 @@ class GcnViewerProvider:
             if payload.get("errors"):
                 raise ValueError("Viewer GraphQL error")
             page = payload["data"][connection]
+            total = page.get("totalCount")
+            if total is not None and (type(total) is not int or total < 0):
+                raise ValueError("invalid Viewer totalCount")
+            result.total_count = total
             edges = page["edges"]
             info = page["pageInfo"]
             if (
@@ -183,6 +190,11 @@ class GcnViewerProvider:
                 or type(info["hasNextPage"]) is not bool
             ):
                 raise ValueError("invalid page")
+            if total is not None and (
+                total < len(edges)
+                or (not cursor and not info["hasNextPage"] and total != len(edges))
+            ):
+                raise ValueError("Viewer totalCount contradicts pageInfo")
             result.truncated = info["hasNextPage"]
             if result.truncated:
                 token = info["endCursor"]

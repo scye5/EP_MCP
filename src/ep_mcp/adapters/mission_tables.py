@@ -403,7 +403,7 @@ class RosatCoverageProvider(_History):
         # SIA takes the width of a rectangular region in degrees.
         base = self._result(region.center, None)
         result = ArchiveQueryResult[ObservationCoverage](
-            request_id=base.request_id, outcome=base.outcome
+            request_id=base.request_id, outcome=base.outcome, endpoint=self.endpoint
         )
         result.outcome.operation = "query_coverage"
         result.outcome.query["region"] = region.model_dump(mode="json")

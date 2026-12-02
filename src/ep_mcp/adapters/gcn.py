@@ -112,6 +112,9 @@ class GcnProvider:
         key = hashlib.sha256(json.dumps(query, sort_keys=True).encode()).hexdigest()
         result = ArchiveQueryResult[EventRecord](
             request_id=key,
+            query_limit=self.limit,
+            pagination_supported=True,
+            endpoint=BASE + "/circulars",
             outcome=ProviderOutcome(
                 provider=PROVIDER,
                 operation="search_events",
@@ -156,6 +159,7 @@ class GcnProvider:
             index.close()
             if index.total is None:
                 raise ValueError("unrecognized results page")
+            result.total_count = index.total
             remaining = max(0, index.total - (page - 1) * self.limit)
             if len(index.ids) != min(self.limit, remaining) or len(
                 set(index.ids)
