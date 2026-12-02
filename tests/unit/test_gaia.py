@@ -41,7 +41,9 @@ def test_common_cone_and_astrometry():
     assert result.outcome.status == "ok"
     near, fast, poor, missing = result.items
     assert near.name == "Gaia DR3 9007199254740993"
-    assert near.object_type == "SOLAR_LIKE" and near.separation_arcsec == pytest.approx(0)
+    assert near.object_type == "SOLAR_LIKE" and near.separation_arcsec == pytest.approx(
+        0
+    )
     assert (near.original["parallax"], near.original["parallax_error"]) == (100, 0.2)
     assert near.original["r_med_geo"] == 10.02
     assert fast.separation_arcsec == pytest.approx(36)
@@ -149,3 +151,41 @@ def test_exact_names(name):
     result = asyncio.run(run())
     assert result.outcome.status == "ok" and result.items[0].separation_arcsec is None
     assert len(result.evidence) == (1 if name.startswith("Gaia") else 2)
+
+
+def test_aip_projection_preserves_reported_covariance():
+    from ep_mcp.adapters.gaia import AIP_UNITS
+
+    fields = "".join(
+        f'<FIELD name="{key}" unit="{unit}"/>' for key, unit in AIP_UNITS.items()
+    )
+    values = {
+        "source_id": "123",
+        "ref_epoch": "2016",
+        "ra": "10",
+        "dec": "0",
+        "ra_error": "0.08",
+        "dec_error": "0.04",
+        "ra_dec_corr": "-0.2",
+    }
+    cells = "".join(f"<TD>{values.get(k, '')}</TD>" for k in AIP_UNITS)
+    data = f'<VOTABLE><RESOURCE type="results"><INFO name="QUERY_STATUS" value="OK"/><TABLE>{fields}<DATA><TABLEDATA><TR>{cells}</TR></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>'
+
+    def handle(req):
+        assert (
+            req.url.host == "gaia.aip.de"
+            and "external.gaiaedr3_distance" not in req.url.params["QUERY"]
+        )
+        return httpx.Response(200, text=data)
+
+    async def run():
+        async with provider(handle, archive="aip") as gaia:
+            return await gaia.cone_search(REGION)
+
+    result = asyncio.run(run())
+    (item,) = result.items
+    assert item.original["ra_dec_corr"] == -0.2 and item.original["ra_error"] == 0.08
+    assert (
+        item.original["units"]["dec_error"] == "mas"
+        and item.localization.radius_arcsec is None
+    )

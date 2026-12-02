@@ -1,5 +1,6 @@
 """Exercise discovery on the first source-labelled row of the local WXT shortcut."""
 
+import argparse
 import asyncio
 import json
 from datetime import UTC, datetime, timedelta
@@ -12,7 +13,9 @@ from ep_mcp.adapters.xray_surveys import (
     ErositaProvider,
 )
 from ep_mcp.services.history import group_history
+from ep_mcp.adapters.wxt_notices import WxtNoticeSnapshot
 from ep_mcp.adapters.gaia import GaiaProvider
+from ep_mcp.adapters.gcn_viewer import GcnViewerProvider
 from ep_mcp.adapters.gcn_notices import ClassicNoticeProvider
 from ep_mcp.services.report_association import associated_circulars
 from ep_mcp.adapters.gcn import GcnProvider
@@ -28,7 +31,7 @@ from ep_mcp.services.metadata import MetadataResolver
 ROOT = Path(__file__).resolve().parents[1]
 
 
-async def main() -> None:
+async def main(wxt_capture: Path | None = None) -> None:
     path = ROOT / "data/wxt_so/wxt_so_shortcut.csv"
     context = SourceContext(
         origin="local workbook",
@@ -72,6 +75,25 @@ async def main() -> None:
         for mission in ("fermi", "swift", "integral"):
             async with ClassicNoticeProvider(mission) as archive:
                 notice_results.append(await archive.search_events(trigger_window))
+        async with GcnViewerProvider(limit=10) as viewer:
+            viewer_page = await viewer.search_events(trigger_window)
+            notice_results.append(viewer_page)
+            viewer_links = [
+                await viewer.event_circulars(event_id)
+                for event_id in sorted(
+                    {
+                        n.original["evtid"]
+                        for n in viewer_page.items
+                        if isinstance(n.original.get("evtid"), int)
+                    }
+                )
+            ]
+        if wxt_capture is not None:
+            notice_results.append(
+                await WxtNoticeSnapshot(wxt_capture, synthetic=False).search_events(
+                    trigger_window
+                )
+            )
         circulars = [event for page in pages for event in page.items]
         associations = []
         for search in notice_results:
@@ -104,7 +126,7 @@ async def main() -> None:
         )
         followups = []
         for event_id in event_ids:
-            follow = await events.search_events(name=event_id)
+            follow = await events.search_events(name=f'subject:"{event_id}"')
             followups.append(follow)
             for link in associations:
                 if any(
@@ -142,6 +164,9 @@ async def main() -> None:
                 "cone": cone.model_dump(),
                 "radius_metadata": loc.radius_arcsec.model_dump(),
                 "gcn": [p.model_dump(mode="json") for p in pages],
+                "viewer_event_circulars": [
+                    r.model_dump(mode="json") for r in viewer_links
+                ],
                 "followup_searches": [r.model_dump(mode="json") for r in followups],
                 "history": [r.model_dump(mode="json") for r in history],
                 "history_groups": [
@@ -151,6 +176,7 @@ async def main() -> None:
                 "measurement_metadata": {
                     k: v.model_dump(mode="json") for k, v in row.metadata.items()
                 },
+                "wxt_capture": wxt_capture.name if wxt_capture else None,
                 "notice_searches": [r.model_dump(mode="json") for r in notice_results],
                 "report_associations": associations,
                 "containment": row.metadata[
@@ -165,4 +191,8 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--wxt-capture", type=Path, help="Authorized real v7.3.0 WXT GCN JSONL capture"
+    )
+    asyncio.run(main(parser.parse_args().wxt_capture))

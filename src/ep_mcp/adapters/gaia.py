@@ -57,9 +57,12 @@ SELECT = ", ".join(
     ("a." if key == "best_class_name" else "d." if key.startswith("r_") else "g.") + key
     for key in UNITS
 )
-TABLES = (
+AIP_TABLES = (
     "gaiadr3.gaia_source AS g LEFT OUTER JOIN gaiadr3.vari_classifier_result AS a "
-    "ON a.source_id=g.source_id LEFT OUTER JOIN external.gaiaedr3_distance AS d "
+    "ON a.source_id=g.source_id"
+)
+TABLES = (
+    AIP_TABLES + " LEFT OUTER JOIN external.gaiaedr3_distance AS d "
     "ON d.source_id=g.source_id"
 )
 AIP_UNITS = {key: value for key, value in UNITS.items() if not key.startswith("r_")}
@@ -73,7 +76,6 @@ AIP_UNITS.update(
 AIP_SELECT = ", ".join(
     ("a." if k == "best_class_name" else "g.") + k for k in AIP_UNITS
 )
-AIP_TABLES = TABLES.split(" LEFT OUTER JOIN external.")[0]
 Result = ArchiveQueryResult[Counterpart]
 Row = dict[str, str | None]
 
@@ -140,10 +142,13 @@ def _item(
     ra, dec, ref = values["ra"], values["dec"], values["ref_epoch"]
     if ra is None or dec is None or ref != 2016.0:
         raise ValueError("invalid DR3 position or reference epoch")
-    for k in ("ruwe", "parallax_error"):
-        value = values[k]
+    for k in ("ruwe", "parallax_error", "ra_error", "dec_error"):
+        value = values.get(k)
         if value is not None and value < 0:
             raise ValueError(f"negative {k}")
+    corr = values.get("ra_dec_corr")
+    if corr is not None and not -1 <= corr <= 1:
+        raise ValueError("invalid astrometric correlation")
     lo, med, hi = (values.get(k) for k in ("r_lo_geo", "r_med_geo", "r_hi_geo"))
     if any(v is not None for v in (lo, med, hi)) and not (
         lo is not None and med is not None and hi is not None and 0 < lo <= med <= hi

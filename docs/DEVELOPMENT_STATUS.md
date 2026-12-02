@@ -1,4 +1,4 @@
-# Development status — 2026-12-01
+# Development status — 2026-12-02
 
 | Milestone | Status | Evidence or next gate |
 |---|---|---|
@@ -6,11 +6,12 @@
 | M1 EP data layer | Complete for offline inputs | SourceObservation, canonical projections, versioned metadata resolution and fixture/offline providers. |
 | M1.1 real candidate validation | Complete for the 99-row local shortcut | [Validation report](M1.1_VALIDATION.md), XLSX and CSV loader, typed product references, nested parsing and workbook regression. |
 | M2.0 shared archive infrastructure | Complete | Typed async provider interfaces, normalized evidence records, bounded HTTP, coordinates, cache and offline capability reporting. |
-| M2.1 SIMBAD | Implemented and tested | Independent TAP adapter with offline contract tests and an opt-in mirror check. |
+| M2.1 SIMBAD | Implemented and tested | Shared async TAP interface and original synchronous client. The live dossier uses the Harvard mirror. |
 | M2.2 NED | Implemented and verified | Common async catalogue interface, NED overview and position cone. See the provider verification record below. |
-| M2.3 Gaia | Implemented and verified offline | Common catalogue protocol, DR3 astrometry, distance posteriors and epoch-aware cones. Live ESA response verification remains open. |
+| M2.3 Gaia | Live-tested through AIP | DR3 identifier, cone and astrometric uncertainty projection verified. ESA distance join remains offline-tested. |
 | ROSAT and eROSITA survey providers | Implemented and live-tested | 2RXS, pointed PSPC, Pleiades limits, ROSMASTER image discovery, eROSITA DR1/DR2 Main and Hard catalogues and positional limits. See expanded verification below. |
 | ESA HiLIGT history provider | Implemented; ROSAT survey and eROSITA live-tested | Shared CLI request contract, typed detections and limits, observation dates, spectral assumptions and grouped multi-provider evidence. |
+| GCN and candidate dossier | Bounded live exercise complete | Classic notices and Circulars, historical Viewer event groups, WXT snapshot ingestion and an unresolved multi-match [candidate dossier](SO_3181393_DOSSIER.md). |
 | Remaining M2–M5 | Deferred | Counterparts, scientific assessments, historical constraints and integrated release follow the roadmap. |
 
 ## Documentation review and decisions
@@ -92,3 +93,7 @@ Verified the ESA browser's active GET construction and JSON dispatch against its
 Ruff and strict mypy passed. The default suite passed **155 tests** with **17 opt-in cases skipped**. A separate `EP_HILIGT_LIVE=1 uv run pytest -q tests/integration/test_hiligt_live.py` run passed **all three live cases** in 13.43 seconds. ROSAT returned a detection near 3C 273 and an upper limit at (15.234°, +5.678°); eROSITA returned three eRASS1 detection bands near Centaurus A. Only these mission paths and the tested request settings were verified end to end.
 
 Remaining limits are the unversioned browser transport, unverified uniform time scale for observation-window filtering and mission-dependent confidence conventions. The next historical-assessment milestone can consume grouped evidence while preserving each measurement's original band and model. [Contract and overlap handling](provider-capabilities.md#esa-hiligt)
+
+## 2026-12-02 candidate dossier verification
+
+The local SO 3181393 run returned five entries apiece from Harvard SIMBAD, NED and AIP Gaia DR3. Each query was truncated. The live GCN Viewer benchmark recovered historical notice bodies, a normalized localization and Circular 32681 through archive event 4124. The candidate search independently recovered a later GBM correction through the Circulars archive. Offline verification passed 173 tests with 21 opt-in cases skipped. Ruff and strict mypy passed. Separate live Proxima tests passed at AIP and failed at ESA, where the response was HTML. AIP distance posteriors and modern WXT HTTP history remain unverified. [Dossier and reproduction](SO_3181393_DOSSIER.md)

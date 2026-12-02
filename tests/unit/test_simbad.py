@@ -252,6 +252,11 @@ def test_async_shared_catalogue_preserves_rows_and_limit(body):
 
     import httpx
 
+    body["metadata"].extend(
+        {"name": k, "unit": v} for k, v in simbad.ELLIPSE_UNITS.items()
+    )
+    for native_row in body["data"]:
+        native_row.extend([0.1, 0.05, 10])
     transport = httpx.MockTransport(lambda req: httpx.Response(200, json=body))
     provider: CatalogueProvider = simbad.AsyncSimbadProvider(
         limit=1, transport=transport
@@ -275,3 +280,4 @@ def test_async_shared_catalogue_preserves_rows_and_limit(body):
     assert (
         star.localization.radius_arcsec is None and star.provenance[0].response_sha256
     )
+    assert star.localization.original["coo_err_min"] == 0.05

@@ -42,7 +42,7 @@ def _source(path: str, raw: bytes, record: str, locator: str) -> Provenance:
     )
 
 
-def _localization(block: str) -> Localization | None:
+def classic_burst_localization(block: str) -> Localization | None:
     coords = [
         re.search(rf"^{field}:\s*([+-]?[0-9.]+)d[^\n]*\(J2000\)", block, re.M)
         for field in ("GRB_RA", "GRB_DEC")
@@ -204,7 +204,7 @@ class ClassicNoticeProvider:
                             epoch=Epoch(
                                 value=stamp.isoformat(), format="iso", scale="UTC"
                             ),
-                            localization=_localization(block),
+                            localization=classic_burst_localization(block),
                             qualification="Indexed trigger epoch; each notice is a separate report",
                             original={
                                 "mission": self.mission,

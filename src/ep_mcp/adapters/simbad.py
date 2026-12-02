@@ -39,6 +39,7 @@ COLUMNS = (
     "morph_type",
     "morph_bibcode",
 )
+ELLIPSE_UNITS = {"coo_err_maj": "mas", "coo_err_min": "mas", "coo_err_angle": "deg"}
 BYTE_LIMIT = 1_000_000
 
 
@@ -56,6 +57,9 @@ class SimbadMatch(Record):
     sp_bibcode: str | None
     morph_type: str | None
     morph_bibcode: str | None
+    coo_err_maj: Annotated[float, Field(ge=0)] | None = None
+    coo_err_min: Annotated[float, Field(ge=0)] | None = None
+    coo_err_angle: float | None = None
     separation_arcsec: float | None = None
 
 
@@ -99,13 +103,21 @@ def _separation(ra: float, dec: float, center: tuple[float, float]) -> float:
 class SimbadProvider:
     """Use one named mirror, at most 100 rows and one transient retry."""
 
-    def __init__(self, *, limit: int = 50, timeout: float = 15, retries: int = 1):
+    def __init__(
+        self,
+        *,
+        limit: int = 50,
+        timeout: float = 15,
+        retries: int = 1,
+        include_errors: bool = False,
+    ):
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("limit must be 1 through 100")
         if not 0 < timeout <= 60 or type(retries) is not int or retries not in (0, 1):
             raise ValueError(
                 "expected timeout in (0, 60] seconds and zero or one retry"
             )
+        self.columns = COLUMNS + tuple(ELLIPSE_UNITS) if include_errors else COLUMNS
         self.limit, self.timeout, self.retries = limit, timeout, retries
 
     def resolve_name(self, name: str) -> SimbadResult:
@@ -165,7 +177,7 @@ class SimbadProvider:
         extra: str,
         clause: str,
     ) -> SimbadResult:
-        columns = ", ".join("b." + c for c in COLUMNS)
+        columns = ", ".join("b." + c for c in self.columns)
         query = f"SELECT TOP {self.limit + 1} {columns}{extra} FROM basic AS b{clause}"
         result.query.update(adql=query, maxrec=self.limit + 1)
         return result
@@ -238,6 +250,8 @@ class SimbadProvider:
             if not isinstance(col, dict) or not isinstance(col.get("name"), str):
                 raise ValueError("invalid column metadata")
             name = col["name"].lower()
+            if name in ELLIPSE_UNITS and col.get("unit") != ELLIPSE_UNITS[name]:
+                raise ValueError(f"unexpected {name} unit")
             if name in ("ra", "dec") and col.get("unit") != "deg":
                 raise ValueError(f"unexpected {name} unit")
             if name in ("ra", "dec") and "utype" in col:
@@ -245,7 +259,7 @@ class SimbadProvider:
                 if "CS.spaceSys=ICRS " not in utype or "CT.epoch=J2000]" not in utype:
                     raise ValueError(f"unexpected {name} frame or epoch")
             names.append(name)
-        required = set(COLUMNS)
+        required = set(self.columns)
         if center is None:
             required.add("matched_id")
         if set(names) != required or len(names) != len(required):
@@ -295,7 +309,7 @@ class AsyncSimbadProvider:
         mirror: Literal["idia", "harvard"] = "idia",
         transport: httpx.AsyncBaseTransport | None = None,
     ):
-        self.client = SimbadProvider(limit=limit)
+        self.client = SimbadProvider(limit=limit, include_errors=True)
         self.endpoint = (
             ENDPOINT
             if mirror == "idia"
@@ -378,7 +392,14 @@ class AsyncSimbadProvider:
                     Localization(
                         ra_deg=row.ra,
                         dec_deg=row.dec,
-                        original={"frame": "ICRS", "unit": "deg"},
+                        original={
+                            "frame": "ICRS",
+                            "unit": "deg",
+                            "coo_err_maj": row.coo_err_maj,
+                            "coo_err_min": row.coo_err_min,
+                            "coo_err_angle": row.coo_err_angle,
+                            "error_units": dict(ELLIPSE_UNITS),
+                        },
                     )
                     if row.ra is not None and row.dec is not None
                     else None
