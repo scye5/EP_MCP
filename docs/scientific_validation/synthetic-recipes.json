@@ -1,0 +1,120 @@
+{
+  "dataset_id": "ep-m6-synthetic-controls",
+  "dataset_version": "0.1.0",
+  "origin": "synthetic",
+  "cases": {
+    "synthetic-ep-metadata": {
+      "native": {"instrument": "WXT", "ra": 15, "dec": -5, "pos_err": 1.5, "flux": 1.2e-11, "frac_flux": 90},
+      "quick_tool": {"instrument": "WXT", "ra": 15, "dec": -5, "pos_err": 90, "flux": "1.20e-11", "frac_flux": 90},
+      "native_pos_err_unit": "arcmin",
+      "quick_tool_pos_err_unit": "arcsec",
+      "flux_unit": "erg cm^-2 s^-1",
+      "flux_statistic": null,
+      "flux_absorption": null
+    },
+    "synthetic-known-counterpart": {
+      "frame": "ICRS",
+      "center_deg": [20, 0],
+      "search_radius_arcsec": 90,
+      "rows": [
+        {"id": "SYN:star-A", "east_offset_arcsec": 10, "north_offset_arcsec": 0, "injected_role": "counterpart"},
+        {"id": "SYN:field-B", "east_offset_arcsec": -10, "north_offset_arcsec": 0, "injected_role": "unrelated"}
+      ]
+    },
+    "synthetic-ambiguous-association": {
+      "frame": "ICRS",
+      "center_deg": [20, 0],
+      "search_radius_arcsec": 90,
+      "rows": [
+        {"id": "SYN:star-C", "east_offset_arcsec": 15, "north_offset_arcsec": 0, "injected_role": "possible"},
+        {"id": "SYN:galaxy-D", "east_offset_arcsec": -15, "north_offset_arcsec": 0, "injected_role": "possible"}
+      ],
+      "identity_diagnostic": null
+    },
+    "synthetic-negative-control": {
+      "search_population": "constructed complete catalogue for the specified cone",
+      "search_radius_arcsec": 90,
+      "rows": [],
+      "coverage": "complete_for_construction"
+    },
+    "synthetic-incomplete-search": {
+      "search_radius_arcsec": 90,
+      "available_rows": [],
+      "unavailable_provider": "constructed catalogue B",
+      "position_error_containment": null,
+      "event_origin_evidence": null
+    },
+    "synthetic-gaia-motion": {
+      "frame": "ICRS",
+      "time_scale": "TCB",
+      "reference_jyear": 2016,
+      "comparison_jyear": 2026,
+      "position_deg": [20, 0],
+      "pm_ra_cos_dec_mas_per_year": 100,
+      "pm_dec_mas_per_year": 0,
+      "ra_error_mas": 2,
+      "pmra_error_mas_per_year": 0.2,
+      "ra_pmra_corr": 0.5,
+      "distance_posterior_quantiles_pc": [80, 100, 120]
+    },
+    "synthetic-stellar-flare": {
+      "object": "SYN:star-F",
+      "event_origin": "stellar_flare",
+      "band_kev": [0.5, 2],
+      "absorption": "unabsorbed",
+      "baseline_erg_cm2_s": 1e-12,
+      "bins": [
+        {"start_s": 0, "end_s": 50, "mean_flux_erg_cm2_s": 4e-12},
+        {"start_s": 100, "end_s": 200, "mean_flux_erg_cm2_s": 5e-13}
+      ]
+    },
+    "synthetic-agn-host-only": {
+      "host": "SYN:galaxy-G",
+      "host_diagnostic": "injected spectroscopy indicating an active nucleus",
+      "event_origin_evidence": null,
+      "redshift": 0.1,
+      "photon_index": 2,
+      "flux_band_kev": [1, 2],
+      "spectral_valid_band_kev": [0.5, 3],
+      "absorption": "unabsorbed"
+    },
+    "synthetic-agn-event": {
+      "host": "SYN:galaxy-H",
+      "host_diagnostic": "injected spectroscopy indicating an active nucleus",
+      "event_diagnostic": "independent injected observation resolving the transient nuclear component and its spectra",
+      "event_origin": "agn_activity"
+    },
+    "synthetic-historical-detection": {
+      "object": "SYN:xray-I",
+      "measurement_kind": "detection",
+      "observation_start": "1999-01-01T00:00:00Z",
+      "ep_observation_start": "2000-01-01T00:00:00Z",
+      "time_scale": "UTC",
+      "historical_band_kev": [1, 4],
+      "ep_band_kev": [1, 2],
+      "absorption": "unabsorbed",
+      "spectral_model": "power law",
+      "photon_index": 2,
+      "historical_flux_erg_cm2_s": 4e-12,
+      "ep_flux_erg_cm2_s": 8e-12,
+      "source_attribution": "injected same source",
+      "quiescence": null
+    },
+    "synthetic-historical-upper-limit": {
+      "object": "SYN:xray-J",
+      "measurement_kind": "upper_limit",
+      "observation_start": "1999-01-01T00:00:00Z",
+      "ep_observation_start": "2000-01-01T00:00:00Z",
+      "time_scale": "UTC",
+      "band_kev": [1, 2],
+      "absorption": "unabsorbed",
+      "spectral_model": "power law",
+      "photon_index": 2,
+      "limit_erg_cm2_s": 2e-12,
+      "ep_flux_erg_cm2_s": 8e-12,
+      "confidence": 0.9,
+      "confidence_convention": "synthetic one-sided upper limit",
+      "source_attribution": "injected matched position and usable exposure"
+    }
+  }
+}

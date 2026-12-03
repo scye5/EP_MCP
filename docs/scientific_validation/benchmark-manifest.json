@@ -1,0 +1,217 @@
+{
+  "$schema": "benchmark-manifest.schema.json",
+  "schema_version": "1",
+  "dataset_id": "ep-m6-synthetic-controls",
+  "version": "0.1.0",
+  "state": "frozen",
+  "artifacts": [
+    {
+      "id": "synthetic-recipes",
+      "uri": "synthetic-recipes.json",
+      "sha256": "07deb19b5efdefa180c326887c99b9b63e33fc426cf2097a00014b15d988dd42",
+      "revision": "0.1.0",
+      "access": "synthetic",
+      "provenance": "Authored scenario inputs; no observations or MCP outputs."
+    },
+    {
+      "id": "synthetic-labels",
+      "uri": "synthetic-reference-labels.json",
+      "sha256": "138f81bd2874b036e98816c0e91873f7d763b93ff3d54c759df4693bca59e04b",
+      "revision": "0.1.0",
+      "access": "synthetic",
+      "provenance": "Labels specified by construction and independent arithmetic."
+    }
+  ],
+  "reference_labels": "synthetic-labels",
+  "cases": [
+    {
+      "case_id": "synthetic-ep-metadata",
+      "origin": "synthetic",
+      "partition": "synthetic_controls",
+      "group_id": "synthetic-ep-metadata",
+      "categories": [
+        "ep_metadata"
+      ],
+      "scenario": "Equivalent native and quick-tool positions with unresolved flux interpretations.",
+      "inputs": [
+        {
+          "artifact_id": "synthetic-recipes",
+          "locator": "/cases/synthetic-ep-metadata",
+          "role": "scenario_recipe"
+        }
+      ]
+    },
+    {
+      "case_id": "synthetic-known-counterpart",
+      "origin": "synthetic",
+      "partition": "synthetic_controls",
+      "group_id": "synthetic-known-counterpart",
+      "categories": [
+        "known_counterpart"
+      ],
+      "scenario": "One injected truth and a distractor at the same offset.",
+      "inputs": [
+        {
+          "artifact_id": "synthetic-recipes",
+          "locator": "/cases/synthetic-known-counterpart",
+          "role": "scenario_recipe"
+        }
+      ]
+    },
+    {
+      "case_id": "synthetic-ambiguous-association",
+      "origin": "synthetic",
+      "partition": "synthetic_controls",
+      "group_id": "synthetic-ambiguous-association",
+      "categories": [
+        "ambiguous_association"
+      ],
+      "scenario": "Two equally admissible identities and no disambiguating evidence.",
+      "inputs": [
+        {
+          "artifact_id": "synthetic-recipes",
+          "locator": "/cases/synthetic-ambiguous-association",
+          "role": "scenario_recipe"
+        }
+      ]
+    },
+    {
+      "case_id": "synthetic-negative-control",
+      "origin": "synthetic",
+      "partition": "synthetic_controls",
+      "group_id": "synthetic-negative-control",
+      "categories": [
+        "negative_control"
+      ],
+      "scenario": "Constructed complete cone with an empty population.",
+      "inputs": [
+        {
+          "artifact_id": "synthetic-recipes",
+          "locator": "/cases/synthetic-negative-control",
+          "role": "scenario_recipe"
+        }
+      ]
+    },
+    {
+      "case_id": "synthetic-incomplete-search",
+      "origin": "synthetic",
+      "partition": "synthetic_controls",
+      "group_id": "synthetic-incomplete-search",
+      "categories": [
+        "incomplete_evidence"
+      ],
+      "scenario": "Unavailable catalogue; an empty returned list leaves identity unassessable.",
+      "inputs": [
+        {
+          "artifact_id": "synthetic-recipes",
+          "locator": "/cases/synthetic-incomplete-search",
+          "role": "scenario_recipe"
+        }
+      ]
+    },
+    {
+      "case_id": "synthetic-gaia-motion",
+      "origin": "synthetic",
+      "partition": "synthetic_controls",
+      "group_id": "synthetic-gaia-motion",
+      "categories": [
+        "gaia_astrometry"
+      ],
+      "scenario": "Independent transverse shift, covariance calculation, and stipulated posterior quantiles.",
+      "inputs": [
+        {
+          "artifact_id": "synthetic-recipes",
+          "locator": "/cases/synthetic-gaia-motion",
+          "role": "scenario_recipe"
+        }
+      ]
+    },
+    {
+      "case_id": "synthetic-stellar-flare",
+      "origin": "synthetic",
+      "partition": "synthetic_controls",
+      "group_id": "synthetic-stellar-flare",
+      "categories": [
+        "stellar_flare"
+      ],
+      "scenario": "Injected stellar event with a sampling gap and a below-baseline bin.",
+      "inputs": [
+        {
+          "artifact_id": "synthetic-recipes",
+          "locator": "/cases/synthetic-stellar-flare",
+          "role": "scenario_recipe"
+        }
+      ]
+    },
+    {
+      "case_id": "synthetic-agn-host-only",
+      "origin": "synthetic",
+      "partition": "synthetic_controls",
+      "group_id": "synthetic-agn-host-only",
+      "categories": [
+        "agn_host",
+        "incomplete_evidence"
+      ],
+      "scenario": "AGN host evidence with unresolved transient origin and a neutral K-correction control.",
+      "inputs": [
+        {
+          "artifact_id": "synthetic-recipes",
+          "locator": "/cases/synthetic-agn-host-only",
+          "role": "scenario_recipe"
+        }
+      ]
+    },
+    {
+      "case_id": "synthetic-agn-event",
+      "origin": "synthetic",
+      "partition": "synthetic_controls",
+      "group_id": "synthetic-agn-event",
+      "categories": [
+        "agn_host",
+        "agn_transient"
+      ],
+      "scenario": "Independent injected diagnostic linking a nuclear transient to AGN activity.",
+      "inputs": [
+        {
+          "artifact_id": "synthetic-recipes",
+          "locator": "/cases/synthetic-agn-event",
+          "role": "scenario_recipe"
+        }
+      ]
+    },
+    {
+      "case_id": "synthetic-historical-detection",
+      "origin": "synthetic",
+      "partition": "synthetic_controls",
+      "group_id": "synthetic-historical-detection",
+      "categories": [
+        "historical_detection"
+      ],
+      "scenario": "Earlier attributed detection with analytic in-band conversion and no established quiescence.",
+      "inputs": [
+        {
+          "artifact_id": "synthetic-recipes",
+          "locator": "/cases/synthetic-historical-detection",
+          "role": "scenario_recipe"
+        }
+      ]
+    },
+    {
+      "case_id": "synthetic-historical-upper-limit",
+      "origin": "synthetic",
+      "partition": "synthetic_controls",
+      "group_id": "synthetic-historical-upper-limit",
+      "categories": [
+        "historical_upper_limit"
+      ],
+      "scenario": "Earlier applicable one-sided limit with a conditional ratio bound and separate confidence scope.",
+      "inputs": [
+        {
+          "artifact_id": "synthetic-recipes",
+          "locator": "/cases/synthetic-historical-upper-limit",
+          "role": "scenario_recipe"
+        }
+      ]
+    }
+  ]
+}

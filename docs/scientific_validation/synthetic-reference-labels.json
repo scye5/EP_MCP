@@ -1,0 +1,670 @@
+{
+  "$schema": "reference-label.schema.json",
+  "schema_version": "1",
+  "dataset_id": "ep-m6-synthetic-controls",
+  "dataset_version": "0.1.0",
+  "labels": [
+    {
+      "label_id": "synthetic-ep-metadata.radius",
+      "case_id": "synthetic-ep-metadata",
+      "axis": "ep_metadata",
+      "subject": "radius",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 90,
+        "unit": "arcsec",
+        "relation": "equal"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-ep-metadata"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-ep-metadata.flux",
+      "case_id": "synthetic-ep-metadata",
+      "axis": "ep_metadata",
+      "subject": "flux",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 1.2e-11,
+        "unit": "erg cm^-2 s^-1",
+        "relation": "equal"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-ep-metadata"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-ep-metadata.frac_flux",
+      "case_id": "synthetic-ep-metadata",
+      "axis": "ep_metadata",
+      "subject": "frac_flux",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 90,
+        "unit": "percentile",
+        "relation": "equal"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-ep-metadata"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-ep-metadata.flux_statistic",
+      "case_id": "synthetic-ep-metadata",
+      "axis": "ep_metadata",
+      "subject": "flux_statistic",
+      "basis": "synthetic_construction",
+      "state": "unresolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": null,
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-ep-metadata"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-ep-metadata.flux_absorption",
+      "case_id": "synthetic-ep-metadata",
+      "axis": "ep_metadata",
+      "subject": "flux_absorption",
+      "basis": "synthetic_construction",
+      "state": "unresolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": null,
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-ep-metadata"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-known-counterpart.identity",
+      "case_id": "synthetic-known-counterpart",
+      "axis": "counterpart",
+      "subject": "identity",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "Identity injected independently of the two equal positional offsets"
+      },
+      "value": {
+        "kind": "identity_set",
+        "members": [
+          "SYN:star-A"
+        ]
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-known-counterpart"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-ambiguous-association.identity",
+      "case_id": "synthetic-ambiguous-association",
+      "axis": "counterpart",
+      "subject": "identity",
+      "basis": "synthetic_construction",
+      "state": "ambiguous",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": {
+        "kind": "identity_set",
+        "members": [
+          "SYN:star-C",
+          "SYN:galaxy-D"
+        ]
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-ambiguous-association"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-negative-control.identity",
+      "case_id": "synthetic-negative-control",
+      "axis": "counterpart",
+      "subject": "identity",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "Absence within the declared complete synthetic search population"
+      },
+      "value": {
+        "kind": "identity_set",
+        "members": []
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-negative-control"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-incomplete-search.identity",
+      "case_id": "synthetic-incomplete-search",
+      "axis": "counterpart",
+      "subject": "identity",
+      "basis": "synthetic_construction",
+      "state": "not_assessable",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": null,
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-incomplete-search"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-incomplete-search.archive_coverage",
+      "case_id": "synthetic-incomplete-search",
+      "axis": "evidence_coverage",
+      "subject": "archive_coverage",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": {
+        "kind": "category",
+        "code": "incomplete"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-incomplete-search"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-gaia-motion.east_displacement",
+      "case_id": "synthetic-gaia-motion",
+      "axis": "gaia_astrometry",
+      "subject": "east_displacement",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only",
+        "epoch": "2026.0",
+        "time_scale": "TCB"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 1,
+        "unit": "arcsec",
+        "relation": "equal"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-gaia-motion"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-gaia-motion.east_variance",
+      "case_id": "synthetic-gaia-motion",
+      "axis": "gaia_astrometry",
+      "subject": "east_variance",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only",
+        "epoch": "2026.0",
+        "time_scale": "TCB"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 1.2e-05,
+        "unit": "arcsec^2",
+        "relation": "equal"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-gaia-motion"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-gaia-motion.distance_q16",
+      "case_id": "synthetic-gaia-motion",
+      "axis": "gaia_astrometry",
+      "subject": "distance_q16",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 80,
+        "unit": "pc",
+        "relation": "equal"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-gaia-motion"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-gaia-motion.distance_q50",
+      "case_id": "synthetic-gaia-motion",
+      "axis": "gaia_astrometry",
+      "subject": "distance_q50",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 100,
+        "unit": "pc",
+        "relation": "equal"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-gaia-motion"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-gaia-motion.distance_q84",
+      "case_id": "synthetic-gaia-motion",
+      "axis": "gaia_astrometry",
+      "subject": "distance_q84",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 120,
+        "unit": "pc",
+        "relation": "equal"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-gaia-motion"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-stellar-flare.event_origin",
+      "case_id": "synthetic-stellar-flare",
+      "axis": "stellar_flare",
+      "subject": "event_origin",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": {
+        "kind": "category",
+        "code": "stellar_flare"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-stellar-flare"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-stellar-flare.signed_excess_fluence",
+      "case_id": "synthetic-stellar-flare",
+      "axis": "stellar_flare",
+      "subject": "signed_excess_fluence",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "Observed synthetic bins only, excluding the gap",
+        "band_kev": [
+          0.5,
+          2
+        ],
+        "absorption": "unabsorbed"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 1e-10,
+        "unit": "erg cm^-2",
+        "relation": "equal"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-stellar-flare"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-agn-host-only.host_activity",
+      "case_id": "synthetic-agn-host-only",
+      "axis": "agn_host",
+      "subject": "host_activity",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": {
+        "kind": "category",
+        "code": "agn_host"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-agn-host-only"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-agn-host-only.event_origin",
+      "case_id": "synthetic-agn-host-only",
+      "axis": "agn_transient",
+      "subject": "event_origin",
+      "basis": "synthetic_construction",
+      "state": "unresolved",
+      "scope": {
+        "applies_to": "Host spectroscopy supplies no event attribution in this construction"
+      },
+      "value": null,
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-agn-host-only"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-agn-host-only.conditional_k_factor",
+      "case_id": "synthetic-agn-host-only",
+      "axis": "agn_transient",
+      "subject": "conditional_k_factor",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "Numerical same-band correction only, independent of event origin",
+        "band_kev": [
+          1,
+          2
+        ],
+        "absorption": "unabsorbed",
+        "spectral_model": "power law with photon index 2"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 1,
+        "unit": "dimensionless",
+        "relation": "equal"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-agn-host-only"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-agn-event.host_activity",
+      "case_id": "synthetic-agn-event",
+      "axis": "agn_host",
+      "subject": "host_activity",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": {
+        "kind": "category",
+        "code": "agn_host"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-agn-event"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-agn-event.event_origin",
+      "case_id": "synthetic-agn-event",
+      "axis": "agn_transient",
+      "subject": "event_origin",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only"
+      },
+      "value": {
+        "kind": "category",
+        "code": "agn_activity"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-agn-event"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-historical-detection.measurement_kind",
+      "case_id": "synthetic-historical-detection",
+      "axis": "historical_xray",
+      "subject": "measurement_kind",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only",
+        "epoch": "1999-01-01T00:00:00Z",
+        "time_scale": "UTC",
+        "band_kev": [
+          1,
+          4
+        ],
+        "absorption": "unabsorbed"
+      },
+      "value": {
+        "kind": "category",
+        "code": "detection"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-historical-detection"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-historical-detection.sub_band_conversion",
+      "case_id": "synthetic-historical-detection",
+      "axis": "historical_xray",
+      "subject": "sub_band_conversion",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "This constructed control only",
+        "band_kev": [
+          1,
+          2
+        ],
+        "absorption": "unabsorbed",
+        "spectral_model": "power law with photon index 2"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 0.5,
+        "unit": "dimensionless",
+        "relation": "equal"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-historical-detection"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-historical-detection.epoch_flux_ratio",
+      "case_id": "synthetic-historical-detection",
+      "axis": "historical_xray",
+      "subject": "epoch_flux_ratio",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "EP over earlier detection, with quiescence unspecified",
+        "band_kev": [
+          1,
+          2
+        ],
+        "absorption": "unabsorbed"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 4,
+        "unit": "dimensionless",
+        "relation": "equal"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-historical-detection"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-historical-upper-limit.native_limit",
+      "case_id": "synthetic-historical-upper-limit",
+      "axis": "historical_xray",
+      "subject": "native_limit",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "Synthetic point limit",
+        "epoch": "1999-01-01T00:00:00Z",
+        "time_scale": "UTC",
+        "band_kev": [
+          1,
+          2
+        ],
+        "absorption": "unabsorbed",
+        "confidence": 0.9,
+        "confidence_convention": "synthetic one-sided upper limit"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 2e-12,
+        "unit": "erg cm^-2 s^-1",
+        "relation": "less_than"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-historical-upper-limit"
+        }
+      ]
+    },
+    {
+      "label_id": "synthetic-historical-upper-limit.ratio_lower_bound",
+      "case_id": "synthetic-historical-upper-limit",
+      "axis": "historical_xray",
+      "subject": "ratio_lower_bound",
+      "basis": "synthetic_construction",
+      "state": "resolved",
+      "scope": {
+        "applies_to": "EP over earlier positional upper limit at fixed synthetic EP flux; no ratio confidence assigned",
+        "band_kev": [
+          1,
+          2
+        ],
+        "absorption": "unabsorbed"
+      },
+      "value": {
+        "kind": "quantity",
+        "number": 4,
+        "unit": "dimensionless",
+        "relation": "greater_than"
+      },
+      "references": [
+        {
+          "kind": "synthetic_recipe",
+          "uri": "synthetic-recipes.json",
+          "locator": "/cases/synthetic-historical-upper-limit"
+        }
+      ]
+    }
+  ]
+}

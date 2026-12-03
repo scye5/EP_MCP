@@ -20,6 +20,7 @@
 | M5.2 live EP provider | Implemented against the pinned contract. Authenticated verification pending. | [Live snapshot, contract tests and public light-curve metadata probe](#m52-live-ep-api-provider). |
 | M5.3 candidate investigation | Integrated and verified with fixtures and mocked live EP access. | [End-to-end stdio workflow and reproducible dossier](#m53-end-to-end-candidate-investigation). |
 | M5 integrated release | Pending | Authorized EP access and astronomer-reviewed end-to-end benchmarks. |
+| M6.0 scientific validation framework | Framework complete. Observed-data evaluation pending. | [Scientific audit, frozen synthetic controls and reproduction results](#m60-scientific-validation-framework). |
 
 ## Documentation review and decisions
 
@@ -207,3 +208,11 @@ The complete `uv run pytest` suite passed **285 tests** with **28 opt-in cases s
 The main changes are in `src/ep_mcp/services/{candidate_investigation,investigation,repeated_measurements,association,history,assessment}.py`, `models/archive.py`, `adapters/runtime.py`, `server.py` and `tools/{operations,schemas,registration}.py`. Tests are in `tests/science/test_candidate_investigation.py`, `tests/integration/{test_server_mcp,test_candidate_investigation_live}.py`, and the mocked TDIC test in `tests/unit/test_live_ep.py`.
 
 Scientific interpretation still depends on the localization confidence and energy band, the EP flux statistic and absorption convention, usable distances and reviewed population comparisons, and independent evidence of transient attribution. Circular search finds keyword or submission-time context. Historical limits constrain the query position and epoch, and ROSMASTER supplies pointing metadata. Authorized live end-to-end verification and astronomer-reviewed real-candidate benchmarks remain the next release gates.
+
+## M6.0 scientific validation framework
+
+The implementation audit covers EP metadata and localization, counterpart retrieval and ranking, Gaia epoch propagation and distances, historical X-ray detections and limits, and stellar-flare and AGN assessment. It also covers GCN context and dossier evidence scope. The framework records which quantities are confirmed, inferred, derived or unresolved and defines the independent evidence needed for each scientific claim. [Validation protocol](scientific_validation/VALIDATION_PROTOCOL.md) · [Uncertainty register](scientific_validation/SCIENTIFIC_UNCERTAINTIES.md)
+
+The versioned benchmark manifest and reference-label schemas support synthetic controls and future independently reviewed observed cases. The frozen seed release contains 11 constructed cases and 27 labels. Empty and unavailable results, ambiguous associations, native upper limits, and AGN host versus transient evidence remain separately scoped. The three new contract tests check artifact integrity and hand-derived arithmetic. The full suite passed **288 tests** with **28 opt-in cases skipped**, and Ruff and strict mypy passed. Scientific metrics await an independently labelled cohort. [Dataset](scientific_validation/BENCHMARK_DATASET.md) · [Ground truth](scientific_validation/GROUND_TRUTH.md) · [Metrics](scientific_validation/METRIC_DEFINITIONS.md) · [Results and reproduction](scientific_validation/VALIDATION_RESULTS.md)
+
+The M6 plan is to obtain authorized processed EP snapshots and authoritative field definitions, independently extract native catalogue and archive measurements, adjudicate the scoped case labels, then freeze the cohort and pre-register evaluation gates before scoring. Dependencies include an approved TDIC window and releasable case references, evidence for WXT localization and flux conventions and processed light curves, release-specific Gaia and X-ray reference records, and astronomer review of associations and transient attributions. Scientific algorithm changes and later M6 milestones were outside this work.
