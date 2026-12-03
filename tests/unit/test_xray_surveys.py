@@ -16,6 +16,7 @@ from ep_mcp.adapters.xray_surveys import (
 )
 from ep_mcp.models.archive import (
     ArchiveQueryResult,
+    Cone,
     EquatorialPosition,
     TimeWindow,
     XRayMeasurement,
@@ -39,7 +40,7 @@ def run(provider_type, content, *, status=200, window=None, **kwargs):
             **kwargs,
         ) as client:
             common: XRayArchiveProvider = client
-            assert common.capabilities().operations == ("query_history",)
+            assert "query_history" in common.capabilities().operations
             result = await common.query_history(POS, window)
             ArchiveQueryResult[XRayMeasurement].model_validate_json(
                 result.model_dump_json()
@@ -64,6 +65,32 @@ def test_rosat_count_rate_and_optional_fit():
     assert flux.provenance[0].record_id == "2RXS J122906.6+020309"
     nullable, _ = run(RosatProvider, data.replace(b"9.8390e-11", b"NaN"))
     assert len(nullable.items) == 1 and nullable.outcome.status == "ok"
+
+
+def test_rosat_cone_uses_requested_search_radius():
+    requests = []
+
+    def handle(request):
+        requests.append(request)
+        return httpx.Response(200, content=(FIXTURES / "ros.xml").read_bytes())
+
+    async def query():
+        async with RosatProvider(
+            transport=httpx.MockTransport(handle),
+            policy=HttpPolicy(interval_seconds=0),
+        ) as provider:
+            assert provider.capabilities().operations == ("query_history", "cone_search")
+            region = Cone(center=POS, radius=0.5, unit="arcmin")
+            result = await provider.cone_search(region)
+            assert result.outcome.operation == "cone_search"
+            assert result.outcome.query["region"] == region.model_dump(mode="json")
+            assert result.outcome.status == "ok" and result.items
+            invalid = await provider.cone_search(Cone(center=POS, radius=2, unit="deg"))
+            assert invalid.outcome.status == "invalid_input"
+
+    asyncio.run(query())
+    (request,) = requests
+    assert float(request.url.params["-c.rs"]) == pytest.approx(30)
 
 
 def test_erass_flux_and_truncation():

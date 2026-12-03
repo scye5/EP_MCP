@@ -1,7 +1,7 @@
 [project]
 name = "ep-mcp-server"
 version = "0.1.0"
-description = "Processed Einstein Probe candidate vetting models"
+description = "Read-only MCP server for processed Einstein Probe candidate vetting"
 requires-python = ">=3.11"
 dependencies = [
     "astropy>=6",
@@ -16,6 +16,9 @@ dependencies = [
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
+
+[project.scripts]
+ep-mcp = "ep_mcp.server:main"
 
 [tool.setuptools.package-dir]
 ep_mcp = "src/ep_mcp"
@@ -45,3 +48,4 @@ select = ["E4", "E7", "E9", "F"]
 
 [tool.setuptools.package-data]
 "ep_mcp.adapters" = ["data/*.json"]
+"ep_mcp.services" = ["data/*.yaml"]

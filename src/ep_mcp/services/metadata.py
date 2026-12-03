@@ -1,5 +1,6 @@
 """Resolve versioned project policy with attributed measurement metadata."""
 
+from importlib.resources.abc import Traversable
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -36,7 +37,7 @@ class MeasurementMetadata(Record):
 class MetadataResolver:
     """Load the caller-selected YAML policy and apply defaults per attribute."""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path | Traversable):
         policy = yaml.safe_load(path.read_text())
         self.version = str(policy["version"])
         self.source = f"{path.name} v{self.version} ({policy['source']})"

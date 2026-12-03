@@ -1,0 +1,259 @@
+"""Compose existing public archives, synthetic replay, or disconnected operations."""
+
+import asyncio
+from collections.abc import Awaitable, Callable
+from contextlib import AsyncExitStack
+from typing import TypeVar
+from uuid import uuid4
+
+from ep_mcp.adapters import fixtures
+from ep_mcp.adapters.gaia import GaiaProvider
+from ep_mcp.adapters.gcn import GcnProvider
+from ep_mcp.adapters.hiligt import HiligtProvider
+from ep_mcp.adapters.http import HttpPolicy
+from ep_mcp.adapters.mission_tables import (
+    ErositaCatalogueProvider,
+    RosatCoverageProvider,
+)
+from ep_mcp.adapters.ned import NedProvider
+from ep_mcp.adapters.simbad import AsyncSimbadProvider
+from ep_mcp.adapters.xray_surveys import ErositaLimitProvider, RosatProvider
+from ep_mcp.config import ServerConfig
+from ep_mcp.models import ProviderOutcome, Record
+from ep_mcp.models.archive import (
+    ArchiveQueryResult,
+    ArchiveRecord,
+    Cone,
+    Counterpart,
+    EventRecord,
+    ObservationCoverage,
+    EquatorialPosition,
+    Operation,
+    ProviderCapabilities,
+    TimeWindow,
+    XRayMeasurement,
+)
+from ep_mcp.services.investigation import (
+    ArchiveBudget,
+    ArchiveCall,
+    CatalogueSearch,
+    EventSearch,
+    HistoryPoint,
+    Investigation,
+)
+
+P = TypeVar("P", bound=Record)
+T = TypeVar("T", bound=ArchiveRecord)
+CATALOGUE = ArchiveQueryResult[Counterpart]
+XRAY = ArchiveQueryResult[XRayMeasurement]
+COVERAGE = ArchiveQueryResult[ObservationCoverage]
+EVENTS = ArchiveQueryResult[EventRecord]
+
+
+class ArchiveSetup:
+    def __init__(self, config: ServerConfig):
+        self.config = config
+        self.budget = ArchiveBudget(
+            config.archive_timeout, asyncio.Semaphore(config.archive_concurrency)
+        )
+
+    def call(
+        self,
+        provider: str,
+        release: str | None,
+        operation: Operation,
+        result_type: type[ArchiveQueryResult[T]],
+        invoke: Callable[[P], Awaitable[ArchiveQueryResult[T]]] | None = None,
+        replay: Callable[[P], list[T]] | None = None,
+    ) -> ArchiveCall[P, T]:
+        fixture = self.config.archive_mode == "fixture"
+        capabilities = ProviderCapabilities(
+            provider=provider,
+            release="synthetic-v1" if fixture else release,
+            operations=(operation,),
+        )
+
+        async def synthetic(params: P) -> ArchiveQueryResult[T]:
+            outcome = ProviderOutcome(
+                provider=provider,
+                release=capabilities.release,
+                operation=operation,
+                query=params.model_dump(mode="json"),
+                status="empty",
+            )
+            if release:
+                outcome.query["product"] = release
+            if isinstance(params, Cone):
+                outcome.query = {
+                    "region": params.model_dump(mode="json"),
+                    "position": params.center.model_dump(mode="json"),
+                    "product": release,
+                }
+            items: list[T] = []
+            if isinstance(params, EventSearch) and params.cursor:
+                outcome.status, outcome.detail = (
+                    "invalid_input",
+                    "The fixture has no continuation pages.",
+                )
+            elif isinstance(params, HistoryPoint) and params.window:
+                outcome.status, outcome.detail = (
+                    "unsupported",
+                    "Observation-level time filtering is unavailable.",
+                )
+            elif replay:
+                items = replay(params)
+                outcome.status = "ok" if items else "empty"
+                if items and all(
+                    isinstance(row, XRayMeasurement) and row.kind == "upper_limit"
+                    for row in items
+                ):
+                    outcome.status = "nondetection"
+            return result_type(
+                request_id=uuid4().hex,
+                outcome=outcome,
+                items=items,
+                total_count=len(items),
+            )
+
+        return ArchiveCall(
+            capabilities,
+            operation,
+            result_type,
+            self.budget,
+            synthetic if fixture else invoke,
+        )
+
+
+async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investigation:
+    """Own live clients for the duration of a stdio connection."""
+    setup = ArchiveSetup(config)
+    if config.archive_mode != "live":
+        return Investigation(
+            CatalogueSearch(
+                setup.call(
+                    "SIMBAD",
+                    None,
+                    "cone_search",
+                    CATALOGUE,
+                    replay=fixtures.catalogue,
+                )
+            ),
+            CatalogueSearch(
+                setup.call(
+                    "NED", None, "cone_search", CATALOGUE, replay=lambda region: []
+                )
+            ),
+            CatalogueSearch(
+                setup.call(
+                    "Gaia", "DR3", "cone_search", CATALOGUE, replay=lambda region: []
+                )
+            ),
+            tuple(
+                setup.call(provider, release, "cone_search", XRAY, replay=replay)
+                for provider, release, replay in (
+                    ("ROSAT", "2RXS", fixtures.survey),
+                    ("eROSITA", "DR1_Main", lambda region: []),
+                )
+            ),
+            (
+                _local_limit(setup, "HiLIGT", "RosatSurvey"),
+                _local_limit(setup, "HiLIGT", "eROSITA"),
+                _local_limit(setup, "eROSITA", "eRASS1"),
+            ),
+            setup.call(
+                "ROSAT",
+                "ROSMASTER",
+                "query_coverage",
+                COVERAGE,
+                replay=fixtures.coverage,
+            ),
+            setup.call(
+                "GCN Circulars", None, "search_events", EVENTS, replay=_fixture_events
+            ),
+        )
+
+    policy = HttpPolicy(total_seconds=config.archive_timeout)
+    simbad = await stack.enter_async_context(AsyncSimbadProvider(limit=25))
+    ned = await stack.enter_async_context(NedProvider(limit=25, policy=policy))
+    gaia = await stack.enter_async_context(
+        GaiaProvider(limit=25, archive="aip", policy=policy)
+    )
+    rosat = await stack.enter_async_context(RosatProvider(limit=25, policy=policy))
+    erosita = await stack.enter_async_context(
+        ErositaCatalogueProvider(limit=25, policy=policy)
+    )
+    coverage = await stack.enter_async_context(RosatCoverageProvider(policy=policy))
+    gcn = await stack.enter_async_context(GcnProvider())
+    # Enter the point-query providers independently so the exit stack also cleans up
+    # a partial startup.
+    hiligt_rosat = await stack.enter_async_context(
+        HiligtProvider("RosatSurvey", policy=policy)
+    )
+    hiligt_erosita = await stack.enter_async_context(
+        HiligtProvider("eROSITA", policy=policy)
+    )
+    native_limit = await stack.enter_async_context(ErositaLimitProvider(policy=policy))
+
+    async def circulars(params: EventSearch) -> ArchiveQueryResult[EventRecord]:
+        return await gcn.search_events(
+            params.window, name=params.name, cursor=params.cursor
+        )
+
+    return Investigation(
+        CatalogueSearch(
+            setup.call("SIMBAD", None, "cone_search", CATALOGUE, simbad.cone_search)
+        ),
+        CatalogueSearch(
+            setup.call("NED", None, "cone_search", CATALOGUE, ned.cone_search)
+        ),
+        CatalogueSearch(
+            setup.call("Gaia", "DR3", "cone_search", CATALOGUE, gaia.cone_search)
+        ),
+        (
+            setup.call("ROSAT", "2RXS", "cone_search", XRAY, rosat.cone_search),
+            setup.call("eROSITA", "DR1_Main", "cone_search", XRAY, erosita.cone_search),
+        ),
+        (
+            _live_limit(setup, "HiLIGT", "RosatSurvey", hiligt_rosat.query_history),
+            _live_limit(setup, "HiLIGT", "eROSITA", hiligt_erosita.query_history),
+            _live_limit(setup, "eROSITA", "eRASS1", native_limit.query_history),
+        ),
+        setup.call(
+            "ROSAT", "ROSMASTER", "query_coverage", COVERAGE, coverage.query_coverage
+        ),
+        setup.call("GCN Circulars", None, "search_events", EVENTS, circulars),
+    )
+
+
+def _local_limit(
+    setup: ArchiveSetup, provider: str, release: str
+) -> ArchiveCall[HistoryPoint, XRayMeasurement]:
+    return setup.call(
+        provider,
+        release,
+        "query_history",
+        XRAY,
+        replay=lambda query: fixtures.history(provider, release, query.position),
+    )
+
+
+def _live_limit(
+    setup: ArchiveSetup,
+    provider: str,
+    release: str,
+    fetch: Callable[
+        [EquatorialPosition, TimeWindow | None],
+        Awaitable[ArchiveQueryResult[XRayMeasurement]],
+    ],
+) -> ArchiveCall[HistoryPoint, XRayMeasurement]:
+    return setup.call(
+        provider,
+        release,
+        "query_history",
+        XRAY,
+        invoke=lambda query: fetch(query.position, query.window),
+    )
+
+
+def _fixture_events(query: EventSearch) -> list[EventRecord]:
+    return fixtures.events(query.name, query.window)

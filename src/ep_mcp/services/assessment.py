@@ -756,6 +756,16 @@ def _variability(
     return out
 
 
+def observation_band(observation: Observation) -> EnergyBand | None:
+    """Use the observation's resolved band, retaining its metadata on the observation."""
+    raw = _metadata(observation, "flux_energy_band_kev")
+    return (
+        EnergyBand.model_validate(dict(low_kev=raw[0], high_kev=raw[1]))
+        if isinstance(raw, list) and len(raw) == 2
+        else None
+    )
+
+
 def build_dossier(
     association: AssociationResult,
     *,
@@ -784,12 +794,7 @@ def build_dossier(
                 "review must identify exactly one distinct counterpart group"
             )
         reviews[matches[0]] = review
-    raw = _metadata(obs, "flux_energy_band_kev")
-    band = (
-        EnergyBand.model_validate(dict(low_kev=raw[0], high_kev=raw[1]))
-        if isinstance(raw, list) and len(raw) == 2
-        else None
-    )
+    band = observation_band(obs)
     flux = obs.photometry.flux
     if (
         flux is None

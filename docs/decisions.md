@@ -87,3 +87,11 @@ The 2RXS Fluxp and Gammap fields describe the same EXSAS power-law fit. Preserve
 Use `ep-assessment-v1` for source-conditional energetics and evidence-tier ranking. Preserve luminosities, variability ratios and endpoint intervals with their input evidence. Combined endpoints have no joint confidence interpretation. Historical source links refer to individual provenance records, and flagged measurements require an attributed applicability review. A reviewed quiescent baseline enables an enhancement interpretation. An ordinary earlier detection supplies an epoch comparison.
 
 Keep AGN host evidence independent of transient attribution. Use context-specific, human-reviewed flare populations and retain alternatives and ties. Printed dossiers include the original search status and recorded review history. Population thresholds require human approval before adoption. [Assessment methodology and use](M3_ASSESSMENT.md)
+
+### M5.1 MCP provider composition
+
+Use the normalized observation's resolved localization radius and the documented FK5 J2000 convention for candidate searches. Explicit positions declare their frame and an attributed radius. The same region feeds the catalogue and survey cones. ROSAT 2RXS accepts that cone through its existing VizieR query contract. HiLIGT and native eROSITA limits are at the centre. ROSMASTER is region-level pointing discovery with its own coverage outcome. A historical time filter returns unsupported for products without verified observation-level filtering.
+
+The runnable GCN path uses bounded Circulars discovery. A published designation drives keyword search when available. Otherwise, use a seven-day submission window beginning at the EP observation timestamp, when known. A caller can supply an explicit query. Preserve its submission-time scope, completeness and provenance. Classic notices, Viewer and WXT snapshot workflows remain available through their existing adapters.
+
+Default to synthetic EP and archive fixtures. Offline EP exports default to disconnected archives, with explicit opt-ins for synthetic archives or live public archives. No EP HTTP requests occur. Per-operation deadlines and archive outcomes preserve usable results from the rest of the dossier when a provider is unavailable. Detailed dossiers are retained in bounded, process-local MCP resources. [Service usage](../README.md)

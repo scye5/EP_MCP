@@ -16,7 +16,8 @@
 | M3.0 unified counterpart association | Implemented and offline-tested | [Search, identity, motion and positional ranking methodology](M3_ASSOCIATION.md). |
 | M3 scientific assessment | Implemented and offline-tested | [Stellar, AGN and historical comparisons with ranked hypotheses and JSON dossiers](M3_ASSESSMENT.md). Real scientific acceptance awaits astronomer review. |
 | M4 historical constraints | Implemented and independently live-tested | See the combined historical investigation verification below. |
-| M5 integrated release | Pending | Full MCP workflow, Inspector and astronomer-reviewed end-to-end benchmarks. |
+| M5.1 runnable MCP server | Complete for fixture and offline EP use | [Stdio process, nine tools, detailed dossier resource and Inspector verification](#m51-runnable-stdio-server). |
+| M5 integrated release | Pending | Authorized EP access and astronomer-reviewed end-to-end benchmarks. |
 
 ## Documentation review and decisions
 
@@ -127,3 +128,50 @@ Thirteen assessment cases exercised conditional stellar energetics, independent 
 On Python 3.12.16, the locked test run passed 219 tests with 24 opt-in live cases skipped. A repository-only copy passed 215 tests with 28 skipped, including four tests that require the maintainer's local workbook. Ruff, strict mypy and the whitespace check passed. The bundled EP fixture is synthetic. The workbook remains local.
 
 The scientific acceptance gate requires astronomer-reviewed real cases and authorized EP measurement metadata. No production population ranges were adopted. The next milestone is an integrated MCP dossier workflow and Inspector verification. [Assessment methodology](M3_ASSESSMENT.md)
+
+## M5.1 runnable stdio server
+
+Both `python -m ep_mcp` and the installed `ep-mcp` command launch the read-only server. The stdio transport exits cleanly on EOF and writes JSON lifecycle logs to stderr. Fixture mode uses the bundled EP export and synthetic archive records. Offline EP mode reads an authorized local JSON export and disables archive access by default. Existing public archive clients can be enabled explicitly with `--archive-mode live`.
+
+The nine tools publish typed input and output schemas. The `SIM-001` fixture workflow returns a ranked catalogue alternative, Circulars context, historical measurements and pointing metadata, plus conditional stellar and AGN hypotheses. Individual deadline, provider failure, partial, empty and nondetection outcomes remain visible. The vetting reply includes a bounded summary and a resource URI for the full dossier. The external Python MCP test read and validated that JSON in the same stdio connection. [Tool usage](../README.md#mcp-tools)
+
+| Verification | Result |
+|---|---|
+| `uv sync --locked` | Installed the console entrypoint. |
+| `uv run pytest` | **249 passed, 24 opt-in live cases skipped** on Python 3.12.16 with MCP Python SDK 1.30.0. All 219 previous tests passed, including both in-memory MCP round trips. |
+| `uv run ruff check .` and `uv run mypy --strict` | Both passed. Strict mypy checked 43 source files. |
+| `uv build --wheel --offline --out-dir /tmp/ep-m51-dist` and `git diff --check` | Wheel build and whitespace check passed. |
+| Inspector 2.17.0, Node.js 24.22.1, `--cli --method tools/list --strict` | Discovered all nine read-only tools with input and output schemas. No schema warnings were emitted. |
+| Inspector `--cli --method tools/call` | All nine tools returned successful structured fixture results through the installed command, including listing, retrieval, catalogue search and vetting. Vetting returned `single_returned_candidate`, ten archive outcomes and a detailed JSON URI. |
+
+The stdio verification ran outside the workspace sandbox after reproducing the same event-loop wakeup stall with a minimal MCP SDK server inside it. The protocol tests used synthetic data and required neither EP authentication nor archive network access. [Inspector commands](../README.md#mcp-inspector)
+
+### Inspector acceptance test
+
+On 2026-12-03, Inspector 2.17.0 used its `mcpdo` connection CLI to keep one fixture stdio session open across tool calls and the dossier resource read. Strict discovery was also run through the one-shot Inspector CLI.
+
+| Check | Observed result |
+|---|---|
+| 1. Start | The installed `ep-mcp` process logged `server_started` with fixture EP and archive modes. |
+| 2. Connect | Inspector initialized with server name `ep-mcp`, version `0.1.0`, and tools and resources capabilities. |
+| 3. Discover | The tool list matched all nine expected names and included read-only annotations. |
+| 4. Check schemas | All nine input and output schemas passed Draft 2020-12 checks. Key valid and invalid argument shapes were tested against discovery schemas. Strict Inspector discovery emitted no schema warnings. |
+| 5. List | A two-row page returned `SIM-001` and `SIM-002`. Following cursor `2` returned a page starting at `SIM-003`. |
+| 6. Retrieve | `SIM-001` validated as a normalized observation with a UTC timestamp, a 90-arcsecond radius, inferred containment metadata, and synthetic provenance. |
+| 7. Search catalogues | The structured association validated against its result model. SIMBAD supplied one synthetic alternative, while NED and Gaia returned successful empty results. |
+| 8. Vet and read the dossier | Inspector read the returned JSON resource in the same connection and validated it against the dossier model. It contained one catalogue alternative, one GCN Circular, three historical groups, four historical comparisons, three hypotheses, limitations, and provenance. |
+| 9. Reject invalid inputs | Five calls returned `isError: true` with `status: invalid_input`. Warnings identified a missing candidate ID, a list limit above 50, a zero radius, conflicting target arguments, and an unexpected field. Submitted values and unexpected field names stayed out of the error details. |
+| 10. Shut down | Inspector disconnected and reported an empty connection list. Stderr recorded one start and one stop for the connection, and the server exited with code 0. |
+
+All nine tools were called successfully in the acceptance session. The invalid-input messages were made field-specific and covered by a regression test. [Persistent Inspector connection instructions](../README.md#read-the-dossier-in-inspector)
+
+### Files and contract notes
+
+- Entrypoints and configuration in `pyproject.toml`, `.env.example`, `src/ep_mcp/__main__.py`, `server.py` and `config.py`.
+- MCP schemas and resource handling in `src/ep_mcp/tools/{schemas,operations,registration}.py` and `src/ep_mcp/repositories/results.py`.
+- Provider composition and scientific reuse in `src/ep_mcp/adapters/{ep,fixtures,runtime,xray_surveys}.py` and `src/ep_mcp/services/{association,assessment,history,investigation,metadata}.py`. The packaged `src/ep_mcp/services/data/scientific_defaults.yaml` matches the repository policy.
+- Regression coverage in `tests/integration/test_server_mcp.py` and `tests/unit/test_xray_surveys.py`. Usage and scientific decisions are recorded in `README.md`, this status file and `docs/decisions.md`.
+
+M5.1 reuses the existing VizieR 2RXS mapping for an explicitly sized cone. No upstream contract or scientific formula changed. The MCP GCN path searches Circulars and reports its submission-time scope. Historical point limits are evaluated at the query centre. [Provider and scientific decisions](decisions.md#m51-mcp-provider-composition)
+
+Live EP access and unresolved measurement semantics remain pending. Public archive construction and cleanup were exercised locally, and the live archive requests were outside this verification run. The next release gate is authorized EP verification and astronomer-reviewed real-candidate benchmarks. Work stopped at M5.1.

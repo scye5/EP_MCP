@@ -22,6 +22,10 @@ class Export(Record):
     records: list[SourceObservation]
 
 
+class AmbiguousCandidateID(ValueError):
+    """More than one row in the current snapshot has this detection identifier."""
+
+
 class OfflineEPProvider:
     """Serve one JSON export. Ambiguous detection IDs require a narrower snapshot."""
 
@@ -36,13 +40,17 @@ class OfflineEPProvider:
         for row in self._export.records:
             yield normalize(row, self._export.context, self._resolver)
 
+    @property
+    def context(self) -> SourceContext:
+        return self._export.context
+
     def get_candidate(self, detection_id: str) -> Observation | None:
         matches = (
             row for row in self.list_candidates() if row.identity.id == detection_id
         )
         first = next(matches, None)
         if next(matches, None) is not None:
-            raise ValueError("ambiguous detection ID in this snapshot")
+            raise AmbiguousCandidateID("ambiguous detection ID in this snapshot")
         return first
 
 

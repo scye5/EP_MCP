@@ -24,6 +24,7 @@ from ep_mcp.adapters.http import ArchiveHTTP, ArchiveHTTPError, HttpPolicy
 from ep_mcp.models import EnergyBand, Localization, Provenance, ProviderOutcome
 from ep_mcp.models.archive import (
     ArchiveQueryResult,
+    Cone,
     ArchiveRecord,
     EquatorialPosition,
     NativeQuantity,
@@ -31,7 +32,7 @@ from ep_mcp.models.archive import (
     TimeWindow,
     XRayMeasurement,
 )
-from ep_mcp.services.coordinates import transform
+from ep_mcp.services.coordinates import radius_in, transform
 
 RecordT = TypeVar("RecordT", bound=ArchiveRecord)
 Result = ArchiveQueryResult[XRayMeasurement]
@@ -168,9 +169,14 @@ class _Catalogue(_BoundedCatalogue):
         result = self._result(position, window)
         if window is not None:
             return result
+        return await self._search(result, position, self.radius)
+
+    async def _search(
+        self, result: Result, position: EquatorialPosition, radius_arcsec: float
+    ) -> Result:
         center = transform(position, "FK5_J2000")
         params = catalogue_params(
-            self.survey, center.ra_deg, center.dec_deg, self.radius, self.limit
+            self.survey, center.ra_deg, center.dec_deg, radius_arcsec, self.limit
         )
         data = await self._fetch(
             result, {key: str(value) for key, value in params.items()}
@@ -297,6 +303,22 @@ class RosatProvider(_Catalogue):
     """ROSAT 2RXS survey catalogue."""
 
     survey, mission, release = "rosat", "ROSAT", "2RXS"
+
+    def capabilities(self) -> ProviderCapabilities:
+        return super().capabilities().model_copy(
+            update={"operations": ("query_history", "cone_search")}
+        )
+
+    async def cone_search(self, region: Cone) -> Result:
+        result = self._result(region.center, None)
+        result.outcome.operation = "cone_search"
+        result.outcome.query["region"] = region.model_dump(mode="json")
+        radius = radius_in(region, "arcsec")
+        if not 0 < radius <= 3600:
+            result.outcome.status = "invalid_input"
+            result.outcome.detail = "local cone limit is one degree"
+            return result
+        return await self._search(result, region.center, radius)
 
 
 class RosatPointedProvider(_Catalogue):

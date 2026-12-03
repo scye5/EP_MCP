@@ -249,16 +249,8 @@ def _group(estimates: list[PositionEstimate]) -> list[Association]:
     return sorted(alternatives, key=order)
 
 
-async def associate(
-    observation: Observation,
-    *,
-    simbad: CatalogueProvider,
-    ned: CatalogueProvider,
-    gaia: CatalogueProvider,
-    search: SearchPolicy,
-    background: BackgroundDensity | None = None,
-) -> AssociationResult:
-    """Query all three bounded native cones and retain results in provider order."""
+def association_region(observation: Observation, search: SearchPolicy) -> Cone:
+    """Resolve the shared search geometry without querying a provider."""
     loc = observation.localization
     if observation.provenance.quarantined or loc.ra is None or loc.dec is None:
         raise ValueError("association requires a usable processed EP position")
@@ -271,9 +263,25 @@ async def associate(
         raise ValueError(
             "supply an attributed search radius for missing EP localization error"
         )
-    region = Cone(
+    return Cone(
         center=center, radius=footprint + search.padding_arcsec, unit="arcsec"
     )
+
+
+async def associate(
+    observation: Observation,
+    *,
+    simbad: CatalogueProvider,
+    ned: CatalogueProvider,
+    gaia: CatalogueProvider,
+    search: SearchPolicy,
+    background: BackgroundDensity | None = None,
+) -> AssociationResult:
+    """Query all three bounded native cones and retain results in provider order."""
+    region = association_region(observation, search)
+    center = region.center
+    loc = observation.localization
+    radius = loc.radius_arcsec.value if loc.radius_arcsec else None
     confidence = observation.metadata.get("pos_err_containment_probability")
     p = confidence.value if confidence else None
     var = _variance(radius, float(p) if isinstance(p, (int, float)) else None)

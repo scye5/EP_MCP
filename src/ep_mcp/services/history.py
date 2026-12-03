@@ -218,6 +218,16 @@ async def investigate_history(
     coverage = [
         await provider.query_coverage(region) for provider in coverage_providers
     ]
+    return assemble_history(region, measurements, coverage, target_band)
+
+
+def assemble_history(
+    region: Cone,
+    measurements: list[ArchiveQueryResult[XRayMeasurement]],
+    coverage: list[ArchiveQueryResult[ObservationCoverage]],
+    target_band: EnergyBand | None,
+) -> HistoricalInvestigation:
+    """Group existing measurements and project them into the requested band."""
     groups = group_history(measurements)
     estimates = (
         [band_flux(m, target_band) for g in groups for m in g.measurements]
