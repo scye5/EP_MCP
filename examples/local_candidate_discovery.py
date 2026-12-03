@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+from contextlib import AsyncExitStack
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -12,7 +13,16 @@ from ep_mcp.adapters.xray_surveys import (
     RosatProvider,
     ErositaProvider,
 )
-from ep_mcp.services.history import group_history
+from ep_mcp.adapters.mission_tables import RosatCoverageProvider
+from ep_mcp.models import EnergyBand
+from ep_mcp.services.history import investigate_history
+from ep_mcp.services.assessment import (
+    AssessmentEvidence,
+    CandidateDossier,
+    build_dossier,
+    reassess_dossier,
+)
+from ep_mcp.services.association import SearchPolicy, associate
 from ep_mcp.adapters.wxt_notices import WxtNoticeSnapshot
 from ep_mcp.adapters.gaia import GaiaProvider
 from ep_mcp.adapters.gcn_viewer import GcnViewerProvider
@@ -24,14 +34,20 @@ from ep_mcp.adapters.providers import EventArchiveProvider
 from ep_mcp.adapters.simbad import AsyncSimbadProvider
 from ep_mcp.adapters.table import load_table
 from ep_mcp.models.archive import Cone, EquatorialPosition, TimeWindow
-from ep_mcp.models.observation import SourceContext
+from ep_mcp.models.observation import SourceContext, SourceObservation
 from ep_mcp.services.coordinates import separation_arcsec
-from ep_mcp.services.metadata import MetadataResolver
+from ep_mcp.services.metadata import MeasurementMetadata, MetadataResolver
+from ep_mcp.services.normalize import normalize
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-async def main(wxt_capture: Path | None = None) -> None:
+async def main(
+    wxt_capture: Path | None = None,
+    scientific_dossier: bool = False,
+    assessment_evidence: AssessmentEvidence | None = None,
+    measurement_metadata: MeasurementMetadata | None = None,
+) -> None:
     path = ROOT / "data/wxt_so/wxt_so_shortcut.csv"
     context = SourceContext(
         origin="local workbook",
@@ -41,10 +57,23 @@ async def main(wxt_capture: Path | None = None) -> None:
         retrieved_at=datetime.now(UTC),
         synthetic=False,
     )
-    rows = load_table(
-        path, context, MetadataResolver(ROOT / "config/scientific_defaults.yaml")
-    )
+    resolver = MetadataResolver(ROOT / "config/scientific_defaults.yaml")
+    rows = load_table(path, context, resolver)
     row = next(row for row in rows if row.classification.type == "source")
+    if (
+        assessment_evidence is not None
+        and assessment_evidence.observation_evidence_id != row.provenance.evidence_id
+    ):
+        raise ValueError("review belongs to a different observation")
+    if measurement_metadata is not None:
+        table = row.provenance.table
+        row = normalize(
+            SourceObservation.model_validate(row.provenance.payload),
+            context,
+            resolver,
+            measurement_metadata,
+        )
+        row.provenance.table = table
     loc = row.localization
     assert loc.radius_arcsec and loc.radius_arcsec.value and row.timing.obs_time
     cone = Cone(
@@ -149,21 +178,47 @@ async def main(wxt_capture: Path | None = None) -> None:
                         for c in follow.items
                         if c.original.get("eventId") == event_id
                     ]
-        history = []
-        for provider in (
-            HiligtProvider("RosatSurvey"),
-            HiligtProvider("eROSITA"),
-            RosatProvider(),
-            ErositaProvider(),
-            ErositaLimitProvider(),
-        ):
-            async with provider:
-                history.append(await provider.query_history(cone.center))
-        catalogues = [
-            await simbad.cone_search(cone),
-            await ned.cone_search(cone),
-            await gaia.cone_search(cone),
-        ]
+        band = row.metadata["flux_energy_band_kev"].value
+        target_band = (
+            EnergyBand.model_validate(dict(low_kev=band[0], high_kev=band[1]))
+            if isinstance(band, list) and len(band) == 2
+            else None
+        )
+        async with AsyncExitStack() as stack:
+            providers = [
+                await stack.enter_async_context(p)
+                for p in (
+                    HiligtProvider("RosatSurvey"),
+                    HiligtProvider("eROSITA"),
+                    RosatProvider(),
+                    ErositaProvider(),
+                    ErositaLimitProvider(),
+                )
+            ]
+            coverage = await stack.enter_async_context(RosatCoverageProvider())
+            investigation = await investigate_history(
+                cone, providers, coverage_providers=[coverage], target_band=target_band
+            )
+        history = investigation.measurements
+        association = await associate(
+            row,
+            simbad=simbad,
+            ned=ned,
+            gaia=gaia,
+            search=SearchPolicy(
+                frame="FK5_J2000", rationale="EP equatorial J2000 interpreted as FK5."
+            ),
+        )
+        catalogues = association.queries
+    if scientific_dossier:
+        dossier = build_dossier(
+            association,
+            history=investigation,
+            gcn_queries=[*pages, *notice_results, *viewer_links, *followups],
+            evidence=assessment_evidence,
+        )
+        print(dossier.model_dump_json(indent=2))
+        return
     print(
         json.dumps(
             {
@@ -193,6 +248,7 @@ async def main(wxt_capture: Path | None = None) -> None:
                         *viewer_links,
                         *followups,
                         *history,
+                        *investigation.coverage,
                         *catalogues,
                     ]
                 ],
@@ -208,8 +264,15 @@ async def main(wxt_capture: Path | None = None) -> None:
                 "followup_searches": [r.model_dump(mode="json") for r in followups],
                 "history": [r.model_dump(mode="json") for r in history],
                 "history_groups": [
-                    g.model_dump(mode="json") for g in group_history(history)
+                    g.model_dump(mode="json") for g in investigation.groups
                 ],
+                "history_coverage": [
+                    r.model_dump(mode="json") for r in investigation.coverage
+                ],
+                "history_band_estimates": [
+                    r.model_dump(mode="json") for r in investigation.band_estimates
+                ],
+                "history_methodology": investigation.methodology,
                 "ep_photometry": row.photometry.model_dump(mode="json"),
                 "measurement_metadata": {
                     k: v.model_dump(mode="json") for k, v in row.metadata.items()
@@ -233,4 +296,53 @@ if __name__ == "__main__":
     parser.add_argument(
         "--wxt-capture", type=Path, help="Authorized real v7.3.0 WXT GCN JSONL capture"
     )
-    asyncio.run(main(parser.parse_args().wxt_capture))
+    parser.add_argument(
+        "--scientific-dossier",
+        action="store_true",
+        help="Emit the versioned scientific assessment and source evidence as JSON",
+    )
+    parser.add_argument(
+        "--assessment-evidence",
+        type=Path,
+        help="Local reviewed AssessmentEvidence JSON for this EP snapshot",
+    )
+    parser.add_argument(
+        "--measurement-metadata",
+        type=Path,
+        help="Local verified MeasurementMetadata JSON for the selected EP row",
+    )
+    parser.add_argument(
+        "--dossier-snapshot",
+        type=Path,
+        help="Reassess a saved scientific dossier using its captured evidence",
+    )
+    args = parser.parse_args()
+    evidence = (
+        AssessmentEvidence.model_validate_json(args.assessment_evidence.read_bytes())
+        if args.assessment_evidence
+        else None
+    )
+    measurement = (
+        MeasurementMetadata.model_validate_json(args.measurement_metadata.read_bytes())
+        if args.measurement_metadata
+        else None
+    )
+    if args.dossier_snapshot:
+        if args.wxt_capture or measurement is not None:
+            parser.error(
+                "snapshot reassessment uses the archived queries and EP metadata"
+            )
+        snapshot = CandidateDossier.model_validate_json(
+            args.dossier_snapshot.read_bytes()
+        )
+        updated = reassess_dossier(snapshot, evidence)
+        print(updated.model_dump_json(indent=2))
+    else:
+        asyncio.run(
+            main(
+                args.wxt_capture,
+                args.scientific_dossier or evidence is not None,
+                evidence,
+                measurement,
+            )
+        )

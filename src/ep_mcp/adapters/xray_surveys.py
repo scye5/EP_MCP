@@ -268,6 +268,10 @@ class _Catalogue(_BoundedCatalogue):
                     confidence_convention="1-sigma combined flux error"
                     if not rosat and err is not None
                     else None,
+                    # EXSAS POWL stores the signed exponent of E.
+                    photon_index=-float(gamma)
+                    if field == "Fluxp" and (gamma := row.get("Gammap"))
+                    else None,
                     spectral_model="power law" if field == "Fluxp" else None,
                     absorption="absorption corrected" if field == "Fluxp" else None,
                     original={

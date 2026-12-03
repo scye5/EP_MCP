@@ -69,3 +69,21 @@ SIMBAD's asynchronous projection keeps the reported coordinate error axes in mas
 ### M2.9 archive result counts
 
 Count normalized records after mapping and retain upstream totals in their native query scope. This matters for trigger-time filtering and for products where one source yields several measurements. An exhausted query carries no implication about physical coverage or association. For SIMBAD and Gaia, order cone pages by numeric catalogue identity and retain each page's evidence. Report the primary endpoint diagnostic if the caller enables Gaia fallback. [Provider audit and limits](provider-capabilities.md#m29-archive-reliability-audit)
+
+### M3.0 positional association
+
+Adopt the versioned independent positional service. Preserve unresolved catalogue errors explicitly and label EP-only conditional scores. Require an attributed background density to emit a positional likelihood ratio. Cross-catalogue merges require shared catalogue designations. Preserve conflicting identities, truncated searches and alternative classifications. [Methodology and applicability](M3_ASSOCIATION.md)
+
+### Historical X-ray investigation v1
+
+Keep center-position photometry, catalogue cone searches and region-level coverage metadata as separately scoped operations. The group key describes shared data and does not establish a common source identity. Keep the native measurement and provenance with every band estimate, including the upper-limit convention, probability when supplied and background statistic.
+
+For absorption-corrected power-law energy flux with a measurement-specific index Γ, scale by the ratio of the target and native integrals of E^(1−Γ). Use the logarithmic integral at Γ=2. Restrict conversion to sub-bands of the published band. Scale reported flux errors and limits at fixed shape. Fit-index uncertainty and its covariance with normalization are outside the quoted uncertainty. Matching a numerical band alone does not establish that two fluxes have the same absorption convention. See [workflow](../SCIENTIFIC_WORKFLOW.md#5-historical-x-ray-evidence).
+
+The 2RXS Fluxp and Gammap fields describe the same EXSAS power-law fit. Preserve Gammap and its reported error in the native row and set Γ = −Gammap under N(E) ∝ E^(−Γ). Older projections lacking the index retain their native flux. [2RXS catalogue fields](https://vizier.cfa.harvard.edu/cgi-bin/VizieR-3?-source=J/A%2BA/588/A103) · [2RXS processing](https://www.mpe.mpg.de/ROSAT/2RXS) · [EXSAS power-law convention](https://www.mpe.mpg.de/~wbecker/exsas/cts2flx/cts2flx.html)
+
+### M3 scientific assessment
+
+Use `ep-assessment-v1` for source-conditional energetics and evidence-tier ranking. Preserve luminosities, variability ratios and endpoint intervals with their input evidence. Combined endpoints have no joint confidence interpretation. Historical source links refer to individual provenance records, and flagged measurements require an attributed applicability review. A reviewed quiescent baseline enables an enhancement interpretation. An ordinary earlier detection supplies an epoch comparison.
+
+Keep AGN host evidence independent of transient attribution. Use context-specific, human-reviewed flare populations and retain alternatives and ties. Printed dossiers include the original search status and recorded review history. Population thresholds require human approval before adoption. [Assessment methodology and use](M3_ASSESSMENT.md)

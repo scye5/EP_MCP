@@ -25,6 +25,8 @@ def position(ra: float, dec: float) -> EquatorialPosition:
 @pytest.fixture(scope="module")
 def wxt() -> Cone:
     path = ROOT / "data/wxt_so/wxt_so_shortcut.csv"
+    if not path.is_file():
+        pytest.skip("requires the maintainer-supplied local EP workbook")
     context = SourceContext(
         origin="local workbook",
         release=path.name,

@@ -1,12 +1,17 @@
 """Group historical evidence for a single candidate before counting observations."""
 
+import math
 from collections.abc import Iterable
 from typing import Literal
 
-from ep_mcp.models import Record
+from ep_mcp.adapters.providers import ObservationCoverageProvider, XRayArchiveProvider
+from ep_mcp.models import EnergyBand, Record
 from ep_mcp.models.archive import (
     ArchiveQueryResult,
     EquatorialPosition,
+    Cone,
+    NativeQuantity,
+    ObservationCoverage,
     XRayMeasurement,
 )
 from ep_mcp.services.coordinates import separation_arcsec
@@ -115,3 +120,115 @@ def _pointing(
     ):
         return "PSPC" if mission == "RosatPointedPSPC" else "HRI"
     return None
+
+
+class BandFlux(Record):
+    """Native evidence and its conditional energy-flux estimate in the requested band."""
+
+    native: XRayMeasurement
+    band: EnergyBand
+    status: Literal["native_band", "converted", "not_comparable"]
+    reason: str
+    factor: float | None = None
+    flux: NativeQuantity | None = None
+
+
+def band_flux(native: XRayMeasurement, band: EnergyBand) -> BandFlux:
+    """Scale an integrated energy flux at fixed spectral shape, within its fitted band."""
+    result = BandFlux(native=native, band=band, status="not_comparable", reason="")
+    source = native.band
+    if native.quantity != "energy_flux":
+        result.reason = "A count or photon rate requires a response or documented conversion factor."
+    elif source is None:
+        result.reason = "Native energy band is unknown."
+    elif source == band:
+        result.status, result.reason = (
+            "native_band",
+            "Published flux in requested band.",
+        )
+        result.factor, result.flux = 1.0, native.measurement
+    elif native.absorption not in ("absorption corrected", "unabsorbed"):
+        result.reason = (
+            "Absorption convention or energy-dependent transmission is unresolved."
+        )
+    elif native.spectral_model != "power law" or native.photon_index is None:
+        result.reason = "A measurement-specific power-law photon index is required."
+    elif band.low_kev < source.low_kev or band.high_kev > source.high_kev:
+        result.reason = "Requested band extends outside the published band."
+    else:
+        # Evaluate both integrals relative to the dominant endpoint so large
+        # exponents cannot overflow. expm1 preserves precision near Gamma=2.
+        exponent = 2 - native.photon_index
+        widths = [math.log(b.high_kev / b.low_kev) for b in (band, source)]
+        if exponent == 0:
+            factor = widths[0] / widths[1]
+        else:
+            endpoint_ratio = (
+                band.high_kev / source.high_kev
+                if exponent > 0
+                else band.low_kev / source.low_kev
+            )
+            factor = math.exp(exponent * math.log(endpoint_ratio)) * (
+                math.expm1(-abs(exponent) * widths[0])
+                / math.expm1(-abs(exponent) * widths[1])
+            )
+        if factor == 0:
+            result.reason = "Band integral underflows numerical precision."
+            return result
+        q = native.measurement
+        result.flux = NativeQuantity(
+            value=q.value * factor,
+            unit=q.unit,
+            error_minus=None if q.error_minus is None else q.error_minus * factor,
+            error_plus=None if q.error_plus is None else q.error_plus * factor,
+        )
+        result.factor, result.status = factor, "converted"
+        result.reason = (
+            "Unabsorbed power law at fixed published index. Errors and limit "
+            "confidence are conditional on that shape; index uncertainty is excluded."
+        )
+    return result
+
+
+class HistoricalInvestigation(Record):
+    methodology: Literal["history-v1"] = "history-v1"
+    region: Cone
+    measurements: list[ArchiveQueryResult[XRayMeasurement]]
+    coverage: list[ArchiveQueryResult[ObservationCoverage]]
+    groups: list[HistoryGroup]
+    target_band: EnergyBand | None
+    band_estimates: list[BandFlux]
+
+
+async def investigate_history(
+    region: Cone,
+    providers: Iterable[XRayArchiveProvider],
+    *,
+    coverage_providers: Iterable[ObservationCoverageProvider] = (),
+    target_band: EnergyBand | None = None,
+) -> HistoricalInvestigation:
+    """Query open adapters at the center. Coverage searches use the full region.
+
+    Native query statuses describe individual operations. An empty catalogue,
+    an explicit upper limit and an image footprint remain independent evidence.
+    """
+    measurements = [
+        await provider.query_history(region.center) for provider in providers
+    ]
+    coverage = [
+        await provider.query_coverage(region) for provider in coverage_providers
+    ]
+    groups = group_history(measurements)
+    estimates = (
+        [band_flux(m, target_band) for g in groups for m in g.measurements]
+        if target_band
+        else []
+    )
+    return HistoricalInvestigation(
+        region=region,
+        measurements=measurements,
+        coverage=coverage,
+        groups=groups,
+        target_band=target_band,
+        band_estimates=estimates,
+    )

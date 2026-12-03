@@ -93,6 +93,7 @@ class XRayMeasurement(ArchiveRecord):
     band: EnergyBand | None = None
     confidence: Probability | None = None
     confidence_convention: Text | None = None
+    photon_index: float | None = None
     spectral_model: Text | None = None
     absorption: Text | None = None
     statistic: Text | None = None

@@ -73,9 +73,17 @@ AIP_UNITS.update(
     dec_error="mas",
     ra_dec_corr="",
 )
-AIP_SELECT = ", ".join(
-    ("a." if k == "best_class_name" else "g.") + k for k in AIP_UNITS
+AIP_MOTION_UNITS = dict(
+    AIP_UNITS,
+    pmra_error="mas.yr**-1",
+    pmdec_error="mas.yr**-1",
+    ra_pmra_corr="",
+    ra_pmdec_corr="",
+    dec_pmra_corr="",
+    dec_pmdec_corr="",
+    pmra_pmdec_corr="",
 )
+
 Result = ArchiveQueryResult[Counterpart]
 Row = dict[str, str | None]
 
@@ -144,12 +152,21 @@ def _item(
     ra, dec, ref = values["ra"], values["dec"], values["ref_epoch"]
     if ra is None or dec is None or ref != 2016.0:
         raise ValueError("invalid DR3 position or reference epoch")
-    for k in ("ruwe", "parallax_error", "ra_error", "dec_error"):
+    for k in (
+        "ruwe",
+        "parallax_error",
+        "ra_error",
+        "dec_error",
+        "pmra_error",
+        "pmdec_error",
+    ):
         value = values.get(k)
         if value is not None and value < 0:
             raise ValueError(f"negative {k}")
-    corr = values.get("ra_dec_corr")
-    if corr is not None and not -1 <= corr <= 1:
+    if any(
+        k.endswith("_corr") and v is not None and not -1 <= v <= 1
+        for k, v in values.items()
+    ):
         raise ValueError("invalid astrometric correlation")
     lo, med, hi = (values.get(k) for k in ("r_lo_geo", "r_med_geo", "r_hi_geo"))
     if any(v is not None for v in (lo, med, hi)) and not (
@@ -188,7 +205,9 @@ def _item(
             "source_id": str(sid),
             "best_class_name": label,
             **values,
-            "units": {k: (AIP_UNITS if "ra_error" in row else UNITS)[k] for k in row},
+            "units": {
+                k: (AIP_MOTION_UNITS if "ra_error" in row else UNITS)[k] for k in row
+            },
         },
         separation_arcsec=separation_arcsec(pos, center) if center else None,
         provenance=[
@@ -208,6 +227,7 @@ class GaiaProvider:
         limit: int = 50,
         archive: Literal["esa", "aip"] = "esa",
         fallback_to_aip: bool = False,
+        aip_motion_covariance: bool = False,
         page_size: int | None = None,
         policy: HttpPolicy | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
@@ -221,6 +241,7 @@ class GaiaProvider:
         ):
             raise ValueError("page_size must be between one and limit")
         self.page_size = page_size or min(limit, 100)
+        self.aip_units = AIP_MOTION_UNITS if aip_motion_covariance else AIP_UNITS
         self.fallback = fallback_to_aip and archive == "esa"
         self.policy, self.transport = policy, transport
         self.endpoint = AIP if archive == "aip" else ESA
@@ -302,7 +323,9 @@ class GaiaProvider:
             )
             rows, overflow = _rows(
                 data,
-                {"id": ""} if alias else (AIP_UNITS if self.endpoint == AIP else UNITS),
+                {"id": ""}
+                if alias
+                else (self.aip_units if self.endpoint == AIP else UNITS),
             )
             result.truncated |= overflow or len(rows) > budget
             return rows[:budget]
@@ -412,7 +435,15 @@ class GaiaProvider:
         expected_ids: set[int] | None = None,
     ) -> Result:
         projection, tables = (
-            (AIP_SELECT, AIP_TABLES) if self.endpoint == AIP else (SELECT, TABLES)
+            (
+                ", ".join(
+                    ("a." if k == "best_class_name" else "g.") + k
+                    for k in self.aip_units
+                ),
+                AIP_TABLES,
+            )
+            if self.endpoint == AIP
+            else (SELECT, TABLES)
         )
         warnings: list[str] = []
         seen: set[int] = set()
@@ -437,6 +468,7 @@ class GaiaProvider:
                     primary_detail = result.outcome.detail
                     async with GaiaProvider(
                         archive="aip",
+                        aip_motion_covariance=self.aip_units is AIP_MOTION_UNITS,
                         limit=self.limit,
                         page_size=self.page_size,
                         policy=self.policy,

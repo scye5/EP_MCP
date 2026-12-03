@@ -42,7 +42,7 @@ def catalogue_params(
 ) -> dict[str, str | float | int]:
     table, columns = CATALOGS[survey]
     metadata = {
-        "rosat": ["ExiML", "Seq", "ExpTime"],
+        "rosat": ["ExiML", "Seq", "ExpTime", "Gammap", "e_Gammap"],
         "erosita": ["DetLike0", "DetUId", "SkyTile"],
         "pointed": [],
     }[survey]
@@ -93,6 +93,9 @@ def survey_rows(data: bytes, survey: str) -> tuple[list[dict[str, str | None]], 
     for key, unit in units.items():
         if key in fields and fields[key].get("unit") != unit:
             raise ValueError(f"unexpected {key} unit")
+    for key in ("Gammap", "e_Gammap"):
+        if key in fields and fields[key].get("unit") not in (None, "", "1"):
+            raise ValueError(f"unexpected {key} unit")
     for key in columns[1:3]:
         coordinate_system = next(
             (
@@ -134,7 +137,7 @@ def survey_rows(data: bytes, survey: str) -> tuple[list[dict[str, str | None]], 
                 if not text or (null is not None and text == null.get("null"))
                 else text
             )
-        for key in {"_r", *units, "LhMdet", "ExiML"} & row.keys():
+        for key in {"_r", *units, "LhMdet", "ExiML", "Gammap", "e_Gammap"} & row.keys():
             raw = row[key]
             if raw is not None and not math.isfinite(float(raw)):
                 raise ValueError(f"non-finite {key}")

@@ -186,3 +186,21 @@ def test_pleiades_qualifier_controls_detection():
     tr[3].text = "?"
     result, _ = run(RosatPleiadesProvider, ET.tostring(root))
     assert result.outcome.status == "partial" and not result.items
+
+
+@pytest.mark.parametrize("signed_exponent", [-2.188, 0.25])
+def test_synthetic_rosat_fitted_index(signed_exponent):
+    data = (
+        (FIXTURES / "ros.xml")
+        .read_text()
+        .replace(
+            "<DATA><TABLEDATA>",
+            '<FIELD name="Gammap" datatype="double"/><DATA><TABLEDATA>',
+        )
+        .replace("</TR>", f"<TD>{signed_exponent}</TD></TR>")
+    )
+    result, requests = run(RosatProvider, data.encode())
+    rate, flux = result.items
+    assert "Gammap" in requests[0].url.params["-out"].split(",")
+    assert flux.photon_index == -signed_exponent and rate.photon_index is None
+    assert flux.original["row"]["Gammap"] == str(signed_exponent)

@@ -17,7 +17,7 @@ htmlcov/
 *.swp
 *.swo
 
-data/
+/data/
 ## AGENT
 draft.md
 

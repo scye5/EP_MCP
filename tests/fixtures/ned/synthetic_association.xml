@@ -1,0 +1,23 @@
+<!-- Invented counterpart for the offline MCP association exercise. -->
+<VOTABLE xmlns="http://www.ivoa.net/xml/VOTable/v1.3">
+  <RESOURCE type="results">
+    <TABLE name="ConeSearch" nrows="1">
+      <GROUP name="RESPONSE">
+        <PARAM name="QUERY_STATUS" value="OK"/>
+        <PARAM name="RECORDS_AVAILABLE" value="1"/>
+        <PARAM name="RECORDS_RETURNED" value="1"/>
+      </GROUP>
+      <FIELD ID="prefname" datatype="char" arraysize="*"/>
+      <FIELD ID="ra" datatype="double" unit="deg"/>
+      <FIELD ID="dec" datatype="double" unit="deg"/>
+      <FIELD ID="ptype" datatype="char" arraysize="*"/>
+      <FIELD ID="z" datatype="double"/>
+      <FIELD ID="zflag" datatype="char" arraysize="*"/>
+      <FIELD ID="sep" datatype="double" unit="arcmin"/>
+      <DATA><TABLEDATA><TR>
+        <TD>Synthetic NED alternate name</TD><TD>10</TD><TD>0</TD>
+        <TD>*</TD><TD/><TD/><TD>0</TD>
+      </TR></TABLEDATA></DATA>
+    </TABLE>
+  </RESOURCE>
+</VOTABLE>

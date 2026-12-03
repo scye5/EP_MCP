@@ -294,3 +294,43 @@ def test_failed_continuation_retains_first_page(status):
     assert len(attempts) == 3 and result.returned_count == 2
     assert result.truncated and not result.query_complete and result.outcome.retryable
     assert str(status) in result.outcome.detail and result.outcome.status == "partial"
+
+
+def test_opt_in_aip_motion_covariance_projection():
+    from ep_mcp.adapters.gaia import AIP_MOTION_UNITS
+
+    values = dict(
+        source_id="123",
+        ra="10",
+        dec="0",
+        ref_epoch="2016",
+        pmra_error="1.3",
+        pmdec_error="2.1",
+        ra_pmra_corr=".3",
+        pmra_pmdec_corr="-.2",
+    )
+
+    def handle(request):
+        fields, cells = [], []
+        for key, unit in AIP_MOTION_UNITS.items():
+            assert key in request.url.params["QUERY"]
+            fields.append(f'<FIELD name="{key}" unit="{unit}"/>')
+            cells.append(f"<TD>{values.get(key, '')}</TD>")
+        return httpx.Response(
+            200,
+            content='<VOTABLE><RESOURCE type="results"><INFO name="QUERY_STATUS" value="OK"/><TABLE>'
+            + "".join(fields)
+            + "<DATA><TABLEDATA><TR>"
+            + "".join(cells)
+            + "</TR></TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>",
+            headers={"Content-Type": "application/x-votable+xml"},
+        )
+
+    async def run():
+        async with provider(handle, archive="aip", aip_motion_covariance=True) as gaia:
+            return await gaia.cone_search(REGION)
+
+    (row,) = asyncio.run(run()).items
+    assert row.original["pmra_error"] == 1.3
+    assert row.original["units"]["pmra_error"] == "mas.yr**-1"
+    assert row.original["pmra_pmdec_corr"] == -0.2

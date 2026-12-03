@@ -30,6 +30,8 @@ def context(synthetic):
 
 
 def test_workbook_against_native_cells():
+    if not SHORTCUT.is_file():
+        pytest.skip("requires the maintainer-supplied local EP workbook")
     rows = load_table(SHORTCUT, context(False), RESOLVER)
     fields = json.loads(
         (ROOT / "contracts/ep-source-observation-inventory-v1.2.json").read_text()

@@ -1,4 +1,4 @@
-# Development status — 2026-12-02
+# Development status — 2026-12-03
 
 | Milestone | Status | Evidence or next gate |
 |---|---|---|
@@ -13,7 +13,10 @@
 | ESA HiLIGT history provider | Implemented; ROSAT survey and eROSITA live-tested | Shared CLI request contract, typed detections and limits, observation dates, spectral assumptions and grouped multi-provider evidence. |
 | GCN and candidate dossier | Bounded live exercise complete | Classic notices and Circulars, historical Viewer event groups, WXT snapshot ingestion and an unresolved multi-match [candidate dossier](SO_3181393_DOSSIER.md). |
 | M2.9 archive reliability | Implemented and tested | [Provider audit](provider-capabilities.md#m29-archive-reliability-audit) and [candidate counts](SO_3181393_DOSSIER.md). |
-| Remaining M2–M5 | Deferred | Counterparts, scientific assessments, historical constraints and integrated release follow the roadmap. |
+| M3.0 unified counterpart association | Implemented and offline-tested | [Search, identity, motion and positional ranking methodology](M3_ASSOCIATION.md). |
+| M3 scientific assessment | Implemented and offline-tested | [Stellar, AGN and historical comparisons with ranked hypotheses and JSON dossiers](M3_ASSESSMENT.md). Real scientific acceptance awaits astronomer review. |
+| M4 historical constraints | Implemented and independently live-tested | See the combined historical investigation verification below. |
+| M5 integrated release | Pending | Full MCP workflow, Inspector and astronomer-reviewed end-to-end benchmarks. |
 
 ## Documentation review and decisions
 
@@ -104,3 +107,23 @@ The local SO 3181393 run returned five entries apiece from Harvard SIMBAD, NED a
 The normalized archive result now carries returned and upstream counts, query limit, pagination support, cursor, truncation, completion and attempted endpoint. The dossier reports these alongside per-query diagnostics. SIMBAD and Gaia have bounded numeric-key cone traversal. NED verifies its available count against the returned rows. The candidate cone yielded 35 SIMBAD, 173 NED and 133 Gaia entries. The Harvard single-page request was verified separately after a sorted cone timed out. The Classic notice prefix remains incomplete.
 
 Ruff and strict mypy passed. The default suite passed 181 tests with 22 opt-in cases skipped. The initial full live run passed 18 of 21. Retests passed for IDIA SIMBAD and the AIP identifier and cone. The added three-page AIP live test passed with seven distinct sources and a correctly flagged budget limit. The ESA benchmark failed at the identifier request. A separate one-row ESA probe confirmed HTTP 200 HTML announcing DR4 maintenance. ESA distance joins remain fixture-tested. No later milestone was started.
+
+## M3.0 verification
+
+The independent service queries SIMBAD, NED and Gaia through their existing bounded cone interfaces. Synthetic benchmarks cover singleton and competing candidates, star/AGN ambiguity, proper motion and correlated errors, missing uncertainties, empty and truncated results, and duplicate and conflicting catalogue identities. Analytic checks cover circular containment, a uniform background ratio and a propagated covariance with nonzero correlations. The full default suite passed 189 tests and skipped 22 opt-in live cases. Ruff and strict mypy passed. The optional extended Gaia AIP motion projection was exercised with a synthetic VOTable only. Work stopped at M3.0. [Scientific methodology](M3_ASSOCIATION.md)
+
+## Historical X-ray investigation verification
+
+The [investigation service](../src/ep_mcp/services/history.py) collects native measurement queries and separate coverage queries, groups overlapping survey products and optionally reports a flux in the requested band for each measurement. The [local candidate example](../examples/local_candidate_discovery.py) uses the resolved EP band. Empty catalogue cones retain unknown sensitivity. Native positional limits retain both background conventions and a nearby-source flag when reported. HiLIGT significance remains in the provider convention. The [scientific decision](decisions.md#historical-x-ray-investigation-v1) defines the conversion scope.
+
+Both combined live benchmarks passed with `EP_HISTORY_LIVE=1` in 31.64 seconds. For 3C 273 the signed 2RXS fit exponent was −2.188. The 0.1–2.4 keV absorption-corrected flux of 9.839 × 10⁻¹¹ yielded a conditional 0.5–2 keV estimate of 3.708 × 10⁻¹¹ erg cm⁻² s⁻¹. ROSMASTER returned 61 metadata records with point coverage unknown. At SO 3181393 both native catalogue cones were empty, while HiLIGT returned a ROSAT detection and an eROSITA upper limit and eRODat supplied two positional bounds. None supported conversion to the inferred WXT band. Further EP enhancement assessment requires compatible absorption, bands and source attribution.
+
+The full default suite passed 206 tests with 24 opt-in cases skipped. Ruff and strict mypy passed. [Offline benchmarks](../tests/science/test_historical_investigation.py) · [Combined live tests](../tests/integration/test_historical_investigation_live.py)
+
+## M3 scientific assessment verification
+
+Thirteen assessment cases exercised conditional stellar energetics, independent AGN host and event evidence, tied hypothesis ranks, flux-conversion and variability bounds, native archive provenance, and revision history. The offline CLI reproduced a synthetic saved dossier byte for byte. No upstream contracts changed in this milestone.
+
+On Python 3.12.16, the locked test run passed 219 tests with 24 opt-in live cases skipped. A repository-only copy passed 215 tests with 28 skipped, including four tests that require the maintainer's local workbook. Ruff, strict mypy and the whitespace check passed. The bundled EP fixture is synthetic. The workbook remains local.
+
+The scientific acceptance gate requires astronomer-reviewed real cases and authorized EP measurement metadata. No production population ranges were adopted. The next milestone is an integrated MCP dossier workflow and Inspector verification. [Assessment methodology](M3_ASSESSMENT.md)

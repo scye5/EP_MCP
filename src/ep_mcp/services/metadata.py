@@ -15,6 +15,8 @@ class MeasurementMetadata(Record):
     """Verified attributes applying to the values in this particular representation."""
 
     evidence: Text
+    flux_statistic: Literal["peak", "mean"] | None = None
+    flux_absorption: Literal["absorbed", "unabsorbed"] | None = None
     native_pos_err_unit: Literal["arcsec", "arcmin", "deg"] | None = None
     pos_err_containment_probability: Probability | None = None
     flux_energy_band_kev: (
@@ -57,11 +59,20 @@ class MetadataResolver:
                 value=value, status="confirmed", evidence=self.source
             )
         for key in self.unknown:
+            value = (
+                getattr(measurement, key, None)
+                if key in ("flux_statistic", "flux_absorption")
+                else None
+            )
             params[key] = ScientificParameter(
-                value=None, status="unknown", evidence=self.source
+                value=value,
+                status="confirmed" if value is not None else "unknown",
+                evidence=measurement.evidence
+                if value is not None and measurement
+                else self.source,
             )
         for key, default in self.wxt.model_dump(
-            mode="json", exclude={"evidence"}
+            mode="json", exclude={"evidence", "flux_absorption", "flux_statistic"}
         ).items():
             value = (
                 measurement.model_dump(mode="json").get(key) if measurement else None
