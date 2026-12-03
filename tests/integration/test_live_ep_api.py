@@ -10,7 +10,7 @@ from pydantic import SecretStr
 
 from ep_mcp.adapters.ep import EPProvider
 from ep_mcp.adapters.live_ep import LiveEPProvider
-from ep_mcp.models.ep_api import CandidateQuery, LightCurveQuery
+from ep_mcp.models.ep_api import CandidateQuery, LightCurveQuery, ScienceProductQuery
 from ep_mcp.models.observation import Observation
 from ep_mcp.services.metadata import MetadataResolver
 
@@ -44,6 +44,12 @@ def test_authorized_listing_and_local_id_lookup():
             assert records, (
                 "TDIC returned an empty window. Supply an authorized window containing detections."
             )
+            start = datetime.fromisoformat(os.environ["EP_LIVE_START_TIME"])
+            end = datetime.fromisoformat(os.environ["EP_LIVE_END_TIME"])
+            assert all(
+                row.timing.obs_time is None or start < row.timing.obs_time < end
+                for row in records
+            ), "TDIC returned a detection outside the observation-start interval."
             if selected is None:
                 selected = next(
                     (
@@ -131,5 +137,77 @@ def test_authorized_processed_light_curve_metadata():
                     )
                 )
                 assert next_page.metadata.items and next_page.provenance.response_sha256
+
+    asyncio.run(run())
+
+
+def test_authorized_so_gif_preview():
+    async def run():
+        candidate_id = os.getenv("EP_LIVE_EXPECTED_ID")
+        if not candidate_id:
+            pytest.skip(
+                "set EP_LIVE_EXPECTED_ID to a permitted WXT SO with a quick-look image"
+            )
+        async with authorized_provider() as live:
+            refs = live.list_so_product_references(candidate_id)
+            image = next(ref for ref in refs if ref.field == "image_url")
+            assert image.retrieval_status == "reference_only"
+            result = await live.get_quicklook_content(candidate_id, "image_url")
+            assert result.record.retrieval_status == "retrieved", (
+                f"Quick-look status {result.record.retrieval_status}, failure {result.record.failure}"
+            )
+            assert result.record.file_format == "GIF" and result.data
+            assert (
+                result.record.content_provenance
+                and result.record.content_provenance.response_sha256
+            )
+
+    asyncio.run(run())
+
+
+def test_authorized_wxt_science_product_content():
+    async def run():
+        candidate_id = os.getenv("EP_LIVE_EXPECTED_ID")
+        product_type = os.getenv("EP_LIVE_WXT_PRODUCT_TYPE")
+        if not candidate_id or not product_type:
+            pytest.skip(
+                "set EP_LIVE_EXPECTED_ID and EP_LIVE_WXT_PRODUCT_TYPE to a permitted WXT product"
+            )
+        async with authorized_provider() as live:
+            row = live.get_candidate(candidate_id)
+            assert row is not None and row.identity.obs_id and row.pipeline.version
+            detnam = row.pipeline.detnam
+            assert detnam and detnam.startswith("CMOS")
+            query = ScienceProductQuery.model_validate(
+                {
+                    "instrument": "WXT",
+                    "obs_id": row.identity.obs_id,
+                    "detnam": f"CMOS{int(detnam[4:]):02d}",
+                    "version": row.pipeline.version,
+                    "product_type": product_type,
+                }
+            )
+            inventory = await live.list_science_products(query)
+            assert inventory.metadata.items, (
+                "TDIC returned no matching WXT product metadata."
+            )
+            item = inventory.metadata.items[0]
+            metadata = await live.get_science_product_metadata(
+                candidate_id, item.product_id
+            )
+            assert metadata.retrieval_status == "metadata_available"
+            result = await live.get_science_product_content(
+                candidate_id, item.product_id
+            )
+            assert result.record.retrieval_status == "retrieved", (
+                f"WXT product status {result.record.retrieval_status}, failure {result.record.failure}"
+            )
+            assert (
+                result.data and result.record.file_format and result.record.content_type
+            )
+            assert (
+                result.record.content_provenance
+                and result.record.content_provenance.response_sha256
+            )
 
     asyncio.run(run())

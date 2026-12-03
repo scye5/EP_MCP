@@ -18,6 +18,7 @@
 | M4 historical constraints | Implemented and independently live-tested | See the combined historical investigation verification below. |
 | M5.1 runnable MCP server | Complete for fixture and offline EP use | [Stdio process, nine tools, detailed dossier resource and Inspector verification](#m51-runnable-stdio-server). |
 | M5.2 live EP provider | Implemented against the pinned contract. Authenticated verification pending. | [Live snapshot, contract tests and public light-curve metadata probe](#m52-live-ep-api-provider). |
+| M5.2.1 WXT SO discovery and science products | Implemented and mock-tested. Authenticated WXT replay pending. | [Mentor notebook, public GIF and FXT file probes, authorized acceptance gate](#m521-wxt-so-discovery-and-science-products). |
 | M5.3 candidate investigation | Integrated and verified with fixtures and mocked live EP access. | [End-to-end stdio workflow and reproducible dossier](#m53-end-to-end-candidate-investigation). |
 | M5 integrated release | Pending | Authorized EP access and astronomer-reviewed end-to-end benchmarks. |
 | M6.0 scientific validation framework | Framework complete. Observed-data evaluation pending. | [Scientific audit, frozen synthetic controls and reproduction results](#m60-scientific-validation-framework). |
@@ -192,6 +193,20 @@ The pinned contract and mock tests cover authorized requests, empty and malforme
 The locked `uv run pytest` suite passed **283 tests** with **27 opt-in cases skipped**. This includes 33 synthetic TDIC cases and the existing fixture and offline tests. `uv run ruff check .`, `uv run mypy --strict` on 45 source files, and `git diff --check` passed.
 
 All three opt-in authenticated checks were skipped because the environment did not provide an authorized TDIC token and candidate window. The outstanding release gates are an authenticated candidate and observation benchmark, a permitted WXT light-curve metadata example, and astronomer review of real dossiers. The numerical light-curve format and unresolved EP measurement semantics remain open.
+
+## M5.2.1 WXT SO discovery and science products
+
+The mentor notebook’s saved run contained 646 SOs. Its response confirms the notebook quick-tool array and gives concrete examples of the five link fields. The provider preserves the SO, Source and observation IDs and the original processing revisions. Authentication handling now distinguishes a legacy 200 error caused by an expired or rejected token from a rejected candidate request when `check_auth` still succeeds.
+
+The anonymous preview probes recovered three distinct GIFs. The SO page redirected and review history returned 403. The separate public FXT inventory, detail and file operations returned a FITS light curve with a matching archive MD5. Astropy verified its HDUs. The notebook WXT observation’s anonymous image, light-curve and spectrum inventories returned 404. [Probe scopes and observed field mapping](API_VERIFICATION.md#m521-authenticated-wxt-so-discovery-and-science-products)
+
+`src/ep_mcp/adapters/live_ep.py`, `models/ep_api.py` and `adapters/http.py` implement reference metadata, bounded GIF preview reads and the controlled WXT product metadata/content reads. The new results track SO and observation identity, product type, status, media type, format and provenance. The existing canonical observation schema serves both fixture and live rows. The Python adapter exposes content separately from the serializable record. [Provider usage](../README.md#authorized-live-ep-mode) · [Decision log](decisions.md#m521-wxt-so-product-evidence)
+
+Mock coverage in `tests/unit/test_live_ep.py` includes open times, repeat Source IDs, versions, malformed and empty responses, missing links, route validation, credential rejection, file formats, size and checksum. `tests/integration/test_live_ep_api.py` adds opt-in GIF and controlled-file checks. The opt-in run reported five skips because the authorized token and window or the product selectors were absent.
+
+`uv run pytest` passed **323 tests** with **30 skips** on the unrestricted rerun, including both real MCP stdio tests. Those two tests timed out under the workspace sandbox. `uv run ruff check .`, `uv run mypy` and `git diff --check` passed.
+
+The next gate is a maintainer-authorized rerun of discovery and controlled retrieval on an approved WXT SO. WXT file availability, light-curve columns, time scale, calibration and the other unresolved scientific parameters remain pending. Work for this task stops at M5.2.1.
 
 ## M5.3 end-to-end candidate investigation
 

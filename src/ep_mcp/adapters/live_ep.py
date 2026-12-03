@@ -7,20 +7,37 @@ import re
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Literal, Never, Self, TypeVar
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 import httpx
 from pydantic import BaseModel, JsonValue, SecretStr, TypeAdapter, ValidationError
 
 from ep_mcp.adapters.ep import InvalidCandidateID, candidate_by_id
-from ep_mcp.adapters.http import ArchiveHTTP, ArchiveHTTPError, HttpPolicy
+from ep_mcp.adapters.http import (
+    ArchiveHTTP,
+    ArchiveHTTPError,
+    ArchiveResponse,
+    HttpPolicy,
+)
 from ep_mcp.models import Provenance
 from ep_mcp.models.ep_api import (
     CandidateQuery,
     EPMetadataRead,
     LightCurvePage,
     LightCurveQuery,
+    LiveEPErrorKind,
     ObservationVersions,
+    ProductPage,
+    QuickLookContent,
+    QuickLookField,
+    ScienceProduct,
+    ScienceProductContent,
+    ScienceProductPage,
+    ScienceProductQuery,
+    SOProductReference,
+    SOReferenceField,
+    SOReferenceRole,
+    SOScienceProduct,
 )
 from ep_mcp.models.observation import Observation, SourceContext, SourceObservation
 from ep_mcp.services.coordinates import radius_in, transform
@@ -32,10 +49,25 @@ AUTH_PATH = "/ep/api/check_auth"
 CANDIDATES_PATH = "/ep/data_center/api/wxt_source_candidates_by_time"
 VERSIONS_PATH = "/ep/api/datacenter/obsevation_data/wxt_observation_detail/"
 PRODUCTS_PATH = "/ep/api/science/observations/{instrument}/{obs_id}/products"
+PRODUCT_PATH = "/ep/api/science/products/{product_id}"
 CONTRACT = "TDIC API 0.1.0"
 SO_ID = re.compile(r"(?:0|[1-9][0-9]{0,159})", re.ASCII)
 JSON = TypeAdapter(JsonValue)
 R = TypeVar("R", bound=BaseModel)
+Page = TypeVar("Page", bound=ProductPage[ScienceProduct] | LightCurvePage)
+SO_REFERENCES: dict[SOReferenceField, SOReferenceRole] = {
+    "url": "so_page",
+    "image_url": "image_preview",
+    "light_curve_url": "light_curve_quicklook",
+    "spectrum_url": "spectrum_quicklook",
+    "records": "review_history",
+}
+QUICK_LOOK_ROUTES: dict[QuickLookField, str] = {
+    "image_url": "image",
+    "light_curve_url": "lc",
+    "spectrum_url": "spectrum",
+}
+QUICK_LOOK_PATH = "/ep/data_center/obsevation_data/quick_look/"
 
 
 class LiveEPError(RuntimeError):
@@ -43,19 +75,7 @@ class LiveEPError(RuntimeError):
 
     def __init__(
         self,
-        kind: Literal[
-            "authentication",
-            "forbidden",
-            "rejected",
-            "not_found",
-            "stale",
-            "rate_limit",
-            "timeout",
-            "network",
-            "oversize",
-            "http",
-            "invalid_response",
-        ],
+        kind: LiveEPErrorKind,
         message: str,
         *,
         status: int | None = None,
@@ -173,28 +193,40 @@ class LiveEPProvider:
         row = candidate_by_id(iter(self._snapshot()), detection_id)
         return row.model_copy(deep=True) if row is not None else None
 
+    async def _request(
+        self,
+        path: str,
+        params: dict[str, str] | None = None,
+        *,
+        accept: str = "application/json",
+        authenticated: bool = True,
+    ) -> ArchiveResponse:
+        if self._http is None:
+            raise RuntimeError("open the TDIC provider context before use")
+        headers = {"Accept": accept}
+        if authenticated:
+            headers["tdic-token"] = self._token.get_secret_value()
+        try:
+            return await self._http.get_response(
+                path,
+                params,
+                headers=headers,
+            )
+        except ArchiveHTTPError as exc:
+            raise _http_error(exc) from None
+
     async def _read(
         self,
         path: str,
         params: dict[str, str] | None = None,
     ) -> tuple[JsonValue, Provenance]:
-        if self._http is None:
-            raise RuntimeError("open the TDIC provider context before use")
+        response = await self._request(path, params)
         try:
-            response = await self._http.get(
-                path,
-                params,
-                headers={
-                    "Accept": "application/json",
-                    "tdic-token": self._token.get_secret_value(),
-                },
-            )
-        except ArchiveHTTPError as exc:
-            raise _http_error(exc) from None
-        try:
+            if response.status != 200:
+                raise ValueError("unexpected successful response status")
             body = JSON.validate_python(
                 json.loads(
-                    response, parse_constant=_reject_constant, parse_float=_finite
+                    response.body, parse_constant=_reject_constant, parse_float=_finite
                 ),
                 strict=True,
             )
@@ -209,26 +241,30 @@ class LiveEPProvider:
                 raise LiveEPError(
                     "authentication", "TDIC rejected the token or API eligibility."
                 )
+            if path == CANDIDATES_PATH:
+                # TDIC uses the same legacy envelope for auth and query errors.
+                await self._check_auth()
             raise LiveEPError(
                 "rejected",
                 "TDIC rejected the request. Check API eligibility and data permissions.",
             )
 
-        url = ORIGIN + path
-        request = "GET " + url + ("?" + urlencode(params) if params else "")
-        digest = hashlib.sha256(response).hexdigest()
-        evidence = Provenance(
-            evidence_id="sha256:" + digest,
-            provider="EP TDIC",
-            record_id=path,
-            source_url=url,
-            retrieved_at=datetime.now(UTC),
-            field_locator="/",
-            extraction_method=f"{CONTRACT} JSON",
-            request_sha256=hashlib.sha256(request.encode()).hexdigest(),
-            response_sha256=digest,
-        )
-        return body, evidence
+        if path != AUTH_PATH:
+            token = self._token.get_secret_value()
+            encoded_body = json.dumps(body, ensure_ascii=False)
+            literal = json.dumps(token)
+            if (
+                literal in encoded_body
+                or len(token) >= 16
+                and any(
+                    value in encoded_body
+                    for value in (literal[1:-1], quote(token, safe=""))
+                )
+            ):
+                raise LiveEPError(
+                    "invalid_response", "TDIC returned credential material in data."
+                )
+        return body, _evidence(path, params, response.body, "JSON")
 
     async def _check_auth(self) -> None:
         body, _ = await self._read(AUTH_PATH)
@@ -386,6 +422,17 @@ class LiveEPProvider:
         query: LightCurveQuery,
     ) -> EPMetadataRead[LightCurvePage]:
         """Read one page of level-3 light-curve metadata. Product URLs are references."""
+        return await self._list_product_page(query, LightCurvePage)
+
+    async def list_science_products(
+        self, query: ScienceProductQuery
+    ) -> EPMetadataRead[ScienceProductPage]:
+        """Read a level-3 inventory page for an exact processed-product selector."""
+        return await self._list_product_page(query, ScienceProductPage)
+
+    async def _list_product_page(
+        self, query: ScienceProductQuery, page_model: type[Page]
+    ) -> EPMetadataRead[Page]:
         path = PRODUCTS_PATH.format(instrument=query.instrument, obs_id=query.obs_id)
         params = {
             "level": "3",
@@ -398,7 +445,7 @@ class LiveEPProvider:
             params["cursor"] = query.cursor
         body, evidence = await self._read(path, params)
         metadata = _validate(
-            LightCurvePage, body, "TDIC returned a malformed light-curve inventory."
+            page_model, body, "TDIC returned a malformed science-product inventory."
         )
         if (
             len(metadata.items) > query.page_size
@@ -422,7 +469,270 @@ class LiveEPProvider:
             )
         evidence.record_id = query.obs_id
         evidence.revision = query.version
-        return EPMetadataRead[LightCurvePage](metadata=metadata, provenance=evidence)
+        return EPMetadataRead(metadata=metadata, provenance=evidence)
+
+    def list_so_product_references(self, detection_id: str) -> list[SOProductReference]:
+        """Describe the five notebook fields locally, including missing references."""
+        obs = self._require_so(detection_id)
+        return [
+            self._so_reference(obs, field, role)
+            for field, role in SO_REFERENCES.items()
+        ]
+
+    def _so_reference(
+        self, obs: Observation, field: SOReferenceField, role: SOReferenceRole
+    ) -> SOProductReference:
+        evidence = obs.provenance.api
+        assert evidence is not None and obs.identity.id is not None
+        value = getattr(obs.products, field)
+        url = value.url if field in QUICK_LOOK_ROUTES and value else value
+        return SOProductReference(
+            field=field,
+            product_type=role,
+            so_id=obs.identity.id,
+            obs_id=obs.identity.obs_id,
+            revision=obs.pipeline.version,
+            source_url=url,
+            retrieval_status="reference_only" if url else "missing",
+            provenance=evidence.model_copy(
+                update={"field_locator": f"{evidence.field_locator}/{field}"}
+            ),
+            synthetic=self._synthetic,
+        )
+
+    async def get_quicklook_content(
+        self, detection_id: str, field: QuickLookField
+    ) -> QuickLookContent:
+        """Retrieve a verified GIF preview route without forwarding TDIC credentials."""
+        if field not in QUICK_LOOK_ROUTES:
+            raise ValueError(
+                "Select an image, light-curve or spectrum quick-look field."
+            )
+        obs = self._require_so(detection_id)
+        record = self._so_reference(obs, field, SO_REFERENCES[field])
+        if record.source_url is None:
+            return QuickLookContent(record)
+        path = _quicklook_path(obs, field, record.source_url)
+        if path is None:
+            record.retrieval_status = "unsupported_reference"
+            return QuickLookContent(record)
+        try:
+            response = await self._request(
+                path, accept="image/gif", authenticated=False
+            )
+            data = response.body
+            width = int.from_bytes(data[6:8], "little")
+            height = int.from_bytes(data[8:10], "little")
+            if (
+                response.status != 200
+                or response.content_type != "image/gif"
+                or len(data) <= 13
+                or not data.startswith((b"GIF87a", b"GIF89a"))
+                or not data.endswith(b"\x3b")
+                or not width
+                or not height
+            ):
+                raise LiveEPError(
+                    "invalid_response",
+                    "TDIC did not return a GIF quick-look preview.",
+                    status=response.status,
+                )
+        except LiveEPError as exc:
+            _record_failure(record, exc)
+            return QuickLookContent(record)
+        evidence = _evidence(path, None, data, "quick-look GIF")
+        evidence.record_id = record.so_id
+        evidence.revision = record.revision
+        record.retrieval_status = "retrieved"
+        record.content_type = "image/gif"
+        record.file_format = "GIF"
+        record.width_px = width
+        record.height_px = height
+        record.content_provenance = evidence
+        record.http_status = response.status
+        return QuickLookContent(record, data)
+
+    def _require_so(self, detection_id: str) -> Observation:
+        obs = self.get_candidate(detection_id)
+        if obs is None:
+            raise ValueError("Select an SO from the current candidate snapshot.")
+        return obs
+
+    async def get_science_product_metadata(
+        self, detection_id: str, product_id: str
+    ) -> SOScienceProduct:
+        """Resolve one inventory-issued ID and verify its WXT scope against the SO."""
+        obs = self._require_so(detection_id)
+        detector = obs.pipeline.detnam or ""
+        if (
+            obs.provenance.quarantined
+            or not re.fullmatch(r"[0-9]{11}", obs.identity.obs_id or "")
+            or not re.fullmatch(r"CMOS[0-9]{1,2}", detector)
+            or not obs.pipeline.version
+            or (obs.pipeline.instrument or "WXT").upper() != "WXT"
+        ):
+            raise ValueError(
+                "Select a usable WXT SO with observation, CMOS and revision metadata."
+            )
+        token = self._token.get_secret_value()
+        if (
+            not re.fullmatch(r"[A-Za-z0-9._~-]{1,2048}", product_id)
+            or product_id in (".", "..")
+            or product_id == token
+            or len(token) >= 16
+            and token in product_id
+        ):
+            raise ValueError(
+                "Use an opaque science-product ID from the TDIC inventory."
+            )
+        path = PRODUCT_PATH.format(product_id=product_id)
+        body, evidence = await self._read(path)
+        product = _validate(
+            ScienceProduct, body, "TDIC returned malformed product metadata."
+        )
+        content_path = path + "/content"
+        if (
+            product.product_id != product_id
+            or product.content_url not in (content_path, ORIGIN + content_path)
+            or (product.instrument, product.obs_id, product.detnam, product.version)
+            != (
+                "WXT",
+                obs.identity.obs_id,
+                f"CMOS{int(detector[4:]):02d}",
+                obs.pipeline.version,
+            )
+            or product.checksum is not None
+            and not re.fullmatch(r"[A-Fa-f0-9]{32}", product.checksum)
+        ):
+            raise LiveEPError(
+                "invalid_response",
+                "TDIC product metadata conflicts with the controlled URL, checksum or SO scope.",
+            )
+        evidence.record_id = detection_id
+        evidence.revision = product.archive_version
+        return SOScienceProduct(
+            so_id=detection_id,
+            obs_id=product.obs_id,
+            product_type=product.product_type,
+            source_url=ORIGIN + content_path,
+            retrieval_status="metadata_available",
+            metadata=product,
+            provenance=evidence,
+            synthetic=self._synthetic,
+        )
+
+    async def get_science_product_content(
+        self, detection_id: str, product_id: str
+    ) -> ScienceProductContent:
+        """Read a bounded level-3 file after rechecking its archive metadata and scope."""
+        record = await self.get_science_product_metadata(detection_id, product_id)
+        path = PRODUCT_PATH.format(product_id=product_id) + "/content"
+        try:
+            size = record.metadata.size_bytes
+            if size is not None and size > self._policy.max_bytes:
+                raise LiveEPError(
+                    "oversize", "TDIC product exceeds the response budget."
+                )
+            response = await self._request(
+                path, accept="application/fits, image/png, application/octet-stream"
+            )
+            file_format = _product_format(response)
+            checksum = record.metadata.checksum
+            advertised_type = (
+                record.metadata.mime_type.partition(";")[0].strip().lower()
+            )
+            if (
+                file_format is None
+                or advertised_type in ("application/fits", "image/png")
+                and file_format
+                != {"application/fits": "FITS", "image/png": "PNG"}[advertised_type]
+                or size is not None
+                and size != len(response.body)
+                or checksum is not None
+                and hashlib.md5(response.body, usedforsecurity=False).hexdigest()
+                != checksum.lower()
+            ):
+                raise LiveEPError(
+                    "invalid_response",
+                    "TDIC content did not match the file contract or archive metadata.",
+                    status=response.status,
+                )
+        except LiveEPError as exc:
+            _record_failure(record, exc)
+            return ScienceProductContent(record=record)
+        evidence = _evidence(path, None, response.body, "controlled file")
+        evidence.record_id = record.so_id
+        evidence.revision = record.metadata.archive_version
+        record.retrieval_status = "retrieved"
+        record.content_type = response.content_type
+        record.file_format = file_format
+        record.content_provenance = evidence
+        record.http_status = response.status
+        return ScienceProductContent(record=record, data=response.body)
+
+
+def _quicklook_path(obs: Observation, field: QuickLookField, url: str) -> str | None:
+    path = url.removeprefix(ORIGIN)
+    index = r"(?P<index>[0-9]{1,10})/" if field != "image_url" else ""
+    match = re.fullmatch(
+        QUICK_LOOK_PATH + QUICK_LOOK_ROUTES[field] + r"/(?P<obs_id>[0-9]{11})/"
+        r"(?P<detnam>CMOS[0-9]{1,2})/" + index + r"(?P<version>[A-Za-z0-9_-]{1,16})",
+        path,
+    )
+    if (
+        match is None
+        or obs.provenance.quarantined
+        or (obs.pipeline.instrument or "WXT").upper() != "WXT"
+        or (match["obs_id"], match["detnam"], match["version"])
+        != (obs.identity.obs_id, obs.pipeline.detnam, obs.pipeline.version)
+        or (
+            field != "image_url"
+            and obs.identity.index_in_det is not None
+            and int(match["index"]) != obs.identity.index_in_det
+        )
+    ):
+        return None
+    return path
+
+
+def _record_failure(
+    record: SOProductReference | SOScienceProduct, error: LiveEPError
+) -> None:
+    record.retrieval_status = "unavailable"
+    record.failure = error.kind
+    record.http_status = error.status
+    record.retryable = error.retryable
+
+
+def _evidence(
+    path: str, params: dict[str, str] | None, response: bytes, extraction: str
+) -> Provenance:
+    url = ORIGIN + path
+    request = "GET " + url + ("?" + urlencode(params) if params else "")
+    digest = hashlib.sha256(response).hexdigest()
+    return Provenance(
+        evidence_id="sha256:" + digest,
+        provider="EP TDIC",
+        record_id=path,
+        source_url=url,
+        retrieved_at=datetime.now(UTC),
+        field_locator="/",
+        extraction_method=f"{CONTRACT} {extraction}",
+        request_sha256=hashlib.sha256(request.encode()).hexdigest(),
+        response_sha256=digest,
+    )
+
+
+def _product_format(response: ArchiveResponse) -> Literal["FITS", "PNG"] | None:
+    if response.status != 200:
+        return None
+    if response.content_type in ("application/fits", "application/octet-stream"):
+        if response.body.startswith(b"SIMPLE  = ") and len(response.body) % 2880 == 0:
+            return "FITS"
+    if response.content_type in ("image/png", "application/octet-stream"):
+        if response.body.startswith(b"\x89PNG\r\n\x1a\n"):
+            return "PNG"
+    return None
 
 
 def _http_error(error: ArchiveHTTPError) -> LiveEPError:

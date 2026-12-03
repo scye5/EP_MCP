@@ -1,5 +1,6 @@
 """Selectors and response metadata for the pinned TDIC read operations."""
 
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Generic, Literal, Self, TypeVar
 
@@ -18,6 +19,31 @@ ObservationID = Annotated[str, StringConstraints(pattern=r"^[0-9]{11}$")]
 Version = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,16}$")]
 Cursor = Annotated[str, StringConstraints(min_length=1, max_length=2048)]
 LightCurveType = Literal["LC", "BKLC"]
+ScienceProductType = Literal["IMG", "LC", "BKLC", "PHA", "BKPHA"]
+SOReferenceField = Literal[
+    "url", "image_url", "light_curve_url", "spectrum_url", "records"
+]
+SOReferenceRole = Literal[
+    "so_page",
+    "image_preview",
+    "light_curve_quicklook",
+    "spectrum_quicklook",
+    "review_history",
+]
+QuickLookField = Literal["image_url", "light_curve_url", "spectrum_url"]
+LiveEPErrorKind = Literal[
+    "authentication",
+    "forbidden",
+    "rejected",
+    "not_found",
+    "stale",
+    "rate_limit",
+    "timeout",
+    "network",
+    "oversize",
+    "http",
+    "invalid_response",
+]
 
 
 class CandidateQuery(TimeWindow):
@@ -41,12 +67,14 @@ class CandidateQuery(TimeWindow):
         return self
 
 
-class LightCurveQuery(Record):
+class ScienceProductQuery(Record):
+    """An exact level-3 archive selector for processed images, curves or spectra."""
+
     instrument: Literal["WXT", "FXT"]
     obs_id: ObservationID
     detnam: Annotated[str, StringConstraints(min_length=1, max_length=10)]
     version: Version
-    product_type: LightCurveType = "LC"
+    product_type: ScienceProductType = "LC"
     page_size: Annotated[int, Field(ge=1, le=100, strict=True)] = 20
     cursor: Cursor | None = None
 
@@ -61,10 +89,12 @@ class LightCurveQuery(Record):
             ):
                 raise ValueError("use the exact WXT CMOSnn archive detector name")
         elif self.detnam not in ("FXTA", "FXTB") or self.product_type != "LC":
-            raise ValueError(
-                "FXT light curves require FXTA or FXTB and product_type LC"
-            )
+            raise ValueError("FXT light curves require FXTA or FXTB and product_type LC")
         return self
+
+
+class LightCurveQuery(ScienceProductQuery):
+    product_type: LightCurveType = "LC"
 
 
 class TDICRecord(Record):
@@ -78,14 +108,14 @@ class ObservationVersions(TDICRecord):
     all_versions: dict[Text, Text]
 
 
-class LightCurveProduct(TDICRecord):
+class ScienceProduct(TDICRecord):
     product_id: Cursor
     obs_id: ObservationID
     instrument: Literal["WXT", "FXT"]
     detnam: Text
     version: Version
     level: Literal[3]
-    product_type: LightCurveType
+    product_type: ScienceProductType
     filename: Text
     mime_type: Text
     content_url: Text
@@ -94,14 +124,21 @@ class LightCurveProduct(TDICRecord):
     size_bytes: Annotated[int, Field(ge=0)] | None = None
 
 
+class LightCurveProduct(ScienceProduct):
+    product_type: LightCurveType
+
+
 class ProductContinuation(TDICRecord):
     returned_count: Annotated[int, Field(ge=0)]
     has_more: bool
     next_cursor: Cursor | None = None
 
 
-class LightCurvePage(TDICRecord):
-    items: list[LightCurveProduct]
+P = TypeVar("P", bound=ScienceProduct)
+
+
+class ProductPage(TDICRecord, Generic[P]):
+    items: list[P]
     page: ProductContinuation
     result_complete: bool
     access_scope: Literal["public", "authorized"]
@@ -115,6 +152,74 @@ class LightCurvePage(TDICRecord):
         ):
             raise ValueError("inconsistent TDIC product continuation")
         return self
+
+
+class LightCurvePage(ProductPage[LightCurveProduct]):
+    pass
+
+
+class ScienceProductPage(ProductPage[ScienceProduct]):
+    pass
+
+
+class SOProductReference(Record):
+    """A display reference from the SO row and any verified preview result."""
+
+    field: SOReferenceField
+    product_type: SOReferenceRole
+    so_id: Text
+    obs_id: str | None
+    revision: str | None
+    source_url: str | None
+    retrieval_status: Literal[
+        "reference_only", "missing", "unsupported_reference", "retrieved", "unavailable"
+    ]
+    content_type: Literal["image/gif"] | None = None
+    file_format: Literal["GIF"] | None = None
+    width_px: Annotated[int, Field(gt=0)] | None = None
+    height_px: Annotated[int, Field(gt=0)] | None = None
+    provenance: Provenance
+    content_provenance: Provenance | None = None
+    failure: LiveEPErrorKind | None = None
+    http_status: int | None = None
+    retryable: bool | None = None
+    synthetic: bool
+
+
+@dataclass(frozen=True)
+class QuickLookContent:
+    record: SOProductReference
+    data: bytes | None = field(default=None, repr=False)
+
+
+ContentStatus = Literal["metadata_available", "retrieved", "unavailable"]
+
+
+class SOScienceProduct(Record):
+    """A controlled archive file associated at observation, detector and revision level."""
+
+    so_id: Text
+    obs_id: ObservationID
+    product_type: ScienceProductType
+    source_url: Text
+    retrieval_status: ContentStatus
+    content_type: str | None = None
+    file_format: Literal["FITS", "PNG"] | None = None
+    metadata: ScienceProduct
+    provenance: Provenance
+    content_provenance: Provenance | None = None
+    failure: LiveEPErrorKind | None = None
+    http_status: int | None = None
+    retryable: bool | None = None
+    synthetic: bool
+
+
+@dataclass(frozen=True)
+class ScienceProductContent:
+    """Keep downloaded bytes separate from serializable metadata."""
+
+    record: SOScienceProduct
+    data: bytes | None = field(default=None, repr=False)
 
 
 T = TypeVar("T", bound=Record)

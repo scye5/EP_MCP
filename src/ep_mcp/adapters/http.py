@@ -5,6 +5,7 @@ import math
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager, nullcontext
+from dataclasses import dataclass
 from datetime import UTC
 from email.utils import parsedate_to_datetime
 from http.cookiejar import CookieJar, DefaultCookiePolicy
@@ -25,6 +26,13 @@ class HttpPolicy(Record):
     after_response_seconds: Annotated[float, Field(ge=0)] = 0
     backoff_seconds: Positive = 0.5
     max_bytes: Annotated[int, Field(gt=0)] = 2_000_000
+
+
+@dataclass(frozen=True)
+class ArchiveResponse:
+    body: bytes
+    status: int
+    content_type: str
 
 
 class ArchiveHTTPError(Exception):
@@ -77,6 +85,8 @@ class ArchiveHTTP:
         self.client = httpx.AsyncClient(
             base_url=base_url,
             transport=transport,
+            verify=True,
+            follow_redirects=False,
             cookies=None
             if accept_cookies
             else CookieJar(policy=DefaultCookiePolicy(allowed_domains=())),
@@ -130,6 +140,25 @@ class ArchiveHTTP:
         xml_response: bool = False,
         prefix_bytes: int | None = None,
     ) -> bytes:
+        return (
+            await self.get_response(
+                path,
+                params,
+                headers=headers,
+                xml_response=xml_response,
+                prefix_bytes=prefix_bytes,
+            )
+        ).body
+
+    async def get_response(
+        self,
+        path: str,
+        params: Mapping[str, str] | None = None,
+        *,
+        headers: Mapping[str, str] | None = None,
+        xml_response: bool = False,
+        prefix_bytes: int | None = None,
+    ) -> ArchiveResponse:
         """Read one relative resource, respecting a shared start interval and cooldown."""
         url = httpx.URL(path)
         if url.scheme or url.host or path.startswith("//"):
@@ -178,7 +207,9 @@ class ArchiveHTTP:
                                             data.extend(
                                                 chunk[: prefix_bytes - len(data)]
                                             )
-                                            return bytes(data)
+                                            return ArchiveResponse(
+                                                bytes(data), status, media
+                                            )
                                         if (
                                             len(data) + len(chunk)
                                             > self.policy.max_bytes
@@ -187,7 +218,7 @@ class ArchiveHTTP:
                                                 "oversize", attempts, False, status
                                             )
                                         data.extend(chunk)
-                                    return bytes(data)
+                                    return ArchiveResponse(bytes(data), status, media)
                                 retryable = status in (408, 429, 500, 502, 503, 504)
                                 after = _retry_after(
                                     response.headers.get("Retry-After"),

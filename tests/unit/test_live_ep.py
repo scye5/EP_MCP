@@ -1,13 +1,16 @@
 """Synthetic contract tests for the authenticated TDIC client."""
 
 import asyncio
+import base64
 import hashlib
 import json
 from datetime import UTC, datetime, timedelta, timezone
+from io import BytesIO
 from pathlib import Path
 
 import httpx
 import pytest
+from astropy.io import fits
 from jsonschema import Draft202012Validator
 from mcp.shared.memory import create_connected_server_and_client_session
 from pydantic import AnyUrl, SecretStr, ValidationError
@@ -23,6 +26,7 @@ from ep_mcp.adapters.live_ep import (
     AUTH_PATH,
     CANDIDATES_PATH,
     ORIGIN,
+    PRODUCT_PATH as DETAILS_PATH,
     PRODUCTS_PATH,
     VERSIONS_PATH,
     LiveEPError,
@@ -30,7 +34,7 @@ from ep_mcp.adapters.live_ep import (
 )
 from ep_mcp.config import parse_config
 from ep_mcp.models.archive import Cone, EquatorialPosition
-from ep_mcp.models.ep_api import CandidateQuery, LightCurveQuery
+from ep_mcp.models.ep_api import CandidateQuery, LightCurveQuery, ScienceProductQuery
 from ep_mcp.models.observation import Observation
 from ep_mcp.services.assessment import CandidateDossier
 from ep_mcp.services.metadata import MetadataResolver
@@ -244,6 +248,46 @@ def test_empty_and_missing_fields_and_ambiguous_rows():
     asyncio.run(run())
 
 
+def test_observation_start_boundaries_and_native_so_versions():
+    rows = [
+        {**ROW, "id": 101, "version": "v2"},
+        {**ROW, "id": 102, "version": "v1"},
+        {**ROW, "id": 103, "detnam": "CMOS02", "version": "v11"},
+        {**ROW, "id": 104, "obs_time": START.isoformat()},
+        {**ROW, "id": 105, "obs_time": END.isoformat()},
+        {
+            **ROW,
+            "id": 106,
+            "obs_time": (START - timedelta(seconds=1)).isoformat(),
+            "exp_time": 900,
+        },
+    ]
+
+    def handle(request):
+        if request.url.path == CANDIDATES_PATH:
+            assert set(request.url.params) == {"start_time", "end_time"}
+        return candidates(rows)(request)
+
+    async def run():
+        async with provider(handle) as live:
+            returned = list(live.list_candidates())
+            assert [row.identity.id for row in returned] == [
+                str(row["id"]) for row in rows
+            ]
+            assert {row.identity.source_id for row in returned} == {"23"}
+            assert [row.pipeline.version for row in returned] == [
+                row["version"] for row in rows
+            ]
+            assert all(not row.provenance.quarantined for row in returned[:3])
+            assert all(
+                row.provenance.quarantined
+                and "open interval" in row.provenance.issues["timing.obs_time"]
+                for row in returned[3:]
+            )
+
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize(
     ("status", "data", "kind"),
     [
@@ -297,6 +341,34 @@ def test_candidate_response_errors(response, kind):
             async with provider(handle):
                 pytest.fail("the broken candidate response was accepted")
         assert err.value.kind == kind and "sensitive" not in str(err.value)
+
+    asyncio.run(run())
+
+
+def test_legacy_candidate_error_rechecks_expired_token():
+    calls = []
+
+    def handle(request):
+        calls.append(request.url.path)
+        return httpx.Response(200, json=AUTH if len(calls) == 1 else {"error": TOKEN})
+
+    async def run():
+        with pytest.raises(LiveEPError) as err:
+            async with provider(handle):
+                pytest.fail("expired token accepted")
+        assert err.value.kind == "authentication" and TOKEN not in str(err.value)
+
+    asyncio.run(run())
+    assert calls == [AUTH_PATH, CANDIDATES_PATH, AUTH_PATH]
+
+
+def test_reflected_token_never_becomes_candidate_data():
+    async def run():
+        row = {**ROW, "url": f"{ORIGIN}/ep/synthetic?token={TOKEN}"}
+        with pytest.raises(LiveEPError, match="credential material") as err:
+            async with provider(candidates([row])):
+                pytest.fail("credential leaked into the snapshot")
+        assert TOKEN not in str(err.value)
 
     asyncio.run(run())
 
@@ -472,6 +544,328 @@ def test_product_page_failures(status, body, kind):
                     PRODUCT_QUERY.model_copy(update={"cursor": "same-cursor"})
                 )
             assert err.value.kind == kind
+
+    asyncio.run(run())
+
+
+QUICK_LOOK_BASE = "/ep/data_center/obsevation_data/quick_look"
+IMAGE_PATH = f"{QUICK_LOOK_BASE}/image/{OBS_ID}/CMOS1/v1"
+CURVE_PATH = f"{QUICK_LOOK_BASE}/lc/{OBS_ID}/CMOS1/3/v1"
+SPECTRUM_PATH = f"{QUICK_LOOK_BASE}/spectrum/{OBS_ID}/CMOS1/3/v1"
+REFERENCE_ROW = {
+    **ROW,
+    "detnam": "CMOS1",
+    "version": "v1",
+    "index_in_det": 3,
+    "url": ORIGIN + "/ep/data_center/wxt_source_candidate/101/",
+    "image_url": ORIGIN + IMAGE_PATH,
+    "light_curve_url": ORIGIN + CURVE_PATH,
+    "spectrum_url": ORIGIN + SPECTRUM_PATH,
+    "records": ORIGIN + "/ep/data_center/ta_records/101",
+}
+GIF = base64.b64decode("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")
+PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRfwAAAAASUVORK5CYII="
+)
+
+
+def test_so_reference_normalization_and_missing_fields():
+    async def run():
+        async with provider(
+            candidates([REFERENCE_ROW, {"id": 102, "image_url": None}])
+        ) as live:
+            by_field = {
+                item.field: item for item in live.list_so_product_references("101")
+            }
+            assert {field: item.source_url for field, item in by_field.items()} == {
+                field: REFERENCE_ROW[field]
+                for field in (
+                    "url",
+                    "image_url",
+                    "light_curve_url",
+                    "spectrum_url",
+                    "records",
+                )
+            }
+            for field, item in by_field.items():
+                assert (
+                    item.so_id == "101"
+                    and item.obs_id == OBS_ID
+                    and item.revision == "v1"
+                )
+                assert item.retrieval_status == "reference_only"
+                assert item.content_type is None and item.file_format is None
+                assert item.provenance.field_locator == f"/0/{field}" and item.synthetic
+            missing = live.list_so_product_references("102")
+            assert all(item.retrieval_status == "missing" for item in missing)
+            assert (await live.get_quicklook_content("102", "image_url")).data is None
+            assert live.get_candidate("102").provenance.payload == {
+                "id": 102,
+                "image_url": None,
+            }
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "status, media, data, failure",
+    [
+        (200, "image/gif", GIF, None),
+        (200, "text/html", b"<html>log in</html>", "invalid_response"),
+        (200, "image/gif", b"not a GIF", "invalid_response"),
+        (401, "text/html", b"", "authentication"),
+        (403, "application/json", b"", "forbidden"),
+        (302, "text/html", b"", "authentication"),
+    ],
+)
+def test_quicklook_is_anonymous_and_reports_gif_or_failure(
+    status, media, data, failure
+):
+    seen = []
+
+    def handle(request):
+        seen.append(request.url.path)
+        if request.url.path == CURVE_PATH:
+            assert (
+                "tdic-token" not in request.headers and "cookie" not in request.headers
+            )
+            return httpx.Response(
+                status,
+                content=data,
+                headers={"Content-Type": media, "Location": "https://other.invalid/"},
+            )
+        return candidates([REFERENCE_ROW])(request)
+
+    async def run():
+        async with provider(handle) as live:
+            content = await live.get_quicklook_content("101", "light_curve_url")
+            assert (
+                content.record.http_status == status
+                and content.record.failure == failure
+            )
+            if failure is None:
+                assert (
+                    content.data == GIF
+                    and content.record.retrieval_status == "retrieved"
+                )
+                assert (content.record.content_type, content.record.file_format) == (
+                    "image/gif",
+                    "GIF",
+                )
+                assert (content.record.width_px, content.record.height_px) == (1, 1)
+                assert (
+                    content.record.content_provenance.response_sha256
+                    == hashlib.sha256(GIF).hexdigest()
+                )
+            else:
+                assert (
+                    content.data is None
+                    and content.record.retrieval_status == "unavailable"
+                )
+                assert content.record.content_type is None
+
+    asyncio.run(run())
+    assert seen == [AUTH_PATH, CANDIDATES_PATH, CURVE_PATH]
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://elsewhere.invalid" + CURVE_PATH,
+        ORIGIN + CURVE_PATH + "?session=x",
+        ORIGIN + CURVE_PATH.replace("/3/", "/4/"),
+        ORIGIN + SPECTRUM_PATH,
+    ],
+)
+def test_unverified_reference_is_retained_without_fetching(url):
+    async def run():
+        async with provider(
+            candidates([{**REFERENCE_ROW, "light_curve_url": url}])
+        ) as live:
+            result = await live.get_quicklook_content("101", "light_curve_url")
+            assert result.record.source_url == url
+            assert (
+                result.record.retrieval_status == "unsupported_reference"
+                and result.data is None
+            )
+
+    asyncio.run(run())
+
+
+def fits_bytes():
+    output = BytesIO()
+    fits.HDUList([fits.PrimaryHDU(), fits.BinTableHDU(name="RATE")]).writeto(output)
+    return output.getvalue()
+
+
+@pytest.mark.parametrize(
+    "product_type, mime, data, expected_format",
+    [
+        ("LC", "application/fits", fits_bytes(), "FITS"),
+        ("IMG", "image/png", PNG, "PNG"),
+        ("PHA", "application/octet-stream", fits_bytes(), "FITS"),
+    ],
+)
+def test_authorized_science_metadata_and_controlled_content(
+    product_type, mime, data, expected_format
+):
+    meta_path = DETAILS_PATH.format(product_id="synthetic-id")
+    calls = []
+    page = product_page(
+        product_type=product_type,
+        version="v1",
+        mime_type=mime,
+        size_bytes=len(data),
+        checksum=hashlib.md5(data, usedforsecurity=False).hexdigest().upper(),
+    )
+
+    def handle(request):
+        calls.append(request.url.path)
+        assert (
+            request.headers["tdic-token"] == TOKEN and "cookie" not in request.headers
+        )
+        if request.url.path == PRODUCT_PATH:
+            assert request.url.params["product_type"] == product_type
+            return httpx.Response(200, json=page)
+        if request.url.path == meta_path:
+            return httpx.Response(200, json=page["items"][0])
+        if request.url.path == meta_path + "/content":
+            return httpx.Response(200, headers={"Content-Type": mime}, content=data)
+        return candidates([REFERENCE_ROW])(request)
+
+    async def run():
+        async with provider(handle) as live:
+            query = ScienceProductQuery.model_validate(
+                {
+                    **PRODUCT_QUERY.model_dump(),
+                    "version": "v1",
+                    "product_type": product_type,
+                }
+            )
+            product = (await live.list_science_products(query)).metadata.items[0]
+            metadata = await live.get_science_product_metadata(
+                "101", product.product_id
+            )
+            assert (
+                metadata.retrieval_status == "metadata_available"
+                and metadata.content_type is None
+            )
+            assert (
+                metadata.metadata == product
+                and metadata.metadata.archive_version == "3bc"
+            )
+            assert metadata.so_id == "101" and metadata.obs_id == OBS_ID
+            assert metadata.synthetic and TOKEN not in metadata.model_dump_json()
+            assert calls[-1] == meta_path
+            content = await live.get_science_product_content("101", product.product_id)
+            assert (
+                content.data == data and content.record.retrieval_status == "retrieved"
+            )
+            assert (
+                content.record.content_type == mime
+                and content.record.file_format == expected_format
+            )
+            assert (
+                content.record.content_provenance.response_sha256
+                == hashlib.sha256(data).hexdigest()
+            )
+            if expected_format == "FITS":
+                with fits.open(BytesIO(content.data), memmap=False) as hdus:
+                    assert hdus["RATE"] is not None
+
+    asyncio.run(run())
+    assert calls == [
+        AUTH_PATH,
+        CANDIDATES_PATH,
+        PRODUCT_PATH,
+        meta_path,
+        meta_path,
+        meta_path + "/content",
+    ]
+
+
+@pytest.mark.parametrize(
+    "status, media, data, product_changes, failure",
+    [
+        (401, "application/json", b"{}", {}, "authentication"),
+        (403, "application/json", b"{}", {}, "forbidden"),
+        (302, "text/html", b"", {}, "authentication"),
+        (404, "application/json", b"{}", {}, "not_found"),
+        (409, "application/json", b"{}", {}, "stale"),
+        (206, "application/fits", fits_bytes(), {}, "invalid_response"),
+        (200, "text/html", b"<html>log in</html>", {}, "invalid_response"),
+        (200, "application/fits", fits_bytes(), {"size_bytes": 1}, "invalid_response"),
+        (
+            200,
+            "application/fits",
+            fits_bytes(),
+            {"checksum": "0" * 32},
+            "invalid_response",
+        ),
+        (200, "application/fits", fits_bytes(), {"size_bytes": 3_000_000}, "oversize"),
+    ],
+)
+def test_controlled_content_failures(status, media, data, product_changes, failure):
+    meta_path = DETAILS_PATH.format(product_id="synthetic-id")
+    calls = []
+
+    def handle(request):
+        calls.append(request.url.path)
+        if request.url.path == meta_path:
+            return httpx.Response(
+                200, json=product_page(size_bytes=None)["items"][0] | product_changes
+            )
+        if request.url.path == meta_path + "/content":
+            return httpx.Response(
+                status,
+                headers={"Content-Type": media, "Location": "https://other.invalid/"},
+                content=data,
+            )
+        return candidates([ROW])(request)
+
+    async def run():
+        async with provider(handle) as live:
+            result = await live.get_science_product_content("101", "synthetic-id")
+            assert (
+                result.data is None and result.record.retrieval_status == "unavailable"
+            )
+            assert (
+                result.record.failure == failure
+                and TOKEN not in result.record.model_dump_json()
+            )
+
+    asyncio.run(run())
+    assert calls == [AUTH_PATH, CANDIDATES_PATH, meta_path] + (
+        [] if failure == "oversize" else [meta_path + "/content"]
+    )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"content_url": "https://other.invalid/file"},
+        {"content_url": "/ep/api/science/products/another-id/content"},
+        {"product_id": "different-id"},
+        {"version": "02"},
+        {"obs_id": "99999999999"},
+        {"detnam": "CMOS02"},
+        {"product_type": "EVT"},
+        {"checksum": "unexpected"},
+    ],
+)
+def test_controlled_file_refuses_mismatched_detail(changes):
+    meta_path = DETAILS_PATH.format(product_id="synthetic-id")
+
+    def handle(request):
+        if request.url.path == meta_path:
+            return httpx.Response(200, json=product_page(**changes)["items"][0])
+        return candidates([ROW])(request)
+
+    async def run():
+        async with provider(handle) as live:
+            with pytest.raises(LiveEPError) as err:
+                await live.get_science_product_content("101", "synthetic-id")
+            assert err.value.kind == "invalid_response"
 
     asyncio.run(run())
 

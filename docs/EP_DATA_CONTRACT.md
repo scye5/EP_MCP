@@ -52,11 +52,11 @@ These 28 columns appear in section 4 of the inventory. The serializer permits ex
 | `ai_prob` | Preserve upstream score paired with AI classification. Calibration remains unknown. |
 | `simbad_name` | Retain proposed association label and its provenance. Match radius remains unknown. |
 | `simbad_edited` | Retain upstream edit flag alongside the association label. |
-| `image_url` | Store image preview reference. |
+| `image_url` | Store the image preview reference. The notebook example served a GIF. |
 | `lc_url` | Store light-curve resource reference. Numerical format and access remain unknown. |
-| `light_curve_url` | Store separately from lc_url. Their product roles require verification. |
+| `light_curve_url` | Store the light-curve preview reference separately from `lc_url`. The notebook example served a GIF. |
 | `pdf_url` | Store detection report reference. |
-| `spectrum_url` | Store spectrum reference. Product format and accessibility require verification. |
+| `spectrum_url` | Store the spectrum preview reference. The notebook example served a GIF. Numerical spectrum format and access require separate verification. |
 | `comments` | Preserve authorized review text as data, including blanks. |
 | `ta_name` | Preserve authorized human or pipeline attribution with release controls. |
 | `agent_analysis` | Preserve upstream structured review output and original serialization. |
@@ -89,6 +89,6 @@ The SO key is `identity.id` within this dataset. Use `duplicate_ids(rows)` to id
 
 For `tags`, `ai_params`, `ai_quicklook_alert` and `agent_analysis`, the canonical field holds decoded JSON-compatible data. Invalid serializations yield a null canonical field and a field-level provenance issue. Raw text remains available in `provenance.payload`. Blank cells project to null. Excel datetime cells are represented by ISO strings in the native payload before applying UTC in the canonical timestamp.
 
-Each populated image, light-curve, spectrum or PDF column becomes a ProductReference under its original field name in `products`. Its `field` identifies the upstream role and its `url` preserves the reference text. Older string inputs to these product fields remain readable. The two light-curve roles remain independent. The original strings, including identification and SO page links, are retained in the native payload.
+Each populated image, light-curve, spectrum or PDF column becomes a ProductReference under its original field name in `products`. Its `field` identifies the upstream role and its `url` preserves the reference text. Older string inputs to these product fields remain readable. The two light-curve roles remain independent. The original strings, including identification and SO page links, are retained in the native payload. [Observed SO links and separate controlled archive files](API_VERIFICATION.md#m521-authenticated-wxt-so-discovery-and-science-products)
 
 Spreadsheet observations carry `provenance.table` with the filename, SHA-256 of the exact file, worksheet (null for CSV), and one-based table row including the header. The existing field locators and row payload digest link canonical values to individual cells. The original workbook is authoritative for Excel formatting and serialized cell storage.

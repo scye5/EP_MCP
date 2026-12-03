@@ -102,6 +102,12 @@ Load one authorized quick-tool response per live provider context. Reuse the loc
 
 Retain the reported quick-tool positional error in arcseconds. The inferred WXT band and confidence apply when WXT identity is present. Keep processing revision, API contract version and data release distinct. Live mode defaults to disconnected external archives. Use a pre-issued TDIC token and replace it by restarting the server or constructing a new provider context. [Verification and access scope](API_VERIFICATION.md#m52-live-provider)
 
+### M5.2.1 WXT SO product evidence
+
+Keep all returned SO rows and their original versions. The endpoint selects latest available telemetry by observation and CMOS. The adapter does not infer a preferred version or use Source ID as a detection key. Quarantine an upstream timestamp outside the requested open observation-start interval.
+
+Use the notebook’s SO link fields as reference metadata. A successful GIF read establishes the availability and format of that preview at retrieval time. Keep numerical measurements separate from display plots. For a controlled WXT file require the SO’s observation, CMOS and exact selection revision. Preserve the file’s archive version independently and leave its association at observation/CMOS scope. Record the served media type and format from the file response, and verify archive size and MD5 when present. Apply the authorized endpoint’s access decision to each read. [Notebook and probe evidence](API_VERIFICATION.md#m521-authenticated-wxt-so-discovery-and-science-products)
+
 ### M5.3 end-to-end candidate investigation
 
 Retain a dossier when the processed candidate lacks a usable localization or an attributed search radius. Record spatial operations as skipped or unavailable and run GCN independently if a designation or submission window is available. Keep positional triage separate from hypotheses about the transient, including for a single returned catalogue alternative.
