@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager, nullcontext
 from datetime import UTC
 from email.utils import parsedate_to_datetime
+from http.cookiejar import CookieJar, DefaultCookiePolicy
 from typing import Annotated, Literal, Self
 
 import httpx
@@ -67,6 +68,7 @@ class ArchiveHTTP:
         policy: HttpPolicy,
         *,
         transport: httpx.AsyncBaseTransport | None = None,
+        accept_cookies: bool = True,
         clock: Callable[[], float] = time.monotonic,
         wall_time: Callable[[], float] = time.time,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
@@ -75,6 +77,9 @@ class ArchiveHTTP:
         self.client = httpx.AsyncClient(
             base_url=base_url,
             transport=transport,
+            cookies=None
+            if accept_cookies
+            else CookieJar(policy=DefaultCookiePolicy(allowed_domains=())),
             timeout=httpx.Timeout(policy.read_seconds, connect=policy.connect_seconds),
         )
         self.clock, self.wall_time, self.sleep = clock, wall_time, sleep
@@ -121,6 +126,7 @@ class ArchiveHTTP:
         path: str,
         params: Mapping[str, str] | None = None,
         *,
+        headers: Mapping[str, str] | None = None,
         xml_response: bool = False,
         prefix_bytes: int | None = None,
     ) -> bytes:
@@ -130,7 +136,9 @@ class ArchiveHTTP:
             raise ValueError("expected a provider-relative path")
         if prefix_bytes is not None and not 0 < prefix_bytes <= self.policy.max_bytes:
             raise ValueError("invalid prefix byte budget")
-        headers = {"Range": f"bytes=0-{prefix_bytes - 1}"} if prefix_bytes else {}
+        request_headers = dict(headers or {})
+        if prefix_bytes:
+            request_headers["Range"] = f"bytes=0-{prefix_bytes - 1}"
         attempts = 0
         deadline = self.clock() + self.policy.total_seconds
         try:
@@ -140,7 +148,7 @@ class ArchiveHTTP:
                         attempts += 1
                         try:
                             async with self.client.stream(
-                                "GET", path, params=params, headers=headers
+                                "GET", path, params=params, headers=request_headers
                             ) as response:
                                 status = response.status_code
                                 if 200 <= status < 300:

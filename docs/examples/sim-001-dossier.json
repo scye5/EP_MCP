@@ -1,0 +1,2112 @@
+{
+  "association": {
+    "alternatives": [
+      {
+        "identifiers": [
+          "SIMBAD/synthetic-v1/synthetic-star-a"
+        ],
+        "measurements": [
+          {
+            "assumptions": [
+              "Using reported ICRS position without epoch correction.",
+              "EP-only conditional density. Catalogue uncertainty unresolved."
+            ],
+            "catalogue_covariance_arcsec2": null,
+            "density_per_arcsec2": 9.048587640486762e-05,
+            "icrs": {
+              "dec_deg": -4.0000023333212456,
+              "frame": "ICRS",
+              "ra_deg": 1.9999940313621065
+            },
+            "likelihood_ratio": null,
+            "log_density_per_arcsec2": -9.310316781261974,
+            "mahalanobis_squared": 0.0,
+            "propagated_to_tcb_jyear": null,
+            "score_basis": "ep_only",
+            "separation_arcsec": 0.0,
+            "source": {
+              "aliases": [],
+              "classifications": {},
+              "localization": {
+                "confidence": null,
+                "dec_deg": -4.0000023333212456,
+                "error_components": null,
+                "original": {
+                  "synthetic": true
+                },
+                "ra_deg": 1.9999940313621065,
+                "radius_arcsec": null,
+                "reference_epoch": null
+              },
+              "name": "Synthetic Star A",
+              "object_type": "Star",
+              "original": {
+                "synthetic": true
+              },
+              "provenance": [
+                {
+                  "evidence_id": "synthetic:SIMBAD:synthetic-star-a",
+                  "extraction_method": "synthetic MCP replay",
+                  "field_locator": "bundled archive fixture",
+                  "provider": "SIMBAD",
+                  "record_id": "synthetic-star-a",
+                  "release": "synthetic-v1",
+                  "request_sha256": null,
+                  "response_sha256": null,
+                  "retrieved_at": "2000-01-01T01:00:00Z",
+                  "revision": null,
+                  "source_url": null
+                }
+              ],
+              "redshift": null,
+              "redshift_error": null,
+              "redshift_flag": null,
+              "redshift_frame": null,
+              "references": {},
+              "separation_arcsec": null
+            }
+          }
+        ]
+      }
+    ],
+    "assumptions": [
+      "Independent local Gaussian errors, circular EP containment and point-like counterparts.",
+      "Ranks describe position only. A density ratio uses the supplied homogeneous background.",
+      "Coverage is limited to native-epoch cones and the stated search padding.",
+      "Distinct measurements are retained separately. Prefer epoch-propagated positions, then available covariance, then input order (SIMBAD, NED, Gaia)."
+    ],
+    "background": null,
+    "ep_sigma_arcsec": 41.93915416061905,
+    "epoch_tcb_jyear": 1999.998633465061,
+    "methodology": "M3.0-v1",
+    "observation": {
+      "activity": {
+        "first_wxt_detection": null,
+        "frac_flux": 100.0,
+        "in_outburst": null,
+        "ratio_flux": -2.0
+      },
+      "classification": {
+        "ai_classification": null,
+        "ai_prob": null,
+        "category": null,
+        "classification": null,
+        "simbad_edited": null,
+        "simbad_name": null,
+        "tags": null,
+        "type": null
+      },
+      "identity": {
+        "ep_name": null,
+        "id": "SIM-001",
+        "index_in_det": null,
+        "obs_id": "00001",
+        "source_id": "00023",
+        "src_name": null,
+        "wxt_name": null
+      },
+      "localization": {
+        "dec": -4.0,
+        "pos_err": 1.5,
+        "r_dec": null,
+        "r_ra": null,
+        "r_sep": null,
+        "ra": 2.0,
+        "radius_arcsec": {
+          "assumptions": [
+            "native_pos_err_unit"
+          ],
+          "evidence": "pos_err × 60 (scientific_defaults.yaml v1 (AGENTS.md))",
+          "inputs": [
+            "localization.pos_err",
+            "metadata.native_pos_err_unit"
+          ],
+          "status": "derived",
+          "value": 90.0
+        }
+      },
+      "metadata": {
+        "candidate_id_persistence": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "unknown",
+          "value": null
+        },
+        "coordinate_reference": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "confirmed",
+          "value": "equatorial J2000"
+        },
+        "dec_unit": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "confirmed",
+          "value": "deg"
+        },
+        "flux_absorption": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "unknown",
+          "value": null
+        },
+        "flux_energy_band_kev": {
+          "assumptions": [
+            "flux_energy_band_kev"
+          ],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "inferred",
+          "value": [
+            0.5,
+            4.0
+          ]
+        },
+        "flux_statistic": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "unknown",
+          "value": null
+        },
+        "flux_unit": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "confirmed",
+          "value": "erg cm^-2 s^-1"
+        },
+        "frac_flux": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "confirmed",
+          "value": {
+            "meaning": "historical flux percentile ranking",
+            "range": [
+              0,
+              100
+            ]
+          }
+        },
+        "known_flux_definition": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "unknown",
+          "value": null
+        },
+        "native_pos_err_unit": {
+          "assumptions": [
+            "native_pos_err_unit"
+          ],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "inferred",
+          "value": "arcmin"
+        },
+        "numerical_light_curve_access": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "unknown",
+          "value": null
+        },
+        "numerical_light_curve_format": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "unknown",
+          "value": null
+        },
+        "observation_time_scale": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "confirmed",
+          "value": "UTC"
+        },
+        "physical_duration": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "unknown",
+          "value": null
+        },
+        "pos_err_containment_probability": {
+          "assumptions": [
+            "pos_err_containment_probability"
+          ],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "inferred",
+          "value": 0.9
+        },
+        "ra_unit": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "confirmed",
+          "value": "deg"
+        },
+        "ratio_flux_definition": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "unknown",
+          "value": null
+        },
+        "source_id_physical_identity": {
+          "assumptions": [],
+          "evidence": "scientific_defaults.yaml v1 (AGENTS.md)",
+          "inputs": [],
+          "status": "unknown",
+          "value": null
+        }
+      },
+      "photometry": {
+        "flux": 1e+20,
+        "known_flux": null
+      },
+      "pipeline": {
+        "agent_analysis": null,
+        "ai_params": null,
+        "ai_quicklook_alert": null,
+        "comments": null,
+        "detnam": null,
+        "instrument": null,
+        "ta_name": null,
+        "trigger": null,
+        "version": null
+      },
+      "products": {
+        "image_url": null,
+        "lc_url": null,
+        "light_curve_url": null,
+        "pdf_url": null,
+        "records": null,
+        "spectrum_url": null,
+        "url": null
+      },
+      "provenance": {
+        "api": null,
+        "context": {
+          "instrument": "WXT",
+          "origin": "Invented M1 test records",
+          "release": "synthetic-v1",
+          "retrieved_at": "2000-01-01T00:00:00Z",
+          "serializer": "native",
+          "synthetic": true
+        },
+        "evidence_id": "sha256:2f2590c3d3950146d7157d99ef15da3008f96b46779287d596f590d6631a87c8",
+        "issues": {},
+        "locators": {
+          "activity.frac_flux": "frac_flux",
+          "activity.ratio_flux": "ratio_flux",
+          "identity.id": "id",
+          "identity.obs_id": "obs_id",
+          "identity.source_id": "source_id",
+          "localization.dec": "dec",
+          "localization.pos_err": "pos_err",
+          "localization.ra": "ra",
+          "photometry.flux": "flux",
+          "timing.exp_time": "exp_time",
+          "timing.obs_time": "obs_time"
+        },
+        "measurement_metadata": {},
+        "payload": {
+          "dec": -4,
+          "exp_time": 0,
+          "flux": "1e+20",
+          "frac_flux": 100,
+          "id": "SIM-001",
+          "obs_id": "00001",
+          "obs_time": "2000-01-01T02:00:00+02:00",
+          "pos_err": 1.5,
+          "ra": 2,
+          "ratio_flux": -2,
+          "source_id": "00023"
+        },
+        "policy_version": "1",
+        "quarantined": false,
+        "table": null
+      },
+      "quality": {
+        "significance": null
+      },
+      "timing": {
+        "exp_time": 0.0,
+        "obs_time": "2000-01-01T00:00:00Z"
+      }
+    },
+    "queries": [
+      {
+        "endpoint": null,
+        "evidence": [],
+        "items": [
+          {
+            "aliases": [],
+            "classifications": {},
+            "localization": {
+              "confidence": null,
+              "dec_deg": -4.0000023333212456,
+              "error_components": null,
+              "original": {
+                "synthetic": true
+              },
+              "ra_deg": 1.9999940313621065,
+              "radius_arcsec": null,
+              "reference_epoch": null
+            },
+            "name": "Synthetic Star A",
+            "object_type": "Star",
+            "original": {
+              "synthetic": true
+            },
+            "provenance": [
+              {
+                "evidence_id": "synthetic:SIMBAD:synthetic-star-a",
+                "extraction_method": "synthetic MCP replay",
+                "field_locator": "bundled archive fixture",
+                "provider": "SIMBAD",
+                "record_id": "synthetic-star-a",
+                "release": "synthetic-v1",
+                "request_sha256": null,
+                "response_sha256": null,
+                "retrieved_at": "2000-01-01T01:00:00Z",
+                "revision": null,
+                "source_url": null
+              }
+            ],
+            "redshift": null,
+            "redshift_error": null,
+            "redshift_flag": null,
+            "redshift_frame": null,
+            "references": {},
+            "separation_arcsec": null
+          }
+        ],
+        "next_cursor": null,
+        "outcome": {
+          "coverage": "unknown",
+          "detail": null,
+          "operation": "cone_search",
+          "provider": "SIMBAD",
+          "query": {
+            "position": {
+              "dec_deg": -4.0000023333212456,
+              "frame": "ICRS",
+              "ra_deg": 1.9999940313621065
+            },
+            "product": null,
+            "region": {
+              "center": {
+                "dec_deg": -4.0000023333212456,
+                "frame": "ICRS",
+                "ra_deg": 1.9999940313621065
+              },
+              "radius": 90.0,
+              "unit": "arcsec"
+            }
+          },
+          "release": "synthetic-v1",
+          "retryable": null,
+          "schema_version": "0.1",
+          "status": "ok"
+        },
+        "pagination_supported": false,
+        "query_complete": true,
+        "query_limit": null,
+        "request_id": "3569bbebd0d9903308b46b2952bedd0bcad9b1ed0ea2980d8c3d649605394c5a",
+        "returned_count": 1,
+        "schema_version": "1",
+        "total_count": 1,
+        "truncated": false,
+        "warnings": []
+      },
+      {
+        "endpoint": null,
+        "evidence": [],
+        "items": [],
+        "next_cursor": null,
+        "outcome": {
+          "coverage": "unknown",
+          "detail": null,
+          "operation": "cone_search",
+          "provider": "NED",
+          "query": {
+            "position": {
+              "dec_deg": -4.0000023333212456,
+              "frame": "ICRS",
+              "ra_deg": 1.9999940313621065
+            },
+            "product": null,
+            "region": {
+              "center": {
+                "dec_deg": -4.0000023333212456,
+                "frame": "ICRS",
+                "ra_deg": 1.9999940313621065
+              },
+              "radius": 90.0,
+              "unit": "arcsec"
+            }
+          },
+          "release": "synthetic-v1",
+          "retryable": null,
+          "schema_version": "0.1",
+          "status": "empty"
+        },
+        "pagination_supported": false,
+        "query_complete": true,
+        "query_limit": null,
+        "request_id": "2d026637738f38b1ad922426c7cbab5e2b4f6ffb2073037c5b25442fc87a6783",
+        "returned_count": 0,
+        "schema_version": "1",
+        "total_count": 0,
+        "truncated": false,
+        "warnings": []
+      },
+      {
+        "endpoint": null,
+        "evidence": [],
+        "items": [],
+        "next_cursor": null,
+        "outcome": {
+          "coverage": "unknown",
+          "detail": null,
+          "operation": "cone_search",
+          "provider": "Gaia",
+          "query": {
+            "position": {
+              "dec_deg": -4.0000023333212456,
+              "frame": "ICRS",
+              "ra_deg": 1.9999940313621065
+            },
+            "product": "DR3",
+            "region": {
+              "center": {
+                "dec_deg": -4.0000023333212456,
+                "frame": "ICRS",
+                "ra_deg": 1.9999940313621065
+              },
+              "radius": 90.0,
+              "unit": "arcsec"
+            }
+          },
+          "release": "synthetic-v1",
+          "retryable": null,
+          "schema_version": "0.1",
+          "status": "empty"
+        },
+        "pagination_supported": false,
+        "query_complete": true,
+        "query_limit": null,
+        "request_id": "6183bd79c12f3f0fb44601248c1443735064288dc45caad6214f9a8b4aa35b74",
+        "returned_count": 0,
+        "schema_version": "1",
+        "total_count": 0,
+        "truncated": false,
+        "warnings": []
+      }
+    ],
+    "region": {
+      "center": {
+        "dec_deg": -4.0000023333212456,
+        "frame": "ICRS",
+        "ra_deg": 1.9999940313621065
+      },
+      "radius": 90.0,
+      "unit": "arcsec"
+    },
+    "search": {
+      "frame": "FK5_J2000",
+      "padding_arcsec": 0.0,
+      "radius_override_arcsec": null,
+      "rationale": "Resolved EP localization radius."
+    },
+    "status": "single_candidate"
+  },
+  "counterpart_history": null,
+  "flux_band": {
+    "high_kev": 4.0,
+    "low_kev": 0.5
+  },
+  "gcn_queries": [
+    {
+      "endpoint": null,
+      "evidence": [],
+      "items": [
+        {
+          "epoch": null,
+          "event_type": "GCN Circular",
+          "localization": null,
+          "name": "SIM-001 synthetic circular",
+          "original": {
+            "submitted_utc": "2000-01-01T01:00:00+00:00",
+            "synthetic": true
+          },
+          "provenance": [
+            {
+              "evidence_id": "synthetic:GCN Circulars:synthetic-circular-1",
+              "extraction_method": "synthetic MCP replay",
+              "field_locator": "bundled archive fixture",
+              "provider": "GCN Circulars",
+              "record_id": "synthetic-circular-1",
+              "release": "synthetic-v1",
+              "request_sha256": null,
+              "response_sha256": null,
+              "retrieved_at": "2000-01-01T01:00:00Z",
+              "revision": null,
+              "source_url": null
+            }
+          ],
+          "qualification": "Synthetic submission-time context; physical event epoch unresolved"
+        }
+      ],
+      "next_cursor": null,
+      "outcome": {
+        "coverage": "unknown",
+        "detail": null,
+        "operation": "search_events",
+        "provider": "GCN Circulars",
+        "query": {
+          "cursor": null,
+          "name": "SIM-001",
+          "window": null
+        },
+        "release": "synthetic-v1",
+        "retryable": null,
+        "schema_version": "0.1",
+        "status": "ok"
+      },
+      "pagination_supported": false,
+      "query_complete": true,
+      "query_limit": null,
+      "request_id": "f2076860f90c6b65b58bc43c02c2d9dfd72d373a66bd7ed1ecac09d793a260b0",
+      "returned_count": 1,
+      "schema_version": "1",
+      "total_count": 1,
+      "truncated": false,
+      "warnings": []
+    }
+  ],
+  "historical_variability": [
+    {
+      "attribution": null,
+      "band_factor": null,
+      "compared_flux": null,
+      "endpoint_interval": null,
+      "factor": null,
+      "historical": {
+        "absorption": null,
+        "band": {
+          "high_kev": 2.0,
+          "low_kev": 0.2
+        },
+        "confidence": null,
+        "confidence_convention": "synthetic example; confidence unspecified",
+        "detection_likelihood": null,
+        "end_epoch": null,
+        "epoch": {
+          "format": "isot",
+          "scale": "utc",
+          "value": "1999-01-01T00:00:00"
+        },
+        "exposure": null,
+        "instrument": null,
+        "kind": "upper_limit",
+        "measurement": {
+          "error_minus": null,
+          "error_plus": null,
+          "unit": "erg cm^-2 s^-1",
+          "value": 1e-13
+        },
+        "mission": "ROSAT",
+        "observation_id": "synthetic-RosatSurvey-limit",
+        "original": {
+          "archive_mission": "RosatSurvey",
+          "synthetic": true
+        },
+        "photon_index": null,
+        "position": {
+          "confidence": null,
+          "dec_deg": -4.0000023333212456,
+          "error_components": null,
+          "original": {
+            "synthetic": true
+          },
+          "ra_deg": 1.9999940313621065,
+          "radius_arcsec": null,
+          "reference_epoch": null
+        },
+        "provenance": [
+          {
+            "evidence_id": "synthetic:HiLIGT:synthetic-RosatSurvey-limit",
+            "extraction_method": "synthetic MCP replay",
+            "field_locator": "bundled archive fixture",
+            "provider": "HiLIGT",
+            "record_id": "synthetic-RosatSurvey-limit",
+            "release": "synthetic-v1",
+            "request_sha256": null,
+            "response_sha256": null,
+            "retrieved_at": "2000-01-01T01:00:00Z",
+            "revision": null,
+            "source_url": null
+          }
+        ],
+        "quality_flags": [],
+        "quantity": "energy_flux",
+        "signal_to_noise": null,
+        "spectral_model": null,
+        "statistic": null
+      },
+      "historical_error_interval": null,
+      "history_group_key": [
+        "ROSAT",
+        "RASS"
+      ],
+      "lower_bound_at_ep_lower_endpoint": null,
+      "reasons": [
+        "Source attribution or applicability of positional limit unresolved.",
+        "Compatible absorption conventions are unresolved.",
+        "Absorption convention or energy-dependent transmission is unresolved."
+      ],
+      "status": "not_comparable"
+    },
+    {
+      "attribution": null,
+      "band_factor": null,
+      "compared_flux": null,
+      "endpoint_interval": null,
+      "factor": null,
+      "historical": {
+        "absorption": null,
+        "band": {
+          "high_kev": 2.0,
+          "low_kev": 0.2
+        },
+        "confidence": null,
+        "confidence_convention": "synthetic example; confidence unspecified",
+        "detection_likelihood": null,
+        "end_epoch": null,
+        "epoch": {
+          "format": "isot",
+          "scale": "utc",
+          "value": "1999-01-01T00:00:00"
+        },
+        "exposure": null,
+        "instrument": null,
+        "kind": "upper_limit",
+        "measurement": {
+          "error_minus": null,
+          "error_plus": null,
+          "unit": "erg cm^-2 s^-1",
+          "value": 1e-13
+        },
+        "mission": "eROSITA",
+        "observation_id": "synthetic-eROSITA-limit",
+        "original": {
+          "archive_mission": "eROSITA",
+          "synthetic": true
+        },
+        "photon_index": null,
+        "position": {
+          "confidence": null,
+          "dec_deg": -4.0000023333212456,
+          "error_components": null,
+          "original": {
+            "synthetic": true
+          },
+          "ra_deg": 1.9999940313621065,
+          "radius_arcsec": null,
+          "reference_epoch": null
+        },
+        "provenance": [
+          {
+            "evidence_id": "synthetic:HiLIGT:synthetic-eROSITA-limit",
+            "extraction_method": "synthetic MCP replay",
+            "field_locator": "bundled archive fixture",
+            "provider": "HiLIGT",
+            "record_id": "synthetic-eROSITA-limit",
+            "release": "synthetic-v1",
+            "request_sha256": null,
+            "response_sha256": null,
+            "retrieved_at": "2000-01-01T01:00:00Z",
+            "revision": null,
+            "source_url": null
+          }
+        ],
+        "quality_flags": [],
+        "quantity": "energy_flux",
+        "signal_to_noise": null,
+        "spectral_model": null,
+        "statistic": null
+      },
+      "historical_error_interval": null,
+      "history_group_key": [
+        "eROSITA",
+        "eRASS surveys including eRASS1"
+      ],
+      "lower_bound_at_ep_lower_endpoint": null,
+      "reasons": [
+        "Source attribution or applicability of positional limit unresolved.",
+        "Compatible absorption conventions are unresolved.",
+        "Absorption convention or energy-dependent transmission is unresolved."
+      ],
+      "status": "not_comparable"
+    },
+    {
+      "attribution": null,
+      "band_factor": null,
+      "compared_flux": null,
+      "endpoint_interval": null,
+      "factor": null,
+      "historical": {
+        "absorption": null,
+        "band": {
+          "high_kev": 2.0,
+          "low_kev": 0.2
+        },
+        "confidence": null,
+        "confidence_convention": "synthetic example; confidence unspecified",
+        "detection_likelihood": null,
+        "end_epoch": null,
+        "epoch": {
+          "format": "isot",
+          "scale": "utc",
+          "value": "1999-01-01T00:00:00"
+        },
+        "exposure": null,
+        "instrument": null,
+        "kind": "upper_limit",
+        "measurement": {
+          "error_minus": null,
+          "error_plus": null,
+          "unit": "erg cm^-2 s^-1",
+          "value": 1e-13
+        },
+        "mission": "eROSITA",
+        "observation_id": "synthetic-eRASS1-limit",
+        "original": {
+          "archive_mission": "eRASS1",
+          "synthetic": true
+        },
+        "photon_index": null,
+        "position": {
+          "confidence": null,
+          "dec_deg": -4.0000023333212456,
+          "error_components": null,
+          "original": {
+            "synthetic": true
+          },
+          "ra_deg": 1.9999940313621065,
+          "radius_arcsec": null,
+          "reference_epoch": null
+        },
+        "provenance": [
+          {
+            "evidence_id": "synthetic:eROSITA:synthetic-eRASS1-limit",
+            "extraction_method": "synthetic MCP replay",
+            "field_locator": "bundled archive fixture",
+            "provider": "eROSITA",
+            "record_id": "synthetic-eRASS1-limit",
+            "release": "synthetic-v1",
+            "request_sha256": null,
+            "response_sha256": null,
+            "retrieved_at": "2000-01-01T01:00:00Z",
+            "revision": null,
+            "source_url": null
+          }
+        ],
+        "quality_flags": [],
+        "quantity": "energy_flux",
+        "signal_to_noise": null,
+        "spectral_model": null,
+        "statistic": null
+      },
+      "historical_error_interval": null,
+      "history_group_key": [
+        "eROSITA",
+        "eRASS surveys including eRASS1"
+      ],
+      "lower_bound_at_ep_lower_endpoint": null,
+      "reasons": [
+        "Source attribution or applicability of positional limit unresolved.",
+        "Compatible absorption conventions are unresolved.",
+        "Absorption convention or energy-dependent transmission is unresolved."
+      ],
+      "status": "not_comparable"
+    },
+    {
+      "attribution": null,
+      "band_factor": null,
+      "compared_flux": null,
+      "endpoint_interval": null,
+      "factor": null,
+      "historical": {
+        "absorption": null,
+        "band": null,
+        "confidence": null,
+        "confidence_convention": null,
+        "detection_likelihood": null,
+        "end_epoch": null,
+        "epoch": {
+          "format": "isot",
+          "scale": "utc",
+          "value": "1999-01-01T00:00:00"
+        },
+        "exposure": null,
+        "instrument": null,
+        "kind": "detection",
+        "measurement": {
+          "error_minus": null,
+          "error_plus": null,
+          "unit": "count/s",
+          "value": 0.2
+        },
+        "mission": "ROSAT",
+        "observation_id": "synthetic-survey-detection",
+        "original": {
+          "synthetic": true
+        },
+        "photon_index": null,
+        "position": {
+          "confidence": null,
+          "dec_deg": -4.0000023333212456,
+          "error_components": null,
+          "original": {
+            "synthetic": true
+          },
+          "ra_deg": 1.9999940313621065,
+          "radius_arcsec": null,
+          "reference_epoch": null
+        },
+        "provenance": [
+          {
+            "evidence_id": "synthetic:ROSAT:synthetic-survey-detection",
+            "extraction_method": "synthetic MCP replay",
+            "field_locator": "bundled archive fixture",
+            "provider": "ROSAT",
+            "record_id": "synthetic-survey-detection",
+            "release": "synthetic-v1",
+            "request_sha256": null,
+            "response_sha256": null,
+            "retrieved_at": "2000-01-01T01:00:00Z",
+            "revision": null,
+            "source_url": null
+          }
+        ],
+        "quality_flags": [],
+        "quantity": "count_rate",
+        "signal_to_noise": null,
+        "spectral_model": null,
+        "statistic": null
+      },
+      "historical_error_interval": null,
+      "history_group_key": [
+        "ROSAT",
+        "synthetic-survey-detection"
+      ],
+      "lower_bound_at_ep_lower_endpoint": null,
+      "reasons": [
+        "Source attribution or applicability of positional limit unresolved.",
+        "Compatible absorption conventions are unresolved.",
+        "A count or photon rate requires a response or documented conversion factor."
+      ],
+      "status": "not_comparable"
+    }
+  ],
+  "history": {
+    "band_estimates": [
+      {
+        "band": {
+          "high_kev": 4.0,
+          "low_kev": 0.5
+        },
+        "factor": null,
+        "flux": null,
+        "native": {
+          "absorption": null,
+          "band": {
+            "high_kev": 2.0,
+            "low_kev": 0.2
+          },
+          "confidence": null,
+          "confidence_convention": "synthetic example; confidence unspecified",
+          "detection_likelihood": null,
+          "end_epoch": null,
+          "epoch": {
+            "format": "isot",
+            "scale": "utc",
+            "value": "1999-01-01T00:00:00"
+          },
+          "exposure": null,
+          "instrument": null,
+          "kind": "upper_limit",
+          "measurement": {
+            "error_minus": null,
+            "error_plus": null,
+            "unit": "erg cm^-2 s^-1",
+            "value": 1e-13
+          },
+          "mission": "ROSAT",
+          "observation_id": "synthetic-RosatSurvey-limit",
+          "original": {
+            "archive_mission": "RosatSurvey",
+            "synthetic": true
+          },
+          "photon_index": null,
+          "position": {
+            "confidence": null,
+            "dec_deg": -4.0000023333212456,
+            "error_components": null,
+            "original": {
+              "synthetic": true
+            },
+            "ra_deg": 1.9999940313621065,
+            "radius_arcsec": null,
+            "reference_epoch": null
+          },
+          "provenance": [
+            {
+              "evidence_id": "synthetic:HiLIGT:synthetic-RosatSurvey-limit",
+              "extraction_method": "synthetic MCP replay",
+              "field_locator": "bundled archive fixture",
+              "provider": "HiLIGT",
+              "record_id": "synthetic-RosatSurvey-limit",
+              "release": "synthetic-v1",
+              "request_sha256": null,
+              "response_sha256": null,
+              "retrieved_at": "2000-01-01T01:00:00Z",
+              "revision": null,
+              "source_url": null
+            }
+          ],
+          "quality_flags": [],
+          "quantity": "energy_flux",
+          "signal_to_noise": null,
+          "spectral_model": null,
+          "statistic": null
+        },
+        "reason": "Absorption convention or energy-dependent transmission is unresolved.",
+        "status": "not_comparable"
+      },
+      {
+        "band": {
+          "high_kev": 4.0,
+          "low_kev": 0.5
+        },
+        "factor": null,
+        "flux": null,
+        "native": {
+          "absorption": null,
+          "band": {
+            "high_kev": 2.0,
+            "low_kev": 0.2
+          },
+          "confidence": null,
+          "confidence_convention": "synthetic example; confidence unspecified",
+          "detection_likelihood": null,
+          "end_epoch": null,
+          "epoch": {
+            "format": "isot",
+            "scale": "utc",
+            "value": "1999-01-01T00:00:00"
+          },
+          "exposure": null,
+          "instrument": null,
+          "kind": "upper_limit",
+          "measurement": {
+            "error_minus": null,
+            "error_plus": null,
+            "unit": "erg cm^-2 s^-1",
+            "value": 1e-13
+          },
+          "mission": "eROSITA",
+          "observation_id": "synthetic-eROSITA-limit",
+          "original": {
+            "archive_mission": "eROSITA",
+            "synthetic": true
+          },
+          "photon_index": null,
+          "position": {
+            "confidence": null,
+            "dec_deg": -4.0000023333212456,
+            "error_components": null,
+            "original": {
+              "synthetic": true
+            },
+            "ra_deg": 1.9999940313621065,
+            "radius_arcsec": null,
+            "reference_epoch": null
+          },
+          "provenance": [
+            {
+              "evidence_id": "synthetic:HiLIGT:synthetic-eROSITA-limit",
+              "extraction_method": "synthetic MCP replay",
+              "field_locator": "bundled archive fixture",
+              "provider": "HiLIGT",
+              "record_id": "synthetic-eROSITA-limit",
+              "release": "synthetic-v1",
+              "request_sha256": null,
+              "response_sha256": null,
+              "retrieved_at": "2000-01-01T01:00:00Z",
+              "revision": null,
+              "source_url": null
+            }
+          ],
+          "quality_flags": [],
+          "quantity": "energy_flux",
+          "signal_to_noise": null,
+          "spectral_model": null,
+          "statistic": null
+        },
+        "reason": "Absorption convention or energy-dependent transmission is unresolved.",
+        "status": "not_comparable"
+      },
+      {
+        "band": {
+          "high_kev": 4.0,
+          "low_kev": 0.5
+        },
+        "factor": null,
+        "flux": null,
+        "native": {
+          "absorption": null,
+          "band": {
+            "high_kev": 2.0,
+            "low_kev": 0.2
+          },
+          "confidence": null,
+          "confidence_convention": "synthetic example; confidence unspecified",
+          "detection_likelihood": null,
+          "end_epoch": null,
+          "epoch": {
+            "format": "isot",
+            "scale": "utc",
+            "value": "1999-01-01T00:00:00"
+          },
+          "exposure": null,
+          "instrument": null,
+          "kind": "upper_limit",
+          "measurement": {
+            "error_minus": null,
+            "error_plus": null,
+            "unit": "erg cm^-2 s^-1",
+            "value": 1e-13
+          },
+          "mission": "eROSITA",
+          "observation_id": "synthetic-eRASS1-limit",
+          "original": {
+            "archive_mission": "eRASS1",
+            "synthetic": true
+          },
+          "photon_index": null,
+          "position": {
+            "confidence": null,
+            "dec_deg": -4.0000023333212456,
+            "error_components": null,
+            "original": {
+              "synthetic": true
+            },
+            "ra_deg": 1.9999940313621065,
+            "radius_arcsec": null,
+            "reference_epoch": null
+          },
+          "provenance": [
+            {
+              "evidence_id": "synthetic:eROSITA:synthetic-eRASS1-limit",
+              "extraction_method": "synthetic MCP replay",
+              "field_locator": "bundled archive fixture",
+              "provider": "eROSITA",
+              "record_id": "synthetic-eRASS1-limit",
+              "release": "synthetic-v1",
+              "request_sha256": null,
+              "response_sha256": null,
+              "retrieved_at": "2000-01-01T01:00:00Z",
+              "revision": null,
+              "source_url": null
+            }
+          ],
+          "quality_flags": [],
+          "quantity": "energy_flux",
+          "signal_to_noise": null,
+          "spectral_model": null,
+          "statistic": null
+        },
+        "reason": "Absorption convention or energy-dependent transmission is unresolved.",
+        "status": "not_comparable"
+      },
+      {
+        "band": {
+          "high_kev": 4.0,
+          "low_kev": 0.5
+        },
+        "factor": null,
+        "flux": null,
+        "native": {
+          "absorption": null,
+          "band": null,
+          "confidence": null,
+          "confidence_convention": null,
+          "detection_likelihood": null,
+          "end_epoch": null,
+          "epoch": {
+            "format": "isot",
+            "scale": "utc",
+            "value": "1999-01-01T00:00:00"
+          },
+          "exposure": null,
+          "instrument": null,
+          "kind": "detection",
+          "measurement": {
+            "error_minus": null,
+            "error_plus": null,
+            "unit": "count/s",
+            "value": 0.2
+          },
+          "mission": "ROSAT",
+          "observation_id": "synthetic-survey-detection",
+          "original": {
+            "synthetic": true
+          },
+          "photon_index": null,
+          "position": {
+            "confidence": null,
+            "dec_deg": -4.0000023333212456,
+            "error_components": null,
+            "original": {
+              "synthetic": true
+            },
+            "ra_deg": 1.9999940313621065,
+            "radius_arcsec": null,
+            "reference_epoch": null
+          },
+          "provenance": [
+            {
+              "evidence_id": "synthetic:ROSAT:synthetic-survey-detection",
+              "extraction_method": "synthetic MCP replay",
+              "field_locator": "bundled archive fixture",
+              "provider": "ROSAT",
+              "record_id": "synthetic-survey-detection",
+              "release": "synthetic-v1",
+              "request_sha256": null,
+              "response_sha256": null,
+              "retrieved_at": "2000-01-01T01:00:00Z",
+              "revision": null,
+              "source_url": null
+            }
+          ],
+          "quality_flags": [],
+          "quantity": "count_rate",
+          "signal_to_noise": null,
+          "spectral_model": null,
+          "statistic": null
+        },
+        "reason": "A count or photon rate requires a response or documented conversion factor.",
+        "status": "not_comparable"
+      }
+    ],
+    "coverage": [
+      {
+        "endpoint": null,
+        "evidence": [],
+        "items": [
+          {
+            "exposure": null,
+            "footprint": null,
+            "instrument": null,
+            "observation_id": "synthetic-rosmaster-pointing",
+            "original": {
+              "synthetic": true
+            },
+            "provenance": [
+              {
+                "evidence_id": "synthetic:ROSAT:synthetic-rosmaster-pointing",
+                "extraction_method": "synthetic MCP replay",
+                "field_locator": "bundled archive fixture",
+                "provider": "ROSAT",
+                "record_id": "synthetic-rosmaster-pointing",
+                "release": "synthetic-v1",
+                "request_sha256": null,
+                "response_sha256": null,
+                "retrieved_at": "2000-01-01T01:00:00Z",
+                "revision": null,
+                "source_url": null
+              }
+            ]
+          }
+        ],
+        "next_cursor": null,
+        "outcome": {
+          "coverage": "unknown",
+          "detail": null,
+          "operation": "query_coverage",
+          "provider": "ROSAT",
+          "query": {
+            "position": {
+              "dec_deg": -4.0000023333212456,
+              "frame": "ICRS",
+              "ra_deg": 1.9999940313621065
+            },
+            "product": "ROSMASTER",
+            "region": {
+              "center": {
+                "dec_deg": -4.0000023333212456,
+                "frame": "ICRS",
+                "ra_deg": 1.9999940313621065
+              },
+              "radius": 90.0,
+              "unit": "arcsec"
+            }
+          },
+          "release": "synthetic-v1",
+          "retryable": null,
+          "schema_version": "0.1",
+          "status": "ok"
+        },
+        "pagination_supported": false,
+        "query_complete": true,
+        "query_limit": null,
+        "request_id": "250fd21c013b3c14d331ef9e2a02d6a250340583b1229ac7c50c37980b1c8cc5",
+        "returned_count": 1,
+        "schema_version": "1",
+        "total_count": 1,
+        "truncated": false,
+        "warnings": []
+      }
+    ],
+    "groups": [
+      {
+        "basis": "overlapping_dataset",
+        "key": [
+          "ROSAT",
+          "RASS"
+        ],
+        "measurements": [
+          {
+            "absorption": null,
+            "band": {
+              "high_kev": 2.0,
+              "low_kev": 0.2
+            },
+            "confidence": null,
+            "confidence_convention": "synthetic example; confidence unspecified",
+            "detection_likelihood": null,
+            "end_epoch": null,
+            "epoch": {
+              "format": "isot",
+              "scale": "utc",
+              "value": "1999-01-01T00:00:00"
+            },
+            "exposure": null,
+            "instrument": null,
+            "kind": "upper_limit",
+            "measurement": {
+              "error_minus": null,
+              "error_plus": null,
+              "unit": "erg cm^-2 s^-1",
+              "value": 1e-13
+            },
+            "mission": "ROSAT",
+            "observation_id": "synthetic-RosatSurvey-limit",
+            "original": {
+              "archive_mission": "RosatSurvey",
+              "synthetic": true
+            },
+            "photon_index": null,
+            "position": {
+              "confidence": null,
+              "dec_deg": -4.0000023333212456,
+              "error_components": null,
+              "original": {
+                "synthetic": true
+              },
+              "ra_deg": 1.9999940313621065,
+              "radius_arcsec": null,
+              "reference_epoch": null
+            },
+            "provenance": [
+              {
+                "evidence_id": "synthetic:HiLIGT:synthetic-RosatSurvey-limit",
+                "extraction_method": "synthetic MCP replay",
+                "field_locator": "bundled archive fixture",
+                "provider": "HiLIGT",
+                "record_id": "synthetic-RosatSurvey-limit",
+                "release": "synthetic-v1",
+                "request_sha256": null,
+                "response_sha256": null,
+                "retrieved_at": "2000-01-01T01:00:00Z",
+                "revision": null,
+                "source_url": null
+              }
+            ],
+            "quality_flags": [],
+            "quantity": "energy_flux",
+            "signal_to_noise": null,
+            "spectral_model": null,
+            "statistic": null
+          }
+        ]
+      },
+      {
+        "basis": "overlapping_dataset",
+        "key": [
+          "eROSITA",
+          "eRASS surveys including eRASS1"
+        ],
+        "measurements": [
+          {
+            "absorption": null,
+            "band": {
+              "high_kev": 2.0,
+              "low_kev": 0.2
+            },
+            "confidence": null,
+            "confidence_convention": "synthetic example; confidence unspecified",
+            "detection_likelihood": null,
+            "end_epoch": null,
+            "epoch": {
+              "format": "isot",
+              "scale": "utc",
+              "value": "1999-01-01T00:00:00"
+            },
+            "exposure": null,
+            "instrument": null,
+            "kind": "upper_limit",
+            "measurement": {
+              "error_minus": null,
+              "error_plus": null,
+              "unit": "erg cm^-2 s^-1",
+              "value": 1e-13
+            },
+            "mission": "eROSITA",
+            "observation_id": "synthetic-eROSITA-limit",
+            "original": {
+              "archive_mission": "eROSITA",
+              "synthetic": true
+            },
+            "photon_index": null,
+            "position": {
+              "confidence": null,
+              "dec_deg": -4.0000023333212456,
+              "error_components": null,
+              "original": {
+                "synthetic": true
+              },
+              "ra_deg": 1.9999940313621065,
+              "radius_arcsec": null,
+              "reference_epoch": null
+            },
+            "provenance": [
+              {
+                "evidence_id": "synthetic:HiLIGT:synthetic-eROSITA-limit",
+                "extraction_method": "synthetic MCP replay",
+                "field_locator": "bundled archive fixture",
+                "provider": "HiLIGT",
+                "record_id": "synthetic-eROSITA-limit",
+                "release": "synthetic-v1",
+                "request_sha256": null,
+                "response_sha256": null,
+                "retrieved_at": "2000-01-01T01:00:00Z",
+                "revision": null,
+                "source_url": null
+              }
+            ],
+            "quality_flags": [],
+            "quantity": "energy_flux",
+            "signal_to_noise": null,
+            "spectral_model": null,
+            "statistic": null
+          },
+          {
+            "absorption": null,
+            "band": {
+              "high_kev": 2.0,
+              "low_kev": 0.2
+            },
+            "confidence": null,
+            "confidence_convention": "synthetic example; confidence unspecified",
+            "detection_likelihood": null,
+            "end_epoch": null,
+            "epoch": {
+              "format": "isot",
+              "scale": "utc",
+              "value": "1999-01-01T00:00:00"
+            },
+            "exposure": null,
+            "instrument": null,
+            "kind": "upper_limit",
+            "measurement": {
+              "error_minus": null,
+              "error_plus": null,
+              "unit": "erg cm^-2 s^-1",
+              "value": 1e-13
+            },
+            "mission": "eROSITA",
+            "observation_id": "synthetic-eRASS1-limit",
+            "original": {
+              "archive_mission": "eRASS1",
+              "synthetic": true
+            },
+            "photon_index": null,
+            "position": {
+              "confidence": null,
+              "dec_deg": -4.0000023333212456,
+              "error_components": null,
+              "original": {
+                "synthetic": true
+              },
+              "ra_deg": 1.9999940313621065,
+              "radius_arcsec": null,
+              "reference_epoch": null
+            },
+            "provenance": [
+              {
+                "evidence_id": "synthetic:eROSITA:synthetic-eRASS1-limit",
+                "extraction_method": "synthetic MCP replay",
+                "field_locator": "bundled archive fixture",
+                "provider": "eROSITA",
+                "record_id": "synthetic-eRASS1-limit",
+                "release": "synthetic-v1",
+                "request_sha256": null,
+                "response_sha256": null,
+                "retrieved_at": "2000-01-01T01:00:00Z",
+                "revision": null,
+                "source_url": null
+              }
+            ],
+            "quality_flags": [],
+            "quantity": "energy_flux",
+            "signal_to_noise": null,
+            "spectral_model": null,
+            "statistic": null
+          }
+        ]
+      },
+      {
+        "basis": "observation_id",
+        "key": [
+          "ROSAT",
+          "synthetic-survey-detection"
+        ],
+        "measurements": [
+          {
+            "absorption": null,
+            "band": null,
+            "confidence": null,
+            "confidence_convention": null,
+            "detection_likelihood": null,
+            "end_epoch": null,
+            "epoch": {
+              "format": "isot",
+              "scale": "utc",
+              "value": "1999-01-01T00:00:00"
+            },
+            "exposure": null,
+            "instrument": null,
+            "kind": "detection",
+            "measurement": {
+              "error_minus": null,
+              "error_plus": null,
+              "unit": "count/s",
+              "value": 0.2
+            },
+            "mission": "ROSAT",
+            "observation_id": "synthetic-survey-detection",
+            "original": {
+              "synthetic": true
+            },
+            "photon_index": null,
+            "position": {
+              "confidence": null,
+              "dec_deg": -4.0000023333212456,
+              "error_components": null,
+              "original": {
+                "synthetic": true
+              },
+              "ra_deg": 1.9999940313621065,
+              "radius_arcsec": null,
+              "reference_epoch": null
+            },
+            "provenance": [
+              {
+                "evidence_id": "synthetic:ROSAT:synthetic-survey-detection",
+                "extraction_method": "synthetic MCP replay",
+                "field_locator": "bundled archive fixture",
+                "provider": "ROSAT",
+                "record_id": "synthetic-survey-detection",
+                "release": "synthetic-v1",
+                "request_sha256": null,
+                "response_sha256": null,
+                "retrieved_at": "2000-01-01T01:00:00Z",
+                "revision": null,
+                "source_url": null
+              }
+            ],
+            "quality_flags": [],
+            "quantity": "count_rate",
+            "signal_to_noise": null,
+            "spectral_model": null,
+            "statistic": null
+          }
+        ]
+      }
+    ],
+    "measurements": [
+      {
+        "endpoint": null,
+        "evidence": [],
+        "items": [
+          {
+            "absorption": null,
+            "band": {
+              "high_kev": 2.0,
+              "low_kev": 0.2
+            },
+            "confidence": null,
+            "confidence_convention": "synthetic example; confidence unspecified",
+            "detection_likelihood": null,
+            "end_epoch": null,
+            "epoch": {
+              "format": "isot",
+              "scale": "utc",
+              "value": "1999-01-01T00:00:00"
+            },
+            "exposure": null,
+            "instrument": null,
+            "kind": "upper_limit",
+            "measurement": {
+              "error_minus": null,
+              "error_plus": null,
+              "unit": "erg cm^-2 s^-1",
+              "value": 1e-13
+            },
+            "mission": "ROSAT",
+            "observation_id": "synthetic-RosatSurvey-limit",
+            "original": {
+              "archive_mission": "RosatSurvey",
+              "synthetic": true
+            },
+            "photon_index": null,
+            "position": {
+              "confidence": null,
+              "dec_deg": -4.0000023333212456,
+              "error_components": null,
+              "original": {
+                "synthetic": true
+              },
+              "ra_deg": 1.9999940313621065,
+              "radius_arcsec": null,
+              "reference_epoch": null
+            },
+            "provenance": [
+              {
+                "evidence_id": "synthetic:HiLIGT:synthetic-RosatSurvey-limit",
+                "extraction_method": "synthetic MCP replay",
+                "field_locator": "bundled archive fixture",
+                "provider": "HiLIGT",
+                "record_id": "synthetic-RosatSurvey-limit",
+                "release": "synthetic-v1",
+                "request_sha256": null,
+                "response_sha256": null,
+                "retrieved_at": "2000-01-01T01:00:00Z",
+                "revision": null,
+                "source_url": null
+              }
+            ],
+            "quality_flags": [],
+            "quantity": "energy_flux",
+            "signal_to_noise": null,
+            "spectral_model": null,
+            "statistic": null
+          }
+        ],
+        "next_cursor": null,
+        "outcome": {
+          "coverage": "unknown",
+          "detail": null,
+          "operation": "query_history",
+          "provider": "HiLIGT",
+          "query": {
+            "position": {
+              "dec_deg": -4.0000023333212456,
+              "frame": "ICRS",
+              "ra_deg": 1.9999940313621065
+            },
+            "product": "RosatSurvey",
+            "window": null
+          },
+          "release": "synthetic-v1",
+          "retryable": null,
+          "schema_version": "0.1",
+          "status": "nondetection"
+        },
+        "pagination_supported": false,
+        "query_complete": true,
+        "query_limit": null,
+        "request_id": "bc03b96e2cda442a90739a3136afda7bf81745ab67bfd88ec3a63959ba93dd09",
+        "returned_count": 1,
+        "schema_version": "1",
+        "total_count": 1,
+        "truncated": false,
+        "warnings": []
+      },
+      {
+        "endpoint": null,
+        "evidence": [],
+        "items": [
+          {
+            "absorption": null,
+            "band": {
+              "high_kev": 2.0,
+              "low_kev": 0.2
+            },
+            "confidence": null,
+            "confidence_convention": "synthetic example; confidence unspecified",
+            "detection_likelihood": null,
+            "end_epoch": null,
+            "epoch": {
+              "format": "isot",
+              "scale": "utc",
+              "value": "1999-01-01T00:00:00"
+            },
+            "exposure": null,
+            "instrument": null,
+            "kind": "upper_limit",
+            "measurement": {
+              "error_minus": null,
+              "error_plus": null,
+              "unit": "erg cm^-2 s^-1",
+              "value": 1e-13
+            },
+            "mission": "eROSITA",
+            "observation_id": "synthetic-eROSITA-limit",
+            "original": {
+              "archive_mission": "eROSITA",
+              "synthetic": true
+            },
+            "photon_index": null,
+            "position": {
+              "confidence": null,
+              "dec_deg": -4.0000023333212456,
+              "error_components": null,
+              "original": {
+                "synthetic": true
+              },
+              "ra_deg": 1.9999940313621065,
+              "radius_arcsec": null,
+              "reference_epoch": null
+            },
+            "provenance": [
+              {
+                "evidence_id": "synthetic:HiLIGT:synthetic-eROSITA-limit",
+                "extraction_method": "synthetic MCP replay",
+                "field_locator": "bundled archive fixture",
+                "provider": "HiLIGT",
+                "record_id": "synthetic-eROSITA-limit",
+                "release": "synthetic-v1",
+                "request_sha256": null,
+                "response_sha256": null,
+                "retrieved_at": "2000-01-01T01:00:00Z",
+                "revision": null,
+                "source_url": null
+              }
+            ],
+            "quality_flags": [],
+            "quantity": "energy_flux",
+            "signal_to_noise": null,
+            "spectral_model": null,
+            "statistic": null
+          }
+        ],
+        "next_cursor": null,
+        "outcome": {
+          "coverage": "unknown",
+          "detail": null,
+          "operation": "query_history",
+          "provider": "HiLIGT",
+          "query": {
+            "position": {
+              "dec_deg": -4.0000023333212456,
+              "frame": "ICRS",
+              "ra_deg": 1.9999940313621065
+            },
+            "product": "eROSITA",
+            "window": null
+          },
+          "release": "synthetic-v1",
+          "retryable": null,
+          "schema_version": "0.1",
+          "status": "nondetection"
+        },
+        "pagination_supported": false,
+        "query_complete": true,
+        "query_limit": null,
+        "request_id": "5ca2cbf921175503fcdf79a02c61eff547e459cec2b34340287d3635a8d9c658",
+        "returned_count": 1,
+        "schema_version": "1",
+        "total_count": 1,
+        "truncated": false,
+        "warnings": []
+      },
+      {
+        "endpoint": null,
+        "evidence": [],
+        "items": [
+          {
+            "absorption": null,
+            "band": {
+              "high_kev": 2.0,
+              "low_kev": 0.2
+            },
+            "confidence": null,
+            "confidence_convention": "synthetic example; confidence unspecified",
+            "detection_likelihood": null,
+            "end_epoch": null,
+            "epoch": {
+              "format": "isot",
+              "scale": "utc",
+              "value": "1999-01-01T00:00:00"
+            },
+            "exposure": null,
+            "instrument": null,
+            "kind": "upper_limit",
+            "measurement": {
+              "error_minus": null,
+              "error_plus": null,
+              "unit": "erg cm^-2 s^-1",
+              "value": 1e-13
+            },
+            "mission": "eROSITA",
+            "observation_id": "synthetic-eRASS1-limit",
+            "original": {
+              "archive_mission": "eRASS1",
+              "synthetic": true
+            },
+            "photon_index": null,
+            "position": {
+              "confidence": null,
+              "dec_deg": -4.0000023333212456,
+              "error_components": null,
+              "original": {
+                "synthetic": true
+              },
+              "ra_deg": 1.9999940313621065,
+              "radius_arcsec": null,
+              "reference_epoch": null
+            },
+            "provenance": [
+              {
+                "evidence_id": "synthetic:eROSITA:synthetic-eRASS1-limit",
+                "extraction_method": "synthetic MCP replay",
+                "field_locator": "bundled archive fixture",
+                "provider": "eROSITA",
+                "record_id": "synthetic-eRASS1-limit",
+                "release": "synthetic-v1",
+                "request_sha256": null,
+                "response_sha256": null,
+                "retrieved_at": "2000-01-01T01:00:00Z",
+                "revision": null,
+                "source_url": null
+              }
+            ],
+            "quality_flags": [],
+            "quantity": "energy_flux",
+            "signal_to_noise": null,
+            "spectral_model": null,
+            "statistic": null
+          }
+        ],
+        "next_cursor": null,
+        "outcome": {
+          "coverage": "unknown",
+          "detail": null,
+          "operation": "query_history",
+          "provider": "eROSITA",
+          "query": {
+            "position": {
+              "dec_deg": -4.0000023333212456,
+              "frame": "ICRS",
+              "ra_deg": 1.9999940313621065
+            },
+            "product": "eRASS1",
+            "window": null
+          },
+          "release": "synthetic-v1",
+          "retryable": null,
+          "schema_version": "0.1",
+          "status": "nondetection"
+        },
+        "pagination_supported": false,
+        "query_complete": true,
+        "query_limit": null,
+        "request_id": "5e5e77b74a7b677d8ae941b98299213d8bdad03b0ea80d6084e05ff381f97912",
+        "returned_count": 1,
+        "schema_version": "1",
+        "total_count": 1,
+        "truncated": false,
+        "warnings": []
+      },
+      {
+        "endpoint": null,
+        "evidence": [],
+        "items": [
+          {
+            "absorption": null,
+            "band": null,
+            "confidence": null,
+            "confidence_convention": null,
+            "detection_likelihood": null,
+            "end_epoch": null,
+            "epoch": {
+              "format": "isot",
+              "scale": "utc",
+              "value": "1999-01-01T00:00:00"
+            },
+            "exposure": null,
+            "instrument": null,
+            "kind": "detection",
+            "measurement": {
+              "error_minus": null,
+              "error_plus": null,
+              "unit": "count/s",
+              "value": 0.2
+            },
+            "mission": "ROSAT",
+            "observation_id": "synthetic-survey-detection",
+            "original": {
+              "synthetic": true
+            },
+            "photon_index": null,
+            "position": {
+              "confidence": null,
+              "dec_deg": -4.0000023333212456,
+              "error_components": null,
+              "original": {
+                "synthetic": true
+              },
+              "ra_deg": 1.9999940313621065,
+              "radius_arcsec": null,
+              "reference_epoch": null
+            },
+            "provenance": [
+              {
+                "evidence_id": "synthetic:ROSAT:synthetic-survey-detection",
+                "extraction_method": "synthetic MCP replay",
+                "field_locator": "bundled archive fixture",
+                "provider": "ROSAT",
+                "record_id": "synthetic-survey-detection",
+                "release": "synthetic-v1",
+                "request_sha256": null,
+                "response_sha256": null,
+                "retrieved_at": "2000-01-01T01:00:00Z",
+                "revision": null,
+                "source_url": null
+              }
+            ],
+            "quality_flags": [],
+            "quantity": "count_rate",
+            "signal_to_noise": null,
+            "spectral_model": null,
+            "statistic": null
+          }
+        ],
+        "next_cursor": null,
+        "outcome": {
+          "coverage": "unknown",
+          "detail": null,
+          "operation": "cone_search",
+          "provider": "ROSAT",
+          "query": {
+            "position": {
+              "dec_deg": -4.0000023333212456,
+              "frame": "ICRS",
+              "ra_deg": 1.9999940313621065
+            },
+            "product": "2RXS",
+            "region": {
+              "center": {
+                "dec_deg": -4.0000023333212456,
+                "frame": "ICRS",
+                "ra_deg": 1.9999940313621065
+              },
+              "radius": 90.0,
+              "unit": "arcsec"
+            }
+          },
+          "release": "synthetic-v1",
+          "retryable": null,
+          "schema_version": "0.1",
+          "status": "ok"
+        },
+        "pagination_supported": false,
+        "query_complete": true,
+        "query_limit": null,
+        "request_id": "a18b776884d8886afff80ca6184a14dd7e9b4c1614615278baebc44e1c1d7c2d",
+        "returned_count": 1,
+        "schema_version": "1",
+        "total_count": 1,
+        "truncated": false,
+        "warnings": []
+      },
+      {
+        "endpoint": null,
+        "evidence": [],
+        "items": [],
+        "next_cursor": null,
+        "outcome": {
+          "coverage": "unknown",
+          "detail": null,
+          "operation": "cone_search",
+          "provider": "eROSITA",
+          "query": {
+            "position": {
+              "dec_deg": -4.0000023333212456,
+              "frame": "ICRS",
+              "ra_deg": 1.9999940313621065
+            },
+            "product": "DR1_Main",
+            "region": {
+              "center": {
+                "dec_deg": -4.0000023333212456,
+                "frame": "ICRS",
+                "ra_deg": 1.9999940313621065
+              },
+              "radius": 90.0,
+              "unit": "arcsec"
+            }
+          },
+          "release": "synthetic-v1",
+          "retryable": null,
+          "schema_version": "0.1",
+          "status": "empty"
+        },
+        "pagination_supported": false,
+        "query_complete": true,
+        "query_limit": null,
+        "request_id": "8edd5f111b97b46c59385906714b664eb00569751d8f28380cc8ee60011e2284",
+        "returned_count": 0,
+        "schema_version": "1",
+        "total_count": 0,
+        "truncated": false,
+        "warnings": []
+      }
+    ],
+    "methodology": "history-v1",
+    "region": {
+      "center": {
+        "dec_deg": -4.0000023333212456,
+        "frame": "ICRS",
+        "ra_deg": 1.9999940313621065
+      },
+      "radius": 90.0,
+      "unit": "arcsec"
+    },
+    "target_band": {
+      "high_kev": 4.0,
+      "low_kev": 0.5
+    }
+  },
+  "hypotheses": [
+    {
+      "evidence": [
+        {
+          "evidence_id": "synthetic:SIMBAD:synthetic-star-a",
+          "extraction_method": "synthetic MCP replay",
+          "field_locator": "bundled archive fixture",
+          "provider": "SIMBAD",
+          "record_id": "synthetic-star-a",
+          "release": "synthetic-v1",
+          "request_sha256": null,
+          "response_sha256": null,
+          "retrieved_at": "2000-01-01T01:00:00Z",
+          "revision": null,
+          "source_url": null
+        }
+      ],
+      "evidence_level": "host_only",
+      "excess_fluence_erg_cm2": null,
+      "host_agn_status": null,
+      "identifiers": [
+        "SIMBAD/synthetic-v1/synthetic-star-a"
+      ],
+      "luminosities": [],
+      "lx_over_lbol": null,
+      "name": "stellar_flare",
+      "rank": 1,
+      "reasons": [
+        "Catalogue labels: star.",
+        "EP flux, units, energy band or absorption unavailable for scalar luminosity.",
+        "No reviewed stellar population comparison supplied."
+      ],
+      "status": "insufficient_evidence",
+      "transient_agn_assessment": null
+    },
+    {
+      "evidence": [
+        {
+          "evidence_id": "synthetic:SIMBAD:synthetic-star-a",
+          "extraction_method": "synthetic MCP replay",
+          "field_locator": "bundled archive fixture",
+          "provider": "SIMBAD",
+          "record_id": "synthetic-star-a",
+          "release": "synthetic-v1",
+          "request_sha256": null,
+          "response_sha256": null,
+          "retrieved_at": "2000-01-01T01:00:00Z",
+          "revision": null,
+          "source_url": null
+        }
+      ],
+      "evidence_level": "unresolved",
+      "excess_fluence_erg_cm2": null,
+      "host_agn_status": "not_established",
+      "identifiers": [
+        "SIMBAD/synthetic-v1/synthetic-star-a"
+      ],
+      "luminosities": [],
+      "lx_over_lbol": null,
+      "name": "agn_activity",
+      "rank": 2,
+      "reasons": [
+        "Catalogue labels: star.",
+        "Event attribution requires independent evidence of activity in the associated nucleus."
+      ],
+      "status": "insufficient_evidence",
+      "transient_agn_assessment": "insufficient_evidence"
+    },
+    {
+      "evidence": [],
+      "evidence_level": "unresolved",
+      "excess_fluence_erg_cm2": null,
+      "host_agn_status": null,
+      "identifiers": [],
+      "luminosities": [],
+      "lx_over_lbol": null,
+      "name": "other_origin",
+      "rank": 2,
+      "reasons": [
+        "Uncatalogued sources and alternative origins, including accretion, TDEs and supernovae, remain open."
+      ],
+      "status": "insufficient_evidence",
+      "transient_agn_assessment": null
+    }
+  ],
+  "limitations": [
+    "Ranks order evidence strength; hypotheses in a tier share rank. Source identity remains conditional.",
+    "Luminosities assume isotropic emission and the proposed host. Endpoint bounds have no joint confidence interpretation.",
+    "EP flux errors unavailable. Distance and historical flux bounds hold EP flux fixed.",
+    "The EP energy band is inferred. Band-dependent results are provisional.",
+    "EP absorption convention unknown; luminosity and flux-ratio interpretation unavailable.",
+    "Point constraints apply at the queried or measured position."
+  ],
+  "policy": "ep-assessment-v1",
+  "reviewed_evidence": null,
+  "triage": "single_returned_candidate",
+  "workflow_version": "ep-investigation-v1"
+}

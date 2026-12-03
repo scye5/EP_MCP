@@ -4,7 +4,6 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from contextlib import AsyncExitStack
 from typing import TypeVar
-from uuid import uuid4
 
 from ep_mcp.adapters import fixtures
 from ep_mcp.adapters.gaia import GaiaProvider
@@ -32,6 +31,7 @@ from ep_mcp.models.archive import (
     ProviderCapabilities,
     TimeWindow,
     XRayMeasurement,
+    archive_request_id,
 )
 from ep_mcp.services.investigation import (
     ArchiveBudget,
@@ -109,7 +109,7 @@ class ArchiveSetup:
                 ):
                     outcome.status = "nondetection"
             return result_type(
-                request_id=uuid4().hex,
+                request_id=archive_request_id(outcome),
                 outcome=outcome,
                 items=items,
                 total_count=len(items),

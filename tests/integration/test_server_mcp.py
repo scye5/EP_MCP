@@ -1,6 +1,7 @@
 """Exercise all server tools and resource links over a real stdio connection."""
 
 import asyncio
+import hashlib
 import json
 import os
 from contextlib import AsyncExitStack
@@ -25,6 +26,7 @@ from ep_mcp.server import open_server
 from ep_mcp.services.assessment import CandidateDossier
 
 ROOT = Path(__file__).resolve().parents[2]
+EXAMPLE = ROOT / "docs/examples/sim-001-dossier.json"
 EXPORT = ROOT / "src/ep_mcp/adapters/data/synthetic_export.json"
 POSITION = {"ra_deg": 2, "dec_deg": -4, "frame": "FK5_J2000"}
 XRAY = {"position": POSITION, "radius_arcsec": 90}
@@ -136,6 +138,26 @@ def test_stdio_workflow(tmp_path):
                 (snapshot,) = (await client.read_resource(uri)).contents
                 assert snapshot.mimeType == "application/json"
                 dossier = CandidateDossier.model_validate_json(snapshot.text)
+                assert dossier.workflow_version == "ep-investigation-v1"
+                assert (
+                    vet["result"]["dossier_sha256"]
+                    == hashlib.sha256(snapshot.text.encode("utf-8")).hexdigest()
+                )
+                assert vet["result"]["execution"]["elapsed_seconds"] >= 0
+                assert (
+                    vet["result"]["execution"]["target_source"] == "provider_snapshot"
+                )
+                example = CandidateDossier.model_validate_json(EXAMPLE.read_text())
+                assert snapshot.text == example.canonical_json()
+                repeated = await call("vet_ep_candidate", CANDIDATE)
+                (replay,) = (
+                    await client.read_resource(AnyUrl(repeated["details"]["uri"]))
+                ).contents
+                assert snapshot.text == replay.text
+                assert (
+                    vet["result"]["dossier_sha256"]
+                    == repeated["result"]["dossier_sha256"]
+                )
                 assert dossier.association.observation.identity.id == "SIM-001"
                 assert (
                     dossier.gcn_queries[0].items[0].provenance[0].release
@@ -150,6 +172,37 @@ def test_stdio_workflow(tmp_path):
                 )
 
                 pair = {**CANDIDATE, "counterpart_id": counterpart_id}
+                selected = await call(
+                    "vet_ep_candidate",
+                    {**CANDIDATE, "history_counterpart_id": counterpart_id},
+                )
+                (selected_resource,) = (
+                    await client.read_resource(AnyUrl(selected["details"]["uri"]))
+                ).contents
+                selected_dossier = CandidateDossier.model_validate_json(
+                    selected_resource.text
+                )
+                assert selected_dossier.counterpart_history.reused_candidate_center
+                assert len(selected["provider_outcomes"]) == 10
+
+                incomplete = await call(
+                    "vet_ep_candidate", {"candidate_id": "SIM-002"}, "partial"
+                )
+                (incomplete_resource,) = (
+                    await client.read_resource(AnyUrl(incomplete["details"]["uri"]))
+                ).contents
+                incomplete_dossier = CandidateDossier.model_validate_json(
+                    incomplete_resource.text
+                )
+                assert (
+                    incomplete_dossier.association.observation.identity.id == "SIM-002"
+                )
+                assert incomplete_dossier.association.region is None
+                assert {
+                    item["outcome"]["status"]
+                    for item in incomplete["provider_outcomes"]
+                } == {"not_queried"}
+
                 star = await call(
                     "assess_stellar_flare",
                     {**pair, "snapshot_id": vet["details"]["snapshot_id"]},
@@ -202,6 +255,17 @@ def test_process_lifecycle_and_stdout(tmp_path):
         (
             [
                 "--ep-mode",
+                "live",
+                "--ep-start-time",
+                "2026-01-01T00:00:00Z",
+                "--ep-end-time",
+                "2026-01-02T00:00:00Z",
+            ],
+            "EP_TDIC_TOKEN",
+        ),
+        (
+            [
+                "--ep-mode",
                 "offline",
                 "--offline-record-path",
                 "/private/nonexistent-token",
@@ -226,7 +290,8 @@ def test_process_rejects_unusable_configuration(args, reason, tmp_path):
     assert (result.returncode, result.stdout) == (2, "")
     log = json.loads(result.stderr)
     assert log["event"] == "startup_configuration_error" and reason in log["reason"]
-    assert "token" not in result.stderr
+    assert "private-token" not in result.stderr
+    assert "nonexistent-token" not in result.stderr
 
 
 @pytest.mark.parametrize(
@@ -256,7 +321,6 @@ def test_process_rejects_unusable_configuration(args, reason, tmp_path):
         ("search_gcn_context", {}),
         ("vet_ep_candidate", {**CANDIDATE, "position": POSITION}),
         ("vet_ep_candidate", {"position": POSITION}),
-        ("vet_ep_candidate", {"candidate_id": "SIM-002"}),
         (
             "vet_ep_candidate",
             {

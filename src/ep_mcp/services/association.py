@@ -21,6 +21,7 @@ from ep_mcp.models.archive import (
 )
 from ep_mcp.models.observation import Observation
 from ep_mcp.services.coordinates import propagate_transverse_motion, transform
+from ep_mcp.services.repeated_measurements import deduplicate_measurements
 
 Covariance = tuple[
     float, float, float
@@ -66,7 +67,7 @@ class AssociationResult(Record):
     methodology: Literal["M3.0-v1"] = "M3.0-v1"
     observation: Observation
     search: SearchPolicy
-    region: Cone
+    region: Cone | None
     epoch_tcb_jyear: float | None
     ep_sigma_arcsec: float | None
     background: BackgroundDensity | None
@@ -77,7 +78,7 @@ class AssociationResult(Record):
         "Independent local Gaussian errors, circular EP containment and point-like counterparts.",
         "Ranks describe position only. A density ratio uses the supplied homogeneous background.",
         "Coverage is limited to native-epoch cones and the stated search padding.",
-        "Duplicate measurements are retained separately. Prefer epoch-propagated positions, "
+        "Distinct measurements are retained separately. Prefer epoch-propagated positions, "
         "then available covariance, then input order (SIMBAD, NED, Gaia).",
     )
 
@@ -263,9 +264,7 @@ def association_region(observation: Observation, search: SearchPolicy) -> Cone:
         raise ValueError(
             "supply an attributed search radius for missing EP localization error"
         )
-    return Cone(
-        center=center, radius=footprint + search.padding_arcsec, unit="arcsec"
-    )
+    return Cone(center=center, radius=footprint + search.padding_arcsec, unit="arcsec")
 
 
 async def associate(
@@ -295,13 +294,32 @@ async def associate(
             *(provider.cone_search(region) for provider in (simbad, ned, gaia))
         )
     )
-    alternatives = _group(
-        [
-            _estimate(row, center, epoch, var, background)
-            for q in queries
-            for row in q.items
-        ]
-    )
+    estimates = []
+    omitted = []
+    for row in deduplicate_measurements(
+        row for query in queries for row in query.items
+    ):
+        try:
+            estimates.append(_estimate(row, center, epoch, var, background))
+        except (ValueError, ArithmeticError):
+            omitted.extend(row.provenance)
+    if omitted:
+        for index, query in enumerate(queries):
+            if any(
+                source in omitted for row in query.items for source in row.provenance
+            ):
+                queries[index] = query.model_copy(
+                    update={
+                        "outcome": query.outcome.model_copy(
+                            update={"status": "partial"}
+                        ),
+                        "warnings": (
+                            *query.warnings,
+                            "Unusable catalogue astrometry was omitted from ranking.",
+                        ),
+                    }
+                )
+    alternatives = _group(estimates)
     result = AssociationResult(
         observation=observation,
         search=search,

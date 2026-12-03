@@ -18,8 +18,10 @@ The process speaks MCP over stdio. Configure an MCP client's command as the abso
 | `offline` | `offline` (default for offline EP) | Read a local EP JSON export and report disconnected archives as unavailable |
 | `offline` | `fixture` | Read the supplied export and query the explicitly synthetic archive replay |
 | `offline` | `live` | Read the supplied export and query existing public archive adapters |
+| `live` | `offline` (default for live EP) | Authenticate to TDIC and load one candidate snapshot from an explicit observation window |
+| `live` | `live` | Load the TDIC snapshot and query existing public archive adapters |
 
-Set `EP_PROVIDER_MODE`, `EP_OFFLINE_RECORD_PATH`, and `EP_ARCHIVE_MODE` in the server process environment or use the corresponding flags. Supply an authorized processed EP export that the client may access, since results can include source fields. Selecting live EP mode exits with a configuration error. [Bundled JSON export format](src/ep_mcp/adapters/data/synthetic_export.json)
+Set `EP_PROVIDER_MODE`, `EP_OFFLINE_RECORD_PATH`, and `EP_ARCHIVE_MODE` in the server process environment or use the corresponding flags. Supply a processed EP export that the client is authorized to access, since results can include source fields. [Bundled JSON export format](src/ep_mcp/adapters/data/synthetic_export.json)
 
 ```bash
 uv run ep-mcp --ep-mode offline --offline-record-path /path/to/export.json
@@ -28,6 +30,24 @@ uv run ep-mcp --ep-mode offline --offline-record-path /path/to/export.json \
 ```
 
 `--archive-timeout` (`EP_ARCHIVE_TIMEOUT`) bounds each archive operation, including time queued for a concurrency slot. `--archive-concurrency` (`EP_ARCHIVE_CONCURRENCY`) bounds concurrent archive operations in the process. Display all options with `ep-mcp --help`.
+
+### Authorized live EP mode
+
+Provide a pre-issued token in the server process environment as `EP_TDIC_TOKEN`, and set `EP_LIVE_START_TIME` and `EP_LIVE_END_TIME` to an authorized observation interval. Use timezone-aware ISO 8601 timestamps at whole seconds, with a positive interval of at most three days. The equivalent CLI flags are `--ep-start-time` and `--ep-end-time`. To narrow the query spatially, supply `--ep-ra`, `--ep-dec`, and `--ep-radius-deg` together in FK5 J2000 degrees. `--ep-timeout` or `EP_LIVE_TIMEOUT` sets the per-request budget, which defaults to 25 seconds.
+
+```bash
+uv run ep-mcp --ep-mode live --archive-mode offline
+```
+
+The server validates the token with TDIC, loads the candidate response for the open interval, and serves a process-local snapshot. `list_ep_candidates` paginates the snapshot, and `get_ep_candidate` finds the decimal SO identifier returned in that list. A missing ID means the current snapshot lacks that detection. Restart the server to select a new window or apply a renewed token. Run live mode only for clients authorized to receive that snapshot. External archive queries require a separate opt-in and can send candidate positions or event names to the configured archives.
+
+Inside the Python provider's async context, call `get_observation_versions(obs_id, detnam)` for WXT version navigation or `list_light_curve_products(query)` with a `LightCurveQuery` for one level-3 inventory page. The candidate's `lc_url` and `light_curve_url` remain distinct references. TDIC supplies access scope and product version metadata, while the numerical format, columns, time scale, and calibration of the corresponding light curve still require verification. [Endpoint details and public metadata probe](docs/API_VERIFICATION.md#m52-live-provider)
+
+Run the opt-in authenticated checks with an authorized token and a window containing detections. Set `EP_LIVE_EXPECTED_ID` to exercise a specific SO and its WXT observation version links. For a permitted light curve, set `EP_LIVE_LC_INSTRUMENT`, `EP_LIVE_LC_OBS_ID`, `EP_LIVE_LC_DETNAM`, and `EP_LIVE_LC_VERSION` to the exact archive selector.
+
+```bash
+EP_TDIC_LIVE=1 uv run pytest -q -rs tests/integration/test_live_ep_api.py
+```
 
 ### MCP tools
 
@@ -47,7 +67,21 @@ Use `tools/list` for the input and output schemas. Candidate listing filters loc
 
 Inspect `structuredContent.status` for `ok`, `empty`, `partial`, `unavailable`, `invalid_input` or `error`. Provider outcomes retain warnings, coverage and continuation information. The current GCN tool searches Circulars by text or submission window. Historical point limits apply at the query centre. A ROSMASTER pointing carries its own coverage status.
 
-The vetting tool returns a summary and a `details.uri` for the full JSON dossier. Large tool results use the same resource mechanism. Pass the URI to `resources/read` in the same connection. References expire when the process exits or evicts them. The server retains up to 16 results using a 16 MiB total cache, with an 8 MiB per-result limit.
+### Investigate a candidate end to end
+
+Call `vet_ep_candidate` with `{"candidate_id":"SIM-001"}` to reproduce the bundled example. One call retrieves the normalized EP observation, searches SIMBAD, NED and Gaia, ranks the returned positional alternatives, collects GCN Circulars and historical X-ray evidence, and assesses stellar-flare and AGN hypotheses. The response includes a concise triage summary, UTC workflow start, elapsed seconds, and archive outcomes. Read the full dossier from its `details.uri` in the same connection. [Example synthetic dossier](docs/examples/sim-001-dossier.json)
+
+Use `search` to apply an attributed radius or padding, `background` to supply an explicit local density estimate, and `gcn` to supply a Circulars keyword or submission window. To investigate historical point evidence at one explicitly selected alternative, pass its returned identifier as `history_counterpart_id`. A distinct position receives the existing HiLIGT and native eROSITA point queries. A position coinciding with the candidate centre reuses the centre results. Counterpart-position evidence remains separate from candidate-centre variability comparisons.
+
+An existing candidate with missing or quarantined spatial inputs still yields a dossier. Spatial operations carry a reason when skipped, and GCN context can still run independently. If only the localization uncertainty is missing, supply an attributed radius to enable a cone search. Missing observation time, flux, band or absorption information can limit scoring and interpretation even when the archive calls succeed.
+
+The resource stores canonical JSON with sorted object keys. `result.dossier_sha256` is computed over the exact resource bytes. Repeated fixture calls with the same candidate and options produce identical scientific JSON. The workflow timer and MCP request and resource IDs live in the response envelope. Live dossiers retain actual retrieval timestamps and provider provenance, so a new archive fetch can produce a different digest. Large tool results use the same resource mechanism. References expire when the process exits or evicts them. The server retains up to 16 results with a 16 MiB total budget and an 8 MiB per-result limit.
+
+For opt-in live end-to-end verification, provide the authorized TDIC environment variables, including `EP_LIVE_EXPECTED_ID` for a localized detection approved for queries to the public archives. This check invokes the real stdio server in live EP and live archive modes.
+
+```bash
+EP_TDIC_E2E_LIVE=1 uv run pytest -q -rs tests/integration/test_candidate_investigation_live.py
+```
 
 ### MCP Inspector
 

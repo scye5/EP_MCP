@@ -14,7 +14,7 @@ from pydantic import (
     model_validator,
 )
 
-from ep_mcp.models import Record, Text
+from ep_mcp.models import Provenance, Record, Text
 
 T = TypeVar("T")
 Status = Literal["confirmed", "inferred", "derived", "unknown"]
@@ -239,6 +239,7 @@ class TableLocation(Record):
 
 class ObservationProvenance(Record):
     table: TableLocation | None = None
+    api: Provenance | None = None
     context: SourceContext
     evidence_id: Text
     policy_version: Text

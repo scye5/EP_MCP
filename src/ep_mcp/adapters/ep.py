@@ -26,6 +26,20 @@ class AmbiguousCandidateID(ValueError):
     """More than one row in the current snapshot has this detection identifier."""
 
 
+class InvalidCandidateID(ValueError):
+    """An identifier is outside the provider's documented namespace."""
+
+
+def candidate_by_id(
+    rows: Iterator[Observation], detection_id: str
+) -> Observation | None:
+    matches = (row for row in rows if row.identity.id == detection_id)
+    first = next(matches, None)
+    if next(matches, None) is not None:
+        raise AmbiguousCandidateID("ambiguous detection ID in this snapshot")
+    return first
+
+
 class OfflineEPProvider:
     """Serve one JSON export. Ambiguous detection IDs require a narrower snapshot."""
 
@@ -45,13 +59,7 @@ class OfflineEPProvider:
         return self._export.context
 
     def get_candidate(self, detection_id: str) -> Observation | None:
-        matches = (
-            row for row in self.list_candidates() if row.identity.id == detection_id
-        )
-        first = next(matches, None)
-        if next(matches, None) is not None:
-            raise AmbiguousCandidateID("ambiguous detection ID in this snapshot")
-        return first
+        return candidate_by_id(self.list_candidates(), detection_id)
 
 
 class FixtureEPProvider(OfflineEPProvider):

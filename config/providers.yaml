@@ -9,6 +9,7 @@ ep:
     offline:
       record_path_env: EP_OFFLINE_RECORD_PATH
     live:
-      enabled: false
+      enabled: true
       token_env: EP_TDIC_TOKEN
+      window_env: [EP_LIVE_START_TIME, EP_LIVE_END_TIME]
       contract: contracts/ep-openapi.json

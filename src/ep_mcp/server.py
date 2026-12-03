@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import os
 import sys
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
@@ -13,11 +14,15 @@ from importlib.resources import files
 from mcp import types
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
+from pydantic import SecretStr
 
 from ep_mcp.adapters.ep import FixtureEPProvider, OfflineEPProvider
+from ep_mcp.adapters.http import HttpPolicy
+from ep_mcp.adapters.live_ep import LiveEPError, LiveEPProvider
 from ep_mcp.adapters.runtime import open_archives
 from ep_mcp.config import ConfigurationError, ServerConfig, parse_config
 from ep_mcp.repositories.results import ResultStore
+from ep_mcp.services.candidate_investigation import CandidateInvestigationService
 from ep_mcp.services.metadata import MetadataResolver
 from ep_mcp.tools.operations import Operations
 from ep_mcp.tools.registration import Publication, register_tools
@@ -58,19 +63,36 @@ async def open_server(
         raise ConfigurationError(
             "Could not load the scientific defaults policy."
         ) from exc
-    try:
-        ep: OfflineEPProvider
-        if config.ep_mode == "fixture":
-            ep = FixtureEPProvider(resolver)
-        else:
-            assert config.offline_record_path is not None
-            ep = OfflineEPProvider(config.offline_record_path, resolver)
-    except (ValueError, OSError) as exc:
-        raise ConfigurationError(
-            "Could not load the configured EP JSON export."
-        ) from exc
-
     async with AsyncExitStack() as stack:
+        ep: LiveEPProvider | OfflineEPProvider
+        if config.ep_mode == "live":
+            assert config.ep_query is not None
+            try:
+                ep = await stack.enter_async_context(
+                    LiveEPProvider(
+                        resolver,
+                        config.ep_query,
+                        SecretStr(os.getenv("EP_TDIC_TOKEN", "")),
+                        policy=HttpPolicy(
+                            total_seconds=config.ep_timeout,
+                            max_bytes=8_000_000,
+                            retries=1,
+                        ),
+                    )
+                )
+            except LiveEPError as exc:
+                raise ConfigurationError(str(exc)) from None
+        else:
+            try:
+                if config.ep_mode == "fixture":
+                    ep = FixtureEPProvider(resolver)
+                else:
+                    assert config.offline_record_path is not None
+                    ep = OfflineEPProvider(config.offline_record_path, resolver)
+            except (ValueError, OSError) as exc:
+                raise ConfigurationError(
+                    "Could not load the configured EP JSON export."
+                ) from exc
         archives = await open_archives(config, stack)
         results = ResultStore()
         try:
@@ -88,7 +110,10 @@ async def open_server(
         register_tools(
             server,
             Operations(
-                ep, resolver, archives, results, config.archive_mode == "fixture"
+                CandidateInvestigationService(
+                    ep, resolver, archives, config.archive_mode == "fixture"
+                ),
+                results,
             ),
             Publication(config, results, ep.context.synthetic),
         )

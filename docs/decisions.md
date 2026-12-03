@@ -95,3 +95,19 @@ Use the normalized observation's resolved localization radius and the documented
 The runnable GCN path uses bounded Circulars discovery. A published designation drives keyword search when available. Otherwise, use a seven-day submission window beginning at the EP observation timestamp, when known. A caller can supply an explicit query. Preserve its submission-time scope, completeness and provenance. Classic notices, Viewer and WXT snapshot workflows remain available through their existing adapters.
 
 Default to synthetic EP and archive fixtures. Offline EP exports default to disconnected archives, with explicit opt-ins for synthetic archives or live public archives. No EP HTTP requests occur. Per-operation deadlines and archive outcomes preserve usable results from the rest of the dossier when a provider is unavailable. Detailed dossiers are retained in bounded, process-local MCP resources. [Service usage](../README.md)
+
+### M5.2 authorized TDIC snapshot
+
+Load one authorized quick-tool response per live provider context. Reuse the local EP provider interface for listing and lookup by SO identifier. Keep upstream open time boundaries and the latest-available processing selection. Use local paging for candidates and upstream cursors for the level-3 light-curve inventory. A WXT observation version lookup is tied to an observation and detector from the same snapshot.
+
+Retain the reported quick-tool positional error in arcseconds. The inferred WXT band and confidence apply when WXT identity is present. Keep processing revision, API contract version and data release distinct. Live mode defaults to disconnected external archives. Use a pre-issued TDIC token and replace it by restarting the server or constructing a new provider context. [Verification and access scope](API_VERIFICATION.md#m52-live-provider)
+
+### M5.3 end-to-end candidate investigation
+
+Retain a dossier when the processed candidate lacks a usable localization or an attributed search radius. Record spatial operations as skipped or unavailable and run GCN independently if a designation or submission window is available. Keep positional triage separate from hypotheses about the transient, including for a single returned catalogue alternative.
+
+In ranked associations and historical measurement groups, collapse exact repeated payloads with the same provider, release, native record and revision. For X-ray measurements also match the native field. Preserve the contributing provenance and raw query rows. Distinct bands, limits, detections, model variants and cross-catalogue evidence remain distinct.
+
+Keep the standard historical investigation at the candidate position. An explicitly chosen catalogue alternative can receive one additional set of point queries, using the direction reported by association and preserving its epoch assumptions. Reuse centre results when the directions coincide. Counterpart-position limits are scoped to that direction and supply no automatic same-source attribution or variability ratio.
+
+Serialize the scientific dossier canonically and hash those bytes for reproducibility. Keep workflow timing in the execution summary and preserve provider retrieval timestamps in the dossier. Repeated fixture replay uses stable query IDs. [Synthetic dossier](examples/sim-001-dossier.json)

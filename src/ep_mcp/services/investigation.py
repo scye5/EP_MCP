@@ -6,7 +6,6 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, timedelta
 from typing import Generic, Literal, TypeVar
-from uuid import uuid4
 
 from pydantic import JsonValue
 
@@ -22,9 +21,9 @@ from ep_mcp.models.archive import (
     ProviderCapabilities,
     TimeWindow,
     XRayMeasurement,
+    archive_request_id,
 )
 from ep_mcp.models.observation import Observation
-from ep_mcp.services.assessment import CandidateDossier, build_dossier, observation_band
 from ep_mcp.services.association import (
     AssociationResult,
     BackgroundDensity,
@@ -79,18 +78,16 @@ class ArchiveCall(Generic[P, T]):
                 "unavailable",
                 "Archive access is disabled in offline mode.",
             )
-        return self.result_type(
-            request_id=uuid4().hex,
-            outcome=ProviderOutcome(
-                provider=self.capabilities.provider,
-                release=self.capabilities.release,
-                operation=self.operation,
-                query=query,
-                status=status,
-                detail=detail,
-                retryable=retryable,
-            ),
+        outcome = ProviderOutcome(
+            provider=self.capabilities.provider,
+            release=self.capabilities.release,
+            operation=self.operation,
+            query=query,
+            status=status,
+            detail=detail,
+            retryable=retryable,
         )
+        return self.result_type(request_id=archive_request_id(outcome), outcome=outcome)
 
     async def run(self, params: P) -> ArchiveQueryResult[T]:
         if self.invoke is None:
@@ -164,17 +161,15 @@ class Investigation:
     async def history(
         self, region: Cone, window: TimeWindow | None, band: EnergyBand | None
     ) -> HistoricalInvestigation:
-        point = HistoryPoint(position=region.center, window=window)
-        limit_queries = asyncio.gather(*(call.run(point) for call in self.limits))
         if window is None:
             limits, coverage, surveys = await asyncio.gather(
-                limit_queries,
+                self.point_history(region.center),
                 self.coverage.run(region),
                 self.xray(region),
             )
         else:
             # Survey and coverage cones lack verified observation-level filters.
-            limits = await limit_queries
+            limits = await self.point_history(region.center, window)
             query: dict[str, JsonValue] = {
                 "region": region.model_dump(mode="json"),
                 "window": window.model_dump(mode="json"),
@@ -186,21 +181,11 @@ class Investigation:
             coverage = self.coverage.skipped(query, "unsupported", detail)
         return assemble_history(region, [*limits, *surveys], [coverage], band)
 
-    async def vet(
-        self,
-        observation: Observation,
-        search: SearchPolicy,
-        background: BackgroundDensity | None,
-        *,
-        region: Cone,
-        context: EventSearch | None,
-    ) -> CandidateDossier:
-        association, history, events = await asyncio.gather(
-            self.catalogue(observation, search, background),
-            self.history(region, None, observation_band(observation)),
-            self.event_context(context),
-        )
-        return build_dossier(association, history=history, gcn_queries=[events])
+    async def point_history(
+        self, position: EquatorialPosition, window: TimeWindow | None = None
+    ) -> list[ArchiveQueryResult[XRayMeasurement]]:
+        point = HistoryPoint(position=position, window=window)
+        return list(await asyncio.gather(*(call.run(point) for call in self.limits)))
 
     async def event_context(
         self, context: EventSearch | None

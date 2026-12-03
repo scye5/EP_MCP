@@ -1,5 +1,7 @@
 """Provider-independent query geometry, published records and operation outcomes."""
 
+import hashlib
+import json
 from typing import Annotated, Generic, Literal, Self, TypeVar
 
 from pydantic import AwareDatetime, Field, JsonValue, computed_field, model_validator
@@ -52,6 +54,12 @@ class TimeWindow(Record):
 class ArchiveRecord(Record):
     provenance: Annotated[list[Provenance], Field(min_length=1)]
     original: dict[str, JsonValue] = Field(default_factory=dict)
+
+
+def archive_request_id(outcome: ProviderOutcome) -> str:
+    """Identify a local replay or skipped query from its declared request."""
+    key = [outcome.provider, outcome.release, outcome.operation, outcome.query]
+    return hashlib.sha256(json.dumps(key, sort_keys=True).encode()).hexdigest()
 
 
 class Counterpart(ArchiveRecord):

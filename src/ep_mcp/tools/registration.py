@@ -21,7 +21,9 @@ from ep_mcp.models.observation import Observation
 from ep_mcp.repositories.results import PREFIX, ResultStore
 from ep_mcp.services.association import AssociationResult
 from ep_mcp.services.history import HistoricalInvestigation
-from ep_mcp.tools.operations import InvalidInput, Operations, Payload
+from ep_mcp.services.assessment import CandidateDossier
+from ep_mcp.services.candidate_investigation import InvestigationInputError
+from ep_mcp.tools.operations import Operations, Payload
 from ep_mcp.tools.schemas import (
     ArchiveBatch,
     ArchiveOutcome,
@@ -161,7 +163,12 @@ class Publication:
         )
 
     def _reference(self, reply: ToolReply[ResultT], result: Record) -> None:
-        snapshot_id = self.store.save(result.model_dump_json())
+        payload = (
+            result.canonical_json()
+            if isinstance(result, CandidateDossier)
+            else result.model_dump_json()
+        )
+        snapshot_id = self.store.save(payload)
         if snapshot_id:
             reply.details = ResultReference(
                 snapshot_id=snapshot_id, uri=PREFIX + snapshot_id
@@ -231,7 +238,7 @@ class Tool(Generic[A, ResultT]):
             )
         try:
             return publication.render(self.output_type, await self.run(input_value))
-        except InvalidInput as exc:
+        except InvestigationInputError as exc:
             return publication.render(
                 self.output_type,
                 Payload(None, status="invalid_input", warnings=[str(exc)]),

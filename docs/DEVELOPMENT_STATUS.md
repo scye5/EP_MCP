@@ -17,6 +17,8 @@
 | M3 scientific assessment | Implemented and offline-tested | [Stellar, AGN and historical comparisons with ranked hypotheses and JSON dossiers](M3_ASSESSMENT.md). Real scientific acceptance awaits astronomer review. |
 | M4 historical constraints | Implemented and independently live-tested | See the combined historical investigation verification below. |
 | M5.1 runnable MCP server | Complete for fixture and offline EP use | [Stdio process, nine tools, detailed dossier resource and Inspector verification](#m51-runnable-stdio-server). |
+| M5.2 live EP provider | Implemented against the pinned contract. Authenticated verification pending. | [Live snapshot, contract tests and public light-curve metadata probe](#m52-live-ep-api-provider). |
+| M5.3 candidate investigation | Integrated and verified with fixtures and mocked live EP access. | [End-to-end stdio workflow and reproducible dossier](#m53-end-to-end-candidate-investigation). |
 | M5 integrated release | Pending | Authorized EP access and astronomer-reviewed end-to-end benchmarks. |
 
 ## Documentation review and decisions
@@ -175,3 +177,33 @@ All nine tools were called successfully in the acceptance session. The invalid-i
 M5.1 reuses the existing VizieR 2RXS mapping for an explicitly sized cone. No upstream contract or scientific formula changed. The MCP GCN path searches Circulars and reports its submission-time scope. Historical point limits are evaluated at the query centre. [Provider and scientific decisions](decisions.md#m51-mcp-provider-composition)
 
 Live EP access and unresolved measurement semantics remain pending. Public archive construction and cleanup were exercised locally, and the live archive requests were outside this verification run. The next release gate is authorized EP verification and astronomer-reviewed real-candidate benchmarks. Work stopped at M5.1.
+
+## M5.2 live EP API provider
+
+Live EP mode is wired into both stdio entrypoints. It verifies a pre-issued TDIC token, then loads a bounded quick-tool candidate snapshot for the configured observation window. The existing candidate tools page local rows and retrieve details by SO identifier within that snapshot. The Python provider also supports WXT observation version navigation and paginated level-3 light-curve inventories. External archives default to offline in live EP mode. [Setup](../README.md#authorized-live-ep-mode)
+
+The pinned contract and mock tests cover authorized requests, empty and malformed responses, missing fields, native provenance, ambiguous IDs, local candidate paging, archive cursor continuation, rate limits, token rejection and deadlines. The 2026-12-03 public probe returned one FXT level-3 FITS light-curve metadata record with selection version `01` and archive version `3bc`. It validated against the implemented page model. [Endpoints and probe](API_VERIFICATION.md#m52-live-provider)
+
+- `src/ep_mcp/adapters/live_ep.py`, `models/ep_api.py` and the observation provenance model implement TDIC selection, normalization and metadata reads. The shared EP lookup and HTTP helpers support snapshot lookup, bounded token requests and cookie isolation.
+- `src/ep_mcp/{server,config}.py`, `tools/{operations,schemas}.py`, `.env.example` and `config/providers.yaml` enable live mode with an explicit window and pre-issued token.
+- `tests/unit/test_live_ep.py` exercises mocked TDIC through the provider and MCP. `tests/integration/test_live_ep_api.py` supplies opt-in authenticated checks. Existing bootstrap and stdio configuration tests cover the added mode.
+
+The locked `uv run pytest` suite passed **283 tests** with **27 opt-in cases skipped**. This includes 33 synthetic TDIC cases and the existing fixture and offline tests. `uv run ruff check .`, `uv run mypy --strict` on 45 source files, and `git diff --check` passed.
+
+All three opt-in authenticated checks were skipped because the environment did not provide an authorized TDIC token and candidate window. The outstanding release gates are an authenticated candidate and observation benchmark, a permitted WXT light-curve metadata example, and astronomer review of real dossiers. The numerical light-curve format and unresolved EP measurement semantics remain open.
+
+## M5.3 end-to-end candidate investigation
+
+`CandidateInvestigationService` retrieves the canonical EP target from the configured provider or resolves a caller-supplied position. It coordinates the existing archive, positional association and assessment services. `vet_ep_candidate` retains the full dossier as an MCP resource. Its compact response includes a UTC start timestamp, monotonic elapsed time, scientific content digest, and per-provider outcomes.
+
+The resource retains normalized EP fields and provenance, raw archive responses, ranked alternatives, historical measurements grouped by native evidence, uncertainty and band information, and conditional hypotheses. Exact repeat measurements collapse in the analysis while each distinct provenance record survives. Incomplete geometry leaves a candidate-bearing partial dossier with explicit skipped operations. Partial archive results and unusable catalogue astrometry retain the provider diagnostics and unrelated evidence. [Implementation decisions](decisions.md#m53-end-to-end-candidate-investigation)
+
+The **synthetic** `SIM-001` example came from one `vet_ep_candidate` call and a resource read over real stdio. It contains one catalogue alternative, one GCN Circular, three historical groups, four historical comparisons, and three conditional hypotheses. Repeated calls produced byte-identical canonical dossier resources and digest `642801f525d718491d7fd131e30f17c1d70371f944df6a3cc9b5bdf5142c198a`. The example file is indented for reading. [Synthetic JSON dossier](examples/sim-001-dossier.json)
+
+Fixture, offline, and mocked live EP acceptance use the same MCP schema. Tests exercise ambiguous and repeated catalogue rows, failed and timed-out archives, missing metadata, skipping unusable astrometry, and an explicit counterpart-position history query. The opt-in command `EP_TDIC_E2E_LIVE=1 uv run pytest -q -rs tests/integration/test_candidate_investigation_live.py` skipped because this environment lacked authorized TDIC credentials, a window, and an SO ID approved for public archive queries. The verification changed no upstream contract or scientific formula.
+
+The complete `uv run pytest` suite passed **285 tests** with **28 opt-in cases skipped**. `uv run ruff check .`, `uv run mypy --strict` on 47 source files, and `git diff --check` passed. The full suite used the real MCP stdio subprocess outside the workspace sandbox, where SDK event-loop wakeups are available.
+
+The main changes are in `src/ep_mcp/services/{candidate_investigation,investigation,repeated_measurements,association,history,assessment}.py`, `models/archive.py`, `adapters/runtime.py`, `server.py` and `tools/{operations,schemas,registration}.py`. Tests are in `tests/science/test_candidate_investigation.py`, `tests/integration/{test_server_mcp,test_candidate_investigation_live}.py`, and the mocked TDIC test in `tests/unit/test_live_ep.py`.
+
+Scientific interpretation still depends on the localization confidence and energy band, the EP flux statistic and absorption convention, usable distances and reviewed population comparisons, and independent evidence of transient attribution. Circular search finds keyword or submission-time context. Historical limits constrain the query position and epoch, and ROSMASTER supplies pointing metadata. Authorized live end-to-end verification and astronomer-reviewed real-candidate benchmarks remain the next release gates.

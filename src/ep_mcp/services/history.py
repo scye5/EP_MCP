@@ -4,6 +4,8 @@ import math
 from collections.abc import Iterable
 from typing import Literal
 
+from pydantic import Field
+
 from ep_mcp.adapters.providers import ObservationCoverageProvider, XRayArchiveProvider
 from ep_mcp.models import EnergyBand, Record
 from ep_mcp.models.archive import (
@@ -15,6 +17,7 @@ from ep_mcp.models.archive import (
     XRayMeasurement,
 )
 from ep_mcp.services.coordinates import separation_arcsec
+from ep_mcp.services.repeated_measurements import deduplicate_measurements
 
 
 class HistoryGroup(Record):
@@ -56,7 +59,6 @@ def group_history(
                 result.outcome.provider
             )
     groups: dict[tuple[str, ...], HistoryGroup] = {}
-    seen = set()
     for result, m in entries:
         origin = result.outcome.provider
         release = result.outcome.release
@@ -84,24 +86,13 @@ def group_history(
         else:
             key = (origin, release or "", m.provenance[0].record_id)
             basis = "source_record"
-        # The same native row/field can be returned by a retried request.
-        # Different bands, values and conversion models retain their evidence.
-        evidence = m.provenance[0]
-        identity = (
-            origin,
-            evidence.response_sha256,
-            evidence.record_id,
-            evidence.field_locator,
-            m.quantity,
-            m.kind,
-            m.model_dump_json(exclude={"provenance"}),
-        )
-        if identity in seen:
-            continue
-        seen.add(identity)
         if key not in groups:
             groups[key] = HistoryGroup(basis=basis, key=key, measurements=[])
         groups[key].measurements.append(m)
+    for group in groups.values():
+        group.measurements = deduplicate_measurements(
+            group.measurements, field_scoped=True
+        )
     return list(groups.values())
 
 
@@ -192,12 +183,25 @@ def band_flux(native: XRayMeasurement, band: EnergyBand) -> BandFlux:
 
 class HistoricalInvestigation(Record):
     methodology: Literal["history-v1"] = "history-v1"
-    region: Cone
+    region: Cone | None
     measurements: list[ArchiveQueryResult[XRayMeasurement]]
     coverage: list[ArchiveQueryResult[ObservationCoverage]]
     groups: list[HistoryGroup]
     target_band: EnergyBand | None
     band_estimates: list[BandFlux]
+
+
+class CounterpartHistory(Record):
+    """Point evidence conditional on an explicitly chosen catalogue association."""
+
+    identifier: str
+    position: EquatorialPosition | None = None
+    reused_candidate_center: bool = False
+    measurements: list[ArchiveQueryResult[XRayMeasurement]] = Field(
+        default_factory=list
+    )
+    groups: list[HistoryGroup] = Field(default_factory=list)
+    warning: str | None = None
 
 
 async def investigate_history(
@@ -222,7 +226,7 @@ async def investigate_history(
 
 
 def assemble_history(
-    region: Cone,
+    region: Cone | None,
     measurements: list[ArchiveQueryResult[XRayMeasurement]],
     coverage: list[ArchiveQueryResult[ObservationCoverage]],
     target_band: EnergyBand | None,

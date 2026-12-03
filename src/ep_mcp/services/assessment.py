@@ -1,5 +1,6 @@
 """Evidence-scoped scientific assessment of a processed EP detection."""
 
+import json
 import math
 from typing import Literal, Self
 
@@ -26,7 +27,11 @@ from ep_mcp.models.archive import (
 from ep_mcp.models.observation import Nonnegative, Observation
 from ep_mcp.services.association import Association, AssociationResult
 from ep_mcp.services.coordinates import separation_arcsec
-from ep_mcp.services.history import HistoricalInvestigation, band_flux
+from ep_mcp.services.history import (
+    CounterpartHistory,
+    HistoricalInvestigation,
+    band_flux,
+)
 
 Status = Literal["supported", "plausible", "disfavored", "insufficient_evidence"]
 Triage = Literal[
@@ -312,8 +317,10 @@ class Variability(Record):
 
 class CandidateDossier(Record):
     policy: Literal["ep-assessment-v1"] = "ep-assessment-v1"
+    workflow_version: Literal["ep-investigation-v1"] | None = None
     association: AssociationResult
     history: HistoricalInvestigation | None
+    counterpart_history: CounterpartHistory | None = None
     gcn_queries: list[ArchiveQueryResult[EventRecord]]
     reviewed_evidence: AssessmentEvidence | None
     flux_band: EnergyBand | None
@@ -321,6 +328,16 @@ class CandidateDossier(Record):
     hypotheses: list[Hypothesis]
     historical_variability: list[Variability]
     limitations: list[str]
+
+    def canonical_json(self) -> str:
+        """Serialize captured scientific evidence consistently, excluding run telemetry."""
+        return json.dumps(
+            self.model_dump(mode="json"),
+            ensure_ascii=False,
+            allow_nan=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
 
 
 def _metadata(obs: Observation, key: str) -> object:
@@ -772,6 +789,8 @@ def build_dossier(
     history: HistoricalInvestigation | None = None,
     gcn_queries: list[ArchiveQueryResult[EventRecord]] | None = None,
     evidence: AssessmentEvidence | None = None,
+    counterpart_history: CounterpartHistory | None = None,
+    workflow_version: Literal["ep-investigation-v1"] | None = None,
 ) -> CandidateDossier:
     """Assess one normalized candidate, retaining evidence and tied alternatives."""
     obs = association.observation
@@ -779,7 +798,12 @@ def build_dossier(
         raise ValueError("review belongs to a different observation")
     if (
         history
-        and separation_arcsec(history.region.center, association.region.center) > 1e-6
+        and history.region
+        and (
+            association.region is None
+            or separation_arcsec(history.region.center, association.region.center)
+            > 1e-6
+        )
     ):
         raise ValueError("history must refer to the candidate direction")
     reviews = {}
@@ -885,6 +909,12 @@ def build_dossier(
         warnings.append(
             "EP flux errors unavailable. Distance and historical flux bounds hold EP flux fixed."
         )
+    if obs.photometry.flux is None:
+        warnings.append("EP energy flux is missing.")
+    if obs.timing.obs_time is None:
+        warnings.append(
+            "EP observation time is missing; catalogue positions cannot be propagated to the EP epoch."
+        )
     flux_band_metadata = obs.metadata.get("flux_energy_band_kev")
     if band and flux_band_metadata and flux_band_metadata.status == "inferred":
         warnings.append(
@@ -896,6 +926,10 @@ def build_dossier(
         )
     if association.status == "incomplete_search":
         warnings.append("Counterpart search incomplete.")
+    if association.region is None:
+        warnings.append(
+            "A usable EP localization and search radius are required for spatial archive queries."
+        )
     if not gcn_queries or any(not q.query_complete for q in gcn_queries):
         warnings.append("GCN context absent or incomplete.")
     if (
@@ -906,6 +940,13 @@ def build_dossier(
         warnings.append("Historical photometry absent or incomplete.")
     if history and any(v.historical.kind == "upper_limit" for v in variability):
         warnings.append("Point constraints apply at the queried or measured position.")
+    if history and any(not q.query_complete for q in history.coverage):
+        warnings.append("Historical pointing metadata is incomplete.")
+    if counterpart_history:
+        if counterpart_history.warning:
+            warnings.append(counterpart_history.warning)
+        if any(not q.query_complete for q in counterpart_history.measurements):
+            warnings.append("Counterpart-position historical evidence is incomplete.")
     triage: Triage = "incomplete_search"
     if association.status == "single_candidate":
         triage = "single_returned_candidate"
@@ -914,8 +955,10 @@ def build_dossier(
     elif association.status == "empty_cones":
         triage = "no_match_in_queried_cones"
     return CandidateDossier(
+        workflow_version=workflow_version,
         association=association,
         history=history,
+        counterpart_history=counterpart_history,
         gcn_queries=gcn_queries or [],
         reviewed_evidence=evidence,
         flux_band=band,
@@ -944,4 +987,6 @@ def reassess_dossier(
         history=snapshot.history,
         gcn_queries=snapshot.gcn_queries,
         evidence=evidence,
+        counterpart_history=snapshot.counterpart_history,
+        workflow_version=snapshot.workflow_version,
     )

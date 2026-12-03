@@ -1,5 +1,6 @@
 """Input and output contracts for the runnable MCP server."""
 
+import hashlib
 from collections.abc import Sequence
 from typing import Annotated, Generic, Literal, Self, TypeVar
 
@@ -11,7 +12,7 @@ from pydantic import (
     model_validator,
 )
 
-from ep_mcp.models import EnergyBand, ProviderOutcome, Record
+from ep_mcp.models import Digest, EnergyBand, ProviderOutcome, Record
 from ep_mcp.models.archive import (
     ArchiveQueryResult,
     ArchiveRecord,
@@ -19,8 +20,12 @@ from ep_mcp.models.archive import (
     TimeWindow,
 )
 from ep_mcp.models.observation import DetectionLocalization, Identity, Observation
-from ep_mcp.services.assessment import CandidateDossier, Hypothesis, Triage
+from ep_mcp.services.assessment import Hypothesis, Triage
 from ep_mcp.services.association import BackgroundDensity, SearchPolicy
+from ep_mcp.services.candidate_investigation import (
+    CandidateInvestigation,
+    InvestigationExecution,
+)
 from ep_mcp.services.investigation import EventSearch
 
 Identifier = Annotated[
@@ -140,6 +145,7 @@ class GcnInput(EventSearch):
 
 class VetInput(AssociationInput):
     gcn: GcnInput | None = None
+    history_counterpart_id: Identifier | None = None
 
 
 class AssessmentInput(CandidateInput):
@@ -193,9 +199,12 @@ class DossierSummary(Record):
     hypothesis_count: int
     history_group_count: int
     limitations: list[str]
+    execution: InvestigationExecution
+    dossier_sha256: Digest
 
     @classmethod
-    def from_dossier(cls, dossier: CandidateDossier) -> Self:
+    def from_investigation(cls, run: CandidateInvestigation) -> Self:
+        dossier = run.dossier
         return cls(
             candidate=CandidateSummary.from_observation(
                 dossier.association.observation
@@ -206,6 +215,10 @@ class DossierSummary(Record):
             hypothesis_count=len(dossier.hypotheses),
             history_group_count=len(dossier.history.groups) if dossier.history else 0,
             limitations=dossier.limitations,
+            execution=run.execution,
+            dossier_sha256=hashlib.sha256(
+                dossier.canonical_json().encode("utf-8")
+            ).hexdigest(),
         )
 
 
@@ -259,7 +272,7 @@ class ToolReply(Record, Generic[ResultT]):
     schema_version: Literal["1"] = "1"
     request_id: str
     status: ReplyStatus
-    ep_mode: Literal["fixture", "offline"]
+    ep_mode: Literal["fixture", "offline", "live"]
     archive_mode: Literal["fixture", "offline", "live"]
     synthetic: bool
     result: ResultT | None = None

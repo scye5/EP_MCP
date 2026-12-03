@@ -41,8 +41,9 @@ def test_offline_bootstrap():
     assert fixture["synthetic"] is True
     assert json.loads((ROOT / fixture["candidate"]).read_text())["provider"] == "synthetic"
     live = config["modes"]["live"]
-    assert live["enabled"] is False
+    assert live["enabled"] is True
     assert env[live["token_env"]] == ""
+    assert all(env[key] == "" for key in live["window_env"])
 
 
 def test_v12_export_field_set():

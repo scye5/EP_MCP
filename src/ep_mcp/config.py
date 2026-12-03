@@ -2,14 +2,17 @@
 
 import argparse
 import os
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Literal, Never, Self
 
 from pydantic import Field, ValidationError, model_validator
 
 from ep_mcp.models import Record
+from ep_mcp.models.archive import Cone, EquatorialPosition
+from ep_mcp.models.ep_api import CandidateQuery
 
-EPMode = Literal["fixture", "offline"]
+EPMode = Literal["fixture", "offline", "live"]
 ArchiveMode = Literal["fixture", "offline", "live"]
 
 
@@ -28,6 +31,8 @@ class ServerConfig(Record):
     ep_mode: EPMode = "fixture"
     archive_mode: ArchiveMode = "fixture"
     offline_record_path: Path | None = None
+    ep_query: CandidateQuery | None = None
+    ep_timeout: Annotated[float, Field(gt=0, le=120)] = 25
     scientific_defaults: Path | None = None
     archive_timeout: Annotated[float, Field(gt=0, le=120)] = 30
     archive_concurrency: Annotated[int, Field(ge=1, le=32)] = 8
@@ -36,9 +41,50 @@ class ServerConfig(Record):
     def compatible_modes(self) -> Self:
         if self.ep_mode == "offline" and self.offline_record_path is None:
             raise ValueError("offline EP mode requires --offline-record-path")
+        if self.ep_mode == "live" and self.ep_query is None:
+            raise ValueError("live EP mode requires an explicit candidate query")
         if self.ep_mode == "fixture" and self.archive_mode == "live":
-            raise ValueError("live archive mode requires an offline EP export")
+            raise ValueError(
+                "live archive mode requires an offline EP export or live EP snapshot"
+            )
         return self
+
+
+def _candidate_query(args: argparse.Namespace) -> CandidateQuery:
+    start = args.ep_start_time or os.getenv("EP_LIVE_START_TIME")
+    end = args.ep_end_time or os.getenv("EP_LIVE_END_TIME")
+    if not start or not end:
+        raise ConfigurationError(
+            "Live EP access requires --ep-start-time and --ep-end-time."
+        )
+    ra, dec, radius = args.ep_ra, args.ep_dec, args.ep_radius_deg
+    if any(value is not None for value in (ra, dec, radius)) and None in (
+        ra,
+        dec,
+        radius,
+    ):
+        raise ConfigurationError(
+            "A TDIC cone requires --ep-ra, --ep-dec and --ep-radius-deg together."
+        )
+    try:
+        cone = (
+            Cone(
+                center=EquatorialPosition(ra_deg=ra, dec_deg=dec, frame="FK5_J2000"),
+                radius=radius,
+                unit="deg",
+            )
+            if ra is not None
+            else None
+        )
+        return CandidateQuery(
+            start=datetime.fromisoformat(start),
+            end=datetime.fromisoformat(end),
+            cone=cone,
+        )
+    except (ValueError, OverflowError) as exc:
+        raise ConfigurationError(
+            "Use an ordered EP window up to three days with timezone-aware ISO timestamps at whole seconds and a valid optional cone."
+        ) from exc
 
 
 def parse_config(argv: list[str] | None) -> ServerConfig:
@@ -46,21 +92,38 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
     parser.add_argument("--ep-mode", choices=("fixture", "offline", "live"))
     parser.add_argument("--archive-mode", choices=("fixture", "offline", "live"))
     parser.add_argument("--offline-record-path", type=Path)
+    parser.add_argument(
+        "--ep-start-time", help="Live candidate window start (ISO 8601 with timezone)"
+    )
+    parser.add_argument(
+        "--ep-end-time", help="Live candidate window end (ISO 8601 with timezone)"
+    )
+    parser.add_argument(
+        "--ep-ra", type=float, help="Optional live cone RA (FK5 J2000 degrees)"
+    )
+    parser.add_argument(
+        "--ep-dec", type=float, help="Optional live cone Dec (FK5 J2000 degrees)"
+    )
+    parser.add_argument("--ep-radius-deg", type=float)
+    parser.add_argument("--ep-timeout", type=float, metavar="SECONDS")
     parser.add_argument("--scientific-defaults", type=Path)
     parser.add_argument("--archive-timeout", type=float, metavar="SECONDS")
     parser.add_argument("--archive-concurrency", type=int)
     args = parser.parse_args(argv)
     ep_mode = args.ep_mode or os.getenv("EP_PROVIDER_MODE", "fixture")
-    if ep_mode == "live":
-        raise ConfigurationError(
-            "Live EP access is unavailable in M5.1. Select fixture or offline mode."
-        )
-    archive_mode = args.archive_mode or os.getenv("EP_ARCHIVE_MODE", ep_mode)
+    archive_mode = args.archive_mode or os.getenv(
+        "EP_ARCHIVE_MODE", "fixture" if ep_mode == "fixture" else "offline"
+    )
+    ep_query = _candidate_query(args) if ep_mode == "live" else None
     try:
         return ServerConfig.model_validate(
             {
                 "ep_mode": ep_mode,
                 "archive_mode": archive_mode,
+                "ep_query": ep_query,
+                "ep_timeout": args.ep_timeout
+                if args.ep_timeout is not None
+                else os.getenv("EP_LIVE_TIMEOUT", "25"),
                 "offline_record_path": args.offline_record_path
                 or os.getenv("EP_OFFLINE_RECORD_PATH")
                 or None,
@@ -82,8 +145,8 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
             ) from exc
         if ep_mode == "fixture" and archive_mode == "live":
             raise ConfigurationError(
-                "Live archive mode requires an offline EP export."
+                "Live archive mode requires an offline EP export or live EP snapshot."
             ) from exc
         raise ConfigurationError(
-            "Check EP and archive modes, timeout (0–120 s), and concurrency (1–32)."
+            "Check EP and archive modes, timeouts (0–120 s), and archive concurrency (1–32)."
         ) from exc
