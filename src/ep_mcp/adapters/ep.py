@@ -7,7 +7,7 @@ from typing import Protocol
 
 from ep_mcp.models import Record
 from ep_mcp.models.observation import Observation, SourceContext, SourceObservation
-from ep_mcp.services.metadata import MetadataResolver
+from ep_mcp.services.metadata import MeasurementMetadata, MetadataResolver
 from ep_mcp.services.normalize import normalize
 
 
@@ -20,6 +20,7 @@ class EPProvider(Protocol):
 class Export(Record):
     context: SourceContext
     records: list[SourceObservation]
+    measurement_metadata: MeasurementMetadata | None = None
 
 
 class AmbiguousCandidateID(ValueError):
@@ -53,7 +54,12 @@ class OfflineEPProvider:
 
     def list_candidates(self) -> Iterator[Observation]:
         for row in self._export.records:
-            yield normalize(row, self._export.context, self._resolver)
+            yield normalize(
+                row,
+                self._export.context,
+                self._resolver,
+                self._export.measurement_metadata,
+            )
 
     @property
     def context(self) -> SourceContext:
@@ -71,3 +77,13 @@ class FixtureEPProvider(OfflineEPProvider):
         self._load(resource.read_text(), resolver)
         if not self._export.context.synthetic:
             raise ValueError("fixture lacks synthetic designation")
+
+
+class EmptyEPProvider:
+    """Credential-free mode with no supplied local candidate snapshot."""
+
+    def list_candidates(self) -> Iterator[Observation]:
+        return iter(())
+
+    def get_candidate(self, detection_id: str) -> Observation | None:
+        return None

@@ -141,7 +141,7 @@ def test_authorized_processed_light_curve_metadata():
     asyncio.run(run())
 
 
-def test_authorized_so_gif_preview():
+def test_authorized_so_preview_references():
     async def run():
         candidate_id = os.getenv("EP_LIVE_EXPECTED_ID")
         if not candidate_id:
@@ -151,16 +151,8 @@ def test_authorized_so_gif_preview():
         async with authorized_provider() as live:
             refs = live.list_so_product_references(candidate_id)
             image = next(ref for ref in refs if ref.field == "image_url")
-            assert image.retrieval_status == "reference_only"
-            result = await live.get_quicklook_content(candidate_id, "image_url")
-            assert result.record.retrieval_status == "retrieved", (
-                f"Quick-look status {result.record.retrieval_status}, failure {result.record.failure}"
-            )
-            assert result.record.file_format == "GIF" and result.data
-            assert (
-                result.record.content_provenance
-                and result.record.content_provenance.response_sha256
-            )
+            assert image.access_status == "unverified" and image.url
+            assert image.provenance and image.provenance.response_sha256
 
     asyncio.run(run())
 

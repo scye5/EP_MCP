@@ -18,12 +18,12 @@ The adapter uses the pinned TDIC API 0.1.0 contract. It sends the supplied `tdic
 
 | Method and path | Implemented use | Verification |
 |---|---|---|
-| `GET /ep/api/check_auth` | Require a positive authentication result and typed user identity. The account response is discarded. | Pinned contract and synthetic responses, including 200 error objects, redirects, and 401/403. |
+| `GET /ep/api/check_auth` | Require a positive authentication result and typed user identity. Retain the account ID only inside the provider to detect identity changes. | Pinned contract and synthetic responses, including 200 error objects, redirects, and 401/403. |
 | `GET /ep/data_center/api/wxt_source_candidates_by_time` | One explicit, open UTC window of at most three days, with an optional complete cone in degrees. Load the unpaginated quick-tool array into a bounded snapshot. | Pinned contract and synthetic response tests. |
 | `GET /ep/api/datacenter/obsevation_data/wxt_observation_detail/` | Version navigation by WXT observation ID and CMOS. Restrict lookups to keys present in the authorized snapshot. Retain URL references as metadata. | Documented response description and synthetic tests. The successful response has no formal schema in the pinned spec. |
 | `GET /ep/api/science/observations/{instrument}/{obs_id}/products` | One page of level-3 `LC` products for WXT or FXT, or `BKLC` for WXT. Preserve archive version, manifest fields, access scope and continuation. | Pinned contract, synthetic pagination tests and the public probe below. |
 
-The candidate list has no upstream pagination or documented read-only by-SO-ID detail endpoint. Candidate retrieval uses the stable decimal candidate key from EP `id` in the loaded snapshot. `NotebookQuickToolSO` documents `id` as its SO key. Preserve any separately supplied SO identifier in its own field. Duplicate IDs raise an ambiguity error. Adjacent query windows have open boundaries, so a detection exactly at a shared boundary requires an overlapping query. XPhotonBank uses a separate identifier namespace and its by-ID handler can write mappings. The implemented file download uses the separate controlled science API described below.
+The candidate list has no upstream pagination or documented read-only by-SO-ID detail endpoint. Candidate retrieval uses the stable decimal candidate key from EP `id` in the loaded snapshot. `NotebookQuickToolSO` documents `id` as its SO key. Preserve any separately supplied SO identifier in its own field. Duplicate IDs raise an ambiguity error. Adjacent query windows have open boundaries, so a detection exactly at a shared boundary requires an overlapping query. XPhotonBank uses a separate identifier namespace and its by-ID handler can write mappings.
 
 The adapter retains native quick-tool fields, including absent versus null values, original flux strings and any `frac_flux`. It records a response digest, a request digest, a row locator, UTC retrieval time and the reported processing revision. The data release stays unreported. Invalid identity or localization can quarantine a row without erasing its native values. The quick-tool positional error is already in arcseconds. WXT containment and band defaults remain inferred only when the instrument is identified. Missing instrument, physical flux interpretation, ID persistence and numerical light-curve semantics remain unresolved.
 
@@ -45,7 +45,9 @@ The notebook displayed five **string** references from one SO. They are preserve
 | `spectrum_url` | Spectrum preview with the same path keys as the light-curve preview | GET returned a 9,985-byte GIF, 850 × 680 pixels. |
 | `records` | SO review-history page keyed by SO ID | HEAD returned 403 JSON. The value is a link to review history. |
 
-The GIF checks used bounded anonymous GETs to the exact notebook routes without cookies, credentials or redirects. The SHA-256 digests in the table’s preview order are `7d73b5a3caff705e14e33e5e7132e56517f4cabd0667ad45bf583f504469bb6a`, `160b92e539229a1cda350b00547ecf4158f8762504e7a392beeebb6f003da101` and `cb2395b90b786163577c9ccd6ecd99a33a1533ee7e4a38dd941e58acf645ac33`. The adapter checks the observed path shape and candidate keys before issuing a GIF request. Anonymous access was verified for this example only. SO and review-history destinations stay reference-only.
+The earlier GIF checks used bounded anonymous GETs to the exact notebook routes without cookies, credentials or redirects. The SHA-256 digests in the table’s preview order are `7d73b5a3caff705e14e33e5e7132e56517f4cabd0667ad45bf583f504469bb6a`, `160b92e539229a1cda350b00547ecf4158f8762504e7a392beeebb6f003da101` and `cb2395b90b786163577c9ccd6ecd99a33a1533ee7e4a38dd941e58acf645ac33`. Access was verified for that example only. The current adapter reads the relevant IDs and revision from the recognized URL pattern and returns reference metadata with unverified access. Candidate lookup and dossier tools use the same snapshot for quick-look and TA JSON links.
+
+The controlled science API is a separate Python-provider interface. Its content operation has no MCP registration and is independent of the SO product links.
 
 | Controlled science API | Implemented operation |
 |---|---|
@@ -56,3 +58,30 @@ The GIF checks used bounded anonymous GETs to the exact notebook routes without 
 The WXT controlled file association is scoped to the observation, CMOS and exact selection revision. Product metadata has no SO index. A WXT inventory can therefore contain multiple detector products, and the caller selects the intended inventory item. Archive revision and candidate revision are retained independently. A controlled 404 can mean missing or inaccessible. Metadata rejection raises a typed provider error. Failures after metadata resolution return an unavailable content result with the archive metadata and diagnostic status. Both retrieval paths use HTTPS verification and refuse redirects. Only the documented API reads receive the TDIC token. [Pinned interface](../contracts/ep-openapi.json)
 
 An anonymous follow-up on the documented **FXT** example returned HTTP 200 for detail and a 57,600-byte `application/fits` file. The archive MD5 matched case-insensitively, the file’s SHA-256 was `5171d43a4a2e9af83f332b5de9b8fb2940bcd776f279282136745270aae28f8c`, and Astropy verified the PRIMARY, RATE and GTI HDUs. Anonymous `IMG`, `LC` and `PHA` inventories for the notebook’s WXT observation, CMOS and selection version each returned HTTP 404. An authorized WXT benchmark is still needed for controlled file availability, numerical columns, timing and calibration. Flux statistic and absorption, containment, event duration, physical Source ID semantics and empirical comparisons across revisions remain open. [Public FXT inventory](https://ep.bao.ac.cn/ep/api/science/observations/FXT/06800001353/products?level=3&detnam=FXTA&version=01&product_type=LC&page_size=1)
+
+## TA JSON schema probe
+
+On 2026-12-04, an independent, bounded HTTPS GET to the documented `/ep/api/datacenter/so/{id}/ta_records` route for the mentor notebook SO returned HTTP 200 `application/json` and a one-row array. The request used no credentials or redirects, and the inspection retained only schema information and the response SHA-256 `58e70a2539e266b87b852d40f124e1e35d1afc35170279ec495273e06275ce73`. The operation has a prose description and no formal success schema in the pinned OpenAPI. The path key is the SO ID. [Pinned operation](../contracts/ep-openapi.json)
+
+| Native JSON fields | Observed type in the sample |
+|---|---|
+| `id`, `src_id`, `ta_id` | Integer review record, source and reviewer IDs, respectively. |
+| `src_type`, `category`, `classification`, `simbad_name` | String. |
+| `ref_flux` | JSON number. Its unit, band and definition were unverified. |
+| `update_date` | String. The contract attributes it to the row's creation time and gives no timezone. |
+| `comments`, `tags` | Null. Their non-null variants were untested in this probe. |
+| `ta` | Object. Its `id` was an integer and `name` and `email` were strings. |
+
+The response includes personnel metadata. The MCP link carries no TA response fields and does not establish release permission. The single response establishes the observed field names and types for one SO. Field optionality, access across accounts and releases, and independence from catalogues remain unresolved. The offline tests use synthetic records to exercise nulls, additional fields and ID separation.
+
+## Flux metadata verification
+
+The mentor confirms the general EP flux range of 0.01–6 keV and dataset-specific measurement bands. No live band fields were verified in the candidate serializer. Attributed metadata supplies the actual bounds when available, with the existing WXT band used only as an inference. Flux statistic and absorption remain unresolved where unspecified. [Band resolution and input format](EP_DATA_CONTRACT.md#dataset-dependent-flux-bands)
+
+## M6.1.4 optional authentication boundary
+
+The pinned `GET /ep/api/check_auth` operation returns `authenticated` and a current user object with an integer ID and permission names. The WXT candidate list requires `WXT_ACCESS` or `TA_TOOLS` and token API eligibility. The server checks those permissions and the same account before releasing live candidate metadata or its cached result resources. It recognizes HTTP 401/403, login redirects and the documented HTTP 200 error envelope. TDIC can use the same envelope for invalid or expired credentials and missing API eligibility. [Pinned operations](../contracts/ep-openapi.json)
+
+The documented `POST /ep/api/get_tokenp` describes a seven-day lifetime from issuance. The pinned interfaces give no verified expiry timestamp or client revocation operation. The server can enforce a known expiry supplied at local injection. It treats upstream denial after authorization, loss of WXT permissions, or a changed account as withdrawal of local access. Token issuance and renewal stay external to MCP.
+
+One opted-in stdio connection owns the live provider and its protected result store. MCP exposes availability through `ep://capabilities` and preserves the existing tool schemas. A failed live provider leaves the configured offline snapshot or an empty local source, public metadata checks, and anonymous quick-look validation available. Verification used mock TDIC responses and real local MCP stdio. Live expiry, renewal and revocation behavior await authorized deployment evidence. [Security policy](../SECURITY.md)

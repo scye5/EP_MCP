@@ -1,18 +1,24 @@
 """Authenticated, bounded reads from the pinned TDIC 0.1.0 contract."""
 
+import asyncio
 import hashlib
 import json
 import math
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from typing import Literal, Never, Self, TypeVar
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode
 
 import httpx
 from pydantic import BaseModel, JsonValue, SecretStr, TypeAdapter, ValidationError
 
 from ep_mcp.adapters.ep import InvalidCandidateID, candidate_by_id
+from ep_mcp.adapters.ep_auth import (
+    EPCredential,
+    InvalidLocalEPSecret,
+    contains_ep_token,
+)
 from ep_mcp.adapters.http import (
     ArchiveHTTP,
     ArchiveHTTPError,
@@ -25,26 +31,28 @@ from ep_mcp.models.ep_api import (
     EPMetadataRead,
     LightCurvePage,
     LightCurveQuery,
+    LiveEPAvailability,
     LiveEPErrorKind,
     ObservationVersions,
     ProductPage,
-    QuickLookContent,
-    QuickLookField,
     ScienceProduct,
     ScienceProductContent,
     ScienceProductPage,
     ScienceProductQuery,
-    SOProductReference,
-    SOReferenceField,
-    SOReferenceRole,
     SOScienceProduct,
 )
-from ep_mcp.models.observation import Observation, SourceContext, SourceObservation
+from ep_mcp.models.observation import (
+    Observation,
+    ProductReference,
+    SourceContext,
+    SourceObservation,
+)
 from ep_mcp.services.coordinates import radius_in, transform
-from ep_mcp.services.metadata import MetadataResolver
+from ep_mcp.services.ep_products import TDIC_ORIGIN, preview_references
+from ep_mcp.services.metadata import MeasurementMetadata, MetadataResolver
 from ep_mcp.services.normalize import normalize
 
-ORIGIN = "https://ep.bao.ac.cn"
+ORIGIN = TDIC_ORIGIN
 AUTH_PATH = "/ep/api/check_auth"
 CANDIDATES_PATH = "/ep/data_center/api/wxt_source_candidates_by_time"
 VERSIONS_PATH = "/ep/api/datacenter/obsevation_data/wxt_observation_detail/"
@@ -55,19 +63,6 @@ DECIMAL_ID = re.compile(r"(?:0|[1-9][0-9]{0,159})", re.ASCII)
 JSON = TypeAdapter(JsonValue)
 R = TypeVar("R", bound=BaseModel)
 Page = TypeVar("Page", bound=ProductPage[ScienceProduct] | LightCurvePage)
-SO_REFERENCES: dict[SOReferenceField, SOReferenceRole] = {
-    "url": "so_page",
-    "image_url": "image_preview",
-    "light_curve_url": "light_curve_quicklook",
-    "spectrum_url": "spectrum_quicklook",
-    "records": "review_history",
-}
-QUICK_LOOK_ROUTES: dict[QuickLookField, str] = {
-    "image_url": "image",
-    "light_curve_url": "lc",
-    "spectrum_url": "spectrum",
-}
-QUICK_LOOK_PATH = "/ep/data_center/obsevation_data/quick_look/"
 
 
 class LiveEPError(RuntimeError):
@@ -83,6 +78,16 @@ class LiveEPError(RuntimeError):
     ):
         super().__init__(message)
         self.kind, self.status, self.retryable = kind, status, retryable
+
+
+def live_ep_availability(error: LiveEPError) -> LiveEPAvailability:
+    if error.kind in ("expired", "revoked"):
+        return error.kind
+    if error.kind == "authentication":
+        return "authentication_failed"
+    if error.kind == "forbidden":
+        return "denied"
+    return "unavailable"
 
 
 def _reject_constant(value: str) -> Never:
@@ -123,21 +128,25 @@ class LiveEPProvider:
         policy: HttpPolicy | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         synthetic: bool = False,
+        measurement_metadata: MeasurementMetadata | None = None,
+        expires_at: datetime | None = None,
+        now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ):
-        secret = token.get_secret_value()
-        if (
-            not 0 < len(secret) <= 8192
-            or not secret.isascii()
-            or not all("!" <= c <= "~" for c in secret)
-        ):
+        try:
+            self._credential: EPCredential | None = EPCredential(token, expires_at)
+        except InvalidLocalEPSecret:
             raise LiveEPError(
                 "authentication",
-                "Provide a valid pre-issued TDIC token in EP_TDIC_TOKEN.",
-            )
+                "Invalid local TDIC credential for EP_TDIC_TOKEN.",
+            ) from None
         if synthetic and transport is None:
             raise ValueError("synthetic TDIC mode requires an injected transport")
-        self._token = token
+        self._now = now
+        self._identity: int | None = None
+        self._disabled: Literal["expired", "revoked"] | None = None
+        self._auth_lock = asyncio.Lock()
         self._resolver = resolver
+        self._measurement_metadata = measurement_metadata
         self._query = query.model_copy(deep=True)
         self._synthetic = synthetic or isinstance(transport, httpx.MockTransport)
         self._policy = policy or HttpPolicy(
@@ -151,14 +160,16 @@ class LiveEPProvider:
     async def __aenter__(self) -> Self:
         if self._http is not None:
             raise RuntimeError("TDIC provider context is already open")
+        self.ensure_active()
         self._http = ArchiveHTTP(
             ORIGIN,
             self._policy,
             transport=self._transport,
             accept_cookies=False,
+            trust_env=False,
         )
         try:
-            await self._check_auth()
+            await self.revalidate()
             await self._load_candidates()
         except BaseException:
             await self.__aexit__()
@@ -168,6 +179,7 @@ class LiveEPProvider:
     async def __aexit__(self, *args: object) -> None:
         http, self._http = self._http, None
         self._rows = self._context = None
+        self._credential = self._identity = None
         if http is not None:
             await http.__aexit__(*args)
 
@@ -178,6 +190,8 @@ class LiveEPProvider:
         return self._context.model_copy(deep=True)
 
     def _snapshot(self) -> tuple[Observation, ...]:
+        if self._http is not None:
+            self.ensure_active()
         if self._rows is None:
             raise RuntimeError("open the TDIC provider context before use")
         return self._rows
@@ -197,21 +211,29 @@ class LiveEPProvider:
         params: dict[str, str] | None = None,
         *,
         accept: str = "application/json",
-        authenticated: bool = True,
     ) -> ArchiveResponse:
         if self._http is None:
             raise RuntimeError("open the TDIC provider context before use")
-        headers = {"Accept": accept}
-        if authenticated:
-            headers["tdic-token"] = self._token.get_secret_value()
+        self.ensure_active()
+        assert self._credential is not None
+        headers = {
+            "Accept": accept,
+            "tdic-token": self._credential.token.get_secret_value(),
+        }
         try:
-            return await self._http.get_response(
+            response = await self._http.get_response(
                 path,
                 params,
                 headers=headers,
             )
         except ArchiveHTTPError as exc:
-            raise _http_error(exc) from None
+            self.ensure_active()
+            error = _http_error(exc)
+            if self._identity is not None and error.kind == "authentication":
+                self._invalidate("revoked")
+            raise error from None
+        self.ensure_active()
+        return response
 
     async def _read(
         self,
@@ -239,32 +261,57 @@ class LiveEPProvider:
                 raise LiveEPError(
                     "authentication", "TDIC rejected the token or API eligibility."
                 )
-            if path == CANDIDATES_PATH:
-                # TDIC uses the same legacy envelope for auth and query errors.
-                await self._check_auth()
+            # TDIC uses the same legacy envelope for auth and request errors.
+            await self.revalidate()
             raise LiveEPError(
                 "rejected",
                 "TDIC rejected the request. Check API eligibility and data permissions.",
             )
 
         if path != AUTH_PATH:
-            token = self._token.get_secret_value()
+            assert self._credential is not None
             encoded_body = json.dumps(body, ensure_ascii=False)
-            literal = json.dumps(token)
-            if (
-                literal in encoded_body
-                or len(token) >= 16
-                and any(
-                    value in encoded_body
-                    for value in (literal[1:-1], quote(token, safe=""))
-                )
-            ):
+            if self._credential.is_present_in(encoded_body):
                 raise LiveEPError(
                     "invalid_response", "TDIC returned credential material in data."
                 )
         return body, _evidence(path, params, response.body, "JSON")
 
-    async def _check_auth(self) -> None:
+    def _invalidate(self, kind: Literal["expired", "revoked"]) -> None:
+        self._disabled = kind
+        self._credential = self._identity = None
+        self._rows = self._context = None
+
+    def ensure_active(self) -> None:
+        """Fail closed on local expiry or an observed loss of authorization."""
+        expiry = self._credential.expires_at if self._credential else None
+        if expiry is not None and self._now() >= expiry:
+            self._invalidate("expired")
+        if self._disabled is not None:
+            raise LiveEPError(self._disabled, "TDIC authorization is no longer active.")
+        if self._credential is None:
+            raise LiveEPError("authentication", "TDIC authorization is unavailable.")
+
+    async def revalidate(self) -> None:
+        """Verify the same account and its snapshot permission before protected use."""
+        async with self._auth_lock:
+            self.ensure_active()
+            try:
+                identity = await self._check_auth()
+            except LiveEPError as exc:
+                if self._identity is not None and exc.kind in (
+                    "authentication",
+                    "forbidden",
+                ):
+                    self._invalidate("revoked")
+                self.ensure_active()
+                raise
+            if self._identity is not None and identity != self._identity:
+                self._invalidate("revoked")
+                self.ensure_active()
+            self._identity = identity
+
+    async def _check_auth(self) -> int:
         body, _ = await self._read(AUTH_PATH)
         if not isinstance(body, dict) or type(body.get("authenticated")) is not bool:
             raise LiveEPError(
@@ -280,6 +327,20 @@ class LiveEPProvider:
                 "invalid_response",
                 "TDIC did not return a valid authenticated identity.",
             )
+        permissions = user.get("permissions")
+        if not isinstance(permissions, list) or not all(
+            isinstance(permission, str) for permission in permissions
+        ):
+            raise LiveEPError(
+                "invalid_response", "TDIC returned malformed permission metadata."
+            )
+        if not any(
+            permission in ("WXT_ACCESS", "TA_TOOLS") for permission in permissions
+        ):
+            raise LiveEPError("forbidden", "TDIC denied WXT candidate metadata access.")
+        identity = user["id"]
+        assert isinstance(identity, int)
+        return identity
 
     async def _load_candidates(self) -> None:
         query = self._query
@@ -334,8 +395,20 @@ class LiveEPProvider:
         evidence: Provenance,
         index: int,
     ) -> Observation:
-        obs = normalize(native, context, self._resolver)
-        if type(native.id) is not int or not DECIMAL_ID.fullmatch(str(native.id)):
+        valid_id = type(native.id) is int and DECIMAL_ID.fullmatch(str(native.id))
+        obs = normalize(
+            native,
+            context,
+            self._resolver,
+            self._measurement_metadata,
+            api=evidence.model_copy(
+                update={
+                    "record_id": str(native.id) if valid_id else f"row-{index}",
+                    "field_locator": f"/{index}",
+                }
+            ),
+        )
+        if not valid_id:
             obs.identity.id = None
             obs.provenance.issues["identity.id"] = (
                 "TDIC did not supply a valid integer candidate ID."
@@ -364,13 +437,6 @@ class LiveEPProvider:
                 "Observation start falls outside the requested TDIC open interval."
             )
             obs.provenance.quarantined = True
-        obs.provenance.api = evidence.model_copy(
-            update={
-                "record_id": obs.identity.id or f"row-{index}",
-                "field_locator": f"/{index}",
-                "revision": obs.pipeline.version,
-            }
-        )
         return obs
 
     async def get_observation_versions(
@@ -469,86 +535,9 @@ class LiveEPProvider:
         evidence.revision = query.version
         return EPMetadataRead(metadata=metadata, provenance=evidence)
 
-    def list_so_product_references(self, detection_id: str) -> list[SOProductReference]:
-        """Describe the five notebook fields locally, including missing references."""
-        obs = self._require_so(detection_id)
-        return [
-            self._so_reference(obs, field, role)
-            for field, role in SO_REFERENCES.items()
-        ]
-
-    def _so_reference(
-        self, obs: Observation, field: SOReferenceField, role: SOReferenceRole
-    ) -> SOProductReference:
-        evidence = obs.provenance.api
-        assert evidence is not None and obs.identity.id is not None
-        value = getattr(obs.products, field)
-        url = value.url if field in QUICK_LOOK_ROUTES and value else value
-        return SOProductReference(
-            field=field,
-            product_type=role,
-            so_id=obs.identity.so_id or obs.identity.id,
-            obs_id=obs.identity.obs_id,
-            revision=obs.pipeline.version,
-            source_url=url,
-            retrieval_status="reference_only" if url else "missing",
-            provenance=evidence.model_copy(
-                update={"field_locator": f"{evidence.field_locator}/{field}"}
-            ),
-            synthetic=self._synthetic,
-        )
-
-    async def get_quicklook_content(
-        self, detection_id: str, field: QuickLookField
-    ) -> QuickLookContent:
-        """Retrieve a verified GIF preview route without forwarding TDIC credentials."""
-        if field not in QUICK_LOOK_ROUTES:
-            raise ValueError(
-                "Select an image, light-curve or spectrum quick-look field."
-            )
-        obs = self._require_so(detection_id)
-        record = self._so_reference(obs, field, SO_REFERENCES[field])
-        if record.source_url is None:
-            return QuickLookContent(record)
-        path = _quicklook_path(obs, field, record.source_url)
-        if path is None:
-            record.retrieval_status = "unsupported_reference"
-            return QuickLookContent(record)
-        try:
-            response = await self._request(
-                path, accept="image/gif", authenticated=False
-            )
-            data = response.body
-            width = int.from_bytes(data[6:8], "little")
-            height = int.from_bytes(data[8:10], "little")
-            if (
-                response.status != 200
-                or response.content_type != "image/gif"
-                or len(data) <= 13
-                or not data.startswith((b"GIF87a", b"GIF89a"))
-                or not data.endswith(b"\x3b")
-                or not width
-                or not height
-            ):
-                raise LiveEPError(
-                    "invalid_response",
-                    "TDIC did not return a GIF quick-look preview.",
-                    status=response.status,
-                )
-        except LiveEPError as exc:
-            _record_failure(record, exc)
-            return QuickLookContent(record)
-        evidence = _evidence(path, None, data, "quick-look GIF")
-        evidence.record_id = record.so_id
-        evidence.revision = record.revision
-        record.retrieval_status = "retrieved"
-        record.content_type = "image/gif"
-        record.file_format = "GIF"
-        record.width_px = width
-        record.height_px = height
-        record.content_provenance = evidence
-        record.http_status = response.status
-        return QuickLookContent(record, data)
+    def list_so_product_references(self, detection_id: str) -> list[ProductReference]:
+        """Return URL metadata from the snapshot, including missing references."""
+        return preview_references(self._require_so(detection_id))
 
     def _require_so(self, detection_id: str) -> Observation:
         obs = self.get_candidate(detection_id)
@@ -572,13 +561,13 @@ class LiveEPProvider:
             raise ValueError(
                 "Select a usable WXT SO with observation, CMOS and revision metadata."
             )
-        token = self._token.get_secret_value()
+        self.ensure_active()
+        assert self._credential is not None
+        token = self._credential.token.get_secret_value()
         if (
             not re.fullmatch(r"[A-Za-z0-9._~-]{1,2048}", product_id)
             or product_id in (".", "..")
-            or product_id == token
-            or len(token) >= 16
-            and token in product_id
+            or contains_ep_token(product_id, token)
         ):
             raise ValueError(
                 "Use an opaque science-product ID from the TDIC inventory."
@@ -670,33 +659,7 @@ class LiveEPProvider:
         return ScienceProductContent(record=record, data=response.body)
 
 
-def _quicklook_path(obs: Observation, field: QuickLookField, url: str) -> str | None:
-    path = url.removeprefix(ORIGIN)
-    index = r"(?P<index>[0-9]{1,10})/" if field != "image_url" else ""
-    match = re.fullmatch(
-        QUICK_LOOK_PATH + QUICK_LOOK_ROUTES[field] + r"/(?P<obs_id>[0-9]{11})/"
-        r"(?P<detnam>CMOS[0-9]{1,2})/" + index + r"(?P<version>[A-Za-z0-9_-]{1,16})",
-        path,
-    )
-    if (
-        match is None
-        or obs.provenance.quarantined
-        or (obs.pipeline.instrument or "WXT").upper() != "WXT"
-        or (match["obs_id"], match["detnam"], match["version"])
-        != (obs.identity.obs_id, obs.pipeline.detnam, obs.pipeline.version)
-        or (
-            field != "image_url"
-            and obs.identity.index_in_det is not None
-            and int(match["index"]) != obs.identity.index_in_det
-        )
-    ):
-        return None
-    return path
-
-
-def _record_failure(
-    record: SOProductReference | SOScienceProduct, error: LiveEPError
-) -> None:
+def _record_failure(record: SOScienceProduct, error: LiveEPError) -> None:
     record.retrieval_status = "unavailable"
     record.failure = error.kind
     record.http_status = error.status
@@ -739,7 +702,7 @@ def _http_error(error: ArchiveHTTPError) -> LiveEPError:
     if status in (301, 302, 303, 307, 308, 401):
         return LiveEPError(
             "authentication",
-            "TDIC requires a valid token. Replace it and reconnect.",
+            "TDIC did not authorize the request.",
             status=status,
         )
     if status == 403:

@@ -33,3 +33,10 @@ class ResultStore:
             return None
         self._results.move_to_end(snapshot_id)
         return entry[0]
+
+    def contains(self, snapshot_id: str) -> bool:
+        return snapshot_id in self._results
+
+    def clear(self) -> None:
+        self._results.clear()
+        self._bytes = 0

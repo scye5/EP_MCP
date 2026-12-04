@@ -2,6 +2,7 @@
 
 from datetime import UTC
 from typing import Annotated, Generic, Literal, Self, TypeVar
+from urllib.parse import urlsplit
 
 from pydantic import (
     AwareDatetime,
@@ -9,6 +10,8 @@ from pydantic import (
     ConfigDict,
     Field,
     JsonValue,
+    StrictInt,
+    StrictStr,
     ValidationInfo,
     field_validator,
     model_validator,
@@ -162,16 +165,95 @@ class DetectionQuality(Record):
     significance: float | None = None
 
 
+NativeID = StrictInt | StrictStr
 ProductField = Literal[
-    "image_url", "lc_url", "light_curve_url", "pdf_url", "spectrum_url"
+    "image_url",
+    "lc_url",
+    "light_curve_url",
+    "pdf_url",
+    "spectrum_url",
+    "url",
+    "records",
+    "ta_records_url",
 ]
+ProductType = Literal[
+    "image_preview",
+    "light_curve_reference",
+    "light_curve_quicklook",
+    "detection_report",
+    "spectrum_quicklook",
+    "so_page",
+    "review_history",
+    "ta_record_json",
+]
+PRODUCT_TYPES: dict[str, ProductType] = {
+    "image_url": "image_preview",
+    "lc_url": "light_curve_reference",
+    "light_curve_url": "light_curve_quicklook",
+    "pdf_url": "detection_report",
+    "spectrum_url": "spectrum_quicklook",
+    "url": "so_page",
+    "records": "review_history",
+    "ta_records_url": "ta_record_json",
+}
 
 
 class ProductReference(Record):
-    """The native product role and exact upstream reference."""
+    """An EP link and its scope. Upstream access is unverified by the server."""
 
     field: ProductField
-    url: Text
+    url: Text | None
+    product_type: ProductType
+    access_status: Literal["unverified", "missing"]
+    candidate_id: NativeID | None = None
+    so_id: NativeID | None = None
+    source_id: NativeID | None = None
+    obs_id: str | None = None
+    detnam: str | None = None
+    version: str | None = None
+    provenance: Provenance | None = None
+    synthetic: bool | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def legacy_reference(cls, data: object) -> object:
+        if isinstance(data, dict):
+            field = data.get("field")
+            if isinstance(field, str) and field in PRODUCT_TYPES:
+                return {
+                    "product_type": PRODUCT_TYPES[field],
+                    "access_status": "unverified" if data.get("url") else "missing",
+                    **data,
+                }
+        return data
+
+    @field_validator("url")
+    @classmethod
+    def web_link(cls, value: str | None) -> str | None:
+        if value is not None:
+            parsed = urlsplit(value)
+            if (
+                any(char.isspace() or ord(char) < 32 for char in value)
+                or "\\" in value
+                or parsed.username is not None
+                or parsed.password is not None
+                or not (
+                    parsed.scheme in ("http", "https")
+                    and parsed.hostname
+                    or value.startswith("/")
+                    and not value.startswith("//")
+                )
+            ):
+                raise ValueError("expected an HTTP(S) URL or a root-relative path")
+        return value
+
+    @model_validator(mode="after")
+    def consistent(self) -> Self:
+        if self.product_type != PRODUCT_TYPES[self.field]:
+            raise ValueError("product type conflicts with the reference field")
+        if (self.url is None) != (self.access_status == "missing"):
+            raise ValueError("missing product references require a null URL")
+        return self
 
 
 class ProcessedProducts(Record):
@@ -182,6 +264,12 @@ class ProcessedProducts(Record):
     light_curve_url: ProductReference | None = None
     pdf_url: ProductReference | None = None
     spectrum_url: ProductReference | None = None
+    ta_records_url: ProductReference | None = None
+
+    @field_validator("records", "url")
+    @classmethod
+    def page_link(cls, value: str | None) -> str | None:
+        return ProductReference.web_link(value)
 
     @field_validator(
         "image_url",
@@ -189,6 +277,7 @@ class ProcessedProducts(Record):
         "light_curve_url",
         "pdf_url",
         "spectrum_url",
+        "ta_records_url",
         mode="before",
     )
     @classmethod
@@ -205,6 +294,7 @@ class ProcessedProducts(Record):
             "light_curve_url",
             "pdf_url",
             "spectrum_url",
+            "ta_records_url",
         ):
             ref = getattr(self, field)
             if ref is not None and ref.field != field:

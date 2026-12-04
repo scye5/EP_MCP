@@ -77,6 +77,7 @@ class ArchiveHTTP:
         *,
         transport: httpx.AsyncBaseTransport | None = None,
         accept_cookies: bool = True,
+        trust_env: bool = True,
         clock: Callable[[], float] = time.monotonic,
         wall_time: Callable[[], float] = time.time,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
@@ -87,6 +88,7 @@ class ArchiveHTTP:
             transport=transport,
             verify=True,
             follow_redirects=False,
+            trust_env=trust_env,
             cookies=None
             if accept_cookies
             else CookieJar(policy=DefaultCookiePolicy(allowed_domains=())),

@@ -22,6 +22,7 @@ from pydantic import AnyUrl
 from ep_mcp.adapters.ep import FixtureEPProvider
 from ep_mcp.adapters.runtime import open_archives
 from ep_mcp.config import ServerConfig
+from ep_mcp.models.measurement_report import EPMeasurementValidationReport
 from ep_mcp.server import open_server
 from ep_mcp.services.assessment import CandidateDossier
 
@@ -34,6 +35,7 @@ CANDIDATE = {"candidate_id": "SIM-001"}
 EXPECTED = {
     "list_ep_candidates",
     "get_ep_candidate",
+    "validate_ep_measurements",
     "search_catalog_counterparts",
     "search_xray_counterparts",
     "get_historical_xray_constraints",
@@ -106,6 +108,39 @@ def test_stdio_workflow(tmp_path):
                     candidate["metadata"]["pos_err_containment_probability"]["status"]
                     == "inferred"
                 )
+                first_validation = await call(
+                    "validate_ep_measurements", CANDIDATE, "partial"
+                )
+                second_validation = await call(
+                    "validate_ep_measurements", CANDIDATE, "partial"
+                )
+                assert first_validation["result"] == second_validation["result"]
+                assert first_validation["result"]["outcome"] == "partial"
+                (validation_contents,) = (
+                    await client.read_resource(
+                        AnyUrl(first_validation["details"]["uri"])
+                    )
+                ).contents
+                validation = EPMeasurementValidationReport.model_validate_json(
+                    validation_contents.text
+                )
+                assert validation.canonical_json() == validation_contents.text
+                assert (
+                    validation.sha256() == first_validation["result"]["report_sha256"]
+                )
+                assert validation.candidate_source == "fixture"
+                assert validation.capabilities.live_candidate_metadata == "disabled"
+                assert (
+                    validation.findings["live_candidate_metadata"].status == "skipped"
+                )
+                assert validation.findings["numerical_spectrum"].status == "skipped"
+                assert (
+                    validation.findings[
+                        "metadata_fields.metadata.flux_energy_band_kev"
+                    ].status
+                    == "inferred"
+                )
+
                 association = (await call("search_catalog_counterparts", CANDIDATE))[
                     "result"
                 ]
@@ -255,17 +290,6 @@ def test_process_lifecycle_and_stdout(tmp_path):
         (
             [
                 "--ep-mode",
-                "live",
-                "--ep-start-time",
-                "2026-01-01T00:00:00Z",
-                "--ep-end-time",
-                "2026-01-02T00:00:00Z",
-            ],
-            "EP_TDIC_TOKEN",
-        ),
-        (
-            [
-                "--ep-mode",
                 "offline",
                 "--offline-record-path",
                 "/private/nonexistent-token",
@@ -292,6 +316,34 @@ def test_process_rejects_unusable_configuration(args, reason, tmp_path):
     assert log["event"] == "startup_configuration_error" and reason in log["reason"]
     assert "private-token" not in result.stderr
     assert "nonexistent-token" not in result.stderr
+
+
+def test_live_process_without_credential_keeps_stdio_available(tmp_path):
+    env = {key: value for key, value in os.environ.items() if not key.startswith("EP_")}
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "ep_mcp",
+            "--ep-mode",
+            "live",
+            "--ep-start-time",
+            "2026-01-01T00:00:00Z",
+            "--ep-end-time",
+            "2026-01-02T00:00:00Z",
+        ],
+        input="",
+        text=True,
+        capture_output=True,
+        cwd=tmp_path,
+        env=env,
+        timeout=10,
+    )
+    assert (result.returncode, result.stdout) == (0, "")
+    assert [json.loads(line)["event"] for line in result.stderr.splitlines()] == [
+        "server_started",
+        "server_stopping",
+    ]
 
 
 @pytest.mark.parametrize(

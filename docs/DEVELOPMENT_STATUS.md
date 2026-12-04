@@ -276,3 +276,45 @@ The 12-case replay uses independent public follow-up and literature labels, froz
 The benchmark exposed two catalogue interpretation defects. SIMBAD `LM*` now maps to the existing low-mass-star evidence path. LINER labels alone leave AGN evidence unresolved. No classification thresholds were introduced. Scientific acceptance still requires expert-reviewed holdouts, compatible measurement definitions, and temporal evidence. Numerical WXT light curves were unavailable and WXT flare duration and evolution remain unvalidated. [Decisions](decisions.md#m64-catalogue-classification-evidence)
 
 `uv run pytest -q` passed **354 tests** with **30 opt-in cases skipped**. Ruff, strict mypy for the repository and benchmark scripts, and `git diff --check` passed. Offline replay reproduced the checked-in evaluation byte for byte.
+
+## EP contract update
+
+Candidate details and dossier resources return scoped image, light-curve, spectrum and TA JSON links. The EP reference layer retains original URLs, product revisions, observation and detector keys, native candidate/SO/source IDs, and field-level provenance. The quick-look byte retrieval path was removed. The controlled archive API remains a separate Python operation.
+
+The independent TA probe returned one JSON row and confirmed the distinct review record, source and reviewer keys. The offline model preserves the native JSON, including additional fields and explicit nulls, with attributed supplementary review status. The probe establishes schema evidence for one example. Release and field coverage, personnel-data access policy, and catalogue independence remain open. [Verification](API_VERIFICATION.md#ta-json-schema-probe)
+
+The mentor's 0.01–6 keV statement describes the general EP range. Measurements use verified dataset bounds when available and retain only the existing inferred WXT fallback when applicable. Flux statistic, absorption, WXT numerical timing and calibration remain unresolved. The next release gate is an authorized, independently reviewed cross-version candidate and measurement sample with dataset metadata. [Field contract](EP_DATA_CONTRACT.md) · [Uncertainty register](scientific_validation/SCIENTIFIC_UNCERTAINTIES.md#ep-metadata-and-identity)
+
+`uv run pytest -q` passed **357 tests** with **31 skipped** using the existing environment outside the sandbox. Two MCP stdio tests timed out inside the sandbox on both the original revision and the updated code. `uv run ruff check .`, `uv run mypy --strict src/` and `git diff --check` passed.
+
+## M6.1.0–M6.1.1 EP measurement contracts and metadata validation
+
+The credential-free validator uses the packaged policy and accepts a local EP row or an existing normalized snapshot. It checks identifier mapping, angular ranges and declared coordinate epochs, reported positional-error conversions, flux values and units, dataset bands, exposure, UTC timestamps, and source provenance. Its versioned report preserves native representations and distinguishes missing, null, blank and invalid inputs. Existing provider and MCP schemas remain compatible. The report keeps unavailable measurements null and labels the WXT analysis inferences separately. [Field contract](EP_DATA_CONTRACT.md#m610m611-metadata-validation)
+
+The validator replayed **1,236** processed WXT export rows and **99** shortcut workbook rows. Each snapshot passed with unique candidate keys and no invalid findings. All examined rows retained a null measured energy band and a separate WXT inference. These were local metadata checks. Empirical containment, flux calibration, source timing and dataset band verification still require matched measurement evidence. Work stops at M6.1.1. [Scientific uncertainty register](scientific_validation/SCIENTIFIC_UNCERTAINTIES.md#ep-metadata-and-identity)
+
+The full `uv run pytest -q` suite passed **389 tests** with **31 skipped**. All **32** new metadata tests passed, covering the schema, value boundaries, null handling, provenance and compatibility. The suite used the existing environment outside the sandbox to exercise both MCP stdio tests. `uv run ruff check .`, `uv run mypy --strict` on 50 source files, and `git diff --check` passed.
+
+## M6.1.2–M6.1.3 EP quick-look and cross-product validation
+
+The local validator preserves original image, light-curve, spectrum and TA references and compares candidate, SO, observation, detector, source association, version and detection index where supported by the evidence. It distinguishes consistent, inconsistent and insufficient-information results. Optional anonymous HEAD checks report availability separately. The three notebook previews and the corresponding TA JSON URL returned HTTP 200 to independent HEAD probes. [Quick-look checks](scientific_validation/M6.1_QUICK_LOOK_VALIDATION.md)
+
+The offline cross-product replay found consistent reference scope for **1,236** export rows and **99** workbook rows. The TA schema and identifier checks were exercised with synthetic captures. The existing example establishes the TA schema for one SO. TA release permissions, historical source linkage and equivalence of product contents across revisions still require attributed evidence. Work stops at M6.1.3. [Cross-product checks](scientific_validation/M6.1_CROSS_PRODUCT_VALIDATION.md)
+
+The full `uv run pytest -q` suite passed **437 tests** with **31 skipped**. All **48** new validation tests passed, covering original URLs, missing and conflicting scope, TA schema and identity, and anonymous HEAD outcomes. The suite used the outside-sandbox runner for MCP stdio. Ruff, strict mypy on 53 source files, and `git diff --check` passed.
+
+## M6.1.4 optional EP authentication isolation
+
+The default fixture and offline paths remain credential-free. Explicit live mode uses a locally injected credential bound to a single stdio connection. Candidate tools and detailed resources verify live authorization before publication, and terminal expiry or revocation clears the protected snapshot and result store. Failed live access falls back to a supplied local export or an empty candidate source, with capability status discoverable at `ep://capabilities`. The existing MCP tool names and schemas are preserved. [Security](../SECURITY.md) · [Pinned behavior and verification scope](API_VERIFICATION.md#m614-optional-authentication-boundary)
+
+Public metadata validation and anonymous quick-look checks remain independently available. The milestone covers the optional candidate metadata boundary. Work stops at M6.1.4 pending authorized confirmation of live TDIC lifecycle behavior and per-product release terms.
+
+The full `uv run pytest -q` suite passed **451 tests** with **31 skipped**. It exercised real local MCP stdio with no credential and mocked TDIC access, expiry, revocation, identity isolation, transient failure and credential rejection. The suite used the outside-sandbox runner for stdio. `uv run ruff check .`, `uv run mypy --strict` on 54 source files, and `git diff --check` passed.
+
+## M6.1.5 unified EP measurement validation report
+
+Added `validate_ep_measurements` as a separate MCP tool. Its canonical JSON report combines field-level metadata findings, reference and cross-product checks, and optional TDIC capability status. The summary includes a digest of the report resource. Existing candidate dossiers and their MCP schemas are preserved. Reference conflicts, inaccessible resources, unresolved fields and skipped checks have explicit findings. [Report schema and usage](scientific_validation/M6.1_VALIDATION_REPORT.md)
+
+The credential-free workflow generated a report through real MCP stdio. Mocked authenticated tests verified stable report bytes, protected resource access, and partial fallback after revocation. Numerical localization, light curves and spectral validation remain deferred to matched authorized products. Work stops at M6.1.5.
+
+The full `uv run pytest -q` suite passed **456 tests** with **31 skipped**. The suite used the outside-sandbox runner for real stdio. `uv run ruff check .`, `uv run mypy --strict` on 56 source files, and `git diff --check` passed.

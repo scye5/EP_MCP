@@ -25,7 +25,7 @@ Each row gives the exact property under `#/components/schemas/NotebookQuickToolS
 | `classification` | Quick-tool review classification text. Preserve as review evidence. |
 | `type` | Current identification type text. Preserve original vocabulary. |
 | `ep_name` | Current identification name. Retain as an attributed alias. |
-| `records` | Identification-record link. Store reference only. |
+| `records` | SO review-history link. Preserve the original link and use the documented SO route for a separate TA JSON reference when the SO key can be matched. |
 | `url` | SO page link. Store reference subject to release policy. |
 
 ## Native export fields outside the named quick-tool projection
@@ -69,7 +69,7 @@ The historical metric semantics follow AGENTS.md. Their presence in any particul
 
 The separate `NotebookHistorySO` schema shares ra, dec, detnam, index_in_det, obs_id, source_id, trigger and version by name. Its `so_id` identifies the SourceObservation and `obs_start` encodes observation start with UTC offset. Its `current_type` comes from the latest TA record. Preserve that selection context when comparing type labels. Instrument and status are history fields outside the 45-column export. Legacy list descriptions do not declare a complete row schema.
 
-When a candidate record supplies `so_id` separately, store it as `identity.so_id`. Use `identity.id` to retrieve candidates. `identity.source_id` carries TDIC's association key, and `identity.obs_id` carries the observation key. The live product references use the explicit SO identifier when supplied and use `NotebookQuickToolSO.id` as the contract's SO key otherwise. Preserve the original identifier values and JSON types in `provenance.payload` and the processing revision in `pipeline.version`. A stable key allows comparisons across snapshots. Multiple rows with that key in one snapshot still require disambiguation.
+When a candidate record supplies `so_id` separately, store it as `identity.so_id`. Use `identity.id` to retrieve candidates. `identity.source_id` carries TDIC's association key, and `identity.obs_id` carries the observation key. Product references use the explicit SO identifier when supplied and use `NotebookQuickToolSO.id` as the contract's SO key otherwise. Preserve the original identifier values and JSON types in `provenance.payload` and the processing revision in `pipeline.version`. A stable key allows comparisons across snapshots. Multiple rows with that key in one snapshot still require disambiguation.
 
 ## Resolution and provenance
 
@@ -83,6 +83,38 @@ Mark verified semantics and the adopted WXT radius **confirmed**, provisional po
 
 Keep partial coordinates in the native record until both validate. Reject nonfinite numerical projections and flag invalid input while preserving the original. Keep missing values distinct from measured zero. Upper limits, nondetection, no coverage, unsupported operations and unavailable providers each need explicit evidence. Empty arrays alone establish no sensitivity or physical classification.
 
+## Dataset-dependent flux bands
+
+The mentor confirms **0.01–6 keV** as the general EP flux energy range. The energy boundaries for a flux measurement come from its dataset or measurement metadata. The project does not use the general range as a default band or impose it as a validation bound.
+
+Supply an attributed, increasing pair in keV using `MeasurementMetadata.flux_energy_band_kev` and `evidence`. The optional top-level `measurement_metadata` in an offline JSON export applies to all rows in that export. The table loader and Python live provider accept the same optional metadata for a dataset or snapshot that shares those attributes. Individual normalization calls can supply measurement-specific metadata. The pinned quick-tool serializer declares no band fields. Unmapped native fields remain in the original payload.
+
+Explicit bounds take precedence over the existing inferred 0.5–4.0 keV WXT policy. For SY01 and unidentified instruments the band remains null when no verified bounds are available. Flux statistic and absorption convention remain independently nullable and resolve only when explicitly supplied.
+
+## M6.1.0–M6.1.1 metadata validation
+
+`ep_mcp.services.measurement_validation.validate_ep_metadata(row, context, measurement=None)` validates local `SourceObservation` input with the packaged policy. Pass optional `MeasurementMetadata` or a JSON-compatible sidecar with an `evidence` string. `validate_observation_metadata(observation)` audits an existing fixture, offline or live snapshot using its retained row, source context, field locators and payload digest. The report has its own versioned schema. Candidate tools and dossier calculations continue to use the existing `Observation` schema.
+
+Report findings distinguish `confirmed`, `mentor_confirmed`, `inferred`, `unresolved`, `invalid` and `derived` values. An inferred band or containment probability appears in `inferred_value` with a null measured `value`. The mentor-confirmed 210 arcsec adopted WXT radius has its own finding. The reported radius is derived from a present `pos_err` in its established native unit. Missing, explicit null, blank and present input states have separate representations. The native payload retains numeric strings, original timestamps and identifier types. A missing candidate key leaves lookup unresolved, while invalid identifiers are flagged. Candidate, SO, source and observation keys can coincide lexically and remain separate.
+
+When explicitly supplied, the local sidecar also accepts `coordinate_reference`, `coordinate_epoch` using the `Epoch` schema, `flux_unit`, `exposure_unit`, `observation_time_scale`, `pos_err_confidence_definition` and `physical_duration` in seconds. These are local metadata inputs. The J2000 reference convention leaves an observation-specific coordinate epoch unresolved. Flux and exposure units are checked against the established scales. A declared incompatible unit, coordinate reference, or time scale leaves the affected canonical measurement unset and its native representation available for review. UTC normalization preserves the original timestamp and flags invalid calendar times or malformed offsets. Physical duration remains separate from exposure.
+
+## Product links
+
+`get_ep_candidate` and the detailed dossier carry reference metadata in `products`. Each reference includes the upstream field, product type, original URL, observation ID, detector, version, native candidate/SO/source IDs, access status and provenance. The observed TDIC quick-look paths encode the observation, detector and product revision. If those keys differ from the row, the product reference retains the link's scope and the observation retains its own scope and a provenance issue. References for different versions are retained with their respective rows. A supplied URL has `unverified` access status. An absent, null or blank link has no canonical reference, and the provider's reference listing reports it as `missing`. The native payload distinguishes all three inputs. A URL alone does not establish product availability.
+
+Image quick looks support visual localization inspection. Light-curve and spectrum quick looks support qualitative temporal and spectral inspection, respectively. The MCP interfaces return URLs without requesting their contents. The server derives no numerical flux, spectral parameter, variability significance or other measurement from rendered plots.
+
+Standalone reference validation accepts a local `Observation` and an optional separately captured `TAReviewHistory`. It checks scope consistency locally and can perform anonymous HEAD availability checks on recognized URLs when requested. A supplied original JSON reference takes precedence over a derived TA link, including when the original fails validation. [Quick-look validation](scientific_validation/M6.1_QUICK_LOOK_VALIDATION.md) · [Cross-product validation](scientific_validation/M6.1_CROSS_PRODUCT_VALIDATION.md)
+
+## TA review history
+
+The HTML review page and the TA JSON endpoint are distinct. The product link to JSON preserves a supplied JSON URL. When the row contains a matching TDIC review-history page, the provider can construct the documented SO-specific JSON URL and cite the original `records` field as its source. It leaves access unverified and never fetches the response through MCP.
+
+The offline `TARecord` and `TAReviewHistory` schemas support separately authorized captures. Preserve native `id` (review record), `src_id` (source as recorded by that review) and `ta_id` (reviewer). The enclosing capture identifies its SO, candidate, observation and candidate-row source association separately. Preserve `src_type`, `category`, `classification`, `simbad_name`, `ref_flux`, `update_date`, `comments`, `tags`, `ta` and additional JSON keys with their explicit nulls. Use `model_dump(exclude_unset=True)` to retain the distinction between absent and present-null fields. The native reference flux keeps its supplied representation. The timestamp keeps its original timezone-free string.
+
+TA labels are supplementary review evidence. They may incorporate SIMBAD or other catalogue information. Keep the source and capture provenance with the review, and leave catalogue independence unverified. TA review records contribute no independent counterpart or classification support in the current workflow. [Observed TA schema and access scope](API_VERIFICATION.md#ta-json-schema-probe)
+
 ## M1.1 native spreadsheet contract
 
 Use `ep_mcp.adapters.table.load_table(path, context, resolver)` for local UTF-8 CSV (including BOM) or Excel XLSX. The loader recognizes workbook content regardless of the filename extension. Supply the source context, release or local snapshot identifier, time of retrieval, and an explicit synthetic flag. Select a worksheet with `sheet=` for multi-sheet workbooks. The returned list contains one canonical Observation per populated row in file order.
@@ -91,6 +123,6 @@ The SO key is `identity.id` within this dataset. Use `duplicate_ids(rows)` to id
 
 For `tags`, `ai_params`, `ai_quicklook_alert` and `agent_analysis`, the canonical field holds decoded JSON-compatible data. Invalid serializations yield a null canonical field and a field-level provenance issue. Raw text remains available in `provenance.payload`. Blank cells project to null. Excel datetime cells are represented by ISO strings in the native payload before applying UTC in the canonical timestamp.
 
-Each populated image, light-curve, spectrum or PDF column becomes a ProductReference under its original field name in `products`. Its `field` identifies the upstream role and its `url` preserves the reference text. Older string inputs to these product fields remain readable. The two light-curve roles remain independent. The original strings, including identification and SO page links, are retained in the native payload. [Observed SO links and separate controlled archive files](API_VERIFICATION.md#m521-authenticated-wxt-so-discovery-and-science-products)
+Each populated image, light-curve, spectrum or PDF column becomes a ProductReference under its original field name in `products`. Older string inputs and the earlier `field` and `url` objects remain readable. The two light-curve roles remain distinct. The original strings, including identification and SO page links, are retained in the native payload. [Observed SO links and separate controlled archive files](API_VERIFICATION.md#m521-authenticated-wxt-so-discovery-and-science-products)
 
 Spreadsheet observations carry `provenance.table` with the filename, SHA-256 of the exact file, worksheet (null for CSV), and one-based table row including the header. The existing field locators and row payload digest link canonical values to individual cells. The original workbook is authoritative for Excel formatting and serialized cell storage.

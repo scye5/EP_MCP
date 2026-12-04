@@ -17,7 +17,7 @@ from ep_mcp.models.observation import (
     SourceObservation,
     TableLocation,
 )
-from ep_mcp.services.metadata import MetadataResolver
+from ep_mcp.services.metadata import MeasurementMetadata, MetadataResolver
 from ep_mcp.services.normalize import normalize
 
 
@@ -48,6 +48,7 @@ def load_table(
     resolver: MetadataResolver,
     *,
     sheet: str | None = None,
+    measurement_metadata: MeasurementMetadata | None = None,
 ) -> list[Observation]:
     """Load one UTF-8 CSV or XLSX sheet. Row numbers count the header as row 1."""
     with path.open("rb") as stream:
@@ -59,7 +60,7 @@ def load_table(
         ) -> list[Observation]:
             observations = []
             for number, raw in _records(rows):
-                record = normalize(raw, context, resolver)
+                record = normalize(raw, context, resolver, measurement_metadata)
                 record.provenance.table = TableLocation(
                     filename=path.name, file_sha256=digest, sheet=title, row=number
                 )

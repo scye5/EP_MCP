@@ -1,36 +1,146 @@
 """Resolve versioned project policy with attributed measurement metadata."""
 
+import math
 from importlib.resources.abc import Traversable
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal
 
 import yaml  # type: ignore[import-untyped]
-from pydantic import Field, JsonValue, model_validator
+import astropy.units as u  # type: ignore[import-untyped]
+from astropy.time import Time  # type: ignore[import-untyped]
+from pydantic import Field, JsonValue, field_validator
 
-from ep_mcp.models import Probability, Record, Text
+from ep_mcp.models import Epoch, Probability, Record, Text
 from ep_mcp.models.observation import ScientificParameter, SourceContext
+
+WXT_METADATA = (
+    "native_pos_err_unit",
+    "pos_err_containment_probability",
+    "flux_energy_band_kev",
+)
+DECLARED_METADATA = (
+    "coordinate_reference",
+    "coordinate_epoch",
+    "flux_unit",
+    "exposure_unit",
+    "observation_time_scale",
+    "pos_err_confidence_definition",
+)
+EXPOSURE_UNIT = "s"
+ARCSEC_PER_UNIT = {"arcsec": 1, "arcmin": 60, "deg": 3600}
+NUMERIC_EPOCH_FORMATS = frozenset({"jyear", "byear", "jd", "mjd"})
+TEXT_EPOCH_FORMATS = frozenset({"jyear_str", "byear_str", "iso", "isot"})
 
 
 class MeasurementMetadata(Record):
-    """Verified attributes applying to the values in this particular representation."""
+    """Attributed attributes for one measurement or a dataset that shares them."""
 
     evidence: Text
     flux_statistic: Literal["peak", "mean"] | None = None
     flux_absorption: Literal["absorbed", "unabsorbed"] | None = None
+    physical_duration: Annotated[float, Field(ge=0, strict=True)] | None = Field(
+        default=None,
+        description="Explicitly attributed physical transient duration in seconds.",
+    )
     native_pos_err_unit: Literal["arcsec", "arcmin", "deg"] | None = None
-    pos_err_containment_probability: Probability | None = None
+    pos_err_containment_probability: (
+        Annotated[Probability, Field(strict=True)] | None
+    ) = None
+    pos_err_confidence_definition: Text | None = None
+    coordinate_reference: Text | None = None
+    coordinate_epoch: Epoch | None = None
+    flux_unit: Text | None = None
+    exposure_unit: Text | None = None
+    observation_time_scale: Text | None = None
     flux_energy_band_kev: (
-        tuple[Annotated[float, Field(gt=0)], Annotated[float, Field(gt=0)]] | None
+        tuple[
+            Annotated[float, Field(gt=0, strict=True)],
+            Annotated[float, Field(gt=0, strict=True)],
+        ]
+        | None
     ) = None
 
-    @model_validator(mode="after")
-    def ordered_band(self) -> Self:
-        if (
-            self.flux_energy_band_kev
-            and self.flux_energy_band_kev[0] >= self.flux_energy_band_kev[1]
-        ):
+    @field_validator("evidence")
+    @classmethod
+    def attributed(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("metadata requires attributed evidence")
+        return value
+
+    @field_validator("flux_energy_band_kev")
+    @classmethod
+    def ordered_band(
+        cls, band: tuple[float, float] | None
+    ) -> tuple[float, float] | None:
+        if band is not None and band[0] >= band[1]:
             raise ValueError("energy bounds must increase")
-        return self
+        return band
+
+
+def _valid_epoch(epoch: Epoch | None) -> bool:
+    if epoch is None:
+        return False
+    try:
+        value: str | float = epoch.value
+        if epoch.format in NUMERIC_EPOCH_FORMATS:
+            value = float(epoch.value)
+            if not math.isfinite(value):
+                return False
+        elif epoch.format not in TEXT_EPOCH_FORMATS:
+            return False
+        Time(
+            value,
+            format=epoch.format,
+            scale=epoch.scale.lower() if epoch.scale else None,
+        )
+    except (ValueError, TypeError, OverflowError):
+        return False
+    return True
+
+
+def _matches_unit(value: str, expected: str) -> bool:
+    if expected == EXPOSURE_UNIT and value in {"sec", "second", "seconds"}:
+        return True
+    try:
+        return bool(u.Unit(value, parse_strict="silent") == u.Unit(expected))
+    except ValueError:
+        return False
+
+
+def _check_declared_metadata(
+    params: dict[str, ScientificParameter[JsonValue]],
+    measurement: MeasurementMetadata,
+    declared: dict[str, JsonValue],
+    issues: dict[str, str],
+) -> None:
+    for key in DECLARED_METADATA:
+        value = declared.get(key)
+        if value is None:
+            continue
+        expected = params[key].value if key in params else None
+        if key == "coordinate_epoch":
+            valid = _valid_epoch(measurement.coordinate_epoch)
+        else:
+            assert isinstance(value, str)
+            if key == "exposure_unit":
+                expected = EXPOSURE_UNIT
+            if key in ("flux_unit", "exposure_unit") and isinstance(expected, str):
+                valid = _matches_unit(value.strip(), expected)
+            elif isinstance(expected, str):
+                valid = value.strip().casefold() == expected.casefold()
+            else:
+                valid = bool(value.strip())
+        if not valid:
+            issues[f"metadata.{key}"] = (
+                f"declared metadata conflicts with {expected}"
+                if expected is not None
+                else "invalid declared metadata"
+            )
+        params[key] = ScientificParameter(
+            value=(expected if expected is not None else value) if valid else None,
+            status="confirmed" if valid else "unknown",
+            evidence=measurement.evidence,
+        )
 
 
 class MetadataResolver:
@@ -61,6 +171,7 @@ class MetadataResolver:
         issues: dict[str, str],
     ) -> dict[str, ScientificParameter[JsonValue]]:
         params: dict[str, ScientificParameter[JsonValue]] = {}
+        declared = measurement.model_dump(mode="json") if measurement else {}
         for key, value in self.confirmed.items():
             params[key] = ScientificParameter(
                 value=value,
@@ -71,8 +182,8 @@ class MetadataResolver:
             )
         for key in self.unknown:
             value = (
-                getattr(measurement, key, None)
-                if key in ("flux_statistic", "flux_absorption")
+                declared.get(key)
+                if key in ("flux_statistic", "flux_absorption", "physical_duration")
                 else None
             )
             params[key] = ScientificParameter(
@@ -82,12 +193,10 @@ class MetadataResolver:
                 if value is not None and measurement
                 else self.source,
             )
-        for key, default in self.wxt.model_dump(
-            mode="json", exclude={"evidence", "flux_absorption", "flux_statistic"}
-        ).items():
-            value = (
-                measurement.model_dump(mode="json").get(key) if measurement else None
-            )
+        wxt = self.wxt.model_dump(mode="json")
+        for key in WXT_METADATA:
+            default = wxt[key]
+            value = declared.get(key)
             confirmed = key in self.confirmed_wxt
             if confirmed:
                 default = self.confirmed_wxt[key]
@@ -142,4 +251,6 @@ class MetadataResolver:
                 status="confirmed",
                 evidence=self.mentor_source,
             )
+        if measurement is not None:
+            _check_declared_metadata(params, measurement, declared, issues)
         return params

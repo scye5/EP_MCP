@@ -21,6 +21,7 @@ from ep_mcp.adapters.ep import (
     FixtureEPProvider,
     InvalidCandidateID,
 )
+from ep_mcp.adapters.ep_auth import EPCredential
 from ep_mcp.adapters.http import HttpPolicy
 from ep_mcp.adapters.live_ep import (
     AUTH_PATH,
@@ -37,7 +38,8 @@ from ep_mcp.models.archive import Cone, EquatorialPosition
 from ep_mcp.models.ep_api import CandidateQuery, LightCurveQuery, ScienceProductQuery
 from ep_mcp.models.observation import Observation
 from ep_mcp.services.assessment import CandidateDossier
-from ep_mcp.services.metadata import MetadataResolver
+from ep_mcp.services.ep_products import TA_JSON_PATH
+from ep_mcp.services.metadata import MeasurementMetadata, MetadataResolver
 from ep_mcp.server import open_server
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -80,7 +82,7 @@ def resolver():
     return MetadataResolver(ROOT / "config/scientific_defaults.yaml")
 
 
-def provider(handler, *, query=QUERY, retry=0, timeout=2):
+def provider(handler, *, query=QUERY, retry=0, timeout=2, measurement_metadata=None):
     return LiveEPProvider(
         resolver(),
         query,
@@ -93,6 +95,7 @@ def provider(handler, *, query=QUERY, retry=0, timeout=2):
         ),
         transport=httpx.MockTransport(handler),
         synthetic=True,
+        measurement_metadata=measurement_metadata,
     )
 
 
@@ -229,7 +232,7 @@ def test_candidate_id_is_stable_across_snapshot_retrievals():
                     assert live.get_candidate(alias) is None
                 assert {
                     ref.so_id for ref in live.list_so_product_references("101")
-                } == {one.identity.so_id}
+                } == {payload["so_id"]}
 
     asyncio.run(run())
 
@@ -375,7 +378,7 @@ def test_candidate_response_errors(response, kind):
     asyncio.run(run())
 
 
-def test_legacy_candidate_error_rechecks_expired_token():
+def test_legacy_candidate_error_rechecks_lost_authorization():
     calls = []
 
     def handle(request):
@@ -386,7 +389,7 @@ def test_legacy_candidate_error_rechecks_expired_token():
         with pytest.raises(LiveEPError) as err:
             async with provider(handle):
                 pytest.fail("expired token accepted")
-        assert err.value.kind == "authentication" and TOKEN not in str(err.value)
+        assert err.value.kind == "revoked" and TOKEN not in str(err.value)
 
     asyncio.run(run())
     assert calls == [AUTH_PATH, CANDIDATES_PATH, AUTH_PATH]
@@ -593,22 +596,30 @@ REFERENCE_ROW = {
     "spectrum_url": ORIGIN + SPECTRUM_PATH,
     "records": ORIGIN + "/ep/data_center/ta_records/101",
 }
-GIF = base64.b64decode("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")
 PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRfwAAAAASUVORK5CYII="
 )
 
 
 def test_so_reference_normalization_and_missing_fields():
+    seen = []
+    row = {
+        **REFERENCE_ROW,
+        "so_id": 501,
+        "records": ORIGIN + "/ep/data_center/ta_records/501",
+    }
+
+    def handle(request):
+        seen.append(request.url.path)
+        return candidates([row, {"id": 102, "image_url": None}])(request)
+
     async def run():
-        async with provider(
-            candidates([REFERENCE_ROW, {"id": 102, "image_url": None}])
-        ) as live:
+        async with provider(handle) as live:
             by_field = {
                 item.field: item for item in live.list_so_product_references("101")
             }
-            assert {field: item.source_url for field, item in by_field.items()} == {
-                field: REFERENCE_ROW[field]
+            expected = {
+                field: row[field]
                 for field in (
                     "url",
                     "image_url",
@@ -617,107 +628,77 @@ def test_so_reference_normalization_and_missing_fields():
                     "records",
                 )
             }
+            expected["ta_records_url"] = ORIGIN + TA_JSON_PATH.format(id=501)
+            assert {field: item.url for field, item in by_field.items()} == expected
             for field, item in by_field.items():
-                assert (
-                    item.so_id == "101"
-                    and item.obs_id == OBS_ID
-                    and item.revision == "v1"
+                assert (item.candidate_id, item.so_id, item.source_id) == (101, 501, 23)
+                assert (item.obs_id, item.detnam, item.version) == (
+                    OBS_ID,
+                    "CMOS1",
+                    "v1",
                 )
-                assert item.retrieval_status == "reference_only"
-                assert item.content_type is None and item.file_format is None
-                assert item.provenance.field_locator == f"/0/{field}" and item.synthetic
+                assert item.access_status == "unverified"
+                native_field = "records" if field == "ta_records_url" else field
+                assert item.provenance.field_locator == f"/0/{native_field}"
+                assert item.synthetic
+            assert "documented TA JSON route" in (
+                by_field["ta_records_url"].provenance.extraction_method
+            )
             missing = live.list_so_product_references("102")
-            assert all(item.retrieval_status == "missing" for item in missing)
-            assert (await live.get_quicklook_content("102", "image_url")).data is None
+            assert all(
+                item.access_status == "missing" and item.url is None for item in missing
+            )
             assert live.get_candidate("102").provenance.payload == {
                 "id": 102,
                 "image_url": None,
             }
 
     asyncio.run(run())
+    assert seen == [AUTH_PATH, CANDIDATES_PATH]
 
 
-@pytest.mark.parametrize(
-    "status, media, data, failure",
-    [
-        (200, "image/gif", GIF, None),
-        (200, "text/html", b"<html>log in</html>", "invalid_response"),
-        (200, "image/gif", b"not a GIF", "invalid_response"),
-        (401, "text/html", b"", "authentication"),
-        (403, "application/json", b"", "forbidden"),
-        (302, "text/html", b"", "authentication"),
-    ],
-)
-def test_quicklook_is_anonymous_and_reports_gif_or_failure(
-    status, media, data, failure
-):
-    seen = []
-
-    def handle(request):
-        seen.append(request.url.path)
-        if request.url.path == CURVE_PATH:
-            assert (
-                "tdic-token" not in request.headers and "cookie" not in request.headers
-            )
-            return httpx.Response(
-                status,
-                content=data,
-                headers={"Content-Type": media, "Location": "https://other.invalid/"},
-            )
-        return candidates([REFERENCE_ROW])(request)
-
+def test_reference_versions_and_measurement_band_survive_live_normalization():
     async def run():
-        async with provider(handle) as live:
-            content = await live.get_quicklook_content("101", "light_curve_url")
-            assert (
-                content.record.http_status == status
-                and content.record.failure == failure
-            )
-            if failure is None:
-                assert (
-                    content.data == GIF
-                    and content.record.retrieval_status == "retrieved"
-                )
-                assert (content.record.content_type, content.record.file_format) == (
-                    "image/gif",
-                    "GIF",
-                )
-                assert (content.record.width_px, content.record.height_px) == (1, 1)
-                assert (
-                    content.record.content_provenance.response_sha256
-                    == hashlib.sha256(GIF).hexdigest()
-                )
-            else:
-                assert (
-                    content.data is None
-                    and content.record.retrieval_status == "unavailable"
-                )
-                assert content.record.content_type is None
+        payload = [
+            {**REFERENCE_ROW, "source_id": 19},
+            {
+                **REFERENCE_ROW,
+                "source_id": 19,
+                "id": 102,
+                "records": ORIGIN + "/ep/data_center/ta_records/102",
+                "version": "v2",
+                "image_url": ORIGIN + IMAGE_PATH.replace("/v1", "/v2"),
+            },
+        ]
+        band = MeasurementMetadata(
+            evidence="synthetic dataset metadata", flux_energy_band_kev=(0.1, 5.5)
+        )
+        async with provider(candidates(payload), measurement_metadata=band) as live:
+            first, second = live.list_candidates()
+            assert first.products.image_url.version == "v1"
+            assert second.products.image_url.version == "v2"
+            assert first.products.image_url.obs_id == second.products.image_url.obs_id
+            assert first.products.image_url.url != second.products.image_url.url
+            assert second.products.spectrum_url.version == "v1"
+            assert "products.spectrum_url" in second.provenance.issues
+            assert first.metadata["flux_energy_band_kev"].value == [0.1, 5.5]
+            assert first.metadata["flux_energy_band_kev"].evidence == band.evidence
+            assert first.metadata["flux_statistic"].value is None
+            assert first.metadata["flux_absorption"].value is None
 
     asyncio.run(run())
-    assert seen == [AUTH_PATH, CANDIDATES_PATH, CURVE_PATH]
 
 
-@pytest.mark.parametrize(
-    "url",
-    [
-        "https://elsewhere.invalid" + CURVE_PATH,
-        ORIGIN + CURVE_PATH + "?session=x",
-        ORIGIN + CURVE_PATH.replace("/3/", "/4/"),
-        ORIGIN + SPECTRUM_PATH,
-    ],
-)
-def test_unverified_reference_is_retained_without_fetching(url):
+def test_unverified_reference_is_retained_without_fetching():
+    url = "https://elsewhere.invalid" + CURVE_PATH + "?label=synthetic"
+
     async def run():
         async with provider(
             candidates([{**REFERENCE_ROW, "light_curve_url": url}])
         ) as live:
-            result = await live.get_quicklook_content("101", "light_curve_url")
-            assert result.record.source_url == url
-            assert (
-                result.record.retrieval_status == "unsupported_reference"
-                and result.data is None
-            )
+            row = live.get_candidate("101")
+            assert row.products.light_curve_url.url == url
+            assert row.products.light_curve_url.access_status == "unverified"
 
     asyncio.run(run())
 
@@ -937,6 +918,7 @@ def test_operations_are_pinned_and_quick_tool_is_unpaginated():
     for path, operation_id in {
         AUTH_PATH: "notebook_check_auth",
         CANDIDATES_PATH: "notebook_wxt_so_by_time",
+        TA_JSON_PATH: "api_bp_so__id__ta_records_get",
         VERSIONS_PATH: "api_bp_obsevation_data_wxt_observation_detail__get",
         PRODUCTS_PATH: "science_mcp_observations__instrument___obs_id__products_get",
     }.items():
@@ -950,16 +932,15 @@ def test_operations_are_pinned_and_quick_tool_is_unpaginated():
 
 
 def test_live_snapshot_through_mcp_pagination_and_lookup(monkeypatch):
-    monkeypatch.setenv("EP_TDIC_TOKEN", TOKEN)
     monkeypatch.delenv("EP_ARCHIVE_MODE", raising=False)
     seen = []
-    handle = candidates([ROW, {**ROW, "id": 102}])
+    handle = candidates([REFERENCE_ROW, {**ROW, "id": 102}])
 
     def mock(request):
         seen.append(request.url.path)
         return handle(request)
 
-    def make_live(resolver, query, token, *, policy):
+    def make_live(resolver, query, token, *, policy, expires_at):
         assert token.get_secret_value() == TOKEN
         return provider(mock, query=query)
 
@@ -1000,7 +981,7 @@ def test_live_snapshot_through_mcp_pagination_and_lookup(monkeypatch):
                 fixture_resource.text
             )
         async with (
-            open_server(config) as server,
+            open_server(config, credential=EPCredential(SecretStr(TOKEN))) as server,
             create_connected_server_and_client_session(server) as client,
         ):
             first = await client.call_tool("list_ep_candidates", {"limit": 1})
@@ -1021,6 +1002,13 @@ def test_live_snapshot_through_mcp_pagination_and_lookup(monkeypatch):
                 detail.structuredContent["result"]["provenance"]["api"]["field_locator"]
                 == "/0"
             )
+            links = detail.structuredContent["result"]["products"]
+            assert links["light_curve_url"]["url"] == ORIGIN + CURVE_PATH
+            assert links["light_curve_url"]["version"] == "v1"
+            ta_link = links["ta_records_url"]
+            assert ta_link["url"] == ORIGIN + TA_JSON_PATH.format(id=101)
+            assert ta_link["access_status"] == "unverified"
+            assert "data" not in ta_link and "records" not in ta_link
             invalid = await client.call_tool(
                 "get_ep_candidate", {"candidate_id": "SIM-001"}
             )
@@ -1062,4 +1050,4 @@ def test_live_snapshot_through_mcp_pagination_and_lookup(monkeypatch):
             )
 
     asyncio.run(run())
-    assert seen == [AUTH_PATH, CANDIDATES_PATH]
+    assert seen == [AUTH_PATH, CANDIDATES_PATH] + [AUTH_PATH] * 8

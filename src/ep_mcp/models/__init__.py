@@ -1,5 +1,6 @@
 """Internal M0 records. No field name implies an upstream EP mapping."""
 
+import json
 from datetime import UTC
 from typing import Annotated, Literal, Self
 
@@ -23,6 +24,17 @@ class Record(BaseModel):
     """Reject unknown fields and nonfinite scientific quantities."""
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+def canonical_record_json(record: Record) -> str:
+    """Serialize a captured record deterministically for hashing and replay."""
+    return json.dumps(
+        record.model_dump(mode="json"),
+        ensure_ascii=False,
+        allow_nan=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
 
 
 class Epoch(Record):

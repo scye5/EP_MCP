@@ -39,16 +39,15 @@ Provide a pre-issued token in the server process environment as `EP_TDIC_TOKEN`,
 uv run ep-mcp --ep-mode live --archive-mode offline
 ```
 
-The server validates the token with TDIC and loads a process-local snapshot. TDIC filters strictly by UTC observation start, excludes both endpoints, and selects the latest available telemetry version per observation and CMOS. TDIC returns one array. `list_ep_candidates` pages the local snapshot, and `get_ep_candidate` looks up the stable decimal candidate identifier from EP `id`. Multiple candidates can share a TDIC `source_id`. Restart the server to select a new window or apply a renewed token. Run live mode only for clients authorized to receive that snapshot. External archive queries require a separate opt-in and can send candidate positions or event names to the configured archives.
+The server validates the token with TDIC and loads a snapshot for one stdio connection. TDIC filters strictly by UTC observation start, excludes both endpoints, and selects the latest available telemetry version per observation and CMOS. `list_ep_candidates` pages the snapshot, and `get_ep_candidate` looks up the stable decimal candidate identifier from EP `id`. For a known token expiry, inject the timezone-aware value as `EP_TDIC_TOKEN_EXPIRES_AT`. Discover live status through the `ep://capabilities` resource. When live access fails, candidate tools use a supplied `--offline-record-path` or an empty local snapshot. Restart the dedicated process to select a new window or apply a renewed token. External archive queries require a separate opt-in and can send candidate positions or event names to the configured archives. [Local credential and access policy](SECURITY.md)
 
 Inside the Python provider’s async context, use these operations for candidate products.
 
-- `list_so_product_references(so_id)` inspects the SO detail, image, light-curve, spectrum and review-history references and reports missing fields. The existing `lc_url` remains distinct from `light_curve_url`.
-- `await get_quicklook_content(so_id, field)` accepts `image_url`, `light_curve_url` or `spectrum_url`. It checks the same-site preview path against the SO and retrieves a bounded GIF anonymously. The result includes the preview dimensions, retrieval status and provenance. Numerical light-curve and spectral measurements require archive files.
-- `await list_science_products(ScienceProductQuery(...))` lists a page of level-3 image, curve or spectrum file metadata. Pass an inventory-issued product ID to `await get_science_product_metadata(so_id, product_id)` or `await get_science_product_content(so_id, product_id)`. The WXT file must match the SO observation, CMOS and selection revision. The content operation verifies the media type and file signature, checks archive size and MD5 when supplied, and returns the bytes separately from its status and provenance record. The default Python provider response budget is 8 MB per request.
+- `list_so_product_references(candidate_id)` reports SO page, image, light-curve, spectrum, review-history and TA JSON links from the snapshot, including missing references. The existing `lc_url` remains distinct from `light_curve_url`. MCP candidate details and dossiers expose quick-look and TA JSON URLs for inspection by clients with appropriate upstream access. The server leaves access unverified and never opens these links.
+- The separate Python-only `list_science_products(ScienceProductQuery(...))` lists a page of level-3 image, curve or spectrum file metadata. Pass an inventory-issued product ID to `await get_science_product_metadata(candidate_id, product_id)` or `await get_science_product_content(candidate_id, product_id)`. The WXT file must match the SO observation, CMOS and selection revision. The content operation verifies the media type and file signature, checks archive size and MD5 when supplied, and returns the bytes separately from its status and provenance record. The default Python provider response budget is 8 MB per request.
 - `get_observation_versions(obs_id, detnam)` and `list_light_curve_products(LightCurveQuery(...))` remain available for version navigation and light-curve inventory. [Field meanings, access limits and probe results](docs/API_VERIFICATION.md#m521-authenticated-wxt-so-discovery-and-science-products)
 
-Run the opt-in checks with an authorized token and a window containing detections. Set `EP_LIVE_EXPECTED_ID` for the WXT observation and GIF checks. To exercise controlled file retrieval, also set `EP_LIVE_WXT_PRODUCT_TYPE` to an authorized selection such as `LC`, `IMG` or `PHA` with an entry inside the byte budget. The independent light-curve inventory test uses `EP_LIVE_LC_INSTRUMENT`, `EP_LIVE_LC_OBS_ID`, `EP_LIVE_LC_DETNAM` and `EP_LIVE_LC_VERSION`.
+Run the opt-in checks with an authorized token and a window containing detections. Set `EP_LIVE_EXPECTED_ID` for the WXT observation and preview-reference checks. To exercise the separate Python controlled file retrieval, also set `EP_LIVE_WXT_PRODUCT_TYPE` to an authorized selection such as `LC`, `IMG` or `PHA` with an entry inside the byte budget. The independent light-curve inventory test uses `EP_LIVE_LC_INSTRUMENT`, `EP_LIVE_LC_OBS_ID`, `EP_LIVE_LC_DETNAM` and `EP_LIVE_LC_VERSION`.
 
 ```bash
 EP_TDIC_LIVE=1 uv run pytest -q -rs tests/integration/test_live_ep_api.py
@@ -60,6 +59,7 @@ EP_TDIC_LIVE=1 uv run pytest -q -rs tests/integration/test_live_ep_api.py
 | --- | --- |
 | `list_ep_candidates` | `{"limit": 2}` |
 | `get_ep_candidate` | `{"candidate_id": "SIM-001"}` |
+| `validate_ep_measurements` | `{"candidate_id": "SIM-001"}` |
 | `search_catalog_counterparts` | `{"candidate_id": "SIM-001"}` |
 | `search_xray_counterparts` | `{"position": {"ra_deg": 2, "dec_deg": -4, "frame": "FK5_J2000"}, "radius_arcsec": 90}` |
 | `get_historical_xray_constraints` | `{"position": {"ra_deg": 2, "dec_deg": -4, "frame": "FK5_J2000"}, "radius_arcsec": 90}` |
@@ -71,6 +71,8 @@ EP_TDIC_LIVE=1 uv run pytest -q -rs tests/integration/test_live_ep_api.py
 Use `tools/list` for the input and output schemas. Candidate listing filters local observation timestamps with an optional `window` and returns its next local `cursor`. Catalogue search and vetting also accept a normalized `observation` or a `position`. With a position, provide a matching-frame `search` with `radius_override_arcsec` and a `rationale`. The maximum cone radius, including search padding, is 3,600 arcseconds. Use the identifiers returned in `alternatives` for stellar or AGN assessment. The assessment tools can reuse the `details.snapshot_id` from vetting in the same connection.
 
 Inspect `structuredContent.status` for `ok`, `empty`, `partial`, `unavailable`, `invalid_input` or `error`. Provider outcomes retain warnings, coverage and continuation information. The current GCN tool searches Circulars by text or submission window. Historical point limits apply at the query centre. A ROSMASTER pointing carries its own coverage status.
+
+`validate_ep_measurements` returns a separate validation report resource at `details.uri` with `result.report_sha256` for its canonical bytes. It combines metadata, product-reference, cross-product and access findings. The default uses local evidence. Set `check_availability` to `true` for optional anonymous HEAD checks. [Unified EP report](docs/scientific_validation/M6.1_VALIDATION_REPORT.md)
 
 ### Investigate a candidate end to end
 

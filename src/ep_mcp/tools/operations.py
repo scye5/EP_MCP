@@ -5,6 +5,11 @@ from itertools import islice
 from typing import Generic, Literal
 
 from ep_mcp.models.archive import Cone, EventRecord, XRayMeasurement
+from ep_mcp.models.ep_api import EPCapabilities
+from ep_mcp.models.measurement_report import (
+    CandidateSource,
+    EPMeasurementValidationReport,
+)
 from ep_mcp.models.observation import Observation
 from ep_mcp.repositories.results import ResultStore
 from ep_mcp.services.assessment import CandidateDossier, build_dossier
@@ -16,6 +21,7 @@ from ep_mcp.services.candidate_investigation import (
     validated_region,
 )
 from ep_mcp.services.history import HistoricalInvestigation
+from ep_mcp.services.measurement_report import validate_ep_measurements
 from ep_mcp.tools.schemas import (
     ArchiveBatch,
     ArchiveOutcome,
@@ -29,6 +35,8 @@ from ep_mcp.tools.schemas import (
     DossierSummary,
     GcnInput,
     HistoryInput,
+    MeasurementValidationInput,
+    MeasurementValidationSummary,
     ReplyStatus,
     ResultT,
     VetInput,
@@ -42,7 +50,7 @@ class Payload(Generic[ResultT]):
     result: ResultT | None
     status: ReplyStatus | None = None
     outcomes: list[ArchiveOutcome] = field(default_factory=list)
-    details: CandidateDossier | None = None
+    details: CandidateDossier | EPMeasurementValidationReport | None = None
     synthetic: bool = False
     warnings: list[str] = field(default_factory=list)
 
@@ -75,6 +83,35 @@ class Operations:
     async def get_candidate(self, args: CandidateInput) -> Payload[Observation]:
         observation = self.investigation.get_candidate(args.candidate_id)
         return Payload(observation, status="ok" if observation else "empty")
+
+    async def measurement_report(
+        self,
+        args: MeasurementValidationInput,
+        capabilities: EPCapabilities,
+        source: CandidateSource,
+    ) -> Payload[MeasurementValidationSummary]:
+        observation = (
+            self.investigation.get_candidate(args.candidate_id)
+            if args.candidate_id is not None
+            else args.observation
+        )
+        report = await validate_ep_measurements(
+            observation,
+            candidate_id=args.candidate_id,
+            candidate_source=source,
+            capabilities=capabilities,
+            check_availability=args.check_availability,
+        )
+        return Payload(
+            MeasurementValidationSummary(
+                candidate_id=report.candidate_id,
+                outcome=report.outcome,
+                report_sha256=report.sha256(),
+            ),
+            status="partial",
+            details=report,
+            synthetic=report.synthetic is True,
+        )
 
     async def catalogue(self, args: AssociationInput) -> Payload[AssociationResult]:
         observation, search = self.investigation.resolve_target(

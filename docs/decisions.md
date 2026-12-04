@@ -139,3 +139,25 @@ Map the exact native response `{"error": "Position not in DE sky"}` to an empty 
 ### M6.4 catalogue classification evidence
 
 Treat the SIMBAD `LM*` code as the existing low-mass-star type. The independent TRAPPIST-1 literature identifies a low-mass star and the captured SIMBAD row reports that code. Preserve both `LIN` and `LINER` as evidence of low-ionization nuclear emission. A catalogue value alone leaves its ionizing source unresolved. Cited independent host diagnostics can establish AGN support, with separate evidence required for event attribution. The paired SIMBAD and NED NGC 404 records exercise the distinction. [Validation report](scientific_validation/M6.4_PHYSICAL_HYPOTHESIS_VALIDATION.md#evaluation)
+
+### 2026-12-04 — EP dataset bands and product-link access
+
+The general 0.01–6 keV EP range supplies no default measurement band. Apply explicitly attributed dataset or measurement bounds and retain the existing inferred WXT fallback where eligible. Keep statistic and absorption independently nullable.
+
+Expose EP quick-look and TA JSON links with source-row provenance and unverified access. End the quick-look content read in the EP adapter. Preserve TA JSON in authorized offline validation only and retain catalogue dependence as unverified. Supersedes the runtime GIF retrieval decision in M5.2.1. [Field contract](EP_DATA_CONTRACT.md#product-links) · [TA schema probe](API_VERIFICATION.md#ta-json-schema-probe)
+
+### M6.1.0–M6.1.1 metadata validity and scientific status
+
+Use a separate local validation report for evidence status and input presence. Keep the existing provisional WXT policy available to analysis callers and show its inferences separately from measured values in the report. Preserve the adopted mentor-confirmed radius apart from the reported angular error and containment. Treat conflicting declared units or conventions as invalid for the affected projection, with the original representation retained. Keep the J2000 coordinate reference, coordinate epoch, UTC observation time, exposure and physical transient duration separately attributed. [Contract](EP_DATA_CONTRACT.md#m610m611-metadata-validation)
+
+### M6.1.2–M6.1.3 EP reference availability and scope
+
+Validate supplied links against the observed quick-look and documented TA JSON route shapes and compare scope keys with independently available record metadata. Retain original references and attribute derived TA links to the review-history page. HEAD availability describes only the anonymous response. TA schema inspection uses separately supplied captures with provenance. A review's source association can be historical, so disagreement with the current association leaves the relationship unresolved. [Quick-look validation](scientific_validation/M6.1_QUICK_LOOK_VALIDATION.md) · [Cross-product validation](scientific_validation/M6.1_CROSS_PRODUCT_VALIDATION.md)
+
+### M6.1.4 optional authentication
+
+Bind an opted-in live EP provider to one stdio connection and verify its account and WXT authorization before publishing protected metadata. Partition protected results from credential-free results. Terminal authorization loss discards the protected snapshot and results. Treat expiry as a known local cutoff or an upstream authorization rejection according to the evidence available. Use the existing local candidate operations for fallback and publish availability as a separate MCP resource. [Security policy](../SECURITY.md)
+
+### M6.1.5 unified validation report
+
+Publish the measurement report separately from the candidate dossier. Retain the underlying validation findings and use a normalized status index with pointers to them. A restricted or optional missing operation contributes to a partial result, and explicit metadata or linkage conflicts receive an inconsistent outcome. Hash the canonical report bytes with the captured provenance. [Report contract](scientific_validation/M6.1_VALIDATION_REPORT.md)

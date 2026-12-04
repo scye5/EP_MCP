@@ -7,6 +7,8 @@ from typing import Annotated, Generic, Literal, Self, TypeVar
 from pydantic import (
     ConfigDict,
     Field,
+    JsonValue,
+    StrictFloat,
     StringConstraints,
     field_validator,
     model_validator,
@@ -14,25 +16,17 @@ from pydantic import (
 
 from ep_mcp.models import Provenance, Record, Text
 from ep_mcp.models.archive import Cone, TimeWindow
+from ep_mcp.models.observation import NativeID
 
 ObservationID = Annotated[str, StringConstraints(pattern=r"^[0-9]{11}$")]
 Version = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,16}$")]
 Cursor = Annotated[str, StringConstraints(min_length=1, max_length=2048)]
 LightCurveType = Literal["LC", "BKLC"]
 ScienceProductType = Literal["IMG", "LC", "BKLC", "PHA", "BKPHA"]
-SOReferenceField = Literal[
-    "url", "image_url", "light_curve_url", "spectrum_url", "records"
-]
-SOReferenceRole = Literal[
-    "so_page",
-    "image_preview",
-    "light_curve_quicklook",
-    "spectrum_quicklook",
-    "review_history",
-]
-QuickLookField = Literal["image_url", "light_curve_url", "spectrum_url"]
 LiveEPErrorKind = Literal[
     "authentication",
+    "expired",
+    "revoked",
     "forbidden",
     "rejected",
     "not_found",
@@ -44,6 +38,28 @@ LiveEPErrorKind = Literal[
     "http",
     "invalid_response",
 ]
+
+LiveEPAvailability = Literal[
+    "disabled",
+    "missing_credential",
+    "invalid_credential",
+    "available",
+    "authentication_failed",
+    "expired",
+    "revoked",
+    "denied",
+    "unavailable",
+]
+
+
+class EPCapabilities(Record):
+    """Availability for the current MCP connection, with no account information."""
+
+    candidate_mode: Literal["fixture", "offline", "live"]
+    live_candidate_metadata: LiveEPAvailability
+    local_candidate_snapshot: bool
+    local_metadata_validation: Literal[True] = True
+    anonymous_quick_look_validation: Literal[True] = True
 
 
 class CandidateQuery(TimeWindow):
@@ -89,7 +105,9 @@ class ScienceProductQuery(Record):
             ):
                 raise ValueError("use the exact WXT CMOSnn archive detector name")
         elif self.detnam not in ("FXTA", "FXTB") or self.product_type != "LC":
-            raise ValueError("FXT light curves require FXTA or FXTB and product_type LC")
+            raise ValueError(
+                "FXT light curves require FXTA or FXTB and product_type LC"
+            )
         return self
 
 
@@ -162,34 +180,40 @@ class ScienceProductPage(ProductPage[ScienceProduct]):
     pass
 
 
-class SOProductReference(Record):
-    """A display reference from the SO row and any verified preview result."""
+class TARecord(TDICRecord):
+    """A native TA review row from an authorized, independently supplied JSON capture."""
 
-    field: SOReferenceField
-    product_type: SOReferenceRole
-    so_id: Text
-    obs_id: str | None
-    revision: str | None
-    source_url: str | None
-    retrieval_status: Literal[
-        "reference_only", "missing", "unsupported_reference", "retrieved", "unavailable"
-    ]
-    content_type: Literal["image/gif"] | None = None
-    file_format: Literal["GIF"] | None = None
-    width_px: Annotated[int, Field(gt=0)] | None = None
-    height_px: Annotated[int, Field(gt=0)] | None = None
+    __pydantic_extra__: dict[str, JsonValue] = Field(init=False)
+    id: NativeID | None = Field(default=None, description="TA review record ID.")
+    src_id: NativeID | None = Field(
+        default=None, description="Source ID in this review."
+    )
+    ta_id: NativeID | None = Field(default=None, description="Reviewer ID.")
+    src_type: str | None = None
+    category: str | None = None
+    classification: str | None = None
+    simbad_name: str | None = None
+    ref_flux: NativeID | StrictFloat | None = None
+    update_date: str | None = None
+    comments: str | None = None
+    tags: JsonValue = None
+    ta: dict[str, JsonValue] | None = None
+
+
+class TAReviewHistory(Record):
+    """Offline review evidence with the IDs and provenance of its SO-scoped capture."""
+
+    candidate_id: NativeID
+    so_id: NativeID
+    obs_id: str | None = None
+    source_id: NativeID | None = None
+    detnam: str | None = None
+    version: str | None = None
+    records: list[TARecord]
     provenance: Provenance
-    content_provenance: Provenance | None = None
-    failure: LiveEPErrorKind | None = None
-    http_status: int | None = None
-    retryable: bool | None = None
     synthetic: bool
-
-
-@dataclass(frozen=True)
-class QuickLookContent:
-    record: SOProductReference
-    data: bytes | None = field(default=None, repr=False)
+    evidence_role: Literal["supplementary_review"] = "supplementary_review"
+    catalogue_independence: Literal["unverified"] = "unverified"
 
 
 ContentStatus = Literal["metadata_available", "retrieved", "unavailable"]

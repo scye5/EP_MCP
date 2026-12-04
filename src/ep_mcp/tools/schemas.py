@@ -19,6 +19,7 @@ from ep_mcp.models.archive import (
     EquatorialPosition,
     TimeWindow,
 )
+from ep_mcp.models.measurement_report import ValidationOutcome
 from ep_mcp.models.observation import DetectionLocalization, Identity, Observation
 from ep_mcp.services.assessment import Hypothesis, Triage
 from ep_mcp.services.association import BackgroundDensity, SearchPolicy
@@ -57,6 +58,27 @@ class CandidateListInput(Record):
 
 class CandidateInput(Record):
     candidate_id: Identifier
+
+
+class MeasurementValidationInput(Record):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "oneOf": [
+                {"required": [key], "properties": {key: {"type": kind}}}
+                for key, kind in (("candidate_id", "string"), ("observation", "object"))
+            ]
+        }
+    )
+
+    candidate_id: Identifier | None = None
+    observation: Observation | None = None
+    check_availability: bool = False
+
+    @model_validator(mode="after")
+    def one_target(self) -> Self:
+        if (self.candidate_id is None) == (self.observation is None):
+            raise ValueError("Supply one candidate_id or observation.")
+        return self
 
 
 class SearchInput(SearchPolicy):
@@ -220,6 +242,12 @@ class DossierSummary(Record):
                 dossier.canonical_json().encode("utf-8")
             ).hexdigest(),
         )
+
+
+class MeasurementValidationSummary(Record):
+    candidate_id: str | None
+    outcome: ValidationOutcome
+    report_sha256: Digest
 
 
 class AssessmentResult(Record):

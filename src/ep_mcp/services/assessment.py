@@ -1,6 +1,5 @@
 """Evidence-scoped scientific assessment of a processed EP detection."""
 
-import json
 import math
 from typing import Literal, Self
 
@@ -17,6 +16,7 @@ from ep_mcp.models import (
     Provenance,
     Record,
     Text,
+    canonical_record_json,
 )
 from ep_mcp.models.archive import (
     ArchiveQueryResult,
@@ -332,13 +332,7 @@ class CandidateDossier(Record):
 
     def canonical_json(self) -> str:
         """Serialize captured scientific evidence consistently, excluding run telemetry."""
-        return json.dumps(
-            self.model_dump(mode="json"),
-            ensure_ascii=False,
-            allow_nan=False,
-            sort_keys=True,
-            separators=(",", ":"),
-        )
+        return canonical_record_json(self)
 
 
 def _metadata(obs: Observation, key: str) -> object:

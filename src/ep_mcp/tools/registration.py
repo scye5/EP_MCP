@@ -1,5 +1,7 @@
 """Register explicit MCP schemas and bound serialized tool responses."""
 
+from __future__ import annotations
+
 import json
 import logging
 import re
@@ -14,9 +16,16 @@ from mcp.server.lowlevel.helper_types import ReadResourceContents
 from pydantic import AnyUrl, ValidationError
 from pydantic.json_schema import JsonSchemaMode, JsonSchemaValue
 
-from ep_mcp.config import ServerConfig
+from ep_mcp.adapters.ep_auth import EPCredential
+from ep_mcp.adapters.live_ep import LiveEPError, LiveEPProvider, live_ep_availability
+from ep_mcp.config import EPMode, ServerConfig
 from ep_mcp.models import Record
 from ep_mcp.models.archive import EventRecord, XRayMeasurement
+from ep_mcp.models.ep_api import EPCapabilities, LiveEPAvailability
+from ep_mcp.models.measurement_report import (
+    CandidateSource,
+    EPMeasurementValidationReport,
+)
 from ep_mcp.models.observation import Observation
 from ep_mcp.repositories.results import PREFIX, ResultStore
 from ep_mcp.services.association import AssociationResult
@@ -36,6 +45,8 @@ from ep_mcp.tools.schemas import (
     DossierSummary,
     GcnInput,
     HistoryInput,
+    MeasurementValidationInput,
+    MeasurementValidationSummary,
     ReplyStatus,
     ResultReference,
     ResultT,
@@ -46,6 +57,28 @@ from ep_mcp.tools.schemas import (
 
 LOGGER = logging.getLogger(__name__)
 INLINE_BYTES = 24 * 1024
+CAPABILITIES_URI = "ep://capabilities"
+INVESTIGATION_TOOLS = {
+    "search_catalog_counterparts",
+    "assess_stellar_flare",
+    "assess_agn",
+    "vet_ep_candidate",
+    "validate_ep_measurements",
+}
+CANDIDATE_TOOLS = INVESTIGATION_TOOLS | {"get_ep_candidate"}
+CREDENTIAL_FIELDS = {
+    "apikey",
+    "password",
+    "authorization",
+    "token",
+    "tdictoken",
+    "eptdictoken",
+    "credential",
+    "credentials",
+    "clientsecret",
+    "accesstoken",
+    "refreshtoken",
+}
 A = TypeVar("A", bound=Record)
 
 
@@ -116,13 +149,18 @@ class Publication:
     config: ServerConfig
     store: ResultStore
     synthetic_ep: bool
+    candidate_mode: EPMode | None = None
+
+    @property
+    def mode(self) -> EPMode:
+        return self.candidate_mode or self.config.ep_mode
 
     def render(
         self, result_type: type[ToolReply[ResultT]], payload: Payload[ResultT]
     ) -> types.CallToolResult:
         reply = result_type(
             request_id=uuid4().hex,
-            ep_mode=self.config.ep_mode,
+            ep_mode=self.mode,
             archive_mode=self.config.archive_mode,
             status=payload.status
             or _status(payload.outcomes, has_result=payload.result is not None),
@@ -165,7 +203,7 @@ class Publication:
     def _reference(self, reply: ToolReply[ResultT], result: Record) -> None:
         payload = (
             result.canonical_json()
-            if isinstance(result, CandidateDossier)
+            if isinstance(result, (CandidateDossier, EPMeasurementValidationReport))
             else result.model_dump_json()
         )
         snapshot_id = self.store.save(payload)
@@ -184,7 +222,13 @@ class Publication:
 class RegisteredTool(Protocol):
     def definition(self) -> types.Tool: ...
     async def execute(
-        self, arguments: dict[str, object], publication: Publication
+        self,
+        arguments: dict[str, object],
+        operations: Operations,
+        publication: Publication,
+        *,
+        live: LiveToolAccess | None = None,
+        notice: str | None = None,
     ) -> types.CallToolResult: ...
 
 
@@ -194,7 +238,7 @@ class Tool(Generic[A, ResultT]):
     description: str
     input_type: type[A]
     output_type: type[ToolReply[ResultT]]
-    run: Callable[[A], Awaitable[Payload[ResultT]]]
+    run: Callable[[Operations, A], Awaitable[Payload[ResultT]]]
 
     def definition(self) -> types.Tool:
         return types.Tool(
@@ -210,7 +254,13 @@ class Tool(Generic[A, ResultT]):
         )
 
     async def execute(
-        self, arguments: dict[str, object], publication: Publication
+        self,
+        arguments: dict[str, object],
+        operations: Operations,
+        publication: Publication,
+        *,
+        live: LiveToolAccess | None = None,
+        notice: str | None = None,
     ) -> types.CallToolResult:
         try:
             input_value = self.input_type.model_validate_json(
@@ -237,7 +287,18 @@ class Tool(Generic[A, ResultT]):
                 ),
             )
         try:
-            return publication.render(self.output_type, await self.run(input_value))
+            if live is not None:
+                await live.authorize()
+            payload = await self.run(operations, input_value)
+            if live is not None:
+                if self.name in INVESTIGATION_TOOLS:
+                    await live.authorize()
+                live.ensure_active()
+            if notice is not None:
+                payload.warnings.append(notice)
+            return publication.render(self.output_type, payload)
+        except LiveEPError:
+            raise
         except InvestigationInputError as exc:
             return publication.render(
                 self.output_type,
@@ -251,74 +312,159 @@ class Tool(Generic[A, ResultT]):
             )
 
 
+@dataclass
+class LiveToolAccess:
+    """A connection-owned binding of private snapshot operations and results."""
+
+    provider: LiveEPProvider
+    operations: Operations
+    publication: Publication
+    state: LiveEPAvailability = "available"
+
+    def record_failure(self, error: LiveEPError) -> None:
+        self.state = live_ep_availability(error)
+        if self.state in ("expired", "revoked", "denied", "authentication_failed"):
+            self.publication.store.clear()
+
+    async def authorize(self) -> None:
+        try:
+            await self.provider.revalidate()
+        except LiveEPError as exc:
+            self.record_failure(exc)
+            raise
+        self.state = "available"
+
+    def ensure_active(self) -> None:
+        try:
+            self.provider.ensure_active()
+        except LiveEPError as exc:
+            self.record_failure(exc)
+            raise
+
+
+def _contains_credential(
+    arguments: dict[str, object], secret: EPCredential | None
+) -> bool:
+    pending: list[object] = [arguments]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, dict):
+            if any(
+                re.sub(r"[^a-z0-9]", "", key.lower()) in CREDENTIAL_FIELDS
+                for key in item
+                if isinstance(key, str)
+            ):
+                return True
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+        elif (
+            isinstance(item, str) and secret and secret.is_present_in(json.dumps(item))
+        ):
+            return True
+    return False
+
+
 def register_tools(
     server: Server[object, types.ClientRequest],
     operations: Operations,
     publication: Publication,
+    *,
+    live: LiveToolAccess | None = None,
+    unavailable: LiveEPAvailability = "disabled",
+    local_snapshot: bool = True,
+    secret: EPCredential | None = None,
 ) -> None:
+    def capabilities_snapshot() -> EPCapabilities:
+        state = live.state if live else unavailable
+        return EPCapabilities(
+            candidate_mode="live" if state == "available" else publication.mode,
+            live_candidate_metadata=state,
+            local_candidate_snapshot=local_snapshot,
+        )
+
+    async def measurement_report(
+        selected: Operations, args: MeasurementValidationInput
+    ) -> Payload[MeasurementValidationSummary]:
+        source: CandidateSource = (
+            "supplied"
+            if args.observation is not None
+            else "live"
+            if live is not None and selected is live.operations
+            else publication.mode
+        )
+        return await selected.measurement_report(args, capabilities_snapshot(), source)
+
     tools: dict[str, RegisteredTool] = {
         "list_ep_candidates": Tool(
             "list_ep_candidates",
             "List processed EP snapshots. Time filtering and pagination apply to the local export.",
             CandidateListInput,
             ToolReply[CandidatePage],
-            operations.list_candidates,
+            Operations.list_candidates,
         ),
         "get_ep_candidate": Tool(
             "get_ep_candidate",
             "Retrieve a processed EP detection by its local detection ID, including metadata and evidence.",
             CandidateInput,
             ToolReply[Observation],
-            operations.get_candidate,
+            Operations.get_candidate,
+        ),
+        "validate_ep_measurements": Tool(
+            "validate_ep_measurements",
+            "Report EP measurement metadata, product references, consistency and optional access.",
+            MeasurementValidationInput,
+            ToolReply[MeasurementValidationSummary],
+            measurement_report,
         ),
         "search_catalog_counterparts": Tool(
             "search_catalog_counterparts",
             "Rank SIMBAD, NED and Gaia positional hypotheses for one candidate, observation or explicit position.",
             AssociationInput,
             ToolReply[AssociationResult],
-            operations.catalogue,
+            Operations.catalogue,
         ),
         "search_xray_counterparts": Tool(
             "search_xray_counterparts",
             "Search ROSAT 2RXS and eROSITA DR1 Main cones for published X-ray detections.",
             XRayInput,
             ToolReply[ArchiveBatch[XRayMeasurement]],
-            operations.xray,
+            Operations.xray,
         ),
         "get_historical_xray_constraints": Tool(
             "get_historical_xray_constraints",
             "Collect HiLIGT and native X-ray measurements and separate pointing metadata.",
             HistoryInput,
             ToolReply[HistoricalInvestigation],
-            operations.history,
+            Operations.history,
         ),
         "search_gcn_context": Tool(
             "search_gcn_context",
             "Search GCN Circulars by text or a submission-time window and return the page with its provenance.",
             GcnInput,
             ToolReply[ArchiveBatch[EventRecord]],
-            operations.gcn,
+            Operations.gcn,
         ),
         "assess_stellar_flare": Tool(
             "assess_stellar_flare",
             "Retrieve a conditional stellar-flare assessment for an associated catalogue identifier.",
             AssessmentInput,
             ToolReply[AssessmentResult],
-            operations.stellar,
+            Operations.stellar,
         ),
         "assess_agn": Tool(
             "assess_agn",
             "Retrieve separate AGN host and transient assessments for an associated catalogue identifier.",
             AssessmentInput,
             ToolReply[AssessmentResult],
-            operations.agn,
+            Operations.agn,
         ),
         "vet_ep_candidate": Tool(
             "vet_ep_candidate",
             "Investigate an EP candidate or supplied position and generate a detailed JSON evidence dossier.",
             VetInput,
             ToolReply[DossierSummary],
-            operations.vet,
+            Operations.vet,
         ),
     }
     definitions = [tool.definition() for tool in tools.values()]
@@ -331,17 +477,48 @@ def register_tools(
     async def call_tool(
         name: str, arguments: dict[str, object]
     ) -> types.CallToolResult:
+        if _contains_credential(arguments, secret):
+            return publication.render(
+                ToolReply[Record],
+                Payload(
+                    None,
+                    status="invalid_input",
+                    warnings=["Credentials are not tool inputs."],
+                ),
+            )
         tool = tools.get(name)
         if tool is None:
             return publication.render(
                 ToolReply[Record],
                 Payload(None, status="invalid_input", warnings=["Unknown tool."]),
             )
-        return await tool.execute(arguments, publication)
+        needs_candidate = name == "list_ep_candidates" or (
+            name in CANDIDATE_TOOLS and arguments.get("candidate_id") is not None
+        )
+        if live is not None and needs_candidate:
+            try:
+                return await tool.execute(
+                    arguments, live.operations, live.publication, live=live
+                )
+            except LiveEPError as exc:
+                live.record_failure(exc)
+        notice = (
+            "Live EP candidate access is unavailable. This result uses the credential-free source."
+            if needs_candidate and publication.config.ep_mode == "live"
+            else None
+        )
+        return await tool.execute(arguments, operations, publication, notice=notice)
 
     @server.list_resources()  # type: ignore[no-untyped-call, untyped-decorator]
     async def list_resources() -> list[types.Resource]:
-        return []
+        return [
+            types.Resource(
+                uri=AnyUrl(CAPABILITIES_URI),
+                name="EP capability availability",
+                description="Credential-free services and current live candidate access.",
+                mimeType="application/json",
+            )
+        ]
 
     @server.list_resource_templates()  # type: ignore[no-untyped-call, untyped-decorator]
     async def templates() -> list[types.ResourceTemplate]:
@@ -356,8 +533,33 @@ def register_tools(
 
     @server.read_resource()  # type: ignore[no-untyped-call, untyped-decorator]
     async def read_resource(uri: AnyUrl) -> list[ReadResourceContents]:
+        if str(uri) == CAPABILITIES_URI:
+            if live is not None:
+                try:
+                    await live.authorize()
+                except LiveEPError:
+                    pass
+            return [
+                ReadResourceContents(
+                    content=capabilities_snapshot().model_dump_json(),
+                    mime_type="application/json",
+                )
+            ]
         match = re.fullmatch(re.escape(PREFIX) + r"([0-9a-f]{32})", str(uri))
         payload = publication.store.read(match[1]) if match else None
+        if (
+            match
+            and payload is None
+            and live is not None
+            and live.publication.store.contains(match[1])
+        ):
+            try:
+                await live.authorize()
+                live.ensure_active()
+            except LiveEPError:
+                pass
+            else:
+                payload = live.publication.store.read(match[1])
         if payload is None:
             raise McpError(
                 types.ErrorData(
