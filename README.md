@@ -39,7 +39,7 @@ Provide a pre-issued token in the server process environment as `EP_TDIC_TOKEN`,
 uv run ep-mcp --ep-mode live --archive-mode offline
 ```
 
-The server validates the token with TDIC and loads a process-local snapshot. TDIC filters strictly by UTC observation start, excludes both endpoints, and selects the latest available telemetry version per observation and CMOS. TDIC returns one array. `list_ep_candidates` pages the local snapshot, and `get_ep_candidate` looks up its decimal SO identifiers. Multiple detections can share a Source ID. Restart the server to select a new window or apply a renewed token. Run live mode only for clients authorized to receive that snapshot. External archive queries require a separate opt-in and can send candidate positions or event names to the configured archives.
+The server validates the token with TDIC and loads a process-local snapshot. TDIC filters strictly by UTC observation start, excludes both endpoints, and selects the latest available telemetry version per observation and CMOS. TDIC returns one array. `list_ep_candidates` pages the local snapshot, and `get_ep_candidate` looks up the stable decimal candidate identifier from EP `id`. Multiple candidates can share a TDIC `source_id`. Restart the server to select a new window or apply a renewed token. Run live mode only for clients authorized to receive that snapshot. External archive queries require a separate opt-in and can send candidate positions or event names to the configured archives.
 
 Inside the Python provider’s async context, use these operations for candidate products.
 

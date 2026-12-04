@@ -116,8 +116,8 @@ def test_offline_mcp_association(isolated):
         (group,) = result.alternatives
         (candidate,) = group.measurements
         assert candidate.separation_arcsec == pytest.approx(90)
-        # Three containment radii from the center: relative density (1 - 0.9)^9.
-        assert candidate.mahalanobis_squared == pytest.approx(18 * math.log(10))
+        # Scale the observed offset by the adopted WXT containment radius.
+        assert candidate.mahalanobis_squared == pytest.approx(2 * (90 / 210) ** 2 * math.log(10))
         assert candidate.likelihood_ratio is None
     else:
         assert result.status == "ambiguous"

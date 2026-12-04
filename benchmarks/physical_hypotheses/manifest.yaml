@@ -1,0 +1,152 @@
+dataset_id: ep-m64-physical-hypotheses
+version: "1"
+cases:
+  - id: ep241109a
+    cone: ep241109a
+    category: stellar_flare
+    references: [https://gcn.nasa.gov/circulars/38141, https://gcn.nasa.gov/circulars/38150]
+    identity: [Gaia DR3 2534635509050352256]
+    outcome: stellar_flare_candidate
+    flare: true
+    rationale: Independent optical photometry and spectroscopy support a stellar flare. The public EP FXT localization is replayed from M6.2.
+    temporal_reference: The Lick optical light curves flattened about 2.5 hours after trigger. This is an optical time relative to the trigger.
+  - id: ep260729a
+    cone: ep260729a
+    category: stellar_flare
+    references: [https://gcn.nasa.gov/circulars/45254, https://gcn.nasa.gov/circulars/events/ep260729a]
+    identity: [RX J2350.0+2659]
+    outcome: stellar_flare_candidate
+    flare: true
+    rationale: The optically fading active star and the public event follow-up support an event-specific flare identification.
+    temporal_reference: D50 caught about 40 minutes of optical fading beginning about 4.1 hours after trigger.
+  - id: trappist-ordinary
+    named: trappist
+    distance_snapshot: gaia-trappist.tsv
+    category: ordinary_stellar_detection
+    references: [https://doi.org/10.1093/mnrasl/slw192, "https://simbad.harvard.edu/simbad/sim-id?Ident=TRAPPIST-1"]
+    identity: [TRAPPIST-1, Gaia EDR3 2635476908753563008]
+    outcome: known_stellar_xray_source
+    agn_host: false
+    rationale: The published variable coronal detection is an observation-average. A possible flare appears in the observation, so the mean has no binary flare label.
+    flux:
+      value: 2.16e-14
+      errors: [2.1e-15, 1.8e-15]
+      band: [0.1, 2.4]
+      statistic: mean
+      source: https://arxiv.org/pdf/1605.01564
+      locator: Section 3.2 and Table 1, two-temperature APEC extrapolation
+      convention: Fitted errors exclude model-choice systematics. The fixed column has negligible impact in the fitted model. Table does not explicitly specify absorption correction.
+    published_distance_pc: 12.1
+    published_luminosity_erg_s: 3.79e26
+    bolometric_solar: [0.000525, 0.000036]
+    bolometric_source: https://doi.org/10.1088/0004-637X/810/2/158
+    comparison_flux: 4.49e-14
+    comparison_description: Alternative CEMEKL in the same table and band, a model-choice comparison.
+  - id: proxima-quiescent
+    named: proxima
+    distance_snapshot: gaia-proxima.tsv
+    category: selected_quiescent_stellar
+    references: [https://doi.org/10.3847/1538-4357/ad8faa, https://www.cosmos.esa.int/web/gaia/iow_20250513]
+    identity: [NAME Proxima Centauri, Gaia EDR3 5853498713190525696]
+    outcome: known_stellar_xray_source
+    agn_host: false
+    flare: false
+    rationale: Swift XRT epoch 08 quiescent selection, based on the authors' count-rate screening. The label only applies to selected intervals.
+    flux:
+      value: 1.564e-12
+      errors: [7.5e-14, 7.5e-14]
+      band: [0.3, 2.5]
+      statistic: mean
+      source: https://hea-www.harvard.edu/~bradw/cv/papers/proxima2024.pdf
+      locator: Table 2, Swift epoch 08, mean MJD 56083
+      convention: Exposure-weighted errors used by the authors for stellar-cycle fitting. Table lacks an explicit absorbed versus unabsorbed flux definition.
+    comparison_flux: 1.952e-12
+    comparison_epoch: {value: "55167", format: mjd, scale: null}
+    comparison_errors: [9.6e-14, 9.6e-14]
+    comparison_description: Earlier Swift epoch 05 quiescent interval, same table and definitions. Quiescent flux can change over years.
+  - id: proxima-xmm-flare
+    named: proxima
+    distance_snapshot: gaia-proxima.tsv
+    category: stellar_flare
+    references: ["https://doi.org/10.1051/0004-6361:20031471", https://arxiv.org/pdf/astro-ph/0210190]
+    identity: [NAME Proxima Centauri, Gaia EDR3 5853498713190525696]
+    outcome: stellar_flare_candidate
+    flare: true
+    rationale: XMM-Newton light curves and phase-resolved spectra establish a large flare. Published peak luminosity and integrated energy are reference quantities. No independently transcribed scalar peak flux enters this replay.
+    temporal_reference: The flare dominates the final roughly 20 ks of this XMM-Newton observation. The reporting window does not establish an exact duration. The later spectral study gives peak Lx 3.9e28 erg/s and integrated energy about 1.5e32 erg in 0.15–10 keV.
+  - id: stellar-ambiguous
+    reported_alternatives: [StKM 1-1292, PM J15587+2351E]
+    category: ambiguous_stellar
+    references: [https://gcn.nasa.gov/circulars/45095]
+    identity: []
+    outcome: unresolved
+    rationale: Reported stellar candidates are retained as alternatives without a scored X-ray association or unique event identity.
+  - id: ngc1566-bright
+    named: ngc1566
+    category: seyfert_outburst
+    references: [https://doi.org/10.1093/mnras/sty3133, https://doi.org/10.1093/mnras/stab2155]
+    identity: [NGC 1566]
+    outcome: known_agn_with_enhanced_xray_activity
+    agn_host: true
+    enhanced: true
+    rationale: Independent multiband monitoring supports enhanced nuclear activity during the June 2018 XMM-Newton epoch.
+    flux:
+      value: 5.83e-11
+      band: [2, 10]
+      statistic: mean
+      source: https://arxiv.org/pdf/2111.08271
+      locator: Table 3, June 2018 XMM-Newton fitted power-law component
+      observation_id: "0800840201"
+      band_interpreted: true
+      convention: Hard X-ray band interpreted as 2–10 keV from the X-ray analysis. The preprint footnote prints eV. No component flux uncertainties or explicit absorption convention given.
+    comparison_flux: 2.3e-12
+    comparison_epoch: {value: "2015-11-05", format: iso, scale: null}
+    comparison_observation_id: "0763500201"
+    comparison_description: Same paper, Table 3, November 2015 fitted XMM-Newton power-law component. The nominal ratio compares these model components only.
+  - id: ngc1566-low
+    named: ngc1566
+    category: seyfert_low_state
+    references: [https://doi.org/10.1093/mnras/sty3133, https://doi.org/10.1093/mnras/stab2155]
+    identity: [NGC 1566]
+    outcome: agn_candidate
+    agn_host: true
+    enhanced: false
+    rationale: The 2015 XMM-Newton epoch is a pre-outburst low-state observation of a known AGN. The reference outcome here tracks host evidence only.
+    flux:
+      value: 2.3e-12
+      band: [2, 10]
+      statistic: mean
+      source: https://arxiv.org/pdf/2111.08271
+      locator: Table 3, November 2015 XMM-Newton fitted power-law component
+      observation_id: "0763500201"
+      band_interpreted: true
+      convention: Same model-component and band caveats as the June 2018 entry.
+  - id: 3c273-host
+    cone: 3c273
+    category: quasar_host
+    references: [https://www.vlba.nrao.edu/astro/obsprep/sourcelist/6cm/J1229%2B0203.htm]
+    identity: [3C 273, 3C 273B, J1229+0203, QSO J1229+0203]
+    outcome: agn_candidate
+    agn_host: true
+    rationale: This catalogue probe has a confirmed quasar host reference and no reference label for an outburst at a defined epoch.
+  - id: m33-x8
+    cone: m33-nucleus
+    category: ordinary_galaxy
+    references: [https://doi.org/10.1046/j.1365-8711.2002.05827.x]
+    identity: [M 33, M33, MESSIER 033, NGC 598, NGC 0598]
+    outcome: other_astrophysical_source
+    rationale: Chandra localizes the ultraluminous source to M33's nucleus and excludes the proposed UV star. No binary label is assigned to the galaxy's entire nucleus.
+  - id: ngc404-candidate
+    named: ngc404
+    category: candidate_agn
+    references: [https://doi.org/10.1088/0004-637X/714/1/713, https://doi.org/10.3847/1538-4357/aa7ecf]
+    identity: [NGC 404, NGC 0404]
+    outcome: agn_candidate
+    rationale: Published evidence discusses a low-luminosity AGN. A catalogue LINER label by itself leaves the excitation source unresolved. Neither binary host nor event truth is assigned.
+  - id: ep241101a-ambiguous
+    cone: ep241101a
+    category: ambiguous_extragalactic
+    references: [https://gcn.nasa.gov/circulars/38064, https://gcn.nasa.gov/circulars/38073, https://gcn.nasa.gov/circulars/38109]
+    identity: []
+    outcome: unresolved
+    rationale: Optical candidates and slewing FXT evidence leave event attribution open. The reference supplies no binary physical origin.

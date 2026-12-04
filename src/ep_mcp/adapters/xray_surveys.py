@@ -373,6 +373,13 @@ class ErositaLimitProvider(_History):
             row = json.loads(data)
             if not isinstance(row, dict):
                 raise ValueError("expected positional result")
+            if row == {"error": "Position not in DE sky"}:
+                result.outcome.status, result.outcome.coverage = (
+                    "empty",
+                    "outside_release",
+                )
+                result.outcome.detail = row["error"]
+                return result
             if row.get("error") not in (None, "None"):
                 result.outcome.detail = "eRODat service error"
                 return result

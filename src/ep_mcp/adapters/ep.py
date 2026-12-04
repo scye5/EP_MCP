@@ -23,7 +23,7 @@ class Export(Record):
 
 
 class AmbiguousCandidateID(ValueError):
-    """More than one row in the current snapshot has this detection identifier."""
+    """More than one row in the current snapshot has this candidate identifier."""
 
 
 class InvalidCandidateID(ValueError):
@@ -33,6 +33,7 @@ class InvalidCandidateID(ValueError):
 def candidate_by_id(
     rows: Iterator[Observation], detection_id: str
 ) -> Observation | None:
+    """Match the canonical EP id within the selected snapshot."""
     matches = (row for row in rows if row.identity.id == detection_id)
     first = next(matches, None)
     if next(matches, None) is not None:

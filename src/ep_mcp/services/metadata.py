@@ -2,11 +2,10 @@
 
 from importlib.resources.abc import Traversable
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
 import yaml  # type: ignore[import-untyped]
 from pydantic import Field, JsonValue, model_validator
-from typing import Self
 
 from ep_mcp.models import Probability, Record, Text
 from ep_mcp.models.observation import ScientificParameter, SourceContext
@@ -41,7 +40,14 @@ class MetadataResolver:
         policy = yaml.safe_load(path.read_text())
         self.version = str(policy["version"])
         self.source = f"{path.name} v{self.version} ({policy['source']})"
+        mentor_confirmation = policy.get("mentor_confirmation")
+        self.mentor_source = (
+            f"{mentor_confirmation} ({path.name} v{self.version})"
+            if mentor_confirmation
+            else self.source
+        )
         self.confirmed = policy["confirmed"]
+        self.confirmed_wxt = policy.get("confirmed_wxt", {})
         self.unknown = policy["unknown"]
         self.wxt = MeasurementMetadata(
             evidence=self.source, **policy["inferred"]["WXT"]
@@ -57,7 +63,11 @@ class MetadataResolver:
         params: dict[str, ScientificParameter[JsonValue]] = {}
         for key, value in self.confirmed.items():
             params[key] = ScientificParameter(
-                value=value, status="confirmed", evidence=self.source
+                value=value,
+                status="confirmed",
+                evidence=self.mentor_source
+                if key == "candidate_id_persistence"
+                else self.source,
             )
         for key in self.unknown:
             value = (
@@ -78,11 +88,14 @@ class MetadataResolver:
             value = (
                 measurement.model_dump(mode="json").get(key) if measurement else None
             )
+            confirmed = key in self.confirmed_wxt
+            if confirmed:
+                default = self.confirmed_wxt[key]
             display_unit = (
                 key == "native_pos_err_unit"
                 and context.serializer == "NotebookQuickToolSO"
             )
-            inferred_applies = (
+            default_applies = (
                 instrument == "WXT"
                 and default is not None
                 and (key != "native_pos_err_unit" or context.serializer == "native")
@@ -97,9 +110,9 @@ class MetadataResolver:
                     evidence=measurement.evidence if measurement else self.source,
                 )
             elif measurement and value is not None:
-                if inferred_applies and value != default:
+                if default_applies and value != default:
                     issues["metadata." + key] = (
-                        f"verified measurement {value!r} overrides inferred "
+                        f"verified measurement {value!r} overrides "
                         f"WXT default {default!r} ({self.source})"
                     )
                 param = ScientificParameter(
@@ -111,16 +124,22 @@ class MetadataResolver:
                     status="confirmed",
                     evidence="TDIC 0.1.0 NotebookQuickToolSO.pos_err",
                 )
-            elif inferred_applies:
+            elif default_applies:
                 param = ScientificParameter(
                     value=default,
-                    status="inferred",
-                    evidence=self.source,
-                    assumptions=(key,),
+                    status="confirmed" if confirmed else "inferred",
+                    evidence=self.mentor_source if confirmed else self.source,
+                    assumptions=() if confirmed else (key,),
                 )
             else:
                 param = ScientificParameter(
                     value=None, status="unknown", evidence=self.source
                 )
             params[key] = param
+        if instrument == "WXT" and "adopted_radius_arcsec" in self.confirmed_wxt:
+            params["adopted_radius_arcsec"] = ScientificParameter(
+                value=self.confirmed_wxt["adopted_radius_arcsec"],
+                status="confirmed",
+                evidence=self.mentor_source,
+            )
         return params

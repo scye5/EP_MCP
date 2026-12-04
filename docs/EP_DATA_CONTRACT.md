@@ -4,13 +4,13 @@ A SourceObservation (SO) is a detection in an observation. Use the operation and
 
 ## NotebookQuickToolSO
 
-All 17 names below appear in the v1.2 inventory. The export reports digit strings for detection and source IDs and numeric flux, while the schema specifies integer IDs and display-string flux. Preserve the source representation. The report infers arcminutes for exported position errors, while the serializer specifies arcseconds. Where the representation is ambiguous, retain the value and leave the converted radius unknown until the unit is resolved.
+All 17 names below appear in the v1.2 inventory. The export reports digit strings for detection and source IDs and numeric flux, while the schema specifies integer IDs and display-string flux. Preserve the source representation. The maintainer confirmed arcminutes for existing native WXT `pos_err`. The pinned quick-tool serializer specifies arcseconds. Where the representation is ambiguous, preserve the reported value and leave its converted value unknown until its unit is resolved.
 
 Each row gives the exact property under `#/components/schemas/NotebookQuickToolSO/properties` and the intended normalized use. The schema has no required-property list. An absent property and an explicit null must remain distinguishable in the native record.
 
 | Property | Normalized use and validation |
 |---|---|
-| `id` | Integer detection key to namespaced provider ID string. Retain revision separately. |
+| `id` | Mentor-confirmed stable candidate-source key, normalized to `identity.id` for lookup. Preserve the original type and value. The quick-tool contract uses this field for its SO key. |
 | `source_id` | Nullable current TDIC association ID, preserve separately from detection ID. |
 | `obs_id` | Observation identifier string, preserve leading zeros. |
 | `detnam` | Retain detector/CMOS name. Instrument requires independent evidence. |
@@ -67,17 +67,19 @@ The historical metric semantics follow AGENTS.md. Their presence in any particul
 
 ## History projection
 
-The separate `NotebookHistorySO` schema shares ra, dec, detnam, index_in_det, obs_id, source_id, trigger and version by name. Its so_id identifies the detection and obs_start encodes observation start with UTC offset. Its current_type comes from the latest TA record. Preserve that selection context when comparing type labels. Instrument and status are history fields outside the 45-column export. Legacy list descriptions do not declare a complete row schema.
+The separate `NotebookHistorySO` schema shares ra, dec, detnam, index_in_det, obs_id, source_id, trigger and version by name. Its `so_id` identifies the SourceObservation and `obs_start` encodes observation start with UTC offset. Its `current_type` comes from the latest TA record. Preserve that selection context when comparing type labels. Instrument and status are history fields outside the 45-column export. Legacy list descriptions do not declare a complete row schema.
+
+When a candidate record supplies `so_id` separately, store it as `identity.so_id`. Use `identity.id` to retrieve candidates. `identity.source_id` carries TDIC's association key, and `identity.obs_id` carries the observation key. The live product references use the explicit SO identifier when supplied and use `NotebookQuickToolSO.id` as the contract's SO key otherwise. Preserve the original identifier values and JSON types in `provenance.payload` and the processing revision in `pipeline.version`. A stable key allows comparisons across snapshots. Multiple rows with that key in one snapshot still require disambiguation.
 
 ## Resolution and provenance
 
 Use the versioned policy in [scientific_defaults.yaml](../config/scientific_defaults.yaml). Confirmed conventions cover equatorial J2000, angular coordinates in degrees, UTC observation times, flux in erg cm^-2 s^-1 and the percentile scale. Record the native coordinate reference before any documented transformation to the internal ICRS model.
 
-For positively identified WXT measurements with missing metadata, native position error in arcminutes, containment 0.90 and flux band 0.5–4.0 keV are strongly inferred. Verified measurement or serializer metadata takes precedence for that attribute. Leave missing metadata unknown for SY01 or unidentified instruments. Preserve unresolved flux statistic, absorption, physical duration, ID stability, physical source identity, historical metric definitions and numerical light-curve format/access as null.
+Policy v2 sets `localization.radius_arcsec` to the mentor-confirmed WXT default of **210 arcseconds (3.5 arcminutes)**. The original `pos_err` and its representation remain available as `provenance.payload.pos_err` and `metadata.native_pos_err_unit`. `localization.reported_radius_arcsec` preserves the converted value with separate provenance when the unit is known. For non-WXT or unknown instruments, an available reported conversion continues to supply `localization.radius_arcsec`. For positively identified WXT measurements with missing metadata, containment 0.90 and flux band 0.5–4.0 keV remain separate, inferred policy values. Verified measurement metadata takes precedence over the inferred value of that attribute. Leave missing metadata unknown for SY01 or unidentified instruments. Preserve unresolved flux statistic, absorption, physical duration, physical meaning of `source_id`, historical metric definitions and numerical light-curve format/access as null. [Measurement validation](scientific_validation/EP_MEASUREMENT_VALIDATION.md)
 
 Keep one field-level provenance entry per normalized value, including the target field, original locator and lexical value, serializer/operation, source record, release/revision, retrieval UTC and evidence ID or permitted payload digest. Record units and verification status separately for each attribute. Identify synthetic fixtures and mocks explicitly. An offline file also needs origin and release information before scientific use.
 
-Mark copied verified semantics **confirmed**, adopted policy defaults **inferred**, calculations **derived**, and unsupported meanings **unknown**. For derived quantities retain input field references, transformation, policy version and all inherited assumptions. For example, converting native WXT error to arcseconds multiplies by 60 only when the input unit resolves to arcminutes. Its output remains provisional if the input unit was inferred.
+Mark verified semantics and the adopted WXT radius **confirmed**, provisional policy defaults **inferred**, calculations **derived**, and unsupported meanings **unknown**. For derived quantities retain input field references, transformation, policy version and all inherited assumptions. Conversion of a reported error to arcseconds multiplies by 60 only when the input unit resolves to arcminutes. The adopted radius has its own policy provenance and leaves its measurement-specific containment open.
 
 Keep partial coordinates in the native record until both validate. Reject nonfinite numerical projections and flag invalid input while preserving the original. Keep missing values distinct from measured zero. Upper limits, nondetection, no coverage, unsupported operations and unavailable providers each need explicit evidence. Empty arrays alone establish no sensitivity or physical classification.
 

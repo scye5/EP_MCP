@@ -117,3 +117,25 @@ In ranked associations and historical measurement groups, collapse exact repeate
 Keep the standard historical investigation at the candidate position. An explicitly chosen catalogue alternative can receive one additional set of point queries, using the direction reported by association and preserving its epoch assumptions. Reuse centre results when the directions coincide. Counterpart-position limits are scoped to that direction and supply no automatic same-source attribution or variability ratio.
 
 Serialize the scientific dossier canonically and hash those bytes for reproducibility. Keep workflow timing in the execution summary and preserve provider retrieval timestamps in the dossier. Repeated fixture replay uses stable query IDs. [Synthetic dossier](examples/sim-001-dossier.json)
+
+## 2026-12-03 — Maintainer confirmation of WXT radius and candidate ID
+
+The maintainer confirms a uniform WXT positional error of 210 arcsec and that the candidate field id is stable and can identify a candidate. This confirmation concerns candidate identity. The physical meaning of source_id remains unresolved. The radius confirmation supplies no containment probability. A legacy regression derives a different radius from an exported value. Preserve the original field and its provenance while resolving precedence for the scientific radius with the maintainer.
+
+## 2026-12-03 — Maintainer confirmation of WXT localization and EP identity
+
+Policy v2 adopts the mentor-confirmed WXT default of 210 arcsec (3.5 arcmin). Preserve the original `pos_err` and keep its converted value in `reported_radius_arcsec`. Native values use arcminutes. `NotebookQuickToolSO` retains its documented arcsecond representation. The earlier provisional containment value remains a separate inference.
+
+EP `id` is the stable candidate-source key used for lookup. Retain its original type in the native payload. Preserve separately supplied `so_id`, TDIC association `source_id` and the observation `obs_id`. When a quick-tool record supplies its SO key through `id`, live product references retain that contract mapping. Physical `source_id` semantics remain unresolved. [Data contract](EP_DATA_CONTRACT.md)
+
+### M6.2 numbered 3C cross-identifications
+
+Accept exact numbered `3C` designations in counterpart grouping. The frozen observed cone contains independent SIMBAD and NED measurements of the same 3C 273 nucleus with that exact designation. The existing grouping preserves separately catalogued components and its same-provider conflict handling. [Benchmark evidence](scientific_validation/M6.2_COUNTERPART_VALIDATION.md#astrometry-and-ranking)
+
+### M6.3 eRODat footprint response
+
+Map the exact native response `{"error": "Position not in DE sky"}` to an empty `outside_release` outcome. The direct Cas A point-limit query returned this form, and the corrected live adapter replay retained its provenance without adding a measurement. Coverage here is scoped to the requested eROSITA-DE release. [Benchmark evidence](scientific_validation/M6.3_HISTORICAL_XRAY_VALIDATION.md#detection-timing-and-coverage-checks)
+
+### M6.4 catalogue classification evidence
+
+Treat the SIMBAD `LM*` code as the existing low-mass-star type. The independent TRAPPIST-1 literature identifies a low-mass star and the captured SIMBAD row reports that code. Preserve both `LIN` and `LINER` as evidence of low-ionization nuclear emission. A catalogue value alone leaves its ionizing source unresolved. Cited independent host diagnostics can establish AGN support, with separate evidence required for event attribution. The paired SIMBAD and NED NGC 404 records exercise the distinction. [Validation report](scientific_validation/M6.4_PHYSICAL_HYPOTHESIS_VALIDATION.md#evaluation)

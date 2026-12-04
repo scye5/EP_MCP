@@ -25,6 +25,7 @@ class SourceObservation(BaseModel):
 
     model_config = ConfigDict(extra="allow")
     id: JsonValue = None
+    so_id: JsonValue = None
     source_id: JsonValue = None
     src_name: JsonValue = None
     obs_id: JsonValue = None
@@ -91,7 +92,13 @@ class ScientificParameter(Record, Generic[T]):
 
 
 class Identity(Record):
-    id: str | None = None
+    id: str | None = Field(
+        default=None, description="Stable candidate-source identifier from EP id."
+    )
+    so_id: str | None = Field(
+        default=None,
+        description="SourceObservation identifier when supplied separately.",
+    )
     source_id: str | None = None
     obs_id: str | None = None
     src_name: str | None = None
@@ -106,7 +113,7 @@ Nonnegative = Annotated[float, Field(ge=0)]
 
 
 class DetectionLocalization(Record):
-    """Native equatorial position and separately reported reference coordinates."""
+    """Equatorial position, reported positional error and adopted analysis radius."""
 
     ra: RA | None = None
     dec: Dec | None = None
@@ -114,6 +121,7 @@ class DetectionLocalization(Record):
     r_dec: Dec | None = None
     r_sep: Nonnegative | None = None
     pos_err: Nonnegative | None = None
+    reported_radius_arcsec: ScientificParameter[Nonnegative] | None = None
     radius_arcsec: ScientificParameter[Nonnegative] | None = None
 
 

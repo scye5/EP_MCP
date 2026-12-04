@@ -191,7 +191,7 @@ def test_missing_metadata_preserves_dossier_and_qualified_gcn_context():
 
             context = next(ep.list_candidates()).provenance.context
             pos_only = normalize(
-                SourceObservation(id="user-case", ra=2, dec=-4), context, policy
+                SourceObservation(id="user-case", ra=2, dec=-4), context.model_copy(update={"instrument": None}), policy
             )
             missing_radius = await service.investigate(observation=pos_only)
             assert (

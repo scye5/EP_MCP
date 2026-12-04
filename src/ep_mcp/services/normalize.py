@@ -17,6 +17,7 @@ from ep_mcp.models.observation import (
     DetectionLocalization,
     DetectionQuality,
     Identity,
+    Nonnegative,
     Observation,
     ObservationProvenance,
     Photometry,
@@ -67,7 +68,7 @@ def normalize(
     def project(section: str, model: type[Section]) -> Section:
         result = {}
         for key in model.model_fields:
-            if key == "radius_arcsec" or key not in payload:
+            if key in {"radius_arcsec", "reported_radius_arcsec"} or key not in payload:
                 continue
             target = f"{section}.{key}"
             locators[target] = key
@@ -75,7 +76,7 @@ def normalize(
             if value is None or isinstance(value, str) and not value.strip():
                 continue
             try:
-                if key in ("id", "source_id", "obs_id"):
+                if key in ("id", "so_id", "source_id", "obs_id"):
                     if type(value) not in (int, str):
                         raise ValueError("expected a string or integer identifier")
                     value = str(value)
@@ -129,7 +130,7 @@ def normalize(
         factor = {"arcsec": 1, "arcmin": 60, "deg": 3600}[unit.value]
         radius = loc.pos_err * factor
         if math.isfinite(radius):
-            loc.radius_arcsec = ScientificParameter(
+            loc.reported_radius_arcsec = ScientificParameter(
                 value=radius,
                 status="derived",
                 evidence=f"pos_err × {factor} ({unit.evidence})",
@@ -137,7 +138,16 @@ def normalize(
                 assumptions=unit.assumptions,
             )
         else:
-            issues["localization.radius_arcsec"] = "conversion exceeds finite range"
+            issues["localization.reported_radius_arcsec"] = (
+                "conversion exceeds finite range"
+            )
+    adopted = metadata.get("adopted_radius_arcsec")
+    if adopted is not None:
+        loc.radius_arcsec = ScientificParameter[Nonnegative].model_validate(
+            adopted.model_dump() | {"inputs": ("metadata.adopted_radius_arcsec",)}
+        )
+    elif loc.reported_radius_arcsec is not None:
+        loc.radius_arcsec = loc.reported_radius_arcsec.model_copy()
     digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     return Observation(
         identity=project("identity", Identity),

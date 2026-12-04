@@ -41,14 +41,17 @@ def test_synthetic_snapshots(resolver):
     assert large.timing.obs_time.isoformat() == "2000-01-01T00:00:00+00:00"
     assert large.timing.exp_time == 0
     assert (large.activity.frac_flux, large.activity.ratio_flux) == (100, -2)
-    assert large.localization.radius_arcsec.value == 90
-    assert large.localization.radius_arcsec.assumptions == ("native_pos_err_unit",)
+    assert large.localization.radius_arcsec.value == 210
+    assert large.localization.radius_arcsec.assumptions == ()
     assert large.metadata["flux_energy_band_kev"].value == [0.5, 4]
     assert missing.photometry.flux is None and not missing.provenance.issues
     assert (
         "flux" in missing.provenance.payload and "ra" not in missing.provenance.payload
     )
     assert missing.metadata["source_id_physical_identity"].value is None
+    assert provider.get_candidate("SIM-002") == missing
+    assert missing.identity.so_id == "00042"
+    assert missing.provenance.payload["so_id"] == "00042"
     assert artifact.classification.classification == "artifact"
     assert ambiguous.classification.type != ambiguous.classification.ai_classification
     assert invalid.localization.ra is None and invalid.photometry.flux is None
@@ -63,6 +66,7 @@ def test_synthetic_snapshots(resolver):
         and "pipeline.instrument" in conflict.provenance.issues
     )
     assert provider.get_candidate("00023") is None
+    assert provider.get_candidate("00042") is None
 
 
 def test_offline_independent_policy_and_serializer(tmp_path):
@@ -90,9 +94,10 @@ def test_offline_independent_policy_and_serializer(tmp_path):
     assert row.photometry.flux == -1.2
     assert row.metadata["pos_err_containment_probability"].value == 0.8
     assert (
-        row.localization.radius_arcsec.value == 2
+        row.localization.radius_arcsec.value == 210
         and not row.localization.radius_arcsec.assumptions
     )
+    assert row.localization.reported_radius_arcsec.value == 2
     measured = MeasurementMetadata(
         evidence="test measurement",
         native_pos_err_unit="arcmin",
@@ -101,12 +106,70 @@ def test_offline_independent_policy_and_serializer(tmp_path):
     conflict = normalize(
         SourceObservation(**raw), row.provenance.context, resolver, measured
     )
-    assert conflict.localization.radius_arcsec is None
+    assert conflict.localization.radius_arcsec.value == 210
+    assert conflict.localization.reported_radius_arcsec is None
     assert "metadata.native_pos_err_unit" in conflict.provenance.issues
     assert conflict.metadata["flux_energy_band_kev"].status == "confirmed"
     assert conflict.metadata["flux_energy_band_kev"].value == [1, 3]
     with pytest.raises(ValidationError):
         ScientificParameter(value=1, status="unknown", evidence="test")
+
+
+@pytest.mark.parametrize(
+    "serializer,instrument,raw_error,unit,reported,analysis",
+    [
+        ("native", "WXT", 3.5, "arcmin", 210, 210),
+        ("native", "WXT", "1.500", "arcmin", 90, 210),
+        ("NotebookQuickToolSO", "WXT", 210, "arcsec", 210, 210),
+        ("NotebookQuickToolSO", "WXT", 90, "arcsec", 90, 210),
+        ("native", "WXT", 0, "arcmin", 0, 210),
+        ("unknown", "WXT", 3.5, None, None, 210),
+        ("NotebookQuickToolSO", "SY01", 90, "arcsec", 90, 90),
+        ("native", "SY01", 3.5, None, None, None),
+    ],
+)
+def test_reported_error_conversion_is_separate_from_wxt_default(
+    resolver, serializer, instrument, raw_error, unit, reported, analysis
+):
+    ctx = FixtureEPProvider(resolver).context.model_copy(
+        update={"serializer": serializer, "instrument": instrument}
+    )
+    row = normalize(SourceObservation(pos_err=raw_error), ctx, resolver)
+    assert row.provenance.payload["pos_err"] == raw_error
+    assert type(row.provenance.payload["pos_err"]) is type(raw_error)
+    assert row.metadata["native_pos_err_unit"].value == unit
+    assert row.localization.pos_err == float(raw_error)
+    observed = row.localization.reported_radius_arcsec
+    radius = row.localization.radius_arcsec
+    assert (observed.value if observed else None) == reported
+    assert (radius.value if radius else None) == analysis
+    if observed:
+        assert observed.status == "derived"
+        assert observed.inputs == (
+            "localization.pos_err",
+            "metadata.native_pos_err_unit",
+        )
+    if instrument == "WXT":
+        assert radius.status == "confirmed" and "Mentor confirmation" in radius.evidence
+        assert radius.inputs == ("metadata.adopted_radius_arcsec",)
+        assert not radius.assumptions
+        assert row.metadata["pos_err_containment_probability"].status == "inferred"
+        assert (
+            "Mentor confirmation"
+            not in row.metadata["pos_err_containment_probability"].evidence
+        )
+
+
+def test_wxt_default_supplies_no_containment(tmp_path):
+    config = yaml.safe_load(POLICY.read_text())
+    del config["inferred"]["WXT"]["pos_err_containment_probability"]
+    path = tmp_path / "policy.yaml"
+    path.write_text(yaml.safe_dump(config))
+    resolver = MetadataResolver(path)
+    row = FixtureEPProvider(resolver).get_candidate("SIM-001")
+    assert row.localization.radius_arcsec.value == 210
+    assert row.metadata["pos_err_containment_probability"].status == "unknown"
+    assert row.metadata["pos_err_containment_probability"].value is None
 
 
 def test_serialized_candidate_matrix(tmp_path, resolver):
@@ -156,7 +219,9 @@ def test_serialized_candidate_matrix(tmp_path, resolver):
     assert [r["localization"]["ra"] for r in (first, other)] == [12, 15]
     assert first["identity"]["source_id"] == other["identity"]["source_id"]
     assert first["photometry"]["flux"] == 1.23e-12
-    assert other["photometry"]["flux"] is other["localization"]["radius_arcsec"] is None
+    assert other["photometry"]["flux"] is None
+    assert other["localization"]["pos_err"] is None
+    assert other["localization"]["radius_arcsec"]["value"] == 210
     assert first["pipeline"]["ai_params"] == {}
     assert first["timing"]["obs_time"] == "2001-01-01T00:00:00Z"
     expected = {
@@ -169,7 +234,7 @@ def test_serialized_candidate_matrix(tmp_path, resolver):
             {"meaning": "historical flux percentile ranking", "range": [0, 100]},
             "confirmed",
         ),
-        "native_pos_err_unit": ("arcmin", "inferred"),
+        "native_pos_err_unit": ("arcmin", "confirmed"),
         "pos_err_containment_probability": (0.9, "inferred"),
         "flux_energy_band_kev": ([0.5, 4], "inferred"),
         "flux_absorption": (None, "unknown"),
@@ -177,7 +242,7 @@ def test_serialized_candidate_matrix(tmp_path, resolver):
     for key, (value, status) in expected.items():
         assert first["metadata"][key]["value"] == value
         assert first["metadata"][key]["status"] == status
-    assert first["localization"]["radius_arcsec"]["value"] == 120
+    assert first["localization"]["radius_arcsec"]["value"] == 210
     assert all(r["provenance"]["quarantined"] for r in invalid)
     assert not any(r["provenance"]["quarantined"] for r in rows[:4])
 
@@ -188,10 +253,11 @@ def test_serialized_candidate_matrix(tmp_path, resolver):
     )
     explicit = normalize(SourceObservation(**valid), ctx, resolver, measured)
     obj = json.loads(explicit.model_dump_json())
-    assert obj["localization"]["radius_arcsec"]["value"] == 2
+    assert obj["localization"]["radius_arcsec"]["value"] == 210
+    assert obj["localization"]["reported_radius_arcsec"]["value"] == 2
     for key in ("native_pos_err_unit", "pos_err_containment_probability"):
         assert obj["metadata"][key]["status"] == "confirmed"
         assert obj["metadata"][key]["value"] == getattr(measured, key)
         assert obj["metadata"][key]["evidence"] == measured.evidence
-        assert "overrides inferred" in obj["provenance"]["issues"]["metadata." + key]
+        assert "overrides" in obj["provenance"]["issues"]["metadata." + key]
     assert not obj["provenance"]["quarantined"]

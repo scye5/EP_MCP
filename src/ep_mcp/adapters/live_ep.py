@@ -51,7 +51,7 @@ VERSIONS_PATH = "/ep/api/datacenter/obsevation_data/wxt_observation_detail/"
 PRODUCTS_PATH = "/ep/api/science/observations/{instrument}/{obs_id}/products"
 PRODUCT_PATH = "/ep/api/science/products/{product_id}"
 CONTRACT = "TDIC API 0.1.0"
-SO_ID = re.compile(r"(?:0|[1-9][0-9]{0,159})", re.ASCII)
+DECIMAL_ID = re.compile(r"(?:0|[1-9][0-9]{0,159})", re.ASCII)
 JSON = TypeAdapter(JsonValue)
 R = TypeVar("R", bound=BaseModel)
 Page = TypeVar("Page", bound=ProductPage[ScienceProduct] | LightCurvePage)
@@ -186,10 +186,8 @@ class LiveEPProvider:
         return (row.model_copy(deep=True) for row in self._snapshot())
 
     def get_candidate(self, detection_id: str) -> Observation | None:
-        if not SO_ID.fullmatch(detection_id):
-            raise InvalidCandidateID(
-                "TDIC candidate IDs must be decimal SO identifiers."
-            )
+        if not DECIMAL_ID.fullmatch(detection_id):
+            raise InvalidCandidateID("TDIC lookup requires a decimal candidate ID.")
         row = candidate_by_id(iter(self._snapshot()), detection_id)
         return row.model_copy(deep=True) if row is not None else None
 
@@ -337,15 +335,15 @@ class LiveEPProvider:
         index: int,
     ) -> Observation:
         obs = normalize(native, context, self._resolver)
-        if type(native.id) is not int or not SO_ID.fullmatch(str(native.id)):
+        if type(native.id) is not int or not DECIMAL_ID.fullmatch(str(native.id)):
             obs.identity.id = None
             obs.provenance.issues["identity.id"] = (
-                "TDIC did not supply a valid integer SO ID."
+                "TDIC did not supply a valid integer candidate ID."
             )
             obs.provenance.quarantined = True
         if native.source_id is not None and (
             type(native.source_id) is not int
-            or not SO_ID.fullmatch(str(native.source_id))
+            or not DECIMAL_ID.fullmatch(str(native.source_id))
         ):
             obs.identity.source_id = None
             obs.provenance.issues["identity.source_id"] = (
@@ -489,7 +487,7 @@ class LiveEPProvider:
         return SOProductReference(
             field=field,
             product_type=role,
-            so_id=obs.identity.id,
+            so_id=obs.identity.so_id or obs.identity.id,
             obs_id=obs.identity.obs_id,
             revision=obs.pipeline.version,
             source_url=url,
@@ -608,10 +606,11 @@ class LiveEPProvider:
                 "invalid_response",
                 "TDIC product metadata conflicts with the controlled URL, checksum or SO scope.",
             )
-        evidence.record_id = detection_id
+        so_id = obs.identity.so_id or detection_id
+        evidence.record_id = so_id
         evidence.revision = product.archive_version
         return SOScienceProduct(
-            so_id=detection_id,
+            so_id=so_id,
             obs_id=product.obs_id,
             product_type=product.product_type,
             source_url=ORIGIN + content_path,

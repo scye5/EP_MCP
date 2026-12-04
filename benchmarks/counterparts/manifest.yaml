@@ -1,0 +1,149 @@
+dataset_id: ep-m62-counterparts
+version: "0.1.0"
+review_status: development_pilot_pending_astronomer_review
+providers: [SIMBAD, NED, Gaia]
+row_budget: 16
+top_k: [1, 3, 5]
+cases:
+  - id: ep260729a
+    origin: observed
+    scope: wxt_event
+    stratum: isolated
+    state: resolved
+    position: {ra_deg: 357.559, dec_deg: 26.992, frame: FK5_J2000}
+    epoch_utc: "2026-07-29T17:04:47Z"
+    reported_arcmin: 3.0
+    published_confidence: 0.90
+    input_source: https://gcn.nasa.gov/circulars/45253
+    references:
+      - id: rx-j2350
+        status: confirmed
+        aliases: ["RX J2350.0+2659"]
+        sources: [https://gcn.nasa.gov/circulars/45254, https://gcn.nasa.gov/circulars/events/ep260729a]
+        rationale: D50 photometry found the fading star; the EP refinement associates it with the event. Confirmed is scoped to this independently supported benchmark identity.
+  - id: ep241109a
+    origin: observed
+    scope: fxt_event
+    stratum: isolated
+    state: resolved
+    position: {ra_deg: 18.3599, dec_deg: 0.0184, frame: FK5_J2000}
+    epoch_utc: "2024-11-09T06:01:55Z"
+    reported_arcmin: 0.25
+    published_confidence: 0.90
+    input_source: https://gcn.nasa.gov/circulars/38140
+    references:
+      - id: gaia-2534635509050352256
+        status: confirmed
+        aliases: ["Gaia DR3 2534635509050352256"]
+        sources: [https://gcn.nasa.gov/circulars/38141, https://gcn.nasa.gov/circulars/38150]
+        rationale: BOOTES identifies the fading star by release-qualified Gaia ID and Lick confirms the optical flare with photometry and spectroscopy.
+  - id: 3c273
+    origin: observed
+    scope: catalogue_probe
+    stratum: isolated
+    state: resolved
+    position: {ra_deg: 187.2779154166667, dec_deg: 2.052388333333333, frame: FK5_J2000}
+    input_source: https://www.vlba.nrao.edu/astro/obsprep/sourcelist/6cm/J1229%2B0203.htm
+    references:
+      - id: 3c273-quasar
+        status: confirmed
+        aliases: ["3C 273", "3C 273B", "J1229+0203", "QSO J1229+0203"]
+        sources: [https://www.vlba.nrao.edu/astro/obsprep/sourcelist/6cm/J1229%2B0203.htm, "https://simbad.harvard.edu/simbad/sim-id?Ident=QSO+J1229%2B0203+"]
+        rationale: NRAO VLBA calibrator astrometry and classification establish the quasar; the standalone CDS object record crosswalks a catalogue alias.
+  - id: m33-nucleus
+    origin: observed
+    scope: catalogue_probe
+    stratum: crowded
+    state: resolved
+    position: {ra_deg: 23.462041666666667, dec_deg: 30.660208333333333, frame: FK5_J2000}
+    input_source: https://doi.org/10.1046/j.1365-8711.2002.05827.x
+    references:
+      - id: m33-host
+        status: confirmed
+        aliases: ["M 33", "M33", "MESSIER 033", "NGC 598", "NGC 0598"]
+        sources: [https://doi.org/10.1046/j.1365-8711.2002.05827.x]
+        rationale: Chandra places M33 X-8 at the M33 nucleus. Scoring is for discovery of the galaxy or its named nucleus through a nuclear position, with no claim about a particular accretor.
+      - id: m33-uv-distractor
+        status: rejected
+        aliases: []
+        sources: [https://doi.org/10.1046/j.1365-8711.2002.05827.x]
+        rationale: The paper excludes the proposed UV star about one arcsecond away. A release-qualified archive crosswalk is absent, so this is evidence-only and is excluded from pair scoring.
+  - id: ep241101a
+    origin: observed
+    scope: wxt_event
+    stratum: ambiguous
+    state: ambiguous
+    position: {ra_deg: 37.763, dec_deg: 22.731, frame: FK5_J2000}
+    epoch_utc: "2024-11-01T23:52:49Z"
+    reported_arcmin: 2.8
+    published_confidence: 0.90
+    input_source: https://gcn.nasa.gov/circulars/38039
+    references:
+      - id: pso-j037
+        status: plausible
+        aliases: ["PSO J037.7952+22.7485"]
+        sources: [https://gcn.nasa.gov/circulars/38064, https://gcn.nasa.gov/circulars/38073]
+        rationale: Initial optical candidate; the later slewing FXT source lies outside its position, weakening attribution. Kept as a qualified reported alternative.
+      - id: mistral-optical-candidate
+        status: plausible
+        aliases: []
+        sources: [https://gcn.nasa.gov/circulars/38060, https://gcn.nasa.gov/circulars/38109]
+        rationale: Independent report identifies an optical candidate by position; follow-up finds no clear attribution or release-qualified identifier.
+  - id: ep260812a
+    origin: observed
+    scope: wxt_event
+    stratum: unresolved
+    state: unresolved
+    position: {ra_deg: 311.450, dec_deg: 14.142, frame: FK5_J2000}
+    epoch_utc: "2026-08-12T11:21:01Z"
+    reported_arcmin: 3.0
+    published_confidence: 0.90
+    input_source: https://gcn.nasa.gov/circulars/45362
+    references:
+      - id: possible-optical-source
+        status: unresolved
+        aliases: []
+        sources: [https://gcn.nasa.gov/circulars/45376]
+        rationale: The follow-up found a faint source but could not establish novelty or attribution at the reported limits.
+  - id: constructed-crowd
+    origin: synthetic
+    scope: control
+    stratum: crowded
+    state: resolved
+    scenario: crowd
+    references:
+      - {id: injected-target, status: confirmed, aliases: ["HD SYNTHETIC-TARGET"], rationale: Construction assigns the target behind a closer unrelated source.}
+      - {id: injected-foreground, status: rejected, aliases: ["SYNTHETIC foreground"], rationale: Construction assigns this distinct source as a foreground distractor.}
+      - {id: injected-background, status: rejected, aliases: ["SYNTHETIC background"], rationale: Construction assigns this distinct source as a background distractor.}
+  - id: constructed-tie
+    origin: synthetic
+    scope: control
+    stratum: ambiguous
+    state: ambiguous
+    scenario: tie
+    references:
+      - {id: east, status: plausible, aliases: ["SYNTHETIC east"], rationale: Constructed equal-offset alternative.}
+      - {id: west, status: plausible, aliases: ["SYNTHETIC west"], rationale: Constructed equal-offset alternative.}
+  - id: constructed-empty
+    origin: synthetic
+    scope: control
+    stratum: isolated
+    state: negative
+    scenario: empty
+    references: []
+  - id: constructed-interloper
+    origin: synthetic
+    scope: control
+    stratum: crowded
+    state: negative
+    scenario: interloper
+    references:
+      - {id: injected-foreground, status: rejected, aliases: ["SYNTHETIC foreground"], rationale: The synthetic cone contains one unrelated object and no injected counterpart.}
+  - id: constructed-provider-loss
+    origin: synthetic
+    scope: control
+    stratum: incomplete
+    state: resolved
+    scenario: provider_loss
+    references:
+      - {id: injected-target, status: confirmed, aliases: ["HD SYNTHETIC-TARGET"], rationale: The target remains visible in one partial catalogue result.}

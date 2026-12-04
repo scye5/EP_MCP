@@ -43,9 +43,10 @@ Use the following confirmed conventions:
 - X-ray flux in erg cm^-2 s^-1.
 - `frac_flux` represents historical flux percentile ranking on a 0–100 scale.
 
+The mentor confirms EP `id` as the stable candidate-source identifier. Preserve the native ID type and retain association `source_id`, separately supplied `so_id`, and observation `obs_id` in their own fields. The mentor also confirms a uniform WXT positional-error default of 210 arcseconds, equivalent to 3.5 arcminutes in the existing native data. Preserve the reported `pos_err` and its serializer-specific unit. The uniform radius supplies no statistical containment level.
+
 For WXT, use the following configurable inferred defaults:
 
-- `pos_err` unit: arcminutes.
 - `pos_err` containment probability: 0.90.
 - Flux energy band: 0.5–4.0 keV.
 
@@ -58,7 +59,6 @@ Keep unresolved parameters nullable. In particular, do not assume:
 - Peak or average flux.
 - Absorbed or unabsorbed flux.
 - Physical transient duration.
-- Candidate ID persistence across reprocessing.
 - Physical identity semantics of `source_id`.
 - Definitions of `known_flux` and `ratio_flux`.
 - Numerical light-curve format or accessibility.

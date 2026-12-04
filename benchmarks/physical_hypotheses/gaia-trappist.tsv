@@ -1,0 +1,39 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-12-03T13:57:17 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-12-03T13:57:17	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2f352%2fgedr3dis&Source=2635476908753563008&-out=Source%2crgeo%2cb_rgeo%2cB_rgeo&-out.max=1	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+
+#RESOURCE=yCat_1352
+#Name: I/352
+#Title: Distances to 1.47 billion stars in Gaia EDR3 (Bailer-Jones+, 2021)
+#INFO	ivoid=ivo://cds.vizier/i/352	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/i/352	    IVOID of underlying data collection
+#INFO	creator=Bailer-Jones C.A.L.	    First author or institution
+#INFO	cites=bibcode:2021AJ....161..147B	    Article or Data origin sources
+#INFO	journal=AJ	    Journal name
+#INFO	original_date=2021	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/I/352	    Dataset landing page
+#INFO	publication_date=2024-01-08	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Coosys	H_2016.000:	ICRS
+#Table	I_352_gedr3dis:
+#Name: I/352/gedr3dis
+#Title: Estimating distances from parallaxes (1467744818 sources)
+#Column	Source	(I19)	Source identifier, identical to the Gaia-EDR3 source_id (id)	[ucd=meta.id;meta.main]
+#Column	rgeo	(F15.8)	? Median of the geometric distance posterior (r_med_geo)	[ucd=pos.distance;stat.mean]
+#Column	b_rgeo	(F14.8)	? 16th percentile of the geometric distance posterior (r_lo_geo)	[ucd=pos.distance;stat.min]
+#Column	B_rgeo	(F14.8)	? 84th percentile of the geometric distance posterior (r_hi_geo)	[ucd=pos.distance;stat.max]
+Source	rgeo	b_rgeo	B_rgeo
+ 	pc	pc	pc
+-------------------	---------------	--------------	--------------
+2635476908753563008	    12.45412640	   12.44325730	   12.46567540
+

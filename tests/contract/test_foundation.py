@@ -23,9 +23,11 @@ def test_projection_coverage():
 def test_scientific_policy():
     policy = yaml.safe_load((ROOT / "config/scientific_defaults.yaml").read_text())
     assert policy["confirmed"]["frac_flux"]["range"] == [0, 100]
+    assert policy["confirmed_wxt"] == {"adopted_radius_arcsec": 210, "native_pos_err_unit": "arcmin"}
+    assert policy["confirmed"]["candidate_id_persistence"] is True
     assert policy["inferred"] == {
         "WXT": {
-            "native_pos_err_unit": "arcmin",
+
             "pos_err_containment_probability": 0.90,
             "flux_energy_band_kev": [0.5, 4.0],
         }

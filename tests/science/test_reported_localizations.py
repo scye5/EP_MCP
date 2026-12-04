@@ -40,8 +40,9 @@ def wxt() -> Cone:
     )
     (row,) = [r for r in rows if r.identity.id == "3181393"]
     loc = row.localization
-    assert loc.radius_arcsec.value == pytest.approx(169.14)
-    assert "native_pos_err_unit" in loc.radius_arcsec.assumptions
+    assert loc.radius_arcsec.value == 210
+    assert loc.pos_err * 60 == pytest.approx(169.14)
+    assert not loc.radius_arcsec.assumptions
     return Cone(
         center=position(loc.ra, loc.dec), radius=loc.radius_arcsec.value, unit="arcsec"
     )

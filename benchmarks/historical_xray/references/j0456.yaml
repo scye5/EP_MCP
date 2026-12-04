@@ -1,0 +1,62 @@
+source: https://doi.org/10.1051/0004-6361/202244805
+table: https://arxiv.org/pdf/2208.12452#page=25
+locator: Table C.2 and Appendix B
+target: eRASSt J045650.3-203750
+# Coordinates encoded in the published source designation.
+position: {ra_deg: 74.20958333333333, dec_deg: -20.630555555555556, frame: ICRS}
+band: {low_kev: 0.2, high_kev: 2.0}
+band_frame: rest
+absorption: unabsorbed
+flux_unit: erg cm^-2 s^-1
+published_epoch_definition: MJD of mid-coverage, time scale unspecified
+published_detection_error_convention: 90 percent per measurement
+measurements:
+  erass1:
+    obs_id: eRASS1
+    mission: eROSITA
+    mjd: "58919.15"
+    exposure_s: 325
+    upper_limit: true
+    flux: 2.2e-13
+    confidence: 0.9987
+    model: absorbed power law corrected to intrinsic flux, photon index 3 and Galactic NH 3.3e20 cm^-2
+  erass2:
+    obs_id: eRASS2
+    mission: eROSITA
+    mjd: "59101.73"
+    exposure_s: 340
+    flux: 5.1e-13
+    error_minus: 2.6e-13
+    error_plus: 5.1e-13
+    model: multicolour disk
+  erass3-first:
+    obs_id: eRASS3-1
+    mission: eROSITA
+    mjd: "59272.63"
+    exposure_s: 194
+    flux: 7.76e-12
+    error_minus: 7.6e-13
+    error_plus: 8.4e-13
+    model: power law
+  erass3-second:
+    obs_id: eRASS3-2
+    mission: eROSITA
+    mjd: "59281.86"
+    exposure_s: 123
+    flux: 1.13e-11
+    error_minus: 1.40e-12
+    error_plus: 1.61e-12
+    model: power law
+  swift1:
+    obs_id: "00014135001"
+    mission: Swift
+    mjd: "59284.89"
+    exposure_s: 1683
+    flux: 1.16e-11
+    error_minus: 1.45e-12
+    error_plus: 1.66e-12
+    model: power law
+comparisons:
+  - {id: consistent, earlier: erass3-second, later: swift1, expected: epoch_ratio}
+  - {id: large-rise, earlier: erass2, later: erass3-first, expected: epoch_ratio}
+  - {id: limit-constrained, earlier: erass1, later: erass3-first, expected: lower_bound}

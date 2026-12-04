@@ -529,3 +529,39 @@ def test_historical_flux_conversion_quality_and_conservative_intervals():
     ev.same_source_history.append(link)
     with pytest.raises(ValueError, match="one distinct measurement"):
         compare()
+
+
+@pytest.mark.parametrize("label", ["LIN", "LINER"])
+def test_liner_needs_independent_host_diagnostic_to_support_agn_origin(label):
+    a = association(group("galaxy", label, "SIMBAD", redshift=0.1))
+    reviewed = CounterpartReview(
+        identifier="galaxy",
+        association_evidence=proof("nuclear localization"),
+        agn_event_diagnostics=[
+            AgnEventDiagnostic(
+                interpretation="supports_agn_origin",
+                rationale="Contemporaneous nuclear activity.",
+                source=proof("event diagnostic"),
+            )
+        ],
+    )
+
+    def nuclear():
+        dossier = build_dossier(a, evidence=review(a, counterparts=[reviewed]))
+        return next(h for h in dossier.hypotheses if h.name == "agn_activity")
+
+    agn = nuclear()
+    assert agn.host_agn_status == "not_established"
+    assert agn.transient_agn_assessment == "insufficient_evidence"
+    assert any("ionizing source unresolved" in reason for reason in agn.reasons)
+    reviewed.agn_host_diagnostics.append(
+        AgnHostDiagnostic(
+            kind="radio",
+            interpretation="supports_agn",
+            rationale="Reviewed compact nuclear jet.",
+            source=proof("radio diagnostic"),
+        )
+    )
+    agn = nuclear()
+    assert agn.host_agn_status == "supporting_evidence"
+    assert agn.transient_agn_assessment == "supported"

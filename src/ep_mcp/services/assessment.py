@@ -64,6 +64,7 @@ STAR_TYPES = {
     "v*",
     "fl*",
     "pm*",
+    "lm*",
     "rs*",
     "rotv*",
     "tt*",
@@ -426,7 +427,7 @@ def _assess_group(
         if agn
         else ("not_established" if labels else "insufficient_evidence"),
     )
-    if not agn and "liner" in labels:
+    if not agn and labels & {"lin", "liner"}:
         nuclear.reasons.append(
             "A LINER label alone leaves the ionizing source unresolved."
         )
@@ -437,7 +438,7 @@ def _assess_group(
             hypothesis.evidence.append(review.association_evidence)
     host_diagnostics = review.agn_host_diagnostics if review else []
     host_findings = {d.interpretation for d in host_diagnostics}
-    host_support = agn or "supports_agn" in host_findings or "liner" in labels
+    host_support = agn or "supports_agn" in host_findings
     if host_support:
         nuclear.evidence_level = "host_only"
         if (star or compact) or "conflicts_with_agn" in host_findings:

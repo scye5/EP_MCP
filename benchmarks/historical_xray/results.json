@@ -1,0 +1,1433 @@
+{
+  "archive_snapshot_decompressed_sha256": "8d6b194c09cdc1ba2e986953d1bf7c09c5c811734eccff9c9399c440f813e2be",
+  "cases": [
+    {
+      "band_estimate_counts": {
+        "converted": 1,
+        "native_band": 0,
+        "not_comparable": 12
+      },
+      "case": "3c273",
+      "groups": [
+        {
+          "basis": "overlapping_dataset",
+          "key": [
+            "ROSAT",
+            "RASS"
+          ],
+          "measurements": 4,
+          "providers": [
+            "HiLIGT",
+            "ROSAT"
+          ]
+        },
+        {
+          "basis": "observation_id",
+          "key": [
+            "ROSAT",
+            "CA141509P.N1"
+          ],
+          "measurements": 2,
+          "providers": [
+            "ROSAT"
+          ]
+        },
+        {
+          "basis": "observation_id",
+          "key": [
+            "ROSAT",
+            "CA141520P.N1"
+          ],
+          "measurements": 2,
+          "providers": [
+            "ROSAT"
+          ]
+        },
+        {
+          "basis": "observation_id",
+          "key": [
+            "ROSAT",
+            "CA120000P.N2"
+          ],
+          "measurements": 3,
+          "providers": [
+            "ROSAT"
+          ]
+        },
+        {
+          "basis": "observation_id",
+          "key": [
+            "ROSAT",
+            "US600242P.N1"
+          ],
+          "measurements": 1,
+          "providers": [
+            "ROSAT"
+          ]
+        },
+        {
+          "basis": "observation_id",
+          "key": [
+            "ROSAT",
+            "US600242P-1.N1"
+          ],
+          "measurements": 1,
+          "providers": [
+            "ROSAT"
+          ]
+        }
+      ],
+      "joint_variability_inferred": false,
+      "operations": [
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 2,
+          "limits": 0,
+          "operation_key": "2rxs",
+          "provider": "ROSAT",
+          "release": "2RXS",
+          "returned": 2,
+          "status": "ok",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 9,
+          "limits": 0,
+          "operation_key": "2rxp",
+          "provider": "ROSAT",
+          "release": "2RXP",
+          "returned": 9,
+          "status": "ok",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 2,
+          "limits": 0,
+          "operation_key": "hiligt_rass",
+          "provider": "HiLIGT",
+          "release": null,
+          "returned": 2,
+          "status": "ok",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 0,
+          "limits": 0,
+          "operation_key": "rosmaster",
+          "provider": "ROSAT",
+          "release": "ROSMASTER",
+          "returned": 61,
+          "status": "ok",
+          "truncated": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "band_estimate_counts": {
+        "converted": 0,
+        "native_band": 0,
+        "not_comparable": 18
+      },
+      "case": "cen-a",
+      "groups": [
+        {
+          "basis": "overlapping_dataset",
+          "key": [
+            "eROSITA",
+            "eRASS surveys including eRASS1"
+          ],
+          "measurements": 18,
+          "providers": [
+            "HiLIGT",
+            "eROSITA"
+          ]
+        }
+      ],
+      "joint_variability_inferred": false,
+      "operations": [
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 4,
+          "limits": 0,
+          "operation_key": "erass1",
+          "provider": "eROSITA",
+          "release": "DR1_Main",
+          "returned": 4,
+          "status": "ok",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 3,
+          "limits": 0,
+          "operation_key": "dr2_main",
+          "provider": "eROSITA",
+          "release": "DR2_Main",
+          "returned": 3,
+          "status": "ok",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": false,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 1,
+          "limits": 0,
+          "operation_key": "dr2_hard",
+          "provider": "eROSITA",
+          "release": "DR2_Hard",
+          "returned": 1,
+          "status": "partial",
+          "truncated": false,
+          "warnings": [
+            "Flux error has incompatible native units; see original row and units"
+          ]
+        },
+        {
+          "complete": true,
+          "coverage": "covered",
+          "detail": null,
+          "detections": 0,
+          "limits": 2,
+          "operation_key": "dr1_limit",
+          "provider": "eROSITA",
+          "release": "DR1_eRASS1",
+          "returned": 2,
+          "status": "ok",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "covered",
+          "detail": null,
+          "detections": 0,
+          "limits": 2,
+          "operation_key": "dr2_limit",
+          "provider": "eROSITA",
+          "release": "DR2_eRASSc3",
+          "returned": 2,
+          "status": "ok",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 6,
+          "limits": 0,
+          "operation_key": "hiligt_erass",
+          "provider": "HiLIGT",
+          "release": "eRASS1",
+          "returned": 6,
+          "status": "ok",
+          "truncated": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "band_estimate_counts": {
+        "converted": 0,
+        "native_band": 0,
+        "not_comparable": 1
+      },
+      "case": "pleiades-target",
+      "groups": [
+        {
+          "basis": "source_record",
+          "key": [
+            "ROSAT",
+            "PLEIADXRAY (1996)",
+            "HCG 245"
+          ],
+          "measurements": 1,
+          "providers": [
+            "ROSAT"
+          ]
+        }
+      ],
+      "joint_variability_inferred": false,
+      "operations": [
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 0,
+          "limits": 1,
+          "operation_key": "pleiades",
+          "provider": "ROSAT",
+          "release": "PLEIADXRAY (1996)",
+          "returned": 1,
+          "status": "nondetection",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 0,
+          "limits": 0,
+          "operation_key": "2rxs_tight",
+          "provider": "ROSAT",
+          "release": "2RXS",
+          "returned": 0,
+          "status": "empty",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 0,
+          "limits": 0,
+          "operation_key": "rosmaster",
+          "provider": "ROSAT",
+          "release": "ROSMASTER",
+          "returned": 0,
+          "status": "empty",
+          "truncated": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "band_estimate_counts": {
+        "converted": 0,
+        "native_band": 0,
+        "not_comparable": 10
+      },
+      "case": "erass-blank-position",
+      "groups": [
+        {
+          "basis": "overlapping_dataset",
+          "key": [
+            "eROSITA",
+            "eRASS surveys including eRASS1"
+          ],
+          "measurements": 10,
+          "providers": [
+            "HiLIGT",
+            "eROSITA"
+          ]
+        }
+      ],
+      "joint_variability_inferred": false,
+      "operations": [
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 0,
+          "limits": 0,
+          "operation_key": "erass1_tight",
+          "provider": "eROSITA",
+          "release": "DR1 eRASS1 main",
+          "returned": 0,
+          "status": "empty",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "covered",
+          "detail": null,
+          "detections": 0,
+          "limits": 2,
+          "operation_key": "dr1_limit",
+          "provider": "eROSITA",
+          "release": "DR1_eRASS1",
+          "returned": 2,
+          "status": "ok",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "covered",
+          "detail": null,
+          "detections": 0,
+          "limits": 2,
+          "operation_key": "dr2_limit",
+          "provider": "eROSITA",
+          "release": "DR2_eRASSc3",
+          "returned": 2,
+          "status": "ok",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 0,
+          "limits": 6,
+          "operation_key": "hiligt_erass",
+          "provider": "HiLIGT",
+          "release": "eRASS1",
+          "returned": 6,
+          "status": "nondetection",
+          "truncated": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "band_estimate_counts": {
+        "converted": 0,
+        "native_band": 0,
+        "not_comparable": 0
+      },
+      "case": "cas-a-dr1-footprint",
+      "groups": [],
+      "joint_variability_inferred": false,
+      "operations": [
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 0,
+          "limits": 0,
+          "operation_key": "erass1_tight",
+          "provider": "eROSITA",
+          "release": "DR1 eRASS1 main",
+          "returned": 0,
+          "status": "empty",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "outside_release",
+          "detail": "Position not in DE sky",
+          "detections": 0,
+          "limits": 0,
+          "operation_key": "dr1_limit",
+          "provider": "eROSITA",
+          "release": "DR1_eRASS1",
+          "returned": 0,
+          "status": "empty",
+          "truncated": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "band_estimate_counts": {
+        "converted": 0,
+        "native_band": 0,
+        "not_comparable": 2
+      },
+      "case": "rass-limit-position",
+      "groups": [
+        {
+          "basis": "overlapping_dataset",
+          "key": [
+            "ROSAT",
+            "RASS"
+          ],
+          "measurements": 2,
+          "providers": [
+            "HiLIGT"
+          ]
+        }
+      ],
+      "joint_variability_inferred": false,
+      "operations": [
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 0,
+          "limits": 2,
+          "operation_key": "hiligt_rass",
+          "provider": "HiLIGT",
+          "release": null,
+          "returned": 2,
+          "status": "nondetection",
+          "truncated": false,
+          "warnings": []
+        },
+        {
+          "complete": true,
+          "coverage": "unknown",
+          "detail": null,
+          "detections": 0,
+          "limits": 0,
+          "operation_key": "2rxs_tight",
+          "provider": "ROSAT",
+          "release": "2RXS",
+          "returned": 0,
+          "status": "empty",
+          "truncated": false,
+          "warnings": []
+        }
+      ]
+    }
+  ],
+  "catalogue_checks": [
+    {
+      "absorption": null,
+      "band_kev": [
+        0.1,
+        2.4
+      ],
+      "case": "3c273",
+      "epoch": null,
+      "field": "CRate",
+      "id": "2RXS J122906.6+020309",
+      "independent_icrs_separation_arcsec": 1.2890504459123977,
+      "measured_value": 7.8635,
+      "native_coordinates_deg": [
+        187.27773,
+        2.05271
+      ],
+      "normalized_error": 0.1474,
+      "normalized_exposure_s": 368.27,
+      "normalized_icrs_coordinates_deg": [
+        187.2777238468958,
+        2.052711807159655
+      ],
+      "observation_id": null,
+      "operation": "2rxs",
+      "provider_separation_arcsec": 1.29,
+      "published_coordinates_deg": [
+        187.27773,
+        2.05271
+      ],
+      "published_error": 0.1474,
+      "published_exposure_s": 368.27,
+      "published_value": 7.8635,
+      "reference_file": "2rxs.tsv.gz",
+      "source": "https://doi.org/10.1051/0004-6361/201525648",
+      "survey_sequence": "931734",
+      "unit": "ct/s"
+    },
+    {
+      "absorption": "absorption corrected",
+      "band_kev": [
+        0.1,
+        2.4
+      ],
+      "case": "3c273",
+      "epoch": null,
+      "field": "Fluxp",
+      "id": "2RXS J122906.6+020309",
+      "independent_icrs_separation_arcsec": 1.2890504459123977,
+      "measured_value": 9.839e-11,
+      "native_coordinates_deg": [
+        187.27773,
+        2.05271
+      ],
+      "normalized_exposure_s": 368.27,
+      "normalized_icrs_coordinates_deg": [
+        187.2777238468958,
+        2.052711807159655
+      ],
+      "normalized_photon_index": 2.188,
+      "observation_id": null,
+      "operation": "2rxs",
+      "provider_separation_arcsec": 1.29,
+      "published_coordinates_deg": [
+        187.27773,
+        2.05271
+      ],
+      "published_exposure_s": 368.27,
+      "published_exsas_exponent": -2.188,
+      "published_value": 9.839e-11,
+      "reference_file": "2rxs.tsv.gz",
+      "source": "https://doi.org/10.1051/0004-6361/201525648",
+      "survey_sequence": "931734",
+      "unit": "erg cm^-2 s^-1"
+    },
+    {
+      "absorption": null,
+      "band_kev": [
+        0.1,
+        2.4
+      ],
+      "case": "3c273",
+      "epoch": null,
+      "field": "Crate",
+      "id": "J122906.4+020307",
+      "independent_icrs_separation_arcsec": 4.6953937950388935,
+      "measured_value": 10.3,
+      "native_coordinates_deg": [
+        187.2767,
+        2.0519
+      ],
+      "normalized_error": 0.056,
+      "normalized_exposure_s": 3190.0,
+      "normalized_icrs_coordinates_deg": [
+        187.27669384681252,
+        2.0519018072639836
+      ],
+      "observation_id": "CA141509P.N1",
+      "operation": "2rxp",
+      "provider_separation_arcsec": 4.7,
+      "published_coordinates_deg": [
+        187.2767,
+        2.0519
+      ],
+      "published_error": 0.056,
+      "published_exposure_s": 3190.0,
+      "published_observation_id": "CA141509P.N1",
+      "published_value": 10.3,
+      "reference_file": "2rxp.tsv.gz",
+      "source": "https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rospspc.html",
+      "unit": "ct/s"
+    },
+    {
+      "absorption": null,
+      "band_kev": [
+        0.2,
+        2.3
+      ],
+      "case": "cen-a",
+      "epoch": null,
+      "field": "ml_flux_1",
+      "id": "em01_200132_020_ML00002_002_c010",
+      "independent_icrs_separation_arcsec": 4.375074958546558,
+      "mean_of_normalized_asymmetric_errors": 1.3124843280341164e-13,
+      "measured_value": 2.0175801133948124e-12,
+      "native_coordinates_deg": [
+        201.36550894212303,
+        -43.0201569328878
+      ],
+      "normalized_asymmetric_errors": [
+        1.289846864298977e-13,
+        1.335121791769256e-13
+      ],
+      "normalized_exposure_s": 195.12918090820312,
+      "normalized_icrs_coordinates_deg": [
+        201.36550894212303,
+        -43.0201569328878
+      ],
+      "observation_id": null,
+      "operation": "erass1",
+      "provider_separation_arcsec": 4.375074958547024,
+      "published_combined_error": 1.31248433e-13,
+      "published_coordinates_deg": [
+        201.36550894212,
+        -43.02015693289
+      ],
+      "published_exposure_s": 195.1291809,
+      "published_value": 2.01758011e-12,
+      "reference_file": "erass1.tsv.gz",
+      "source": "https://doi.org/10.1051/0004-6361/202347165",
+      "unit": "cm**-2.erg.s**-1"
+    }
+  ],
+  "coverage_checks": {
+    "casa_mapped_coverage": "outside_release",
+    "casa_native_reply": {
+      "error": "Position not in DE sky"
+    },
+    "rosmaster": {
+      "coverage": "unknown",
+      "exposure_s": 1720.0,
+      "instrument": "HRI",
+      "native_t_max": "49718.0560185185",
+      "native_t_min": "49718.0343402778",
+      "observation_id": "RH701971N00",
+      "reference": "tests/fixtures/mission_tables/rosmaster.xml"
+    }
+  },
+  "cross_mission_and_deduplication": {
+    "after_exact_rosat_replay": 13,
+    "cross_mission_flux_ratio": null,
+    "cross_mission_limitations": [
+      "shared datasets are not independent measurement epochs",
+      "different response and band",
+      "unverified absorption conventions or epoch scales",
+      "positional or extraction applicability is unresolved"
+    ],
+    "independent_quadrature_factor": 0.3768963475750518,
+    "nominal_rosat_groups": 6,
+    "real_archive_synthetic_wxt_guard": {
+      "3c273": [
+        {
+          "factor": null,
+          "field": "CRate",
+          "provider": "ROSAT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "2RXS J122906.6+020309",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "Fluxp",
+          "provider": "ROSAT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Requested band extends outside the published band."
+          ],
+          "record_id": "2RXS J122906.6+020309",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "[0]._crate",
+          "provider": "HiLIGT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "931734",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "[0]._crate_flux",
+          "provider": "HiLIGT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "931734",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "Crate",
+          "provider": "ROSAT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "J122906.4+020307",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "Crate",
+          "provider": "ROSAT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "J122903.0+020416",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "Crate",
+          "provider": "ROSAT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "J122906.5+020314",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "Crate",
+          "provider": "ROSAT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "J122906.9+020229",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "Crate",
+          "provider": "ROSAT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "J122907.4+020313",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "Crate",
+          "provider": "ROSAT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "J122906.3+020253",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "Crate",
+          "provider": "ROSAT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "J122908.3+020404",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "Crate",
+          "provider": "ROSAT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "J122905.6+020257",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "Crate",
+          "provider": "ROSAT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "J122905.5+020321",
+          "status": "not_comparable"
+        }
+      ],
+      "cen-a": [
+        {
+          "factor": null,
+          "field": "ml_flux_1",
+          "provider": "eROSITA",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "em01_200132_020_ML00003_002_c010",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "ml_flux_1",
+          "provider": "eROSITA",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "em01_200132_020_ML00092_002_c010",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "ml_flux_1",
+          "provider": "eROSITA",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "em01_200132_020_ML00002_002_c010",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "ml_flux_1",
+          "provider": "eROSITA",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "em01_200132_020_ML00031_002_c010",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "ml_flux_1",
+          "provider": "eROSITA",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "sm03_200132_020_ML00003_001_c030",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "ml_flux_1",
+          "provider": "eROSITA",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "sm03_200132_020_ML00002_001_c030",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "ml_flux_1",
+          "provider": "eROSITA",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "sm03_200132_020_ML00079_001_c030",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "ml_flux_3",
+          "provider": "eROSITA",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "sm03_200132_020_ML00002_001_c030",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "UL_B",
+          "provider": "eROSITA",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "Historical quality flags require an applicability review.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "DR1_eRASS1",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "UL_S",
+          "provider": "eROSITA",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "Historical quality flags require an applicability review.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "DR1_eRASS1",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "UL_B",
+          "provider": "eROSITA",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "Historical quality flags require an applicability review.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "DR2_eRASSc3",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "UL_S",
+          "provider": "eROSITA",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "Historical quality flags require an applicability review.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "DR2_eRASSc3",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "[0]._crate",
+          "provider": "HiLIGT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "[200132]",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "[0]._crate_flux",
+          "provider": "HiLIGT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "[200132]",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "[1]._crate",
+          "provider": "HiLIGT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "[200132]",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "[1]._crate_flux",
+          "provider": "HiLIGT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "[200132]",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "[2]._crate",
+          "provider": "HiLIGT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "record_id": "[200132]",
+          "status": "not_comparable"
+        },
+        {
+          "factor": null,
+          "field": "[2]._crate_flux",
+          "provider": "HiLIGT",
+          "reasons": [
+            "Source attribution or applicability of positional limit unresolved.",
+            "An earlier historical epoch with a known time scale is required.",
+            "Compatible absorption conventions are unresolved.",
+            "Absorption convention or energy-dependent transmission is unresolved."
+          ],
+          "record_id": "[200132]",
+          "status": "not_comparable"
+        }
+      ]
+    },
+    "retained_rosat_measurements": 13,
+    "rosat_band_factor": 0.3768963475750518,
+    "rosat_band_flux": {
+      "error_minus": null,
+      "error_plus": null,
+      "unit": "erg cm^-2 s^-1",
+      "value": 3.708283163790935e-11
+    },
+    "target_band": {
+      "high_kev": 2.0,
+      "low_kev": 0.5
+    }
+  },
+  "dataset_id": "ep-m63-historical-xray",
+  "eROSITA_limit_checks": [
+    {
+      "background": "smooth background",
+      "band_kev": [
+        0.2,
+        2.3
+      ],
+      "column": "NH = 3e20 cm^-2",
+      "confidence": 0.9987,
+      "confidence_convention": "one-sided 3 sigma",
+      "coverage": "covered",
+      "field": "UL_B",
+      "mapped_exposure_s": 127.030517578125,
+      "mapped_quality_flags": [],
+      "mapped_value": 6.48967912828674e-14,
+      "model": "absorbed power law, photon index 2",
+      "native_exposure_s": 127.030517578125,
+      "native_near_source_flag": 0,
+      "native_value": 6.48967912828674e-14,
+      "release": "DR1_eRASS1",
+      "unit": "erg cm^-2 s^-1"
+    },
+    {
+      "background": "source-map background; hypothetical additional source",
+      "band_kev": [
+        0.2,
+        2.3
+      ],
+      "column": "NH = 3e20 cm^-2",
+      "confidence": 0.9987,
+      "confidence_convention": "one-sided 3 sigma",
+      "coverage": "covered",
+      "field": "UL_S",
+      "mapped_exposure_s": 127.030517578125,
+      "mapped_quality_flags": [],
+      "mapped_value": 6.48967912828674e-14,
+      "model": "absorbed power law, photon index 2",
+      "native_exposure_s": 127.030517578125,
+      "native_near_source_flag": 0,
+      "native_value": 6.48967912828674e-14,
+      "release": "DR1_eRASS1",
+      "unit": "erg cm^-2 s^-1"
+    },
+    {
+      "background": "smooth background",
+      "band_kev": [
+        0.2,
+        2.3
+      ],
+      "column": "NH = 3e20 cm^-2",
+      "confidence": 0.9987,
+      "confidence_convention": "one-sided 3 sigma",
+      "coverage": "covered",
+      "field": "UL_B",
+      "mapped_exposure_s": 334.9761047363281,
+      "mapped_quality_flags": [],
+      "mapped_value": 2.927628097088887e-14,
+      "model": "absorbed power law, photon index 2",
+      "native_exposure_s": 334.9761047363281,
+      "native_near_source_flag": 0,
+      "native_value": 2.927628097088887e-14,
+      "release": "DR2_eRASSc3",
+      "unit": "erg cm^-2 s^-1"
+    },
+    {
+      "background": "source-map background; hypothetical additional source",
+      "band_kev": [
+        0.2,
+        2.3
+      ],
+      "column": "NH = 3e20 cm^-2",
+      "confidence": 0.9987,
+      "confidence_convention": "one-sided 3 sigma",
+      "coverage": "covered",
+      "field": "UL_S",
+      "mapped_exposure_s": 334.9761047363281,
+      "mapped_quality_flags": [],
+      "mapped_value": 2.9225489487239714e-14,
+      "model": "absorbed power law, photon index 2",
+      "native_exposure_s": 334.9761047363281,
+      "native_near_source_flag": 0,
+      "native_value": 2.9225489487239714e-14,
+      "release": "DR2_eRASSc3",
+      "unit": "erg cm^-2 s^-1"
+    }
+  ],
+  "exposure_dependence": {
+    "dr2_over_dr1_exposure": 2.6369734700192384,
+    "dr2_over_dr1_smooth_limit": 0.45112062387309027,
+    "inverse_sqrt_exposure_reference_only": 0.6158105426880524
+  },
+  "hiligt_2rxs_crosscheck": {
+    "2rxs_native_rate": 7.8635,
+    "2rxs_native_rate_error": 0.1474,
+    "2rxs_native_sequence": "931734",
+    "hiligt_band": {
+      "high_kev": 2.0,
+      "low_kev": 0.2
+    },
+    "hiligt_end_epoch": {
+      "format": "ISO 8601",
+      "scale": null,
+      "value": "1990-12-20 22:04:27"
+    },
+    "hiligt_epoch": {
+      "format": "ISO 8601",
+      "scale": null,
+      "value": "1990-12-19 01:15:26"
+    },
+    "hiligt_exposure": {
+      "error_minus": null,
+      "error_plus": null,
+      "unit": "s",
+      "value": 368.27
+    },
+    "hiligt_flux": {
+      "error_minus": 1.590446e-12,
+      "error_plus": 1.590446e-12,
+      "unit": "erg cm^-2 s^-1",
+      "value": 8.484716500000001e-11
+    },
+    "hiligt_observation_id": "931734",
+    "hiligt_rate": {
+      "error_minus": 0.1474,
+      "error_plus": 0.1474,
+      "unit": "ct/s",
+      "value": 7.8635
+    },
+    "hiligt_spectral_model": "power law, slope 1.7"
+  },
+  "hiligt_limit_check": {
+    "column": "NH = 3e+20 cm^-2",
+    "exposure_s": 427.59802,
+    "mapped_band": {
+      "high_kev": 2.0,
+      "low_kev": 0.2
+    },
+    "mapped_confidence": null,
+    "mapped_confidence_convention": "HiLIGT reported upper-limit significance 3 sigma",
+    "mapped_flux": {
+      "error_minus": null,
+      "error_plus": null,
+      "unit": "erg cm^-2 s^-1",
+      "value": 3.4435681839e-13
+    },
+    "mapped_rate": {
+      "error_minus": null,
+      "error_plus": null,
+      "unit": "ct/s",
+      "value": 0.031914441
+    },
+    "model": "power law, slope 1.7",
+    "native_band_kev": [
+      0.2,
+      2.0
+    ],
+    "native_exposure_s": 427.59802,
+    "native_flux": 3.4435681839e-13,
+    "native_rate": 0.031914441,
+    "native_sigma": 3.0,
+    "native_spectral_model": [
+      3e+20,
+      "plaw",
+      1.7
+    ],
+    "obs_id": "WG931603P_N1",
+    "observing_bounds": [
+      {
+        "format": "ISO 8601",
+        "scale": null,
+        "value": "1990-07-11T00:00:00"
+      },
+      {
+        "format": "ISO 8601",
+        "scale": null,
+        "value": "1991-01-17T00:00:00"
+      }
+    ],
+    "published_bounds": [
+      "1990-07-11T00:00:00",
+      "1991-01-17T00:00:00"
+    ]
+  },
+  "literature_variability": [
+    {
+      "comparisons": [
+        {
+          "earlier_observation": "eRASS3-2",
+          "endpoint_interval": [
+            0.7862122385747482,
+            1.3393939393939394
+          ],
+          "evidence_type": "published_flux_replay",
+          "expected_status": "epoch_ratio",
+          "factor": 1.0265486725663717,
+          "id": "consistent",
+          "independent_factor": 1.0265486725663717,
+          "later_observation": "00014135001",
+          "lower_bound_at_later_lower_endpoint": null,
+          "native_limit_confidence": null,
+          "reasons": [
+            "Published flux in requested band.",
+            "Quiescence has not been established for the historical detection."
+          ],
+          "status": "epoch_ratio"
+        },
+        {
+          "earlier_observation": "eRASS2",
+          "endpoint_interval": [
+            6.862745098039214,
+            34.39999999999999
+          ],
+          "evidence_type": "published_flux_replay",
+          "expected_status": "epoch_ratio",
+          "factor": 15.215686274509801,
+          "id": "large-rise",
+          "independent_factor": 15.215686274509803,
+          "later_observation": "eRASS3-1",
+          "lower_bound_at_later_lower_endpoint": null,
+          "native_limit_confidence": null,
+          "reasons": [
+            "Published flux in requested band.",
+            "Quiescence has not been established for the historical detection."
+          ],
+          "status": "epoch_ratio"
+        },
+        {
+          "earlier_observation": "eRASS1",
+          "endpoint_interval": null,
+          "evidence_type": "published_flux_replay",
+          "expected_status": "lower_bound",
+          "factor": 35.27272727272727,
+          "id": "limit-constrained",
+          "independent_factor": 35.27272727272727,
+          "later_observation": "eRASS3-1",
+          "lower_bound_at_later_lower_endpoint": 31.818181818181817,
+          "native_limit_confidence": 0.9987,
+          "reasons": [
+            "Published flux in requested band.",
+            "Upper-limit confidence applies to the native constraint."
+          ],
+          "status": "lower_bound"
+        },
+        {
+          "earlier_observation": "eRASS2",
+          "endpoint_interval": null,
+          "evidence_type": "published_flux_replay",
+          "expected_status": "not_comparable",
+          "factor": null,
+          "id": "unresolved-time-scale",
+          "independent_factor": null,
+          "later_observation": "eRASS3-1",
+          "lower_bound_at_later_lower_endpoint": null,
+          "native_limit_confidence": null,
+          "reasons": [
+            "An earlier historical epoch with a known time scale is required."
+          ],
+          "status": "not_comparable"
+        },
+        {
+          "earlier_observation": "eRASS2",
+          "endpoint_interval": null,
+          "evidence_type": "synthetic_guard",
+          "expected_status": "not_comparable",
+          "factor": null,
+          "id": "count_rate",
+          "independent_factor": null,
+          "later_observation": "eRASS3-1",
+          "lower_bound_at_later_lower_endpoint": null,
+          "native_limit_confidence": null,
+          "reasons": [
+            "A count or photon rate requires a response or documented conversion factor."
+          ],
+          "status": "not_comparable"
+        },
+        {
+          "earlier_observation": "eRASS2",
+          "endpoint_interval": null,
+          "evidence_type": "synthetic_guard",
+          "expected_status": "not_comparable",
+          "factor": null,
+          "id": "disjoint_band",
+          "independent_factor": null,
+          "later_observation": "eRASS3-1",
+          "lower_bound_at_later_lower_endpoint": null,
+          "native_limit_confidence": null,
+          "reasons": [
+            "A measurement-specific power-law photon index is required."
+          ],
+          "status": "not_comparable"
+        },
+        {
+          "earlier_observation": "eRASS2",
+          "endpoint_interval": null,
+          "evidence_type": "synthetic_guard",
+          "expected_status": "no_comparison",
+          "factor": null,
+          "id": "no_coverage",
+          "independent_factor": null,
+          "later_observation": "eRASS3-1",
+          "lower_bound_at_later_lower_endpoint": null,
+          "native_limit_confidence": null,
+          "reasons": [
+            "No measurement supplied by the coverage control."
+          ],
+          "status": "no_comparison"
+        }
+      ],
+      "scope": "matched rest-frame intrinsic fluxes, conditional chronology from well-separated mid-MJD markers",
+      "source": "https://doi.org/10.1051/0004-6361/202244805"
+    }
+  ],
+  "manifest_sha256": "84d36e56d44d6362404effa781310964053bd6c4a8d430c4c037a0dbfc1dcddd",
+  "pleiades_limit": {
+    "band": null,
+    "confidence": null,
+    "qualifier": "<",
+    "record_id": "HCG 245",
+    "reference": "tests/fixtures/mission_tables/pleiades.xml",
+    "unit": "ct/s",
+    "value": 0.00878
+  },
+  "reference_sha256": {
+    "2rxp.tsv.gz": "48ded551c686f7e3f6abf6537d15d5ea7c08feacbaafb95787f455f3681aa84b",
+    "2rxs.tsv.gz": "ad233e53e4f8cf561fe1941d0370d22bc4dcce99b117e8d62221a74fdf8664aa",
+    "blank-dr1.json": "e379e50df3c7d3ce9d7a5af9c20a4cbe65c32863ec4d39f9c0e0264248bd748b",
+    "blank-dr2.json": "e841f4e7bbd9095582edfc65849a86a113bf88e73891a60ed706ee542e5f0af9",
+    "casa.json": "e110bb82dabc58499080ae02ec361e980266b574c605e40c5b64147b77856ad2",
+    "erass1.tsv.gz": "2870092f27a5ea05f61411aa69fdbf37764b8469f52fb9662d6935c0d5d57131",
+    "hiligt-rass.json": "392b83e263f4f6f0ca6b3bb4c141b5b71ee0963e8f65d198cbed8367fd55473d",
+    "j0456.yaml": "e92930af3e3caae56691f3b9a3296dcf1d114fb13f1cb0eefae45c9a09e8f525",
+    "pleiades.xml": "02fefa4ed1d2b8d3b9db9123b02c79210a4ec4c7700620351a12ab68e409d852",
+    "rosmaster.xml": "e7f5a8c3974daf2fe5874f7252bbce44c407e6ef59f006a3e35957158c6be19e"
+  },
+  "review_status": "development_pilot_pending_astronomer_review",
+  "version": "0.1.0"
+}

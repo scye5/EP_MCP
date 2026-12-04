@@ -79,7 +79,10 @@ def test_rosat_cone_uses_requested_search_radius():
             transport=httpx.MockTransport(handle),
             policy=HttpPolicy(interval_seconds=0),
         ) as provider:
-            assert provider.capabilities().operations == ("query_history", "cone_search")
+            assert provider.capabilities().operations == (
+                "query_history",
+                "cone_search",
+            )
             region = Cone(center=POS, radius=0.5, unit="arcmin")
             result = await provider.cone_search(region)
             assert result.outcome.operation == "cone_search"
@@ -172,6 +175,15 @@ def test_positional_limit_outcomes(changes, status, coverage):
     result, _ = run(ErositaLimitProvider, json.dumps({**LIMIT, **changes}))
     assert (result.outcome.status, result.outcome.coverage) == (status, coverage)
     assert not result.items
+
+
+def test_native_footprint_error_is_not_a_service_outage():
+    result, _ = run(ErositaLimitProvider, '{"error": "Position not in DE sky"}')
+    assert (result.outcome.status, result.outcome.coverage) == (
+        "empty",
+        "outside_release",
+    )
+    assert not result.items and result.evidence
 
 
 def test_dr2_limit_band_contract():

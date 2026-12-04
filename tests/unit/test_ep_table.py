@@ -93,7 +93,6 @@ def test_workbook_against_native_cells():
                 assert actual == value
         assert row.products.lc_url.url != row.products.light_curve_url.url
         for key in (
-            "native_pos_err_unit",
             "pos_err_containment_probability",
             "flux_energy_band_kev",
         ):
@@ -102,7 +101,6 @@ def test_workbook_against_native_cells():
             "flux_statistic",
             "flux_absorption",
             "physical_duration",
-            "candidate_id_persistence",
         ):
             assert (
                 row.metadata[key].status == "unknown"

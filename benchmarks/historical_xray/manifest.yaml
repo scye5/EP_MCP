@@ -1,0 +1,47 @@
+dataset_id: ep-m63-historical-xray
+version: "0.1.0"
+review_status: development_pilot_pending_astronomer_review
+cases:
+  - id: 3c273
+    position: {ra_deg: 187.2779, dec_deg: 2.0524, frame: ICRS}
+    scope: 2RXS survey detection, pointed PSPC records and ROSMASTER discovery
+    operations: [2rxs, 2rxp, rosmaster, hiligt_rass]
+    sources:
+      - https://doi.org/10.1051/0004-6361/201525648
+      - https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rospspc.html
+      - https://heasarc.gsfc.nasa.gov/W3Browse/rosat/rosmaster.html
+  - id: cen-a
+    position: {ra_deg: 201.365, dec_deg: -43.019, frame: ICRS}
+    scope: eROSITA detections and neighbouring-source limits across overlapping releases
+    operations: [erass1, dr2_main, dr2_hard, dr1_limit, dr2_limit, hiligt_erass]
+    sources:
+      - https://doi.org/10.1051/0004-6361/202347165
+      - https://erosita.mpe.mpg.de/dr2/AllSkySurveyData_dr2/Catalogues_dr2/RamosM_DR2/eRASS3_Hard_v1.2.html
+      - https://doi.org/10.1051/0004-6361/202346773
+  - id: pleiades-target
+    position: {ra_deg: 56.70291667, dec_deg: 23.06902778, frame: ICRS}
+    scope: targeted PSPC count-rate nondetection in the Pleiades
+    operations: [pleiades, rosmaster, 2rxs_tight]
+    sources: [https://heasarc.gsfc.nasa.gov/W3Browse/all/pleiadxray.html]
+  - id: erass-blank-position
+    position: {ra_deg: 194.0, dec_deg: -5.7, frame: ICRS}
+    scope: observer-selected eROSITA position with measured exposure, explicit limits and a bounded detection cone
+    operations: [erass1_tight, dr1_limit, dr2_limit, hiligt_erass]
+    sources: [https://doi.org/10.1051/0004-6361/202346773]
+  - id: cas-a-dr1-footprint
+    position: {ra_deg: 350.85, dec_deg: 58.815, frame: ICRS}
+    scope: eastern Galactic hemisphere and outside the German eROSITA DR1 release
+    operations: [erass1_tight, dr1_limit]
+    sources:
+      - https://erosita.mpe.mpg.de/dr1/AllSkySurveyData_dr1/
+      - https://chandra.harvard.edu/photo/2009/casa/
+  - id: rass-limit-position
+    position: {ra_deg: 15.234, dec_deg: 5.678, frame: ICRS}
+    scope: observer-selected HiLIGT ROSAT survey positional upper-limit request
+    operations: [hiligt_rass, 2rxs_tight]
+    sources: [https://arxiv.org/abs/2111.13563]
+literature_replays:
+  - id: j0456-table-c2
+    reference: references/j0456.yaml
+    source: https://doi.org/10.1051/0004-6361/202244805
+    scope: matched rest-frame intrinsic fluxes, conditional chronology from well-separated mid-MJD markers

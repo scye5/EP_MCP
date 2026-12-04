@@ -1,6 +1,8 @@
-version: "1"
+version: "2"
 source: AGENTS.md
+mentor_confirmation: Mentor confirmation recorded in AGENTS.md
 confirmed:
+  candidate_id_persistence: true
   coordinate_reference: equatorial J2000
   ra_unit: deg
   dec_unit: deg
@@ -9,16 +11,17 @@ confirmed:
   frac_flux:
     meaning: historical flux percentile ranking
     range: [0, 100]
+confirmed_wxt:
+  native_pos_err_unit: arcmin
+  adopted_radius_arcsec: 210
 inferred:
   WXT:
-    native_pos_err_unit: arcmin
     pos_err_containment_probability: 0.90
     flux_energy_band_kev: [0.5, 4.0]
 unknown:
   flux_statistic: null
   flux_absorption: null
   physical_duration: null
-  candidate_id_persistence: null
   source_id_physical_identity: null
   known_flux_definition: null
   ratio_flux_definition: null

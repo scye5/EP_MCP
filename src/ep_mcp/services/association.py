@@ -202,7 +202,7 @@ def _keys(row: Counterpart) -> set[str]:
             canonical = " ".join(name.split())
             if re.match(
                 r"^(?:Gaia DR[123]|HD|HIP|NGC|IC|2MASS|SDSS|WISEA)\s+\S", canonical
-            ):
+            ) or re.fullmatch(r"3C [0-9]+", canonical):
                 keys.add(canonical)
     return keys
 

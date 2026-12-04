@@ -149,7 +149,7 @@ def test_snapshot_normalizes_through_provider_interface():
             assert (
                 row.localization.radius_arcsec.value
                 == fixed.localization.radius_arcsec.value
-                == 90
+                == 210
             )
             assert row.timing == fixed.timing and row.photometry == fixed.photometry
             assert row.activity == fixed.activity
@@ -163,7 +163,6 @@ def test_snapshot_normalizes_through_provider_interface():
             for key in (
                 "flux_statistic",
                 "flux_absorption",
-                "candidate_id_persistence",
                 "numerical_light_curve_access",
             ):
                 assert (
@@ -195,13 +194,44 @@ def test_snapshot_normalizes_through_provider_interface():
             row.identity.id = "999"
             assert ep.get_candidate("101") is not None
             assert ep.get_candidate("999") is None
-            with pytest.raises(InvalidCandidateID, match="decimal SO"):
+            with pytest.raises(InvalidCandidateID, match="decimal candidate"):
                 ep.get_candidate("SIM-001")
         with pytest.raises(RuntimeError, match="provider context"):
             live.list_candidates()
 
     asyncio.run(run())
     assert [req.url.path for req in observed] == [AUTH_PATH, CANDIDATES_PATH]
+
+
+def test_candidate_id_is_stable_across_snapshot_retrievals():
+    async def run():
+        first = ROW | {"so_id": 501}
+        refreshed = first | {"version": "02", "so_id": 502, "source_id": 24}
+        for payload in (first, refreshed):
+            async with provider(candidates([payload])) as live:
+                (listed,) = live.list_candidates()
+                one = live.get_candidate("101")
+                two = live.get_candidate("101")
+                assert one == two == listed
+                assert one.identity.id == "101"
+                assert one.identity.so_id == str(payload["so_id"])
+                assert one.identity.source_id == str(payload["source_id"])
+                assert one.identity.obs_id == OBS_ID
+                assert one.pipeline.version == payload["version"]
+                assert one.provenance.payload == payload
+                assert type(one.provenance.payload["id"]) is int
+                assert one.metadata["candidate_id_persistence"].value is True
+                assert (
+                    "Mentor confirmation"
+                    in one.metadata["candidate_id_persistence"].evidence
+                )
+                for alias in (one.identity.so_id, one.identity.source_id):
+                    assert live.get_candidate(alias) is None
+                assert {
+                    ref.so_id for ref in live.list_so_product_references("101")
+                } == {one.identity.so_id}
+
+    asyncio.run(run())
 
 
 def test_empty_and_missing_fields_and_ambiguous_rows():
@@ -996,7 +1026,7 @@ def test_live_snapshot_through_mcp_pagination_and_lookup(monkeypatch):
             )
             assert (
                 invalid.isError
-                and "decimal SO" in invalid.structuredContent["warnings"][0]
+                and "decimal candidate" in invalid.structuredContent["warnings"][0]
             )
             absent = await client.call_tool("get_ep_candidate", {"candidate_id": "99"})
             assert not absent.isError and absent.structuredContent["status"] == "empty"
