@@ -90,6 +90,17 @@ class SearchInput(SearchPolicy):
 class AssociationInput(Record):
     model_config = ConfigDict(
         json_schema_extra={
+            "if": {"required": ["position"], "properties": {"position": {"type": "object"}}},
+            "then": {
+                "required": ["search"],
+                "properties": {
+                    "search": {
+                        "type": "object",
+                        "required": ["radius_override_arcsec"],
+                        "properties": {"radius_override_arcsec": {"type": "number"}},
+                    }
+                },
+            },
             "oneOf": [
                 {"required": [key], "properties": {key: {"type": kind}}}
                 for key, kind in (
@@ -103,7 +114,11 @@ class AssociationInput(Record):
 
     candidate_id: Identifier | None = None
     observation: Observation | None = None
-    position: EquatorialPosition | None = None
+    position: EquatorialPosition | None = Field(
+        default=None,
+        description="Requires search.radius_override_arcsec and a matching search.frame. "
+        "An explicit position has no EP candidate ID.",
+    )
     search: SearchInput | None = None
     background: BackgroundDensity | None = None
 

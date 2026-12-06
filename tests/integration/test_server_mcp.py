@@ -71,6 +71,14 @@ def test_stdio_workflow(tmp_path):
                 assert initialized.capabilities.resources is not None
                 tools = {tool.name: tool for tool in (await client.list_tools()).tools}
                 assert tools.keys() == EXPECTED
+                for name in ("search_catalog_counterparts", "vet_ep_candidate"):
+                    schema = Draft202012Validator(tools[name].inputSchema)
+                    search = {"frame": POSITION["frame"], "rationale": "Fixture check"}
+                    assert not schema.is_valid({"position": POSITION})
+                    assert not schema.is_valid({"position": POSITION, "search": search})
+                    search["radius_override_arcsec"] = 210
+                    schema.validate({"position": POSITION, "search": search})
+                    schema.validate(CANDIDATE)
                 for tool in tools.values():
                     assert tool.annotations.readOnlyHint is True
                     assert tool.inputSchema["additionalProperties"] is False
@@ -247,6 +255,9 @@ def test_stdio_workflow(tmp_path):
                     {**pair, "snapshot_id": vet["details"]["snapshot_id"]},
                 )
                 assert star["result"]["hypothesis"]["name"] == "stellar_flare"
+                short_pair = {**pair, "counterpart_id": "synthetic-star-a"}
+                short_star = await call("assess_stellar_flare", short_pair)
+                assert short_star["result"]["hypothesis"] == star["result"]["hypothesis"]
                 agn = await call("assess_agn", pair)
                 assert (
                     agn["result"]["hypothesis"]["transient_agn_assessment"]

@@ -69,6 +69,8 @@ async def _report(client, candidate_id="101"):
     uri = AnyUrl(reply.structuredContent["details"]["uri"])
     (resource,) = (await client.read_resource(uri)).contents
     report = EPMeasurementValidationReport.model_validate_json(resource.text)
+    if report.candidate_source == "missing":
+        assert any("No candidate record" in w for w in reply.structuredContent["warnings"])
     assert report.canonical_json() == resource.text
     assert report.sha256() == reply.structuredContent["result"]["report_sha256"]
     assert TOKEN not in resource.text and AUTH["user"]["email"] not in resource.text

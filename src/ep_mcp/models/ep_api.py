@@ -58,6 +58,11 @@ class EPCapabilities(Record):
     candidate_mode: Literal["fixture", "offline", "live"]
     live_candidate_metadata: LiveEPAvailability
     local_candidate_snapshot: bool
+    result_resource_discovery: str = (
+        "Detailed results are connection-scoped and may expire. Use resources/read "
+        "with the returned ep://results/ URI. resources/templates/list advertises "
+        "the template. resources/list does not enumerate individual results."
+    )
     local_metadata_validation: Literal[True] = True
     anonymous_quick_look_validation: Literal[True] = True
 

@@ -109,6 +109,9 @@ class Operations:
                 report_sha256=report.sha256(),
             ),
             status="partial",
+            warnings=[
+                "No candidate record was available for the requested ID in this source."
+            ] if observation is None else [],
             details=report,
             synthetic=report.synthetic is True,
         )
@@ -237,7 +240,14 @@ class Operations:
             hypothesis
             for hypothesis in dossier.hypotheses
             if hypothesis.name == hypothesis_name
-            and args.counterpart_id in hypothesis.identifiers
+        ]
+        exact = [item for item in matches if args.counterpart_id in item.identifiers]
+        matches = exact or [
+            item for item in matches
+            if any(
+                identifier.split("/", 2)[2:] == [args.counterpart_id]
+                for identifier in item.identifiers
+            )
         ]
         if len(matches) > 1:
             raise InvestigationInputError(
