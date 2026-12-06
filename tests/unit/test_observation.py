@@ -261,3 +261,27 @@ def test_serialized_candidate_matrix(tmp_path, resolver):
         assert obj["metadata"][key]["evidence"] == measured.evidence
         assert "overrides" in obj["provenance"]["issues"]["metadata." + key]
     assert not obj["provenance"]["quarantined"]
+
+
+def test_offline_boundary_export(resolver):
+    snapshot = ROOT / "tests/fixtures/synthetic_boundary_export.json"
+    provider = OfflineEPProvider(snapshot, resolver)
+    rows = list(provider.list_candidates())
+    assert [row.identity.id for row in rows] == [
+        "SIM-EDGE-01", "SIM-EDGE-02", "SIM-EDGE-03", "SIM-EDGE-04", "SIM-EDGE-05"
+    ]
+    for row in rows:
+        assert row.provenance.context.synthetic
+        assert provider.get_candidate(row.identity.id) == row
+    south, north, missing, omitted, invalid = rows
+    assert (south.localization.ra, south.localization.dec) == (0, -90)
+    assert (north.localization.ra, north.localization.dec) == (359.999, 90)
+    assert (south.photometry.flux, south.activity.frac_flux) == (0, 0)
+    assert (north.photometry.flux, north.activity.frac_flux) == (2.4e-12, 100)
+    assert south.identity.source_id == north.identity.source_id == "SIM-GROUP"
+    assert provider.get_candidate("SIM-GROUP") is None
+    assert missing.photometry.flux is None and omitted.photometry.flux is None
+    assert missing.provenance.payload["flux"] is None
+    assert "flux" not in omitted.provenance.payload
+    assert invalid.photometry.flux is None and invalid.localization.ra is None
+    assert set(invalid.provenance.issues) == {"photometry.flux", "localization.ra"}

@@ -1,0 +1,47 @@
+{
+  "context": {
+    "origin": "Invented offline boundary cases",
+    "release": "synthetic-boundaries-v1",
+    "serializer": "native",
+    "instrument": "WXT",
+    "retrieved_at": "2000-01-01T00:00:00Z",
+    "synthetic": true
+  },
+  "records": [
+    {
+      "id": "SIM-EDGE-01",
+      "source_id": "SIM-GROUP",
+      "obs_id": "00001",
+      "ra": 0,
+      "dec": -90,
+      "flux": 0,
+      "frac_flux": 0
+    },
+    {
+      "id": "SIM-EDGE-02",
+      "source_id": "SIM-GROUP",
+      "obs_id": "00002",
+      "ra": 359.999,
+      "dec": 90,
+      "flux": "2.4e-12",
+      "frac_flux": 100
+    },
+    {
+      "id": "SIM-EDGE-03",
+      "ra": 12,
+      "dec": -2,
+      "flux": null
+    },
+    {
+      "id": "SIM-EDGE-04",
+      "ra": 12,
+      "dec": -2
+    },
+    {
+      "id": "SIM-EDGE-05",
+      "ra": 361,
+      "dec": 0,
+      "flux": "invalid"
+    }
+  ]
+}

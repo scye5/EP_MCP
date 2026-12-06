@@ -1,5 +1,11 @@
 # Install and connect EP MCP
 
+
+> [!NOTE]
+> The simplest way is to tell your agent the URL of this repo and ask agent to install ep-mcp. The following steps are not necessarily required. 
+
+
+
 Use an authorized checkout of the source, Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/getting-started/installation/). The first installation needs access to the package index or a populated uv cache. Running the synthetic example requires neither network access nor an EP account.
 
 From the directory containing `pyproject.toml` and `uv.lock`, run:
@@ -11,7 +17,50 @@ uv run --frozen ep-mcp --help
 
 uv can discover or install CPython 3.12. To use a specific existing interpreter, pass its absolute path to `--python`. The executable is `.venv/bin/ep-mcp` on Linux and macOS and `.venv\Scripts\ep-mcp.exe` on Windows. See the release report for the tested platforms.
 
-## Connect a local MCP client
+## Use EP MCP with Agents
+
+After the installation above, follow the steps for your own client. Either client can launch EP MCP directly on your machine. On Windows, use PowerShell. The examples use synthetic data and require no EP account.
+
+### For DeepSeek Harness
+
+In a locally running Harness Web or Desktop profile, open the MCP server manager in Settings. Add and enable a server with the following values, then save it for use in a Harness chat.
+
+| Field     | Value                                                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Name      | `ep-mcp`                                                                                                                              |
+| Transport | `stdio`                                                                                                                               |
+| Command   | Absolute path to the installed executable, e.g. `C:\Projects\EP_MCP\.venv\Scripts\ep-mcp.exe` or `/home/user/EP_MCP/.venv/bin/ep-mcp` |
+| Args      | `--ep-mode`, `fixture`, `--archive-mode`, `fixture` (four separate arguments, in order)                                               |
+
+[DeepSeek Harness MCP configuration](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-manager/README.md)
+
+### For Codex
+
+In the Codex desktop app, add a local STDIO server in Settings under MCP servers using the name, command and arguments in the table above. Save and restart. For Codex CLI, run the command for your operating system from the EP MCP project root.
+
+**Windows PowerShell**
+
+```powershell
+codex mcp add ep-mcp -- (Resolve-Path '.venv\Scripts\ep-mcp.exe').Path --ep-mode fixture --archive-mode fixture
+```
+
+**macOS / Linux**
+
+```sh
+codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode fixture --archive-mode fixture
+```
+
+Open a new Codex session and enter `/mcp` to check the connection. [Codex MCP](https://developers.openai.com/codex/mcp)
+
+### Verify the first tool call
+
+Send this message in your chosen client:
+
+> Use the EP MCP tool `list_ep_candidates` to list two candidates, then call `validate_ep_measurements` for `SIM-001`.
+
+Check that both tool calls appear in the conversation and return results. The results come from the bundled synthetic cases.
+
+## Other local MCP clients
 
 Use a client that launches stdio MCP servers. In clients with an `mcpServers` configuration, add this entry, replacing the executable path with the actual absolute path. On Windows, escape backslashes in JSON.
 
