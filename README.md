@@ -2,6 +2,26 @@
 
 ***研启计划项目***
 
+
+```mermaid
+flowchart TB
+    client["MCP 客户端"]
+    subgraph server["ep-mcp · 本地只读服务"]
+        api["MCP 工具与资源"]
+        science["候选体核查 <br/>测量验证 · 对应源匹配 · 历史约束 · 假设评估"]
+        ep["EP 候选体适配器"]
+        archives["档案适配器"]
+        api --> science
+        science --> ep
+        science --> archives
+    end
+    client <-->|stdio| api
+    ep --> snapshots["合成样例 · 本地 JSON · 获授权的 TDIC 快照"]
+    archives --> modes["合成回放 · 离线不可用 · 在线查询"]
+    modes -->|live| sources["SIMBAD · NED · Gaia · ROSAT · eROSITA · HiLIGT · GCN"]
+```
+
+
 爱因斯坦探针 MCP 是一个只读的本地[模型上下文协议（Model Context Protocol）](https://modelcontextprotocol.io/)服务器，用于核查爱因斯坦探针已处理的候选体。它整理爱因斯坦探针元数据、识别候选体对应源、收集历史 X 射线和 GCN 上下文，并生成包含溯源、覆盖范围和科学不确定性的档案。拟议的公开测试版本为 `v0.1.0-beta.1`（Python 包元数据中的版本为 `0.1.0b1`）。
 
 ## 运行合成示例
@@ -40,6 +60,27 @@ uv run --frozen ep-mcp --help
 
 
 EP MCP is a read-only, local [Model Context Protocol](https://modelcontextprotocol.io/) server for vetting processed Einstein Probe candidates. It organizes EP metadata, identifies candidate counterparts, collects historical X-ray and GCN context, and produces a dossier with provenance, coverage, and scientific uncertainties. The proposed public beta is `v0.1.0-beta.1` (`0.1.0b1` in Python package metadata).
+
+```mermaid
+flowchart TB
+    client["MCP Client"]
+    subgraph server["ep-mcp · Local read-only server"]
+        api["MCP Tools and resources"]
+        science["Candidate vetting<br/>Measurement Validation · Counterpart Match · Historical Constraints · Hypothesis Assessment"]
+        ep["EP provider"]
+        archives["Archive providers"]
+        api --> science
+        science --> ep
+        science --> archives
+    end
+    client <-->|stdio| api
+    ep --> snapshots["Synthetic Examples · Local JSON · Authorized TDIC Snapshots"]
+    archives --> modes["Synthetic Replay · Offline Unavailable · Online Query"]
+    modes -->|live| sources["SIMBAD · NED · Gaia · ROSAT · eROSITA · HiLIGT · GCN"]
+```
+
+
+
 
 ## Run the synthetic example
 
