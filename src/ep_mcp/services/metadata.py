@@ -150,14 +150,12 @@ class MetadataResolver:
         policy = yaml.safe_load(path.read_text())
         self.version = str(policy["version"])
         self.source = f"{path.name} v{self.version} ({policy['source']})"
-        mentor_confirmation = policy.get("mentor_confirmation")
-        self.mentor_source = (
-            f"{mentor_confirmation} ({path.name} v{self.version})"
-            if mentor_confirmation
-            else self.source
+        self.conventions = (
+            policy["conventions"] if "conventions" in policy else policy["confirmed"]
         )
-        self.confirmed = policy["confirmed"]
-        self.confirmed_wxt = policy.get("confirmed_wxt", {})
+        self.wxt_conventions = policy.get(
+            "wxt_conventions", policy.get("confirmed_wxt", {})
+        )
         self.unknown = policy["unknown"]
         self.wxt = MeasurementMetadata(
             evidence=self.source, **policy["inferred"]["WXT"]
@@ -172,13 +170,11 @@ class MetadataResolver:
     ) -> dict[str, ScientificParameter[JsonValue]]:
         params: dict[str, ScientificParameter[JsonValue]] = {}
         declared = measurement.model_dump(mode="json") if measurement else {}
-        for key, value in self.confirmed.items():
+        for key, value in self.conventions.items():
             params[key] = ScientificParameter(
                 value=value,
-                status="confirmed",
-                evidence=self.mentor_source
-                if key == "candidate_id_persistence"
-                else self.source,
+                status="policy_default",
+                evidence=self.source,
             )
         for key in self.unknown:
             value = (
@@ -197,9 +193,9 @@ class MetadataResolver:
         for key in WXT_METADATA:
             default = wxt[key]
             value = declared.get(key)
-            confirmed = key in self.confirmed_wxt
-            if confirmed:
-                default = self.confirmed_wxt[key]
+            from_policy = key in self.wxt_conventions
+            if from_policy:
+                default = self.wxt_conventions[key]
             display_unit = (
                 key == "native_pos_err_unit"
                 and context.serializer == "NotebookQuickToolSO"
@@ -236,20 +232,20 @@ class MetadataResolver:
             elif default_applies:
                 param = ScientificParameter(
                     value=default,
-                    status="confirmed" if confirmed else "inferred",
-                    evidence=self.mentor_source if confirmed else self.source,
-                    assumptions=() if confirmed else (key,),
+                    status="policy_default" if from_policy else "inferred",
+                    evidence=self.source,
+                    assumptions=() if from_policy else (key,),
                 )
             else:
                 param = ScientificParameter(
                     value=None, status="unknown", evidence=self.source
                 )
             params[key] = param
-        if instrument == "WXT" and "adopted_radius_arcsec" in self.confirmed_wxt:
+        if instrument == "WXT" and "adopted_radius_arcsec" in self.wxt_conventions:
             params["adopted_radius_arcsec"] = ScientificParameter(
-                value=self.confirmed_wxt["adopted_radius_arcsec"],
-                status="confirmed",
-                evidence=self.mentor_source,
+                value=self.wxt_conventions["adopted_radius_arcsec"],
+                status="policy_default",
+                evidence=self.source,
             )
         if measurement is not None:
             _check_declared_metadata(params, measurement, declared, issues)

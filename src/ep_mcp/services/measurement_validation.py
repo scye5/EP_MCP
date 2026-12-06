@@ -56,7 +56,6 @@ IDENTIFIER_FIELDS = {
     "identity.source_id",
     "identity.obs_id",
 }
-MENTOR_CONFIRMED = {"candidate_id_persistence", "adopted_radius_arcsec"}
 
 
 def _presence(data: dict[str, JsonValue], key: str) -> InputPresence:
@@ -184,12 +183,8 @@ def _audit(
             status = "inferred"
         elif value is None:
             status = "unresolved"
-        elif key in MENTOR_CONFIRMED or (
-            key == "native_pos_err_unit"
-            and source.context.serializer == "native"
-            and declared.get(key) is None
-        ):
-            status = "mentor_confirmed"
+        elif parameter and parameter.status == "policy_default":
+            status = "policy_default"
         else:
             status = (
                 "derived"
@@ -238,13 +233,6 @@ def _audit(
         evidence=error_issue or (reported.evidence if reported else evidence),
         inputs=reported.inputs if reported else (),
         assumptions=reported.assumptions if reported else (),
-    )
-    checks["metadata.general_ep_flux_energy_range_kev"] = MetadataCheck(
-        status="mentor_confirmed",
-        presence="missing",
-        value=[0.01, 6.0],
-        unit="keV",
-        evidence="Mentor-confirmed general EP energy range in EP_DATA_CONTRACT.md",
     )
 
     if source.evidence_id != payload_evidence_id(payload):

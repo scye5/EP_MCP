@@ -165,6 +165,7 @@ def test_cache():
         ("3", 3),
         ("Thu, 01 Jan 1970 00:00:04 GMT", 4),
         ("invalid", 1),
+        ("9" * 400, 1),
     ],
 )
 def test_retry_then_rate_limit(header, delay):
@@ -228,6 +229,31 @@ def test_http_failures(response, kind, attempts, retryable):
                 attempts,
                 retryable,
             )
+
+    asyncio.run(run())
+
+
+def test_unexpected_content_encoding_is_rejected_before_reading():
+    class UnreadBody(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            pytest.fail("unexpected compressed response was read")
+            yield b""
+
+    def handle(request):
+        assert request.headers["accept-encoding"] == "identity"
+        return httpx.Response(
+            200, headers={"Content-Encoding": "gzip"}, stream=UnreadBody()
+        )
+
+    async def run():
+        async with ArchiveHTTP(
+            "https://fixture.invalid",
+            HttpPolicy(),
+            transport=httpx.MockTransport(handle),
+        ) as client:
+            with pytest.raises(ArchiveHTTPError) as error:
+                await client.get("path")
+            assert not error.value.retryable
 
     asyncio.run(run())
 

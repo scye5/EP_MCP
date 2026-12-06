@@ -59,7 +59,8 @@ def _retry_after(header: str | None, now: float) -> float | None:
         return None
     header = header.strip()
     if header.isascii() and header.isdigit():
-        return float(header)
+        delay = float(header)
+        return delay if math.isfinite(delay) else None
     try:
         stamp = parsedate_to_datetime(header)
         if stamp.tzinfo is None:
@@ -89,6 +90,7 @@ class ArchiveHTTP:
             verify=True,
             follow_redirects=False,
             trust_env=trust_env,
+            headers={"Accept-Encoding": "identity"},
             cookies=None
             if accept_cookies
             else CookieJar(policy=DefaultCookiePolicy(allowed_domains=())),
@@ -183,6 +185,12 @@ class ArchiveHTTP:
                             ) as response:
                                 status = response.status_code
                                 if 200 <= status < 300:
+                                    if response.headers.get(
+                                        "content-encoding", "identity"
+                                    ).strip().lower() != "identity":
+                                        raise ArchiveHTTPError(
+                                            "http", attempts, False, status
+                                        )
                                     media = (
                                         response.headers.get("content-type", "")
                                         .partition(";")[0]
@@ -197,9 +205,12 @@ class ArchiveHTTP:
                                             or media.endswith("+xml")
                                         )
                                     ):
-                                        raise ValueError(
-                                            f"Expected VOTable XML, received {media}"
+                                        detail = (
+                                            "Expected VOTable XML, received text/html."
+                                            if media == "text/html"
+                                            else "Expected VOTable XML."
                                         )
+                                        raise ValueError(detail)
                                     data = bytearray()
                                     async for chunk in response.aiter_bytes():
                                         if (

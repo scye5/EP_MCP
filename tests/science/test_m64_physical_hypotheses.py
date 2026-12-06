@@ -28,8 +28,19 @@ def evaluation(tmp_path_factory):
         text=True,
         timeout=30,
     )
-    assert output.read_bytes() == (BENCHMARK / "results.json").read_bytes()
-    return json.loads(output.read_text())
+    actual = json.loads(output.read_text())
+    expected = json.loads((BENCHMARK / "results.json").read_text())
+    for case in expected["cases"]:
+        physics = case.get("conditional_physics")
+        if not physics:
+            continue
+        flat_model = physics["independent_calculation"].get("flat_matter_lambda_check")
+        if flat_model is not None:
+            # The independent quadrature can differ in its last digits by runtime.
+            for field in ("distance_pc", "lx_erg_s"):
+                flat_model[field] = pytest.approx(flat_model[field], rel=1e-12, abs=0)
+    assert actual == expected
+    return actual
 
 
 @pytest.fixture(scope="module")

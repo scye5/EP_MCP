@@ -18,4 +18,4 @@ The legacy GET operations under /ep/api/datacenter named wxt_source_candidate_li
 - Confirm flux units, energy band, peak/average/integrated statistic, absorption, spectral model, uncertainty convention, upper-limit and missing-value encoding.
 - Have the maintainer review field meanings and resolve conflicts. Save the authorized contract and redacted samples separately from synthetic fixtures before starting M1.
 
-The field descriptions above record what the serializer documents. The maintainer has since confirmed the native coordinate, time and flux conventions and approved provisional WXT defaults. Use the [M0 data contract](../docs/EP_DATA_CONTRACT.md) when interpreting those values.
+The field descriptions above record what the serializer documents. The versioned project policy supplies the native coordinate, time and flux conventions and provisional WXT defaults. Use the [M0 data contract](../docs/EP_DATA_CONTRACT.md) when interpreting those values.

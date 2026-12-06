@@ -4,7 +4,7 @@
 
 | Provider      | Purpose                                        | Integration path                                                                                                               | Required verification                                                                                                   |
 | ------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| EP            | Processed candidates and measurements          | [Supplied Swagger](https://ep.bao.ac.cn/ep/openapi/swagger)                                                                    | [Verified schema and outstanding release and mapping questions](contracts/README.md)    |
+| EP            | Processed candidates and measurements          | [Supplied Swagger](https://ep.bao.ac.cn/ep/openapi/swagger)                                                                    | [Verified schema and outstanding release and mapping questions](contracts/README.md)                                    |
 | GCN           | Event names, alerts and follow-up evidence     | [Circular archive](https://gcn.nasa.gov/circulars); [documentation](https://gcn.nasa.gov/docs)                                 | Supported search/retrieval, event identifiers, pagination; do not assume a coordinate-search API                        |
 | SIMBAD        | Object classifications, identifiers, positions | [Astroquery SIMBAD](https://docs.astropy.org/projects/astroquery/en/stable/simbad/simbad.html)                                 | Current fields, type codes, coordinate epochs, row limits                                                               |
 | NASA/IPAC NED | Galaxy types, redshifts, AGN evidence          | [Astroquery NED](https://docs.astropy.org/projects/astroquery/en/stable/ipac/ned/ned.html)                                     | Live region queries, redshift provenance, service limits                                                                |
@@ -16,7 +16,7 @@
 
 Sources consulted 2026-11-29; documentation verification does not constitute live integration testing. For eROSITA native limits see [DR1](https://erosita.mpe.mpg.de/dr1/AllSkySurveyData_dr1/UpperLimitServer_dr1/) and [DR2](https://erosita.mpe.mpg.de/dr2/AllSkySurveyData_dr2/UpperLimitServer_dr2/). Start with documented interfaces and avoid scraping unsupported web forms without provider approval. Reuse existing NADC MCP services if their actual contracts, reliability and access are verified; preserve identical normalized semantics regardless of adapter implementation.
 
-### M0 contract discovery checklist
+### Contract discovery checklist
 
 For every provider record base URL, method, operation identifier, authentication, request parameters, response schema, units, time systems, coordinate conventions, rate limits, pagination, error semantics, release, terms and test cases. Save the EP schema as `contracts/ep-openapi.json` only after retrieval; store redacted fixtures separately. Ask the EP team specifically whether candidate identifiers are stable across updates, whether flux is peak/average/absorbed/unabsorbed, the energy band, confidence definition of positional errors, detection time/duration, and whether processed light curves are available. Do not fabricate required fields. If the API is private, obtain authorized access; the public MCP must not expose restricted records or credentials.
 
@@ -80,7 +80,7 @@ Use typed nullable fields; distinguish absent values from measured zero. All IDs
 
 Use a common result envelope: `status` (ok, partial, unavailable, invalid_input), `items` or typed `result`, `warnings`, `provider_outcomes`, `next_cursor`, `truncated`, `evidence`, `request_id`, `schema_version`. A provider outcome includes attempted operation, query region/time, release, coverage semantics, outcome status and retryability. Avoid a generic success response with empty results after upstream failure. UTC is suitable for published metadata; preserve original time scales and precision where supplied.
 
-## 4. MCP tool contracts (proposed internal names)
+## 4. MCP tool contracts
 
 | Tool                              | Input                                                                                | Output / constraints                                                                         |
 | --------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
@@ -133,4 +133,4 @@ Provider-specific field mapping belongs in adapters. Scientific rules belong in 
 | Scientific  | Nearby flaring star, known AGN, galaxy without AGN evidence, crowded region, high proper motion, historical detection, upper limit, incompatible bands, outside survey footprint, unavailable archive |
 | End-to-end  | Candidate ID to dossier; partial outage; position-only request; stable evidence references; no claims of novelty from empty results                                                                   |
 
-Construct a mentor-reviewed benchmark with real historical cases and synthetic edge cases; do not use invented case identifiers as real validation. Evaluate counterpart recall/ranking, false associations, historical-limit correctness, evidence completeness, and classification abstention. Report performance and failure cases, not just accuracy. Scientific acceptance requires agreement with manual archive checks, including comparison of flux units, epochs, confidence and assumed spectral models.
+Construct a reviewed benchmark with real historical cases and synthetic edge cases; do not use invented case identifiers as real validation. Evaluate counterpart recall/ranking, false associations, historical-limit correctness, evidence completeness, and classification abstention. Report performance and failure cases, not just accuracy. Scientific acceptance requires agreement with manual archive checks, including comparison of flux units, epochs, confidence and assumed spectral models.

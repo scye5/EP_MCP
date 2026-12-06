@@ -157,7 +157,10 @@ def test_authentication_failure_retains_local_metadata_and_public_quicklooks(
                     "instrument": "WXT",
                     "synthetic": True,
                 },
-                "records": [ROW | {"id": "LOCAL-101"}],
+                "records": [
+                    ROW | {"id": "LOCAL-101"},
+                    ROW | {"id": "LOCAL-102", quote(TOKEN, safe=""): True},
+                ],
             }
         )
     )
@@ -190,7 +193,9 @@ def test_authentication_failure_retains_local_metadata_and_public_quicklooks(
                     "denied" if failure == 403 else "authentication_failed"
                 )
                 assert cap.local_candidate_snapshot and cap.candidate_mode == "offline"
-                assert await available_ids(client) == ["LOCAL-101"]
+                page = await client.call_tool("list_ep_candidates", {"limit": 1})
+                (summary,) = page.structuredContent["result"]["items"]
+                assert summary["identity"]["id"] == "LOCAL-101"
                 reply = await client.call_tool(
                     "get_ep_candidate", {"candidate_id": "LOCAL-101"}
                 )
@@ -201,6 +206,13 @@ def test_authentication_failure_retains_local_metadata_and_public_quicklooks(
                     validate_ep_products(row), transport=httpx.MockTransport(anonymous)
                 )
                 assert result.products["image_url"].availability.status == "available"
+                for name in ("get_ep_candidate", "validate_ep_measurements"):
+                    withheld = await client.call_tool(
+                        name, {"candidate_id": "LOCAL-102"}
+                    )
+                    assert withheld.structuredContent["status"] == "error"
+                    assert withheld.structuredContent["details"] is None
+                    assert quote(TOKEN, safe="") not in withheld.model_dump_json()
 
     asyncio.run(run())
     assert seen == [AUTH_PATH] and TOKEN not in caplog.text
@@ -348,11 +360,15 @@ def test_expired_at_start_and_credential_arguments_never_reach_upstream(monkeypa
                         "provenance": {"payload": {"tdic-token": "other-secret"}}
                     }
                 },
+                {"observation": {"provenance": {"payload": {TOKEN: None}}}},
             ):
                 reply = await client.call_tool("vet_ep_candidate", args)
                 assert reply.structuredContent["status"] == "invalid_input"
                 assert TOKEN not in reply.model_dump_json()
                 assert "other-secret" not in reply.model_dump_json()
+                assert reply.structuredContent["warnings"] == [
+                    "Credentials are not tool inputs."
+                ]
 
     asyncio.run(run())
 

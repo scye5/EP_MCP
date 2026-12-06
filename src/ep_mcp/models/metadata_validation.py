@@ -8,7 +8,7 @@ from ep_mcp.models import Record, Text
 from ep_mcp.models.observation import ObservationProvenance
 
 MetadataStatus = Literal[
-    "confirmed", "mentor_confirmed", "inferred", "unresolved", "invalid", "derived"
+    "confirmed", "policy_default", "inferred", "unresolved", "invalid", "derived"
 ]
 InputPresence = Literal["present", "missing", "null", "blank"]
 

@@ -64,7 +64,7 @@ async def open_server(
     credential: EPCredential | None = None,
     invalid_local_secret: bool = False,
 ) -> AsyncIterator[Server[object, types.ClientRequest]]:
-    """Build one stdio connection. Embedders supply only its own local credential."""
+    """Build a server for one stdio connection and its own local credential."""
     defaults = config.scientific_defaults or files("ep_mcp.services").joinpath(
         "data/scientific_defaults.yaml"
     )
@@ -121,6 +121,7 @@ async def open_server(
             credential = None
         archives = await open_archives(config, stack)
         results = ResultStore()
+        stack.callback(results.clear)
         live_access = None
         if live is not None:
             protected_results = ResultStore()
@@ -132,7 +133,9 @@ async def open_server(
                     ),
                     protected_results,
                 ),
-                Publication(config, protected_results, live.context.synthetic),
+                Publication(
+                    config, protected_results, live.context.synthetic, secret=credential
+                ),
             )
             stack.callback(protected_results.clear)
 
@@ -143,14 +146,13 @@ async def open_server(
             _: Server[object, types.ClientRequest],
         ) -> AsyncIterator[object]:
             nonlocal claimed
-            if config.ep_mode == "live" and claimed:
-                raise RuntimeError(
-                    "A live EP server is bound to a single stdio connection."
-                )
+            if claimed:
+                raise RuntimeError("An EP server is bound to a single stdio connection.")
             claimed = True
             try:
                 yield None
             finally:
+                results.clear()
                 if live_access is not None:
                     live_access.publication.store.clear()
                     await live_access.provider.__aexit__()
@@ -177,7 +179,7 @@ async def open_server(
                 ),
                 results,
             ),
-            Publication(config, results, synthetic_ep, local_mode),
+            Publication(config, results, synthetic_ep, local_mode, secret=credential),
             live=live_access,
             unavailable=state,
             local_snapshot=local_snapshot,

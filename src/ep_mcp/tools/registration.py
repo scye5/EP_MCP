@@ -150,6 +150,7 @@ class Publication:
     store: ResultStore
     synthetic_ep: bool
     candidate_mode: EPMode | None = None
+    secret: EPCredential | None = None
 
     @property
     def mode(self) -> EPMode:
@@ -171,6 +172,22 @@ class Publication:
             warnings=payload.warnings,
             provider_outcomes=payload.outcomes,
         )
+        if self.secret is not None and (
+            self.secret.is_present_in(reply.model_dump_json())
+            or (
+                payload.details is not None
+                and self.secret.is_present_in(payload.details.model_dump_json())
+            )
+        ):
+            reply = result_type(
+                request_id=reply.request_id,
+                ep_mode=self.mode,
+                archive_mode=self.config.archive_mode,
+                status="error",
+                synthetic=reply.synthetic,
+                warnings=["Result withheld because it contained credential material."],
+            )
+            payload = Payload(None)
         if payload.details:
             self._reference(reply, payload.details)
         if len(reply.model_dump_json().encode("utf-8")) > INLINE_BYTES:
@@ -355,6 +372,7 @@ def _contains_credential(
                 if isinstance(key, str)
             ):
                 return True
+            pending.extend(item)
             pending.extend(item.values())
         elif isinstance(item, list):
             pending.extend(item)

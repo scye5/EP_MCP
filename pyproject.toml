@@ -1,7 +1,8 @@
 [project]
 name = "ep-mcp-server"
-version = "0.1.0"
+version = "0.1.0b1"
 description = "Read-only MCP server for processed Einstein Probe candidate vetting"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "astropy>=6",
@@ -14,7 +15,7 @@ dependencies = [
 ]
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project.scripts]
@@ -29,7 +30,7 @@ where = ["src", "xray_archive"]
 include = ["ep_mcp*", "ep_survey_contract"]
 
 [dependency-groups]
-dev = ["ruff", "pytest", "mypy", "pyyaml"]
+dev = ["jsonschema>=4.18", "mypy", "pytest", "ruff"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "xray_archive"]

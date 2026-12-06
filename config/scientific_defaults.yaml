@@ -1,7 +1,6 @@
-version: "2"
-source: AGENTS.md
-mentor_confirmation: Mentor confirmation recorded in AGENTS.md
-confirmed:
+version: "3"
+source: project conventions
+conventions:
   candidate_id_persistence: true
   coordinate_reference: equatorial J2000
   ra_unit: deg
@@ -11,7 +10,7 @@ confirmed:
   frac_flux:
     meaning: historical flux percentile ranking
     range: [0, 100]
-confirmed_wxt:
+wxt_conventions:
   native_pos_err_unit: arcmin
   adopted_radius_arcsec: 210
 inferred:

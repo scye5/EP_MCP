@@ -31,3 +31,26 @@ todo.md
 .agents/
 .aws/
 .codex/
+
+NED API/
+
+AGN 判断/
+
+# Local credentials and private collaboration material
+/private/
+.local-secrets/
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+.netrc
+_netrc
+id_rsa
+id_ed25519
+credentials.json
+client_secret*.json
+
+## Implementation Status
+roadmap.md
+AGENTS.md

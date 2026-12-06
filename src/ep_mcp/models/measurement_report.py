@@ -9,7 +9,7 @@ from ep_mcp.models.metadata_validation import MetadataValidationReport
 from ep_mcp.models.product_validation import CrossProductValidation
 
 ValidationStatus = Literal[
-    "validated", "inferred", "unresolved", "inaccessible", "skipped", "inconsistent"
+    "policy_default", "validated", "inferred", "unresolved", "inaccessible", "skipped", "inconsistent"
 ]
 ValidationOutcome = Literal["partial", "inconsistent"]
 CandidateSource = Literal["fixture", "offline", "live", "supplied", "missing"]

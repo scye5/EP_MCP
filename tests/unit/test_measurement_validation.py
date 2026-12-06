@@ -49,7 +49,7 @@ def test_default_validation_preserves_raw_ids_and_original_measurements(monkeypa
     assert checks["identity.id"].value == checks["identity.source_id"].value == "7"
     assert checks["identity.so_id"].value == "00007"
     assert checks["identity.obs_id"].value == "00001"
-    assert checks["metadata.candidate_id_persistence"].status == "mentor_confirmed"
+    assert checks["metadata.candidate_id_persistence"].status == "policy_default"
     assert checks["metadata.coordinate_reference"].value == "equatorial J2000"
     assert checks["metadata.coordinate_epoch"].status == "unresolved"
     assert checks["metadata.coordinate_epoch"].value is None
@@ -58,8 +58,8 @@ def test_default_validation_preserves_raw_ids_and_original_measurements(monkeypa
     assert checks["localization.reported_radius_arcsec"].value == 210
     assert checks["localization.reported_radius_arcsec"].status == "derived"
     assert checks["metadata.adopted_radius_arcsec"].value == 210
-    assert checks["metadata.adopted_radius_arcsec"].status == "mentor_confirmed"
-    assert checks["metadata.general_ep_flux_energy_range_kev"].value == [0.01, 6.0]
+    assert checks["metadata.adopted_radius_arcsec"].status == "policy_default"
+    assert "metadata.general_ep_flux_energy_range_kev" not in checks
     assert checks["photometry.flux"].value == -1.23e-12
     assert checks["photometry.flux"].unit == "erg cm^-2 s^-1"
     assert checks["timing.obs_time"].value == "2000-01-01T00:00:00.120000Z"

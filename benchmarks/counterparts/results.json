@@ -459,7 +459,7 @@
           "assumptions": [
             "pos_err_containment_probability"
           ],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": 0.9
@@ -468,7 +468,7 @@
         "published_confidence_at_reported_radius": 0.9,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v3 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -2226,7 +2226,7 @@
           "assumptions": [
             "pos_err_containment_probability"
           ],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": 0.9
@@ -2235,7 +2235,7 @@
         "published_confidence_at_reported_radius": 0.9,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v3 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -2671,7 +2671,7 @@
           "assumptions": [
             "pos_err_containment_probability"
           ],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": 0.9
@@ -2680,7 +2680,7 @@
         "published_confidence_at_reported_radius": 0.9,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v3 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -2818,7 +2818,7 @@
           "assumptions": [
             "pos_err_containment_probability"
           ],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": 0.9
@@ -2827,7 +2827,7 @@
         "published_confidence_at_reported_radius": null,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v3 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -2954,7 +2954,7 @@
           "assumptions": [
             "pos_err_containment_probability"
           ],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": 0.9
@@ -2963,7 +2963,7 @@
         "published_confidence_at_reported_radius": null,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v3 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -3049,7 +3049,7 @@
           "assumptions": [
             "pos_err_containment_probability"
           ],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": 0.9
@@ -3058,7 +3058,7 @@
         "published_confidence_at_reported_radius": null,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v3 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -3144,7 +3144,7 @@
           "assumptions": [
             "pos_err_containment_probability"
           ],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": 0.9
@@ -3153,7 +3153,7 @@
         "published_confidence_at_reported_radius": null,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v3 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -3249,7 +3249,7 @@
           "assumptions": [
             "pos_err_containment_probability"
           ],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": 0.9
@@ -3258,7 +3258,7 @@
         "published_confidence_at_reported_radius": null,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v3 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -3320,7 +3320,7 @@
   "dataset_id": "ep-m62-counterparts",
   "manifest_sha256": "bc8665a078f4a2898b25cf90d616ebc46f0efa7485b9f8d073788ae00d93a90a",
   "methodology": "M3.0-v1",
-  "policy_sha256": "8de62a9e0d73b9f99e732c5b82cb6cc0482c285dc1dbd666601dfbda5cdcae3b",
+  "policy_sha256": "68b215e7d607d34fc97f0f1a86d019627ed1cb6a8b29b66e634cfde5e2b9804b",
   "published_gaia_audit": {
     "cartesian_model_residual_arcsec": 2.2363275104040352e-14,
     "case_id": "ep241109a",

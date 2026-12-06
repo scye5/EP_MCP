@@ -20,7 +20,7 @@ from pydantic import (
 from ep_mcp.models import Provenance, Record, Text
 
 T = TypeVar("T")
-Status = Literal["confirmed", "inferred", "derived", "unknown"]
+Status = Literal["policy_default", "confirmed", "inferred", "derived", "unknown"]
 
 
 class SourceObservation(BaseModel):

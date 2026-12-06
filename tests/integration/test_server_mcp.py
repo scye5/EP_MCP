@@ -10,6 +10,7 @@ from datetime import timedelta
 from importlib.resources import files
 import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 
 import pytest
@@ -48,11 +49,14 @@ EXPECTED = {
 
 def test_stdio_workflow(tmp_path):
     async def run():
+        executable = Path(sysconfig.get_path("scripts")) / (
+            "ep-mcp.exe" if os.name == "nt" else "ep-mcp"
+        )
+        assert executable.is_file()
         params = StdioServerParameters(
-            command=sys.executable,
-            args=["-m", "ep_mcp", "--ep-mode", "fixture", "--archive-mode", "fixture"],
+            command=str(executable),
+            args=["--ep-mode", "fixture", "--archive-mode", "fixture"],
             cwd=tmp_path,
-            env={"EP_TDIC_TOKEN": ""},
         )
         with (tmp_path / "stderr.jsonl").open("w+") as stderr:
             async with (
@@ -255,6 +259,22 @@ def test_stdio_workflow(tmp_path):
             logs = [json.loads(line) for line in stderr]
             assert logs[0]["event"] == "server_started"
             assert logs[-1]["event"] == "server_stopping"
+
+    asyncio.run(run())
+
+
+def test_offline_server_is_bound_to_one_connection():
+    async def run():
+        config = ServerConfig(
+            ep_mode="offline", archive_mode="offline", offline_record_path=EXPORT
+        )
+        async with open_server(config) as server:
+            async with create_connected_server_and_client_session(server) as client:
+                report = await client.call_tool("validate_ep_measurements", CANDIDATE)
+                assert report.structuredContent["details"]
+            with pytest.raises(RuntimeError, match="single stdio connection"):
+                async with server.lifespan(server):
+                    pytest.fail("second connection attached to an offline export")
 
     asyncio.run(run())
 

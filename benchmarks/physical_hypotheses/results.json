@@ -322,30 +322,30 @@
       "observed_flux_metadata": {
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_energy_band_kev": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_statistic": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "erg cm^-2 s^-1"
         }
       },
@@ -2005,7 +2005,7 @@
       "observed_flux_metadata": {
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
@@ -2014,7 +2014,7 @@
           "assumptions": [
             "flux_energy_band_kev"
           ],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": [
@@ -2024,16 +2024,16 @@
         },
         "flux_statistic": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "erg cm^-2 s^-1"
         }
       },
@@ -2373,7 +2373,7 @@
       "observed_flux_metadata": {
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
@@ -2802,7 +2802,7 @@
       "observed_flux_metadata": {
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
@@ -2985,30 +2985,30 @@
       "observed_flux_metadata": {
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_energy_band_kev": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_statistic": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "erg cm^-2 s^-1"
         }
       },
@@ -3196,30 +3196,30 @@
       "observed_flux_metadata": {
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_energy_band_kev": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_statistic": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "erg cm^-2 s^-1"
         }
       },
@@ -3625,7 +3625,7 @@
       "observed_flux_metadata": {
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
@@ -3949,7 +3949,7 @@
       "observed_flux_metadata": {
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
@@ -5897,30 +5897,30 @@
       "observed_flux_metadata": {
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_energy_band_kev": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_statistic": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "erg cm^-2 s^-1"
         }
       },
@@ -7905,30 +7905,30 @@
       "observed_flux_metadata": {
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_energy_band_kev": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_statistic": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "erg cm^-2 s^-1"
         }
       },
@@ -8107,30 +8107,30 @@
       "observed_flux_metadata": {
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_energy_band_kev": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_statistic": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "erg cm^-2 s^-1"
         }
       },
@@ -9364,7 +9364,7 @@
       "observed_flux_metadata": {
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
@@ -9373,7 +9373,7 @@
           "assumptions": [
             "flux_energy_band_kev"
           ],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": [
@@ -9383,16 +9383,16 @@
         },
         "flux_statistic": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "erg cm^-2 s^-1"
         }
       },
@@ -9408,7 +9408,7 @@
     "benchmarks/physical_hypotheses/gaia-proxima.tsv": "4f4bb562ac3bb8c59f23ae8385ae0987a9737f87697799a01fdbf17cab42f222",
     "benchmarks/physical_hypotheses/gaia-trappist.tsv": "c54948015c720a00de024c73fb05c295fe7de215edd3e9b83d2e408d2524f175",
     "benchmarks/physical_hypotheses/manifest.yaml": "ae3c36c60fbef44253a5553c9e8b0adca9a21859611809ce5627ce05c09797a9",
-    "config/scientific_defaults.yaml": "8de62a9e0d73b9f99e732c5b82cb6cc0482c285dc1dbd666601dfbda5cdcae3b"
+    "config/scientific_defaults.yaml": "68b215e7d607d34fc97f0f1a86d019627ed1cb6a8b29b66e634cfde5e2b9804b"
   },
   "metrics": {
     "agn_host": {

@@ -115,16 +115,16 @@
         "ra": 2.0,
         "radius_arcsec": {
           "assumptions": [],
-          "evidence": "Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [
             "metadata.adopted_radius_arcsec"
           ],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": 210.0
         },
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err × 60 (Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2))",
+          "evidence": "pos_err × 60 (scientific_defaults.yaml v3 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -136,35 +136,35 @@
       "metadata": {
         "adopted_radius_arcsec": {
           "assumptions": [],
-          "evidence": "Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": 210
         },
         "candidate_id_persistence": {
           "assumptions": [],
-          "evidence": "Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": true
         },
         "coordinate_reference": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "equatorial J2000"
         },
         "dec_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "deg"
         },
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
@@ -173,7 +173,7 @@
           "assumptions": [
             "flux_energy_band_kev"
           ],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": [
@@ -183,23 +183,23 @@
         },
         "flux_statistic": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "erg cm^-2 s^-1"
         },
         "frac_flux": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": {
             "meaning": "historical flux percentile ranking",
             "range": [
@@ -210,42 +210,42 @@
         },
         "known_flux_definition": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "native_pos_err_unit": {
           "assumptions": [],
-          "evidence": "Mentor confirmation recorded in AGENTS.md (scientific_defaults.yaml v2)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "arcmin"
         },
         "numerical_light_curve_access": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "numerical_light_curve_format": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "observation_time_scale": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "UTC"
         },
         "physical_duration": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
@@ -254,28 +254,28 @@
           "assumptions": [
             "pos_err_containment_probability"
           ],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": 0.9
         },
         "ra_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
-          "status": "confirmed",
+          "status": "policy_default",
           "value": "deg"
         },
         "ratio_flux_definition": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "source_id_physical_identity": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v2 (AGENTS.md)",
+          "evidence": "scientific_defaults.yaml v3 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
@@ -344,7 +344,7 @@
           "ratio_flux": -2,
           "source_id": "00023"
         },
-        "policy_version": "2",
+        "policy_version": "3",
         "quarantined": false,
         "table": null
       },

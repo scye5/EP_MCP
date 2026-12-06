@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you use EP MCP, please mention this software and attribute the underlying data sources."
+type: software
+title: "Einstein Probe MCP"
+authors:
+  - name: "EP MCP contributors"
+version: "0.1.0b1"

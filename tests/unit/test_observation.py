@@ -150,13 +150,13 @@ def test_reported_error_conversion_is_separate_from_wxt_default(
             "metadata.native_pos_err_unit",
         )
     if instrument == "WXT":
-        assert radius.status == "confirmed" and "Mentor confirmation" in radius.evidence
+        assert radius.status == "policy_default" and "scientific_defaults.yaml v3" in radius.evidence
         assert radius.inputs == ("metadata.adopted_radius_arcsec",)
         assert not radius.assumptions
         assert row.metadata["pos_err_containment_probability"].status == "inferred"
         assert (
-            "Mentor confirmation"
-            not in row.metadata["pos_err_containment_probability"].evidence
+            "scientific_defaults.yaml v3"
+            in row.metadata["pos_err_containment_probability"].evidence
         )
 
 
@@ -225,16 +225,16 @@ def test_serialized_candidate_matrix(tmp_path, resolver):
     assert first["pipeline"]["ai_params"] == {}
     assert first["timing"]["obs_time"] == "2001-01-01T00:00:00Z"
     expected = {
-        "coordinate_reference": ("equatorial J2000", "confirmed"),
-        "ra_unit": ("deg", "confirmed"),
-        "dec_unit": ("deg", "confirmed"),
-        "observation_time_scale": ("UTC", "confirmed"),
-        "flux_unit": ("erg cm^-2 s^-1", "confirmed"),
+        "coordinate_reference": ("equatorial J2000", "policy_default"),
+        "ra_unit": ("deg", "policy_default"),
+        "dec_unit": ("deg", "policy_default"),
+        "observation_time_scale": ("UTC", "policy_default"),
+        "flux_unit": ("erg cm^-2 s^-1", "policy_default"),
         "frac_flux": (
             {"meaning": "historical flux percentile ranking", "range": [0, 100]},
-            "confirmed",
+            "policy_default",
         ),
-        "native_pos_err_unit": ("arcmin", "confirmed"),
+        "native_pos_err_unit": ("arcmin", "policy_default"),
         "pos_err_containment_probability": (0.9, "inferred"),
         "flux_energy_band_kev": ([0.5, 4], "inferred"),
         "flux_absorption": (None, "unknown"),

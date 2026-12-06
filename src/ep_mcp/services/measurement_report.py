@@ -21,7 +21,7 @@ from ep_mcp.services.product_validation import (
 
 METADATA_STATUS: dict[MetadataStatus, ValidationStatus] = {
     "confirmed": "validated",
-    "mentor_confirmed": "validated",
+    "policy_default": "policy_default",
     "derived": "validated",
     "inferred": "inferred",
     "unresolved": "unresolved",
