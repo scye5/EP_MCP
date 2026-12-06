@@ -133,6 +133,9 @@ def observation(
             native_pos_err_unit="arcmin",
         )
     row = normalize(raw, context, policy, measurement)
+    row.metadata["coordinate_reference"] = ScientificParameter(
+        value=pos.frame, status="confirmed", evidence=evidence
+    )
     if probe:
         row.metadata["pos_err_containment_probability"] = ScientificParameter(
             value=0.9,

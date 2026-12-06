@@ -20,6 +20,8 @@ uv run --frozen ep-mcp --ep-mode offline --archive-mode offline \
   --offline-record-path "$PWD/src/ep_mcp/adapters/data/synthetic_export.json"
 ```
 
+Archive mode `offline` disables archive queries and returns `unavailable`. Use `--ep-mode offline --archive-mode fixture` to combine a local EP export with synthetic archive replay. Only archive mode `live` opens real archive clients.
+
 Add `--archive-mode live --archive-timeout 30 --archive-concurrency 8` when joint processing and transmission to public archives are authorized. For reproducible runs, record the mode, export revision and retrieval date, local policy version, arguments and result digest.
 
 ## Settings

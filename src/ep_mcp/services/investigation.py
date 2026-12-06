@@ -76,7 +76,7 @@ class ArchiveCall(Generic[P, T]):
         if self.invoke is None:
             status, detail = (
                 "unavailable",
-                "Archive access is disabled in offline mode.",
+                "Archive access is disabled in offline mode. Use archive_mode=fixture for synthetic replay.",
             )
         outcome = ProviderOutcome(
             provider=self.capabilities.provider,

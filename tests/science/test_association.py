@@ -21,13 +21,19 @@ def ep():
         Path(__file__).resolve().parents[2] / "config/scientific_defaults.yaml"
     )
     ctx = next(FixtureEPProvider(policy).list_candidates()).provenance.context
-    return normalize(
+    observation = normalize(
         SourceObservation(
             id="synthetic", ra=0, dec=0, pos_err=1, obs_time="2026-01-01T12:00:00Z"
         ),
         ctx,
         policy,
     )
+
+    reference = observation.metadata["coordinate_reference"]
+    observation.metadata["coordinate_reference"] = reference.model_copy(
+        update={"value": "ICRS", "evidence": "Synthetic ICRS geometry"}
+    )
+    return observation
 
 
 def source(provider, name, arcsec=0, **kwargs):

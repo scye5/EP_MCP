@@ -37,7 +37,7 @@ class BackgroundDensity(Record):
 
 
 class SearchPolicy(Record):
-    frame: Frame
+    frame: Frame = Field(description='Frame of an explicit input position. Candidate coordinates use their recorded reference.')
     radius_override_arcsec: Positive | None = None
     padding_arcsec: Annotated[float, Field(ge=0)] = 0
     rationale: Text
@@ -255,8 +255,16 @@ def association_region(observation: Observation, search: SearchPolicy) -> Cone:
     loc = observation.localization
     if observation.provenance.quarantined or loc.ra is None or loc.dec is None:
         raise ValueError("association requires a usable processed EP position")
+    reference = observation.metadata.get("coordinate_reference")
+    # Older snapshots may omit the convention. EP exports use equatorial J2000.
+    native_frame: Frame = "FK5_J2000"
+    if reference is not None:
+        if reference.value == "ICRS":
+            native_frame = "ICRS"
+        elif reference.value not in ("equatorial J2000", "FK5_J2000"):
+            raise ValueError("association requires a supported coordinate reference")
     center = transform(
-        EquatorialPosition(ra_deg=loc.ra, dec_deg=loc.dec, frame=search.frame), "ICRS"
+        EquatorialPosition(ra_deg=loc.ra, dec_deg=loc.dec, frame=native_frame), "ICRS"
     )
     radius = loc.radius_arcsec.value if loc.radius_arcsec else None
     footprint = search.radius_override_arcsec or radius

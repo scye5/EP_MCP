@@ -20,6 +20,8 @@ uv run --frozen ep-mcp --ep-mode offline --archive-mode offline \
   --offline-record-path "$PWD/src/ep_mcp/adapters/data/synthetic_export.json"
 ```
 
+归档模式 `offline` 禁用归档查询，返回 `unavailable`。本地 EP 导出配合合成归档回放时，请使用 `--ep-mode offline --archive-mode fixture`。只有 `--archive-mode live` 启用真实归档客户端。
+
 只有在联合处理并向公共存档传输数据已获授权时，才添加 `--archive-mode live --archive-timeout 30 --archive-concurrency 8`。为确保运行可复现，请记录运行模式、导出文件修订版和检索日期、本地策略版本、参数及结果摘要。
 
 ## 设置项

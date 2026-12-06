@@ -105,7 +105,7 @@ class CandidateInvestigationService:
             raise InvestigationInputError(
                 "An explicit position requires a radius and matching search frame."
             )
-        return normalize(
+        target = normalize(
             SourceObservation(ra=position.ra_deg, dec=position.dec_deg),
             SourceContext(
                 origin="Caller-supplied position",
@@ -115,7 +115,14 @@ class CandidateInvestigationService:
                 synthetic=False,
             ),
             self.resolver,
-        ), search
+        )
+        reference = target.metadata["coordinate_reference"]
+        target.metadata["coordinate_reference"] = reference.model_copy(update={
+            "value": position.frame,
+            "status": "confirmed",
+            "evidence": "Caller-supplied position.frame",
+        })
+        return target, search
 
     async def investigate(
         self,

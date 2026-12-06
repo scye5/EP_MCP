@@ -274,3 +274,27 @@ def test_unusable_catalogue_astrometry_preserves_other_archive_evidence():
             assert result.dossier.history is not None and result.dossier.history.groups
 
     asyncio.run(run())
+
+
+def test_archive_limits_independent_of_candidate_search_frame():
+    async def run():
+        policy = _resolver()
+        ep = FixtureEPProvider(policy)
+        async with AsyncExitStack() as stack:
+            archives = await open_archives(ServerConfig(), stack)
+            service = CandidateInvestigationService(ep, policy, archives)
+            for frame in ("ICRS", "FK5_J2000"):
+                result = await service.investigate(
+                    candidate_id="SIM-001", search=SearchPolicy(frame=frame, rationale="frame test")
+                )
+                limits = {
+                    row.observation_id
+                    for group in result.dossier.history.groups
+                    for row in group.measurements
+                    if row.kind == "upper_limit"
+                }
+                assert limits == {
+                    "synthetic-RosatSurvey-limit", "synthetic-eROSITA-limit", "synthetic-eRASS1-limit"
+                }
+
+    asyncio.run(run())

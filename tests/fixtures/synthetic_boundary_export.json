@@ -43,5 +43,15 @@
       "dec": 0,
       "flux": "invalid"
     }
-  ]
+  ],
+  "measurement_metadata": {
+    "evidence": "Invented common metadata for synthetic-boundaries-v1",
+    "flux_statistic": "mean",
+    "flux_absorption": "absorbed",
+    "physical_duration": 12,
+    "flux_energy_band_kev": [
+      1,
+      3
+    ]
+  }
 }

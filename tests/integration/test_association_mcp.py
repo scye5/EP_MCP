@@ -72,6 +72,11 @@ def test_offline_mcp_association(isolated):
         policy,
     )
 
+    reference = observation.metadata["coordinate_reference"]
+    observation.metadata["coordinate_reference"] = reference.model_copy(
+        update={"value": "ICRS", "status": "confirmed", "evidence": "Synthetic ICRS geometry"}
+    )
+
     def transport(body):
         return httpx.MockTransport(lambda req: httpx.Response(200, content=body))
 

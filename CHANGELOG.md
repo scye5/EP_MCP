@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Candidate searches now interpret stored EP coordinates using the project equatorial J2000 convention (FK5 J2000 in archive transformations). Explicit input positions retain their supplied frame. This keeps point-query replay independent of the search policy frame.
+
 ## v0.1.0-beta.1 (proposed)
 
 - Introduces a read-only stdio MCP service for processed Einstein Probe candidate vetting, with a credential-free synthetic example and local export mode.

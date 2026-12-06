@@ -272,6 +272,13 @@ def test_offline_boundary_export(resolver):
     ]
     for row in rows:
         assert row.provenance.context.synthetic
+        for key, expected in {
+            "flux_statistic": "mean", "flux_absorption": "absorbed",
+            "physical_duration": 12, "flux_energy_band_kev": [1, 3],
+        }.items():
+            parameter = row.metadata[key]
+            assert (parameter.value, parameter.status) == (expected, "confirmed")
+            assert parameter.evidence == "Invented common metadata for synthetic-boundaries-v1"
         assert provider.get_candidate(row.identity.id) == row
     south, north, missing, omitted, invalid = rows
     assert (south.localization.ra, south.localization.dec) == (0, -90)
@@ -284,4 +291,6 @@ def test_offline_boundary_export(resolver):
     assert missing.provenance.payload["flux"] is None
     assert "flux" not in omitted.provenance.payload
     assert invalid.photometry.flux is None and invalid.localization.ra is None
-    assert set(invalid.provenance.issues) == {"photometry.flux", "localization.ra"}
+    assert set(invalid.provenance.issues) == {
+        "photometry.flux", "localization.ra", "metadata.flux_energy_band_kev"
+    }
