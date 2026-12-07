@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "release/**", "fix/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # Linux matches the platform of the published audit; macOS is where
+    # floating-point differences between platforms surface. Both are required:
+    # the 6 December regression passed on Linux and failed on macOS.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install the locked environment
+        run: uv sync --frozen --python 3.12
+      - name: Lint
+        run: uv run ruff check .
+      - name: Type check
+        run: uv run mypy --strict src/
+      - name: Test
+        run: uv run pytest -q

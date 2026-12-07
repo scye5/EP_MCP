@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added a CI workflow that runs ruff, mypy and pytest on Linux and macOS with
+  the locked environment. macOS is included because the floating-point
+  regression fixed in this release passed on Linux and failed on macOS; a
+  Linux-only pipeline would not have caught it.
+
 - Callers who supply an explicit position without a positional error are now told
   to choose a conservative radius themselves and justify it in `rationale`,
   instead of an "attributed radius" phrasing that made agents stop and ask.
