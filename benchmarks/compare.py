@@ -20,6 +20,7 @@ regression stays visible.
 from __future__ import annotations
 
 import math
+import re
 from typing import Any
 
 from ep_mcp.models.archive import Cone
@@ -39,6 +40,10 @@ RESIDUAL_ABSOLUTE_TOLERANCE = 1e-6
 # 10 纳角秒以下一律视为零：既能吸收抵消误差（如 0.0 变成 3e-12），也不会
 # 掩盖任何真正的角度变化。
 ANGLE_ABSOLUTE_TOLERANCE = 1e-8
+# 派生的标识（request_id、dossier_sha256 等）是对原始浮点做 SHA-256 得到的，
+# 因此两台机器上哪怕只差 1 ulp，字符串也完全不同。示例档案这类"文档性"比对
+# 需要把这些摘要当作占位符：结构仍然比对，摘要值本身不比对（它们不是内容）。
+DIGEST = re.compile(r"^[0-9a-f]{64}$")
 
 
 def geometry_delta(actual: Cone, frozen: Cone) -> dict[str, Any]:
@@ -111,6 +116,17 @@ def first_difference(
             return None
         return f"{path} ({actual!r} != {expected!r})"
     return None if actual == expected else f"{path} ({actual!r} != {expected!r})"
+
+
+def mask_digests(value: Any) -> Any:
+    """Replace derived 64-hex digests with a placeholder, recursively."""
+    if isinstance(value, str):
+        return "<digest>" if DIGEST.match(value) else value
+    if isinstance(value, dict):
+        return {key: mask_digests(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [mask_digests(item) for item in value]
+    return value
 
 
 def json_close(

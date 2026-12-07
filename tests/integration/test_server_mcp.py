@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
-from benchmarks.compare import json_close
+from benchmarks.compare import json_close, mask_digests
 from mcp import ClientSession, McpError, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.shared.memory import create_connected_server_and_client_session
@@ -198,7 +198,10 @@ def test_stdio_workflow(tmp_path):
                 # 冻结示例与实时输出可能在最后几位浮点上不同（平台/libm 差异），
                 # 因此按 1 微角秒级容差比较，而不是逐字节相等。
                 example = json.loads(EXAMPLE.read_text())
-                same, difference = json_close(json.loads(snapshot.text), example)
+                # 派生摘要（request_id 等）依赖平台浮点，掩掉后再比结构。
+                same, difference = json_close(
+                    mask_digests(json.loads(snapshot.text)), mask_digests(example)
+                )
                 assert same, f"documented example differs at {difference}"
                 repeated = await call("vet_ep_candidate", CANDIDATE)
                 (replay,) = (

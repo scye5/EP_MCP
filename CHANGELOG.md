@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The documented example dossier is compared with derived digests masked.
+  `request_id` and `dossier_sha256` hash raw floating-point geometry, so a
+  one-ulp difference between macOS and Linux changes the digest even when the
+  numbers agree. Structure is still compared field by field.
+
 - Added a CI workflow that runs ruff, mypy and pytest on Linux and macOS with
   the locked environment. macOS is included because the floating-point
   regression fixed in this release passed on Linux and failed on macOS; a
