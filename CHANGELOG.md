@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Callers who supply an explicit position without a positional error are now told
+  to choose a conservative radius themselves and justify it in `rationale`,
+  instead of an "attributed radius" phrasing that made agents stop and ask.
 - Tool descriptions now state when to use each tool, what it requires, what it
   returns and what it must not be used for. `vet_ep_candidate` documents that it
   already runs candidate retrieval, catalogue search, GCN context, historical

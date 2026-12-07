@@ -447,7 +447,7 @@ def register_tools(
         "search_catalog_counterparts": Tool(
             "search_catalog_counterparts",
             "Use when: you need ranked SIMBAD, NED and Gaia alternatives for a candidate or an explicit coordinate.\n"
-            "Requires: candidate_id, or position plus search{frame, radius_override_arcsec, rationale}; an explicit position without an attributed radius is rejected.\n"
+            "Requires: candidate_id, or position plus search{frame, radius_override_arcsec, rationale}. If the user supplies no positional error, choose a conservative radius yourself and justify it in rationale; a position without a radius is rejected.\n"
             "Returns: ranked alternatives with separations; their identifiers are the counterpart_id values that assess_* tools require.\n"
             "Do not: read the top rank as an identification.",
             AssociationInput,
@@ -507,7 +507,7 @@ def register_tools(
         "vet_ep_candidate": Tool(
             "vet_ep_candidate",
             "Use when: you want the whole picture for one candidate in a single call. It already runs candidate retrieval, catalogue search, GCN context, historical constraints and the stellar/AGN assessments.\n"
-            "Requires: candidate_id, or position plus search{frame, radius_override_arcsec, rationale}.\n"
+            "Requires: candidate_id, or position plus search{frame, radius_override_arcsec, rationale}. If the user supplies no positional error, choose a conservative radius yourself and justify it in rationale.\n"
             "Returns: triage summary, counts, provider outcomes and details.uri; read that resource for the full dossier.\n"
             "Do not: run the atomic tools first to assemble the same pipeline; use them only for a single step or a different scope.",
             VetInput,

@@ -38,9 +38,9 @@ class BackgroundDensity(Record):
 
 class SearchPolicy(Record):
     frame: Frame = Field(description='Frame of an explicit input position. Candidate coordinates use their recorded reference.')
-    radius_override_arcsec: Positive | None = None
+    radius_override_arcsec: Positive | None = Field(default=None, description="Search radius in arcseconds. Required together with an explicit position. When the caller provides no positional error, choose a conservative value and justify it in `rationale`.")
     padding_arcsec: Annotated[float, Field(ge=0)] = 0
-    rationale: Text
+    rationale: Text = Field(description="Why this frame and radius were chosen. Required whenever an explicit position or a radius override is supplied.")
 
 
 class PositionEstimate(Record):

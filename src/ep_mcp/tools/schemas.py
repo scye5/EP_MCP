@@ -82,9 +82,9 @@ class MeasurementValidationInput(Record):
 
 
 class SearchInput(SearchPolicy):
-    radius_override_arcsec: Radius | None = None
+    radius_override_arcsec: Radius | None = Field(default=None, description="Search radius in arcseconds. Required together with an explicit position. When the caller provides no positional error, choose a conservative value and justify it in `rationale`.")
     padding_arcsec: Annotated[float, Field(ge=0, le=3600, strict=True)] = 0
-    rationale: SearchText
+    rationale: SearchText = Field(description="Why this frame and radius were chosen. Required whenever an explicit position or a radius override is supplied.")
 
 
 class AssociationInput(Record):
