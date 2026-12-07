@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Callers who supply an explicit position without a positional error are now told
+  to choose a conservative radius themselves and justify it in `rationale`,
+  instead of an "attributed radius" phrasing that made agents stop and ask.
+- Tool descriptions now state when to use each tool, what it requires, what it
+  returns and what it must not be used for. `vet_ep_candidate` documents that it
+  already runs candidate retrieval, catalogue search, GCN context, historical
+  constraints and the stellar/AGN assessments, so callers no longer rebuild the
+  same pipeline from atomic tools.
+- `.env.example` documents every environment variable the code reads, including
+  `EP_TDIC_TOKEN_EXPIRES_AT`, `EP_ARCHIVE_MODE` and `EP_LIVE_TIMEOUT`, and the
+  opt-in test switches. Spatial filtering stays command-line only and is stated
+  as such.
+- The bootstrap contract test now ignores comments and blank lines in
+  `.env.example` instead of requiring a comment-free file.
+
 - Replay and benchmark comparisons now tolerate the floating-point differences that
   `libm`, BLAS and `scipy.integrate.quad` exhibit across platforms: replay geometry
   is compared to one microarcsecond, residual diagnostics to 0.1% plus one

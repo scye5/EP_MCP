@@ -37,7 +37,12 @@ def test_scientific_policy():
 
 def test_offline_bootstrap():
     config = yaml.safe_load((ROOT / "config/providers.yaml").read_text())["ep"]
-    env = dict(line.split("=", 1) for line in (ROOT / ".env.example").read_text().splitlines())
+    # 样板文件允许注释与空行（标准 .env 约定）；解析时跳过它们。
+    env = dict(
+        line.split("=", 1)
+        for line in (ROOT / ".env.example").read_text().splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    )
     assert env[config["mode_env"]] == config["default_mode"] == "fixture"
     fixture = config["modes"]["fixture"]
     assert fixture["synthetic"] is True
