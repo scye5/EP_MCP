@@ -36,4 +36,16 @@ jobs:
       - name: Type check
         run: uv run mypy --strict src/
       - name: Test
-        run: uv run pytest -q
+        shell: bash
+        run: |
+          set -o pipefail
+          uv run pytest -q 2>&1 | tee pytest.log
+      - name: Annotate failures
+        if: failure()
+        shell: bash
+        run: |
+          # Surface failing case IDs as annotations: job logs need
+          # authentication, annotations of a public run do not.
+          grep -E '^(FAILED|ERROR)' pytest.log | head -20 | while read -r line; do
+            echo "::error title=pytest::${line}"
+          done || true
