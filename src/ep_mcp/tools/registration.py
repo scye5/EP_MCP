@@ -416,70 +416,100 @@ def register_tools(
     tools: dict[str, RegisteredTool] = {
         "list_ep_candidates": Tool(
             "list_ep_candidates",
-            "List processed EP snapshots. Time filtering and pagination apply to the local export.",
+            "Use when: you need to discover which candidates exist before analysing one, or to page the local snapshot.\n"
+            "Requires: optionally limit (1-50), cursor, window.\n"
+            "Returns: candidate summaries and next_cursor; page again with that cursor.\n"
+            "Do not: fetch evidence for one candidate here - use vet_ep_candidate.",
             CandidateListInput,
             ToolReply[CandidatePage],
             Operations.list_candidates,
         ),
         "get_ep_candidate": Tool(
             "get_ep_candidate",
-            "Retrieve a processed EP detection by its local detection ID, including metadata and evidence.",
+            "Use when: you need one candidate's normalized position, flux, radius and provenance.\n"
+            "Requires: candidate_id from list_ep_candidates.\n"
+            "Returns: one observation record only; no counterpart or historical evidence.\n"
+            "Do not: read it as a scientific assessment - use vet_ep_candidate.",
             CandidateInput,
             ToolReply[Observation],
             Operations.get_candidate,
         ),
         "validate_ep_measurements": Tool(
             "validate_ep_measurements",
-            "Report EP measurement metadata, product references, consistency and optional access.",
+            "Use when: you need to know whether a candidate's metadata, product references and cross-product consistency are usable.\n"
+            "Requires: candidate_id.\n"
+            "Returns: a validation report resource at details.uri; status is normally 'partial' because findings are the point, not a failure.\n"
+            "Do not: treat 'partial' as an error, or expect the measurements themselves.",
             MeasurementValidationInput,
             ToolReply[MeasurementValidationSummary],
             measurement_report,
         ),
         "search_catalog_counterparts": Tool(
             "search_catalog_counterparts",
-            "Rank SIMBAD, NED and Gaia positional hypotheses for one candidate, observation or explicit position.",
+            "Use when: you need ranked SIMBAD, NED and Gaia alternatives for a candidate or an explicit coordinate.\n"
+            "Requires: candidate_id, or position plus search{frame, radius_override_arcsec, rationale}; an explicit position without an attributed radius is rejected.\n"
+            "Returns: ranked alternatives with separations; their identifiers are the counterpart_id values that assess_* tools require.\n"
+            "Do not: read the top rank as an identification.",
             AssociationInput,
             ToolReply[AssociationResult],
             Operations.catalogue,
         ),
         "search_xray_counterparts": Tool(
             "search_xray_counterparts",
-            "Search ROSAT 2RXS and eROSITA DR1 Main cones for published X-ray detections.",
+            "Use when: you need published ROSAT 2RXS or eROSITA DR1 Main catalogue detections near a position.\n"
+            "Requires: position and radius_arcsec.\n"
+            "Returns: per-provider survey detections with coverage outcomes.\n"
+            "Do not: use it for historical flux limits - that is get_historical_xray_constraints.",
             XRayInput,
             ToolReply[ArchiveBatch[XRayMeasurement]],
             Operations.xray,
         ),
         "get_historical_xray_constraints": Tool(
             "get_historical_xray_constraints",
-            "Collect HiLIGT and native X-ray measurements and separate pointing metadata.",
+            "Use when: you need past X-ray detections or upper limits at a position (HiLIGT first, plus native ROSAT and eROSITA limits).\n"
+            "Requires: position and radius_arcsec. There is no candidate_id input, so read the position from get_ep_candidate first.\n"
+            "Returns: grouped measurements, coverage and pointing metadata; ratios stay null when bands or absorption are incompatible.\n"
+            "Do not: treat a pointing or an empty cone as a flux limit.",
             HistoryInput,
             ToolReply[HistoricalInvestigation],
             Operations.history,
         ),
         "search_gcn_context": Tool(
             "search_gcn_context",
-            "Search GCN Circulars by text or a submission-time window and return the page with its provenance.",
+            "Use when: you need GCN Circular context for an event name or a submission-time window.\n"
+            "Requires: name, or window; supply at least one.\n"
+            "Returns: Circular records with provenance and a cursor.\n"
+            "Do not: treat a text search as a positional match.",
             GcnInput,
             ToolReply[ArchiveBatch[EventRecord]],
             Operations.gcn,
         ),
         "assess_stellar_flare": Tool(
             "assess_stellar_flare",
-            "Retrieve a conditional stellar-flare assessment for an associated catalogue identifier.",
+            "Use when: you have one counterpart and want the conditional stellar-flare assessment (luminosity, L_X/L_bol, energy).\n"
+            "Requires: candidate_id and counterpart_id taken from the alternatives returned by search_catalog_counterparts.\n"
+            "Returns: a conditional assessment that abstains when distance or flux is missing.\n"
+            "Do not: expect a classification; insufficient evidence is reported as such.",
             AssessmentInput,
             ToolReply[AssessmentResult],
             Operations.stellar,
         ),
         "assess_agn": Tool(
             "assess_agn",
-            "Retrieve separate AGN host and transient assessments for an associated catalogue identifier.",
+            "Use when: you have one counterpart and want host and transient AGN assessments kept separate.\n"
+            "Requires: candidate_id and counterpart_id taken from the alternatives returned by search_catalog_counterparts.\n"
+            "Returns: host status and transient assessment as separate fields, each able to abstain.\n"
+            "Do not: read a soft-band flux alone as AGN evidence.",
             AssessmentInput,
             ToolReply[AssessmentResult],
             Operations.agn,
         ),
         "vet_ep_candidate": Tool(
             "vet_ep_candidate",
-            "Investigate an EP candidate or supplied position and generate a detailed JSON evidence dossier.",
+            "Use when: you want the whole picture for one candidate in a single call. It already runs candidate retrieval, catalogue search, GCN context, historical constraints and the stellar/AGN assessments.\n"
+            "Requires: candidate_id, or position plus search{frame, radius_override_arcsec, rationale}.\n"
+            "Returns: triage summary, counts, provider outcomes and details.uri; read that resource for the full dossier.\n"
+            "Do not: run the atomic tools first to assemble the same pipeline; use them only for a single step or a different scope.",
             VetInput,
             ToolReply[DossierSummary],
             Operations.vet,
