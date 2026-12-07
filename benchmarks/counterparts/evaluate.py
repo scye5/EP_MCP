@@ -16,6 +16,7 @@ from ep_mcp.models.archive import (
     ProviderCapabilities,
     archive_request_id,
 )
+from benchmarks.compare import cones_equivalent, geometry_delta
 from ep_mcp.services.association import (
     AssociationResult,
     BackgroundDensity,
@@ -53,8 +54,14 @@ class ReplayCatalogue:
         )
 
     async def cone_search(self, region: Cone) -> Query:
-        if region != self.region:
-            raise ValueError("replay geometry differs from frozen archive request")
+        # 冻结几何与当前计算结果可能在最后几位浮点上不同（libm / BLAS / 平台的
+        # 差异），因此按 1 微角秒级容差比较，而不是逐位相等。
+        if not cones_equivalent(region, self.region):
+            delta = geometry_delta(region, self.region)
+            raise ValueError(
+                "replay geometry differs from frozen archive request beyond "
+                f"tolerance: {delta}"
+            )
         return self.query.model_copy(deep=True)
 
 

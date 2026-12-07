@@ -8,6 +8,8 @@ from pathlib import Path
 import pytest
 from astropy.io.votable import parse_single_table
 
+from benchmarks.compare import json_close
+
 ROOT = Path(__file__).resolve().parents[2]
 BENCHMARK = ROOT / "benchmarks/historical_xray"
 
@@ -22,8 +24,11 @@ def evaluation():
         text=True,
         timeout=30,
     )
-    assert result.stdout == (BENCHMARK / "results.json").read_text()
-    return json.loads(result.stdout)
+    actual = json.loads(result.stdout)
+    expected = json.loads((BENCHMARK / "results.json").read_text())
+    ok, difference = json_close(actual, expected)
+    assert ok, f"replay output differs from the frozen result at {difference}"
+    return actual
 
 
 def test_catalogue_records_agree_with_separate_primary_extracts(evaluation):

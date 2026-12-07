@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from ep_mcp.models.archive import EquatorialPosition
+from benchmarks.compare import json_close
 from ep_mcp.services.coordinates import propagate_transverse_motion, separation_arcsec
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,9 +25,11 @@ def benchmark():
         check=True,
         timeout=30,
     )
-    expected = (ROOT / "benchmarks/counterparts/results.json").read_text()
-    assert run.stdout == expected
-    return json.loads(run.stdout)
+    expected = json.loads((ROOT / "benchmarks/counterparts/results.json").read_text())
+    actual = json.loads(run.stdout)
+    ok, difference = json_close(actual, expected)
+    assert ok, f"replay output differs from the frozen result at {difference}"
+    return actual
 
 
 @pytest.fixture

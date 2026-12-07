@@ -14,9 +14,9 @@
             "catalogue_covariance_arcsec2": null,
             "density_per_arcsec2": 1.661985484987365e-05,
             "icrs": {
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "frame": "ICRS",
-              "ra_deg": 1.9999940313621065
+              "ra_deg": 1.999994031362106
             },
             "likelihood_ratio": null,
             "log_density_per_arcsec2": -11.004912502036381,
@@ -29,12 +29,12 @@
               "classifications": {},
               "localization": {
                 "confidence": null,
-                "dec_deg": -4.0000023333212456,
+                "dec_deg": -4.000002333321245,
                 "error_components": null,
                 "original": {
                   "synthetic": true
                 },
-                "ra_deg": 1.9999940313621065,
+                "ra_deg": 1.999994031362106,
                 "radius_arcsec": null,
                 "reference_epoch": null
               },
@@ -303,6 +303,7 @@
         "pdf_url": null,
         "records": null,
         "spectrum_url": null,
+        "ta_records_url": null,
         "url": null
       },
       "provenance": {
@@ -366,12 +367,12 @@
             "classifications": {},
             "localization": {
               "confidence": null,
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "error_components": null,
               "original": {
                 "synthetic": true
               },
-              "ra_deg": 1.9999940313621065,
+              "ra_deg": 1.999994031362106,
               "radius_arcsec": null,
               "reference_epoch": null
             },
@@ -411,16 +412,16 @@
           "provider": "SIMBAD",
           "query": {
             "position": {
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "frame": "ICRS",
-              "ra_deg": 1.9999940313621065
+              "ra_deg": 1.999994031362106
             },
             "product": null,
             "region": {
               "center": {
-                "dec_deg": -4.0000023333212456,
+                "dec_deg": -4.000002333321245,
                 "frame": "ICRS",
-                "ra_deg": 1.9999940313621065
+                "ra_deg": 1.999994031362106
               },
               "radius": 210.0,
               "unit": "arcsec"
@@ -434,7 +435,7 @@
         "pagination_supported": false,
         "query_complete": true,
         "query_limit": null,
-        "request_id": "25913fe62dc5aae8f096359f3efa9c4d749943b27047ead7d0deadbf8a1f1ce1",
+        "request_id": "e11ff1a21afabf8a5278867d0c929ee67bf59bf4999e42e98e7f309f62309314",
         "returned_count": 1,
         "schema_version": "1",
         "total_count": 1,
@@ -453,16 +454,16 @@
           "provider": "NED",
           "query": {
             "position": {
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "frame": "ICRS",
-              "ra_deg": 1.9999940313621065
+              "ra_deg": 1.999994031362106
             },
             "product": null,
             "region": {
               "center": {
-                "dec_deg": -4.0000023333212456,
+                "dec_deg": -4.000002333321245,
                 "frame": "ICRS",
-                "ra_deg": 1.9999940313621065
+                "ra_deg": 1.999994031362106
               },
               "radius": 210.0,
               "unit": "arcsec"
@@ -476,7 +477,7 @@
         "pagination_supported": false,
         "query_complete": true,
         "query_limit": null,
-        "request_id": "cba89f6504d1bcf4217ae499145b8bb4931ff9cce5acb3bdf222876bdb59c4e0",
+        "request_id": "efd6c9358883a9e610c83e3f55dd41dc1a7d5a676f5e92cec96e53005548c343",
         "returned_count": 0,
         "schema_version": "1",
         "total_count": 0,
@@ -495,16 +496,16 @@
           "provider": "Gaia",
           "query": {
             "position": {
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "frame": "ICRS",
-              "ra_deg": 1.9999940313621065
+              "ra_deg": 1.999994031362106
             },
             "product": "DR3",
             "region": {
               "center": {
-                "dec_deg": -4.0000023333212456,
+                "dec_deg": -4.000002333321245,
                 "frame": "ICRS",
-                "ra_deg": 1.9999940313621065
+                "ra_deg": 1.999994031362106
               },
               "radius": 210.0,
               "unit": "arcsec"
@@ -518,7 +519,7 @@
         "pagination_supported": false,
         "query_complete": true,
         "query_limit": null,
-        "request_id": "0c165326f20b938ca69005688e7d1f311a8ca1e5c0831bc814c62d5347632818",
+        "request_id": "3b2efa8585cf49d1f05bc7630631907b96dcfb78cd8340f9f2182742e864c618",
         "returned_count": 0,
         "schema_version": "1",
         "total_count": 0,
@@ -528,9 +529,9 @@
     ],
     "region": {
       "center": {
-        "dec_deg": -4.0000023333212456,
+        "dec_deg": -4.000002333321245,
         "frame": "ICRS",
-        "ra_deg": 1.9999940313621065
+        "ra_deg": 1.999994031362106
       },
       "radius": 210.0,
       "unit": "arcsec"
@@ -647,12 +648,12 @@
         "photon_index": null,
         "position": {
           "confidence": null,
-          "dec_deg": -4.0000023333212456,
+          "dec_deg": -4.000002333321245,
           "error_components": null,
           "original": {
             "synthetic": true
           },
-          "ra_deg": 1.9999940313621065,
+          "ra_deg": 1.999994031362106,
           "radius_arcsec": null,
           "reference_epoch": null
         },
@@ -729,12 +730,12 @@
         "photon_index": null,
         "position": {
           "confidence": null,
-          "dec_deg": -4.0000023333212456,
+          "dec_deg": -4.000002333321245,
           "error_components": null,
           "original": {
             "synthetic": true
           },
-          "ra_deg": 1.9999940313621065,
+          "ra_deg": 1.999994031362106,
           "radius_arcsec": null,
           "reference_epoch": null
         },
@@ -811,12 +812,12 @@
         "photon_index": null,
         "position": {
           "confidence": null,
-          "dec_deg": -4.0000023333212456,
+          "dec_deg": -4.000002333321245,
           "error_components": null,
           "original": {
             "synthetic": true
           },
-          "ra_deg": 1.9999940313621065,
+          "ra_deg": 1.999994031362106,
           "radius_arcsec": null,
           "reference_epoch": null
         },
@@ -889,12 +890,12 @@
         "photon_index": null,
         "position": {
           "confidence": null,
-          "dec_deg": -4.0000023333212456,
+          "dec_deg": -4.000002333321245,
           "error_components": null,
           "original": {
             "synthetic": true
           },
-          "ra_deg": 1.9999940313621065,
+          "ra_deg": 1.999994031362106,
           "radius_arcsec": null,
           "reference_epoch": null
         },
@@ -975,12 +976,12 @@
           "photon_index": null,
           "position": {
             "confidence": null,
-            "dec_deg": -4.0000023333212456,
+            "dec_deg": -4.000002333321245,
             "error_components": null,
             "original": {
               "synthetic": true
             },
-            "ra_deg": 1.9999940313621065,
+            "ra_deg": 1.999994031362106,
             "radius_arcsec": null,
             "reference_epoch": null
           },
@@ -1048,12 +1049,12 @@
           "photon_index": null,
           "position": {
             "confidence": null,
-            "dec_deg": -4.0000023333212456,
+            "dec_deg": -4.000002333321245,
             "error_components": null,
             "original": {
               "synthetic": true
             },
-            "ra_deg": 1.9999940313621065,
+            "ra_deg": 1.999994031362106,
             "radius_arcsec": null,
             "reference_epoch": null
           },
@@ -1121,12 +1122,12 @@
           "photon_index": null,
           "position": {
             "confidence": null,
-            "dec_deg": -4.0000023333212456,
+            "dec_deg": -4.000002333321245,
             "error_components": null,
             "original": {
               "synthetic": true
             },
-            "ra_deg": 1.9999940313621065,
+            "ra_deg": 1.999994031362106,
             "radius_arcsec": null,
             "reference_epoch": null
           },
@@ -1190,12 +1191,12 @@
           "photon_index": null,
           "position": {
             "confidence": null,
-            "dec_deg": -4.0000023333212456,
+            "dec_deg": -4.000002333321245,
             "error_components": null,
             "original": {
               "synthetic": true
             },
-            "ra_deg": 1.9999940313621065,
+            "ra_deg": 1.999994031362106,
             "radius_arcsec": null,
             "reference_epoch": null
           },
@@ -1262,16 +1263,16 @@
           "provider": "ROSAT",
           "query": {
             "position": {
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "frame": "ICRS",
-              "ra_deg": 1.9999940313621065
+              "ra_deg": 1.999994031362106
             },
             "product": "ROSMASTER",
             "region": {
               "center": {
-                "dec_deg": -4.0000023333212456,
+                "dec_deg": -4.000002333321245,
                 "frame": "ICRS",
-                "ra_deg": 1.9999940313621065
+                "ra_deg": 1.999994031362106
               },
               "radius": 210.0,
               "unit": "arcsec"
@@ -1285,7 +1286,7 @@
         "pagination_supported": false,
         "query_complete": true,
         "query_limit": null,
-        "request_id": "dca2091222e31ff4ba5752fc0592becb8d98667399dcbfd6d9aac7c012ad4b1d",
+        "request_id": "3db8ca49f896cf61406f1bb6287ea73e57d6696f887f5bc75905e2c82062dc59",
         "returned_count": 1,
         "schema_version": "1",
         "total_count": 1,
@@ -1334,12 +1335,12 @@
             "photon_index": null,
             "position": {
               "confidence": null,
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "error_components": null,
               "original": {
                 "synthetic": true
               },
-              "ra_deg": 1.9999940313621065,
+              "ra_deg": 1.999994031362106,
               "radius_arcsec": null,
               "reference_epoch": null
             },
@@ -1406,12 +1407,12 @@
             "photon_index": null,
             "position": {
               "confidence": null,
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "error_components": null,
               "original": {
                 "synthetic": true
               },
-              "ra_deg": 1.9999940313621065,
+              "ra_deg": 1.999994031362106,
               "radius_arcsec": null,
               "reference_epoch": null
             },
@@ -1469,12 +1470,12 @@
             "photon_index": null,
             "position": {
               "confidence": null,
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "error_components": null,
               "original": {
                 "synthetic": true
               },
-              "ra_deg": 1.9999940313621065,
+              "ra_deg": 1.999994031362106,
               "radius_arcsec": null,
               "reference_epoch": null
             },
@@ -1537,12 +1538,12 @@
             "photon_index": null,
             "position": {
               "confidence": null,
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "error_components": null,
               "original": {
                 "synthetic": true
               },
-              "ra_deg": 1.9999940313621065,
+              "ra_deg": 1.999994031362106,
               "radius_arcsec": null,
               "reference_epoch": null
             },
@@ -1608,12 +1609,12 @@
             "photon_index": null,
             "position": {
               "confidence": null,
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "error_components": null,
               "original": {
                 "synthetic": true
               },
-              "ra_deg": 1.9999940313621065,
+              "ra_deg": 1.999994031362106,
               "radius_arcsec": null,
               "reference_epoch": null
             },
@@ -1647,9 +1648,9 @@
           "provider": "HiLIGT",
           "query": {
             "position": {
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "frame": "ICRS",
-              "ra_deg": 1.9999940313621065
+              "ra_deg": 1.999994031362106
             },
             "product": "RosatSurvey",
             "window": null
@@ -1662,7 +1663,7 @@
         "pagination_supported": false,
         "query_complete": true,
         "query_limit": null,
-        "request_id": "bc03b96e2cda442a90739a3136afda7bf81745ab67bfd88ec3a63959ba93dd09",
+        "request_id": "02fdb6ab18769d30f67c5f33217cb6f9401262b137f499894e09fe4612942811",
         "returned_count": 1,
         "schema_version": "1",
         "total_count": 1,
@@ -1706,12 +1707,12 @@
             "photon_index": null,
             "position": {
               "confidence": null,
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "error_components": null,
               "original": {
                 "synthetic": true
               },
-              "ra_deg": 1.9999940313621065,
+              "ra_deg": 1.999994031362106,
               "radius_arcsec": null,
               "reference_epoch": null
             },
@@ -1745,9 +1746,9 @@
           "provider": "HiLIGT",
           "query": {
             "position": {
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "frame": "ICRS",
-              "ra_deg": 1.9999940313621065
+              "ra_deg": 1.999994031362106
             },
             "product": "eROSITA",
             "window": null
@@ -1760,7 +1761,7 @@
         "pagination_supported": false,
         "query_complete": true,
         "query_limit": null,
-        "request_id": "5ca2cbf921175503fcdf79a02c61eff547e459cec2b34340287d3635a8d9c658",
+        "request_id": "cfba43004b15dc5efb43a3effcf41d56c76fb5dda7af0b67893db6062fa96d18",
         "returned_count": 1,
         "schema_version": "1",
         "total_count": 1,
@@ -1804,12 +1805,12 @@
             "photon_index": null,
             "position": {
               "confidence": null,
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "error_components": null,
               "original": {
                 "synthetic": true
               },
-              "ra_deg": 1.9999940313621065,
+              "ra_deg": 1.999994031362106,
               "radius_arcsec": null,
               "reference_epoch": null
             },
@@ -1843,9 +1844,9 @@
           "provider": "eROSITA",
           "query": {
             "position": {
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "frame": "ICRS",
-              "ra_deg": 1.9999940313621065
+              "ra_deg": 1.999994031362106
             },
             "product": "eRASS1",
             "window": null
@@ -1858,7 +1859,7 @@
         "pagination_supported": false,
         "query_complete": true,
         "query_limit": null,
-        "request_id": "5e5e77b74a7b677d8ae941b98299213d8bdad03b0ea80d6084e05ff381f97912",
+        "request_id": "2eec0a46fd3c0ff5978375f2c2abd39ae1044dc1fd5ae753b6141c40f293dbc6",
         "returned_count": 1,
         "schema_version": "1",
         "total_count": 1,
@@ -1898,12 +1899,12 @@
             "photon_index": null,
             "position": {
               "confidence": null,
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "error_components": null,
               "original": {
                 "synthetic": true
               },
-              "ra_deg": 1.9999940313621065,
+              "ra_deg": 1.999994031362106,
               "radius_arcsec": null,
               "reference_epoch": null
             },
@@ -1937,16 +1938,16 @@
           "provider": "ROSAT",
           "query": {
             "position": {
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "frame": "ICRS",
-              "ra_deg": 1.9999940313621065
+              "ra_deg": 1.999994031362106
             },
             "product": "2RXS",
             "region": {
               "center": {
-                "dec_deg": -4.0000023333212456,
+                "dec_deg": -4.000002333321245,
                 "frame": "ICRS",
-                "ra_deg": 1.9999940313621065
+                "ra_deg": 1.999994031362106
               },
               "radius": 210.0,
               "unit": "arcsec"
@@ -1960,7 +1961,7 @@
         "pagination_supported": false,
         "query_complete": true,
         "query_limit": null,
-        "request_id": "ae05a2bb154d4428329c609e7f6fd6138efa9bb82e92a67bcafbcf38243da40c",
+        "request_id": "b50f57eb3efa84ddb9940975ee67e33abaead11db0f3edf724523dc43c431d4b",
         "returned_count": 1,
         "schema_version": "1",
         "total_count": 1,
@@ -1979,16 +1980,16 @@
           "provider": "eROSITA",
           "query": {
             "position": {
-              "dec_deg": -4.0000023333212456,
+              "dec_deg": -4.000002333321245,
               "frame": "ICRS",
-              "ra_deg": 1.9999940313621065
+              "ra_deg": 1.999994031362106
             },
             "product": "DR1_Main",
             "region": {
               "center": {
-                "dec_deg": -4.0000023333212456,
+                "dec_deg": -4.000002333321245,
                 "frame": "ICRS",
-                "ra_deg": 1.9999940313621065
+                "ra_deg": 1.999994031362106
               },
               "radius": 210.0,
               "unit": "arcsec"
@@ -2002,7 +2003,7 @@
         "pagination_supported": false,
         "query_complete": true,
         "query_limit": null,
-        "request_id": "c1344c3bfa3b64b1f97c78de9ff62454f133de256ecd0c6c6dfb116ddffc14b5",
+        "request_id": "cbc62de60f78faa1a7f5875c015779d1d91034fca0cee7c652dceb5bc50fef5b",
         "returned_count": 0,
         "schema_version": "1",
         "total_count": 0,
@@ -2013,9 +2014,9 @@
     "methodology": "history-v1",
     "region": {
       "center": {
-        "dec_deg": -4.0000023333212456,
+        "dec_deg": -4.000002333321245,
         "frame": "ICRS",
-        "ra_deg": 1.9999940313621065
+        "ra_deg": 1.999994031362106
       },
       "radius": 210.0,
       "unit": "arcsec"

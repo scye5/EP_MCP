@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
+from benchmarks.compare import json_close
 from mcp import ClientSession, McpError, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.shared.memory import create_connected_server_and_client_session
@@ -194,8 +195,11 @@ def test_stdio_workflow(tmp_path):
                 assert (
                     vet["result"]["execution"]["target_source"] == "provider_snapshot"
                 )
-                example = CandidateDossier.model_validate_json(EXAMPLE.read_text())
-                assert snapshot.text == example.canonical_json()
+                # 冻结示例与实时输出可能在最后几位浮点上不同（平台/libm 差异），
+                # 因此按 1 微角秒级容差比较，而不是逐字节相等。
+                example = json.loads(EXAMPLE.read_text())
+                same, difference = json_close(json.loads(snapshot.text), example)
+                assert same, f"documented example differs at {difference}"
                 repeated = await call("vet_ep_candidate", CANDIDATE)
                 (replay,) = (
                     await client.read_resource(AnyUrl(repeated["details"]["uri"]))

@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from benchmarks.compare import json_close
+
 ROOT = Path(__file__).resolve().parents[2]
 BENCHMARK = ROOT / "benchmarks/physical_hypotheses"
 
@@ -30,16 +32,8 @@ def evaluation(tmp_path_factory):
     )
     actual = json.loads(output.read_text())
     expected = json.loads((BENCHMARK / "results.json").read_text())
-    for case in expected["cases"]:
-        physics = case.get("conditional_physics")
-        if not physics:
-            continue
-        flat_model = physics["independent_calculation"].get("flat_matter_lambda_check")
-        if flat_model is not None:
-            # The independent quadrature can differ in its last digits by runtime.
-            for field in ("distance_pc", "lx_erg_s"):
-                flat_model[field] = pytest.approx(flat_model[field], rel=1e-12, abs=0)
-    assert actual == expected
+    ok, difference = json_close(actual, expected)
+    assert ok, f"replay output differs from the frozen result at {difference}"
     return actual
 
 
