@@ -62,3 +62,31 @@ def test_outcomes():
         assert outcome.coverage == "unknown"
     with pytest.raises(ValidationError):
         ProviderOutcome.model_validate(dict(data, status="successfully_failed"))
+
+
+def test_canonical_json_is_stable_across_one_ulp():
+    """两台机器算出的坐标可能差 1 ulp，指纹必须仍然相同。"""
+    from ep_mcp.models import Record, canonical_record_json, quantize_floats
+
+    mac = 2.052390140474207
+    linux = 2.0523901404742073
+    assert mac != linux
+    assert quantize_floats(mac) == quantize_floats(linux)
+    assert f"{quantize_floats(mac):.12g}" == f"{quantize_floats(linux):.12g}"
+
+    class Sample(Record):
+        dec_deg: float
+
+    assert canonical_record_json(Sample(dec_deg=mac)) == canonical_record_json(
+        Sample(dec_deg=linux)
+    )
+
+
+def test_quantization_keeps_small_fluxes():
+    """量化不能把 1e-12 量级的流量抹成 0。"""
+    from ep_mcp.models import quantize_floats
+
+    flux = 1.2345678901234e-12
+    rounded = quantize_floats(flux)
+    assert rounded != 0.0
+    assert rounded == pytest.approx(flux, rel=1e-11)

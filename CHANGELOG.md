@@ -7,6 +7,17 @@ in the form `(YYYY-MM-DD · author · commit)`.
 
 ## Unreleased
 
+## Unreleased
+
+**Fixed**
+
+- Hash-derived identifiers are now computed from coordinates rounded to 12
+  significant digits. `request_id` and `dossier_sha256` used to hash raw
+  floating-point geometry, so the same query produced different digests on
+  macOS and Linux even when the numbers agreed to 15 digits. Twelve digits
+  remove that noise while staying far finer than any EP quantity.
+  (2026-12-08 · dengxiangwen · pending)
+
 ## v0.1.0-beta.2 (2026-12-08)
 
 **Fixed**
