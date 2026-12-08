@@ -41,6 +41,14 @@ Chinese version: [CHANGELOG-cn.md](CHANGELOG-cn.md).
   input positions retain their supplied frame. This keeps point-query replay
   independent of the search policy frame.
 
+**Changed** (packaging)
+
+- Package metadata now reports `0.1.0b2`, matching the `v0.1.0b2` tag. The beta.1
+  value was still in `pyproject.toml`, so `serverInfo.version` disagreed with the
+  published tag.
+- The long-lived branch is `release/0.1`. Naming a branch after an exact version
+  meant the name went stale as soon as the version advanced.
+
 **Added**
 
 - A CI workflow that runs ruff, mypy and pytest on Linux and macOS with the locked

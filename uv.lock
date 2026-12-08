@@ -338,7 +338,7 @@ wheels = [
 
 [[package]]
 name = "ep-mcp-server"
-version = "0.1.0b1"
+version = "0.1.0b2"
 source = { editable = "." }
 dependencies = [
     { name = "astropy" },
