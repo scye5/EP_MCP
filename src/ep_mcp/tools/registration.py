@@ -198,9 +198,17 @@ class Publication:
             ):
                 self._reference(reply, payload.result)
             reply.result = None
-            reply.warnings.append(
-                "Inline response limit exceeded. See details when available."
-            )
+            reference = reply.details.uri if reply.details else None
+            if reference:
+                # 数据仍在资源里，所以状态不能是 ok——否则调用方会以为"没有数据"
+                reply.status = "partial"
+                reply.warnings.append(
+                    f"Inline response limit exceeded; read {reference} for the full result."
+                )
+            else:
+                reply.warnings.append(
+                    "Inline response limit exceeded and no result resource is available."
+                )
             if len(reply.model_dump_json().encode("utf-8")) > INLINE_BYTES:
                 reply.warnings.append(
                     "Provider diagnostics were shortened in this reply."
@@ -417,7 +425,7 @@ def register_tools(
         "list_ep_candidates": Tool(
             "list_ep_candidates",
             "Use when: you need to discover which candidates exist before analysing one, or to page the local snapshot.\n"
-            "Requires: optionally limit (1-50), cursor, window.\n"
+            "Requires: optionally limit (1-50, default 5; larger pages may exceed the 24 KB inline reply limit and are then served as a resource), cursor, window.\n"
             "Returns: candidate summaries and next_cursor; page again with that cursor.\n"
             "Do not: fetch evidence for one candidate here - use vet_ep_candidate.",
             CandidateListInput,

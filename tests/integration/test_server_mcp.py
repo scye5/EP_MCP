@@ -580,7 +580,12 @@ def test_separate_execution_error_and_bounded_output(monkeypatch):
             assert "secret internal path" not in error.model_dump_json()
 
             reply = await client.call_tool("get_ep_candidate", CANDIDATE)
-            assert not reply.isError and reply.structuredContent["status"] == "ok"
+            # 结果被搬到资源里，数据仍然存在，因此状态是 partial 而不是 ok
+            assert not reply.isError and reply.structuredContent["status"] == "partial"
+            assert any(
+                reply.structuredContent["details"]["uri"] in warning
+                for warning in reply.structuredContent["warnings"]
+            )
             assert len(reply.model_dump_json()) < 2000
             body = reply.structuredContent
             assert body["result"] is None and body["details"]

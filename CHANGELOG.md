@@ -11,6 +11,15 @@ in the form `(YYYY-MM-DD · author · commit)`.
 
 **Fixed**
 
+- When a reply exceeds the 24 KB inline limit, the status is now `partial` and the
+  warning carries the result URI. The data was always reachable through the
+  resource, but the status stayed `ok` with a `null` result, so a caller reading
+  only `result.items` concluded that nothing matched. (2026-12-08 · dengxiangwen · pending)
+- `list_ep_candidates` now defaults to five rows per page instead of ten, and its
+  description states that larger pages can exceed the inline limit. Live windows
+  can hold thousands of candidates, so a 50-row page always degraded to a
+  resource. (2026-12-08 · dengxiangwen · pending)
+
 - Hash-derived identifiers are now computed from coordinates rounded to 12
   significant digits. `request_id` and `dossier_sha256` used to hash raw
   floating-point geometry, so the same query produced different digests on

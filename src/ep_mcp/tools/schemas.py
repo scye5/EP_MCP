@@ -49,7 +49,8 @@ ReplyStatus = Literal["ok", "empty", "partial", "unavailable", "invalid_input", 
 
 
 class CandidateListInput(Record):
-    limit: Annotated[int, Field(ge=1, le=50, strict=True)] = 10
+    # 候选体约 500 字节/条，单次回复上限 24 KB，因此默认取小页，避免超限退化成资源
+    limit: Annotated[int, Field(ge=1, le=50, strict=True)] = 5
     cursor: (
         Annotated[str, StringConstraints(pattern=r"^(0|[1-9][0-9]{0,8})$")] | None
     ) = None
