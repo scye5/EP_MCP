@@ -120,8 +120,9 @@ def test_native_rosat_and_hiligt_share_one_survey_dataset():
     [
         (b"[]", "empty"),
         ((FIX / "empty.json").read_bytes(), "partial"),
-        (b"<html/>", "partial"),
-        (b'{"error":true}', "partial"),
+        (b"[\n", "unavailable"),
+        (b"<html/>", "unavailable"),
+        (b'{"error":true}', "unavailable"),
         ([{"_status": "Failed"}], "unavailable"),
         ([ROS, {"_status": "Failed"}], "partial"),
         ([{**ROS, "_ul": 5}], "partial"),

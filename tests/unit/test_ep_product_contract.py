@@ -156,7 +156,7 @@ def test_offline_dataset_bands_override_only_where_supplied(tmp_path):
     assert wxt.metadata["flux_statistic"].value is None
     assert wxt.metadata["flux_absorption"].value is None
     assert sy01.metadata["flux_energy_band_kev"].value is None
-    assert default_wxt.metadata["flux_energy_band_kev"].value == [0.5, 4.0]
+    assert default_wxt.metadata["flux_energy_band_kev"].value == [0.1, 6.0]
     assert default_wxt.metadata["flux_energy_band_kev"].status == "inferred"
     path = tmp_path / "dataset.csv"
     path.write_text("id,flux\n001,3e-12\n")

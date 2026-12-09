@@ -54,6 +54,10 @@ class ArchiveHTTPError(Exception):
         self.retry_after = retry_after
 
 
+class ArchiveResponseFormatError(ValueError):
+    """The provider returned a page in place of the requested wire format."""
+
+
 def _retry_after(header: str | None, now: float) -> float | None:
     if header is None:
         return None
@@ -210,7 +214,7 @@ class ArchiveHTTP:
                                             if media == "text/html"
                                             else "Expected VOTable XML."
                                         )
-                                        raise ValueError(detail)
+                                        raise ArchiveResponseFormatError(detail)
                                     data = bytearray()
                                     async for chunk in response.aiter_bytes():
                                         if (

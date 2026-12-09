@@ -180,6 +180,7 @@ def test_stdio_workflow(tmp_path):
 
                 vet = await call("vet_ep_candidate", CANDIDATE)
                 assert vet["result"]["triage"] == "single_returned_candidate"
+                assert vet["result"]["description"] is None
                 assert len(vet["provider_outcomes"]) == 10
                 uri = AnyUrl(vet["details"]["uri"])
                 (snapshot,) = (await client.read_resource(uri)).contents
@@ -245,6 +246,10 @@ def test_stdio_workflow(tmp_path):
                     incomplete_dossier.association.observation.identity.id == "SIM-002"
                 )
                 assert incomplete_dossier.association.region is None
+                description = incomplete["result"]["description"]
+                assert "Completed queries (0)" in description
+                assert "not_queried" in description
+                assert "Processed EP position is missing or quarantined." in description
                 assert {
                     item["outcome"]["status"]
                     for item in incomplete["provider_outcomes"]
@@ -500,7 +505,8 @@ def test_offline_archive_outages_and_synthetic_provenance():
     asyncio.run(run())
 
 
-def test_provider_failure_partial_and_timeout_are_isolated(monkeypatch):
+@pytest.mark.parametrize("oversized_query", [False, True])
+def test_provider_failure_partial_and_timeout_are_isolated(monkeypatch, oversized_query):
     async def configure(config, stack):
         archives = await open_archives(config, stack)
         simbad = archives.simbad.call
@@ -510,6 +516,8 @@ def test_provider_failure_partial_and_timeout_are_isolated(monkeypatch):
             result.outcome.status = "partial"
             result.warnings = ("Synthetic row omitted.",)
             result.truncated = True
+            if oversized_query:
+                result.outcome.query["adql"] = "x" * 30_000
             return result
 
         async def failure(region):
@@ -538,10 +546,26 @@ def test_provider_failure_partial_and_timeout_are_isolated(monkeypatch):
             assert result["result"]["triage"] == "incomplete_search"
             simbad, ned, gaia = result["provider_outcomes"][:3]
             assert simbad["outcome"]["status"] == "partial" and simbad["truncated"]
-            assert simbad["warnings"] == ["Synthetic row omitted."]
-            assert ned["outcome"]["detail"] == "Archive adapter execution failed."
             assert gaia["outcome"]["retryable"] is True
-            assert "deadline" in gaia["outcome"]["detail"]
+            description = result["result"]["description"]
+            assert "Completed queries (7)" in description
+            assert "Incomplete queries (3)" in description
+            assert "eROSITA synthetic-v1 / query_history: nondetection" in description
+            assert "SIMBAD synthetic-v1 / cone_search: partial" in description
+            assert "Results were truncated. Synthetic row omitted." in description
+            assert "NED synthetic-v1 / cone_search: unavailable" in description
+            assert "Archive adapter execution failed." in description
+            assert "Gaia" in description and "deadline" in description
+            if oversized_query:
+                assert len(reply.content[0].text.encode("utf-8")) <= 24 * 1024
+                assert simbad["outcome"]["query"] == {}
+                assert "Provider diagnostics were shortened in this reply." in result[
+                    "warnings"
+                ]
+            else:
+                assert simbad["warnings"] == ["Synthetic row omitted."]
+                assert ned["outcome"]["detail"] == "Archive adapter execution failed."
+                assert "deadline" in gaia["outcome"]["detail"]
             assert "private token" not in reply.model_dump_json()
             assert result["result"]["counterpart_count"] == 1
             assert result["result"]["history_group_count"] > 0

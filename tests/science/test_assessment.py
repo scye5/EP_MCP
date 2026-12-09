@@ -92,6 +92,7 @@ def association(*groups, absorption="unabsorbed"):
         resolver,
         MeasurementMetadata(
             evidence="synthetic flux provenance",
+            flux_energy_band_kev=(BAND.low_kev, BAND.high_kev),
             flux_statistic="peak",
             flux_absorption=absorption,
         ),
@@ -397,7 +398,7 @@ def test_reviewed_stellar_distance_and_processed_flare():
         (0.9**2 * lum.excess_energy_erg, 1.25**2 * lum.excess_energy_erg)
     )
     assert h.status == "insufficient_evidence"
-    assert "provisional" in " ".join(dossier.limitations)
+    assert a.observation.metadata["flux_energy_band_kev"].status == "confirmed"
     a.observation.photometry.flux = None
     (estimate,) = build_dossier(a, evidence=ev).hypotheses[0].luminosities
     assert estimate.value_erg_s is None

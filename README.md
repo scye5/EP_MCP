@@ -24,7 +24,7 @@ flowchart TB
 
 EP MCP 是一个只读的本地[模型上下文协议（Model Context Protocol）](https://modelcontextprotocol.io/)服务器，用于核查爱因斯坦探针已处理的候选体。它整理爱因斯坦探针元数据、识别候选体对应源、收集历史 X 射线和 GCN 上下文，并生成包含溯源、覆盖范围和科学不确定性的档案。此公开测试版本为 `v0.1.0-beta.1`（Python 包元数据中的版本为 `0.1.0b1`）。
 
-## 运行合成示例
+## 运行真实候选体示例
 
 使用EP MCP，请参考[安装与使用](INSTALLATION-cn.md)文档。
 
@@ -35,11 +35,11 @@ uv sync --frozen --python 3.12
 uv run --frozen ep-mcp --help
 ```
 
-配置本地 MCP 客户端，通过 stdio 启动已安装的 `ep-mcp` 可执行文件。[安装指南](INSTALLATION-cn.md)包含客户端配置和 MCP Inspector 操作示例。随附的 fixture 模式使用合成爱因斯坦探针数据和存档数据，无需网络访问或爱因斯坦探针凭据即可运行。
+按照安装指南通过 stdio 启动 `ep-mcp`，使用 `--ep-mode offline --archive-mode live` 读取五源快照并查询公共档案。查看具体配置和工具结果。[安装指南](INSTALLATION-cn.md) · [示例快照](docs/examples/candidates.json)
 
 1. 使用 `{"limit":2}` 调用 `list_ep_candidates`。
-2. 使用 `{"candidate_id":"SIM-001"}` 调用 `validate_ep_measurements`。在返回的 `details.uri` 中读取报告。
-3. 使用相同的 ID 调用 `vet_ep_candidate`，并在同一连接中读取档案资源。
+2. 使用 `{"candidate_id":"3181374"}` 调用 `validate_ep_measurements`，从 `details.uri` 读取 HD 14784 的测量报告。
+3. 使用 `{"candidate_id":"3181374","gcn":{"name":"HD 14784","literal_name":true}}` 调用 `vet_ep_candidate`，在同一连接中读取详细档案。也可以直接保存完整 JSON。[保存与阅读查证档案](INSTALLATION-cn.md#保存并阅读完整查证档案)
 
 ## 使用您自己的数据
 
@@ -83,7 +83,7 @@ flowchart TB
 
 
 
-## Run the synthetic example
+## Run the real-candidate example
 
 Please check [Installation and usage](INSTALLATION.md).
 
@@ -94,11 +94,11 @@ uv sync --frozen --python 3.12
 uv run --frozen ep-mcp --help
 ```
 
-Configure a local MCP client to launch the installed `ep-mcp` executable over stdio. The [installation guide](INSTALLATION.md) includes a client configuration and an MCP Inspector walkthrough. The bundled fixture mode uses synthetic EP and archive data. It runs without network access or EP credentials.
+Follow the installation guide to launch `ep-mcp` over stdio with `--ep-mode offline --archive-mode live`. The server loads the five-candidate snapshot and queries public archives. [Installation guide](INSTALLATION.md) · [Example snapshot](docs/examples/candidates.json)
 
 1. Call `list_ep_candidates` with `{"limit":2}`.
-2. Call `validate_ep_measurements` with `{"candidate_id":"SIM-001"}`. Read the report at the returned `details.uri`.
-3. Call `vet_ep_candidate` with the same ID and read the dossier resource in the same connection.
+2. Call `validate_ep_measurements` with `{"candidate_id":"3181374"}` and read the HD 14784 measurement report at `details.uri`.
+3. Call `vet_ep_candidate` with `{"candidate_id":"3181374","gcn":{"name":"HD 14784","literal_name":true}}` and read the dossier in the same connection. The example client can save the full JSON. [Save and read the full dossier](INSTALLATION.md#save-and-read-the-full-dossier)
 
 ## Use your own data
 

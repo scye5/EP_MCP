@@ -165,10 +165,10 @@ class NedProvider:
         policy: HttpPolicy | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ):
-        if type(limit) is not int or not 1 <= limit <= 250:
-            raise ValueError("limit must be 1 through 250")
+        if type(limit) is not int or not 1 <= limit <= 8000:
+            raise ValueError("limit must be 1 through 8000")
         self.limit = limit
-        policy = policy or HttpPolicy()
+        policy = policy or HttpPolicy(max_bytes=4_000_000 if limit > 1000 else 2_000_000)
         policy = policy.model_copy(
             update={"after_response_seconds": max(1.0, policy.after_response_seconds)}
         )

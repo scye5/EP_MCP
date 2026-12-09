@@ -160,6 +160,38 @@ def test_native_limit():
     assert s.quality_flags == ("near detected source",)
 
 
+def test_nonfinite_source_map_limit_preserves_finite_background_limit():
+    result, _ = run(ErositaLimitProvider, json.dumps({**LIMIT, "UL_S": float("inf")}))
+    (background,) = result.items
+    assert (result.outcome.status, result.outcome.coverage) == ("partial", "covered")
+    assert "UL_S" in result.warnings[0]
+    assert background.measurement.value == LIMIT["UL_B"]
+    assert background.original["UL_S"] == "Infinity"
+    assert background.provenance[0].field_locator == "UL_B"
+
+
+def test_nonfinite_dr1_limit_recovers_published_method_on_control_photometry():
+    # The finite reference limit is from the Cen A DR1 control. Replace only
+    # that field with Infinity to exercise recovery from the photometry.
+    data = {
+        **LIMIT,
+        "UL_B": 1.019194928106315e-12,
+        "UL_S": float("inf"),
+        "Count": 125,
+        "Bkg_counts": 2.2252907752990723,
+        "Bkg_SourceMap": 139.78421020507812,
+    }
+    result, _ = run(ErositaLimitProvider, json.dumps(data))
+    _, recovered = result.items
+    assert recovered.measurement.value == pytest.approx(
+        1.969419907103115e-13, rel=2e-6, abs=0
+    )
+    assert recovered.original["UL_S"] == "Infinity"
+    assert recovered.original["derived_UL_S"]["method_version"] == "erosita-dr1-source-map-limit-v1"
+    assert "derived from published aperture photometry" in recovered.quality_flags
+    assert not result.query_complete and result.outcome.status == "partial"
+
+
 @pytest.mark.parametrize(
     "changes,status,coverage",
     [

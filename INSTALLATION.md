@@ -1,173 +1,116 @@
 # Install and connect EP MCP
 
-
 > [!NOTE]
-> The simplest way is to tell your agent the URL of this repo and ask agent to install ep-mcp. The following steps are not necessarily required. 
+> You can also give your local agent the repository URL and ask it to follow this guide.
 
-
-
-Use an authorized checkout of the source, Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/getting-started/installation/). The first installation needs access to the package index or a populated uv cache. Running the synthetic example requires neither network access nor an EP account.
-
-From the directory containing `pyproject.toml` and `uv.lock`, run:
+Run these commands from the repository root, which contains `pyproject.toml` and `uv.lock`. The first install needs access to the package index or an existing uv cache. The installed executable is `.venv/bin/ep-mcp` on Linux and macOS and `.venv\Scripts\ep-mcp.exe` on Windows. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 
 ```sh
 uv sync --frozen --python 3.12
 uv run --frozen ep-mcp --help
 ```
 
-uv can discover or install CPython 3.12. To use a specific existing interpreter, pass its absolute path to `--python`. The executable is `.venv/bin/ep-mcp` on Linux and macOS and `.venv\Scripts\ep-mcp.exe` on Windows. See the release report for the tested platforms.
+## Prepare a candidate snapshot
 
-## Work with your own EP candidates
+The [candidate snapshot](docs/examples/candidates.json) contains five real, processed WXT records. The `context` object describes the source, and `records` contains the candidates. The walkthrough uses HD 14784 (`3181374`) for all candidate-specific calls.
 
-### 1. Prepare a candidate file
-
-Save the synthetic example below as UTF-8 `candidates.json`. One file represents one snapshot. `context` describes the export, and each object in `records` is one processed candidate record.
-
-```json
-{
-  "context": {
-    "origin": "Tutorial example",
-    "release": "tutorial-v1",
-    "serializer": "native",
-    "retrieved_at": "2025-01-02T00:00:00Z",
-    "instrument": "WXT",
-    "synthetic": true
-  },
-  "records": [
-    {
-      "id": "DEMO-001",
-      "obs_id": "00001",
-      "ra": 2,
-      "dec": -4,
-      "obs_time": "2025-01-01T10:00:00Z",
-      "flux": null
-    }
-  ]
-}
-```
-
-For real data, replace the example rows, record the actual origin, release and timezone-aware retrieval time, and set `synthetic` to `false`. Set `serializer` to `native`, `NotebookQuickToolSO` or `unknown`. For a processed CSV or FITS table, check its column names and units before exporting it in this JSON structure. Raw event files cannot be used as input here.
-
-Keep the native type of EP `id` and preserve leading zeros in strings. Keep `so_id`, `source_id` and `obs_id` separate. An ID lookup needs a unique match in the snapshot. Supply J2000 `ra` and `dec` in degrees, a timezone-aware `obs_time`, and `flux` in erg cm⁻² s⁻¹. Preserve `pos_err` in its source serializer’s units. Preserve omitted fields and explicit nulls separately, and use zero only for a reported zero.
-
-### 2. Launch the local server from your client
-
-In the stdio settings of any client below, set `command` to the absolute path of the installed `ep-mcp` executable and use this array for `args`. Replace the last argument with the absolute path to your file as seen by the server process.
-
-```json
-["--ep-mode", "offline", "--archive-mode", "offline", "--offline-record-path", "/absolute/path/candidates.json"]
-```
-
-Alternatively, register the server from the project root with Codex CLI. Put `candidates.json` in the current directory and choose the command for your platform.
-
-**Linux / macOS**
-
-```sh
-codex mcp add ep-local -- "$PWD/.venv/bin/ep-mcp" --ep-mode offline --archive-mode offline --offline-record-path "$PWD/candidates.json"
-```
-
-**Windows PowerShell**
-
-```powershell
-codex mcp add ep-local -- (Resolve-Path ".venv\Scripts\ep-mcp.exe").Path --ep-mode offline --archive-mode offline --offline-record-path (Resolve-Path "candidates.json").Path
-```
-
-Reload the client, read `ep://capabilities` to confirm the source, call `list_ep_candidates` with `{"limit":2}`, then pass a returned ID to `get_ep_candidate`. The example file should yield `DEMO-001`. Restart the server after replacing the file. Offline archive calls return `unavailable`. If authorized to send coordinates, names or time windows to third parties, change `--archive-mode` to `live` and restart. For authorized TDIC windows and credentials see [configuration](docs/configuration.md).
-
-### 3. Try all ten tools in chat
-
-Try these requests with `SIM-001` in the fixture setup below. For your own data, use the ID, coordinates and name from your snapshot and choose counterpart IDs from catalogue results. For copyable JSON arguments for each call see the [tool and resource reference](docs/tools_reference.md).
-
-| Tool | Example request |
+| EP candidate ID | Name in the export |
 | --- | --- |
-| `list_ep_candidates` | List the first two candidates and show the cursor if another page exists. |
-| `get_ep_candidate` | Show the first candidate’s EP ID, observation time and original fields. |
-| `validate_ep_measurements` | Check its flux and positional error. Identify missing and inferred values. |
-| `search_catalog_counterparts` | List nearby SIMBAD, NED and Gaia alternatives with their angular separations. |
-| `search_xray_counterparts` | Search ROSAT and eROSITA within 90 arcseconds of J2000 RA 2°, Dec −4°. |
-| `get_historical_xray_constraints` | At the same coordinates and radius, list historical measurements, upper limits and pointing records separately. |
-| `search_gcn_context` | Search GCN Circulars for SIM-001 and show the provenance of matching text. |
-| `assess_stellar_flare` | Use the counterpart_id of an alternative selected from the catalogue results to assess the stellar-flare hypothesis. |
-| `assess_agn` | Use the same counterpart_id to assess evidence for an AGN host and for transient activity separately. |
-| `vet_ep_candidate` | Vet SIM-001, open the full dossier and identify which archives contributed evidence. |
+| `3181374` | HD 14784 |
+| `3181276` | HD 29501 |
+| `3179104` | VW Cep |
+| `3179024` | ACO 644 |
+| `3174727` | AD Leo |
 
-Open the returned `details.uri` on the same connection to inspect the evidence. For `partial`, check individual provider outcomes. An `unavailable` archive supplies no evidence of nondetection or catalogue absence.
-
-## Use EP MCP with Agents
-
-After the installation above, follow the steps for your own client. Either client can launch EP MCP directly on your machine. On Windows, use PowerShell. The examples use synthetic data and require no EP account.
-
-### For DeepSeek Harness
-
-In a locally running Harness Web or Desktop profile, open the MCP server manager in Settings. Add and enable a server with the following values, then save it for use in a Harness chat.
-
-| Field     | Value                                                                                                                                 |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Name      | `ep-mcp`                                                                                                                              |
-| Transport | `stdio`                                                                                                                               |
-| Command   | Absolute path to the installed executable, e.g. `C:\Projects\EP_MCP\.venv\Scripts\ep-mcp.exe` or `/home/user/EP_MCP/.venv/bin/ep-mcp` |
-| Args      | `--ep-mode`, `fixture`, `--archive-mode`, `fixture` (four separate arguments, in order)                                               |
-
-[DeepSeek Harness MCP configuration](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-manager/README.md)
-
-### For Codex
-
-In the Codex desktop app, add a local STDIO server in Settings under MCP servers using the name, command and arguments in the table above. Save and restart. For Codex CLI, run the command for your operating system from the EP MCP project root.
-
-**Windows PowerShell**
-
-```powershell
-codex mcp add ep-mcp -- (Resolve-Path '.venv\Scripts\ep-mcp.exe').Path --ep-mode fixture --archive-mode fixture
-```
-
-**macOS / Linux**
+If you have a native WXT candidate table with the same columns, convert a UTF-8 CSV or XLSX locally to the `context` and `records` structure that EP MCP accepts.
 
 ```sh
-codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode fixture --archive-mode fixture
+uv run --frozen python examples/convert_candidates.py /path/to/wxt_so.csv --output candidates.json
 ```
 
-Open a new Codex session and enter `/mcp` to check the connection. [Codex MCP](https://developers.openai.com/codex/mcp)
+For an XLSX with multiple worksheets, pass `--sheet "WXT"` using the actual worksheet name. Repeat `--candidate-id` to select specific records. The converter preserves native cell values and identifiers and checks that the selected EP `id` values are valid and unique. Use `--origin` and `--release` to supply the source and data release. [Conversion script](examples/convert_candidates.py)
 
-### Verify the first tool call
+## Connect a client
 
-Send this message in your chosen client:
+The tutorial uses `--ep-mode offline` to load the five real records and `--archive-mode live` to query public archives. Reading the snapshot requires no EP account or TDIC credentials. Archive requests send coordinates, names, or time ranges. To check the import alone, set `--archive-mode offline` and run the list, retrieval, and measurement tools. [Configuration](docs/configuration.md) · [Security and access](SECURITY.md)
 
-> Use the EP MCP tool `list_ep_candidates` to list two candidates, then call `validate_ep_measurements` for `SIM-001`.
-
-Check that both tool calls appear in the conversation and return results. The results come from the bundled synthetic cases.
-
-## Other local MCP clients
-
-Use a client that launches stdio MCP servers. In clients with an `mcpServers` configuration, add this entry, replacing the executable path with the actual absolute path. On Windows, escape backslashes in JSON.
+In a client that supports stdio MCP servers, use the following configuration with absolute paths to the executable and snapshot. On Windows, escape backslashes in JSON. For your own table, point the last argument at the generated `candidates.json` and restart the server.
 
 ```json
 {
   "mcpServers": {
     "ep-mcp": {
       "command": "/absolute/path/EP_MCP/.venv/bin/ep-mcp",
-      "args": ["--ep-mode", "fixture", "--archive-mode", "fixture"]
+      "args": [
+        "--ep-mode", "offline",
+        "--archive-mode", "live",
+        "--offline-record-path", "/absolute/path/EP_MCP/docs/examples/candidates.json"
+      ]
     }
   }
 }
 ```
 
-Restart the client or reload its server configuration. Discover the server's tools, call `list_ep_candidates` with `{"limit":2}`, then run `validate_ep_measurements` with `{"candidate_id":"SIM-001"}`. Open the resource at `details.uri` through the same connection. The server uses stdin and stdout for protocol messages and sends JSON diagnostics to stderr. Directly launching it in a shell waits for an MCP client to send messages.
+- **DeepSeek Harness** Add a stdio server in MCP server management and enter the name, command, and separate arguments above. [Harness MCP configuration](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-manager/README.md)
+- **Codex** Add a local stdio server in MCP settings. With Codex CLI, run the command for your operating system from the repository root. [Codex MCP](https://developers.openai.com/codex/mcp)
 
-## Try MCP Inspector
+**Linux / macOS**
 
-The historical Inspector recipe uses Node.js 24 and Inspector 2.17.0. With Node and npm installed, run from the checkout:
+```sh
+codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode offline --archive-mode live --offline-record-path "$PWD/docs/examples/candidates.json"
+```
+
+**Windows PowerShell**
+
+```powershell
+codex mcp add ep-mcp -- (Resolve-Path '.venv\Scripts\ep-mcp.exe').Path --ep-mode offline --archive-mode live --offline-record-path (Resolve-Path 'docs/examples/candidates.json').Path
+```
+
+## Run the tools and check their results
+
+Read `ep://capabilities` and confirm that EP mode is `offline` and archive mode is `live`. All candidate-specific calls below use HD 14784 (`3181374`). The results show an example of a completed live investigation. Archive contents and availability can change. [Tools and resources](docs/tools_reference.md)
+
+| Tool | Input | Result |
+| --- | --- | --- |
+| `list_ep_candidates` | `{"limit":2}` | Returns the first two candidate IDs in the snapshot, including `3181374`. |
+| `get_ep_candidate` | `{"candidate_id":"3181374"}` | Returns the HD 14784 WXT record with the default 210″ search radius. |
+| `validate_ep_measurements` | `{"candidate_id":"3181374"}` | Returns a measurement report that identifies supplied fields, missing fields, and applicable defaults. |
+| `search_catalog_counterparts` | `{"candidate_id":"3181374"}` | Returns SIMBAD, NED, and Gaia alternatives and their separations. |
+| `search_xray_counterparts` | Position input below | Searches ROSAT 2RXS and eROSITA DR1 Main. This run returned ROSAT detections. |
+| `get_historical_xray_constraints` | Position input below | Returns the HiLIGT ROSAT historical measurements and the archives' coverage information. |
+| `search_gcn_context` | `{"name":"HD 14784","literal_name":true}` | The source-name phrase search completed with no matching circulars in this run. |
+| `assess_stellar_flare` | `{"candidate_id":"3181374","counterpart_id":"HD 14784"}` | Uses the identifier from the catalogue response for a conditional assessment. This run returned `insufficient_evidence`. |
+| `assess_agn` | `{"candidate_id":"3181374","counterpart_id":"HD 14784"}` | Assesses the AGN host and transient separately. The activity assessment returned `insufficient_evidence`. |
+| `vet_ep_candidate` | `{"candidate_id":"3181374","gcn":{"name":"HD 14784","literal_name":true}}` | This run returned `ok` with `query_complete: true` for all ten archive queries. |
+
+Use this position input for both X-ray lookup tools.
+
+```json
+{"position":{"ra_deg":35.879,"dec_deg":22.452,"frame":"FK5_J2000"},"radius_arcsec":210}
+```
+
+**Measurement bands and missing fields.** The candidates in the tutorial snapshot have measurement bands within an overall range of 0.1–6.0 keV. Each flux measurement has its own band, given by the corresponding data and metadata. The snapshot omits individual measurement bands, so the bundled configuration applies the 0.1–6.0 keV WXT default and labels it `inferred`. Check the actual measurement bands before comparing fluxes quantitatively. Optional fields may be absent. Missing flux limits flux comparisons, for example, while supplied coordinates and a search radius still allow archive searches. A `partial` measurement report describes the scope of `validate_ep_measurements`. The archive investigation reports its own status.
+
+Read `details.uri` in the same MCP connection to inspect the full report and its provenance. Check each archive's status and `query_complete` in `provider_outcomes`. A completed query can return `empty`, as the GCN query did in this example.
+
+### Save and read the full dossier
+
+Run this command from the repository root. The example client calls `vet_ep_candidate`, reads `details.uri` over the same MCP connection, and saves the complete JSON resource locally.
+
+```sh
+uv run --frozen python examples/vet_candidate.py docs/examples/candidates.json 3181374 --gcn-name "HD 14784" --archive-mode live --output data/hd14784-dossier.json
+```
+
+Open `data/hd14784-dossier.json` to inspect the evidence. Use `association` for candidate counterparts, `history` for X-ray measurements and coverage, `gcn_queries` for circular searches, and `hypotheses` and `limitations` for assessments and their constraints. The script also prints the MCP status and output path. A `partial` dossier still contains the evidence obtained and diagnostics for unfinished queries. [Example client](examples/vet_candidate.py)
+
+## Use MCP Inspector
+
+With Node.js and npm installed, launch Inspector from the repository root. On Windows, use `.venv\Scripts\ep-mcp.exe`.
 
 ```sh
 npx --yes @modelcontextprotocol/inspector@2.17.0 \
-  "$PWD/.venv/bin/ep-mcp" --ep-mode fixture --archive-mode fixture
+  "$PWD/.venv/bin/ep-mcp" --ep-mode offline --archive-mode live \
+  --offline-record-path "$PWD/docs/examples/candidates.json"
 ```
 
-Use Inspector's displayed local URL and connect to the stdio server. In Tools, run `vet_ep_candidate` for `SIM-001`, then use Resources to read the returned URI with the connection still open. The inspector download requires network access. Its CLI discovery starts a fresh MCP connection per invocation.
-
-```sh
-npx --yes @modelcontextprotocol/inspector@2.17.0 --cli --format json \
-  --method tools/list --strict -- "$PWD/.venv/bin/ep-mcp" \
-  --ep-mode fixture --archive-mode fixture
-```
-
-See [configuration](docs/configuration.md) for offline and live modes and [troubleshooting](docs/troubleshooting.md) for setup errors. [MCP Inspector](https://github.com/modelcontextprotocol/inspector)
+Open the local URL shown by Inspector and connect. Run the calls above in Tools and open the returned dossier in Resources before closing the connection. [MCP Inspector](https://github.com/modelcontextprotocol/inspector) · [Troubleshooting](docs/troubleshooting.md)

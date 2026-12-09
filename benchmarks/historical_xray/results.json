@@ -953,7 +953,7 @@
             "Historical quality flags require an applicability review.",
             "An earlier historical epoch with a known time scale is required.",
             "Compatible absorption conventions are unresolved.",
-            "Absorption convention or energy-dependent transmission is unresolved."
+            "The eROSITA smooth-background limit near a detected source cannot constrain a hypothetical additional source."
           ],
           "record_id": "DR1_eRASS1",
           "status": "not_comparable"
@@ -981,7 +981,7 @@
             "Historical quality flags require an applicability review.",
             "An earlier historical epoch with a known time scale is required.",
             "Compatible absorption conventions are unresolved.",
-            "Absorption convention or energy-dependent transmission is unresolved."
+            "The eROSITA smooth-background limit near a detected source cannot constrain a hypothetical additional source."
           ],
           "record_id": "DR2_eRASSc3",
           "status": "not_comparable"

@@ -74,11 +74,14 @@ class ArchiveSetup:
         )
 
         async def synthetic(params: P) -> ArchiveQueryResult[T]:
+            query = params.model_dump(mode="json")
+            if isinstance(params, EventSearch) and not params.literal_name:
+                query.pop("literal_name", None)
             outcome = ProviderOutcome(
                 provider=provider,
                 release=capabilities.release,
                 operation=operation,
-                query=params.model_dump(mode="json"),
+                query=query,
                 status="empty",
             )
             if release:
@@ -173,10 +176,25 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
         )
 
     policy = HttpPolicy(total_seconds=config.archive_timeout)
-    simbad = await stack.enter_async_context(AsyncSimbadProvider(limit=25))
-    ned = await stack.enter_async_context(NedProvider(limit=25, policy=policy))
+    simbad = await stack.enter_async_context(
+        AsyncSimbadProvider(
+            limit=config.archive_simbad_rows, page_size=min(50, config.archive_simbad_rows)
+        )
+    )
+    ned = await stack.enter_async_context(
+        NedProvider(
+            limit=config.archive_ned_rows,
+            policy=policy.model_copy(update={"max_bytes": 4_000_000})
+            if config.archive_ned_rows > 1000
+            else policy,
+        )
+    )
     gaia = await stack.enter_async_context(
-        GaiaProvider(limit=25, archive="aip", policy=policy)
+        GaiaProvider(
+            limit=config.archive_gaia_rows,
+            policy=policy,
+            cone_timeout=0.9 * config.archive_timeout,
+        )
     )
     rosat = await stack.enter_async_context(RosatProvider(limit=25, policy=policy))
     erosita = await stack.enter_async_context(
@@ -196,7 +214,7 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
 
     async def circulars(params: EventSearch) -> ArchiveQueryResult[EventRecord]:
         return await gcn.search_events(
-            params.window, name=params.name, cursor=params.cursor
+            params.window, name=params.archive_name(), cursor=params.cursor
         )
 
     return Investigation(
@@ -222,6 +240,7 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
             "ROSAT", "ROSMASTER", "query_coverage", COVERAGE, coverage.query_coverage
         ),
         setup.call("GCN Circulars", None, "search_events", EVENTS, circulars),
+        gcn_page_limit=config.archive_gcn_pages,
     )
 
 

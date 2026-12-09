@@ -238,6 +238,10 @@ class DossierSummary(Record):
     limitations: list[str]
     execution: InvestigationExecution
     dossier_sha256: Digest
+    description: str | None = Field(
+        default=None,
+        description="Completed and incomplete archive queries with reasons when vetting is partial.",
+    )
 
     @classmethod
     def from_investigation(cls, run: CandidateInvestigation) -> Self:

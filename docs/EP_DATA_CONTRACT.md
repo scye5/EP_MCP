@@ -62,3 +62,7 @@ These 28 columns appear in section 4 of the inventory. The serializer permits ex
 | `agent_analysis`      | Preserve upstream structured review output and original serialization.                                                                       |
 | `ai_quicklook_alert`  | Retain upstream quick-look alert metadata as review evidence.                                                                                |
 | `ai_params`           | Preserve optional model parameters and their original serialization.                                                                         |
+
+## WXT energy-band policy
+
+Version 4 of the scientific defaults uses 0.1–6.0 keV as the inferred WXT flux band when measurement-specific metadata is absent. The project adopts these bounds to cover the range represented in the tutorial snapshot. Verified band metadata takes precedence. Calculations that use the inferred band remain provisional.

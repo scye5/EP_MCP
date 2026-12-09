@@ -8,7 +8,7 @@ from ep_mcp.adapters.gaia import GaiaProvider
 from ep_mcp.models.archive import Cone, EquatorialPosition
 
 
-@pytest.mark.skipif(os.getenv("EP_GAIA_LIVE") != "1", reason="requires live ESA TAP")
+@pytest.mark.skipif(os.getenv("EP_GAIA_LIVE") != "1", reason="requires live Gaia TAP")
 @pytest.mark.parametrize("archive", ["esa", "aip"])
 def test_proxima(archive):
     async def run():
@@ -38,10 +38,11 @@ def test_proxima(archive):
     asyncio.run(run())
 
 
-@pytest.mark.skipif(os.getenv("EP_GAIA_LIVE") != "1", reason="requires live AIP TAP")
-def test_aip_bounded_continuation():
+@pytest.mark.skipif(os.getenv("EP_GAIA_LIVE") != "1", reason="requires live Gaia TAP")
+@pytest.mark.parametrize("archive", ["esa", "aip"])
+def test_bounded_continuation(archive):
     async def run():
-        async with GaiaProvider(archive="aip", page_size=3, limit=7) as gaia:
+        async with GaiaProvider(archive=archive, page_size=3, limit=7) as gaia:
             return await gaia.cone_search(
                 Cone(
                     center=EquatorialPosition(
@@ -53,6 +54,7 @@ def test_aip_bounded_continuation():
             )
 
     result = asyncio.run(run())
-    assert result.returned_count == 7 and len(result.evidence) == 3, result.outcome
+    assert result.returned_count == 7, result.outcome
+    assert len(result.evidence) == (6 if archive == "esa" else 3)
     ids = [int(item.original["source_id"]) for item in result.items]
     assert ids == sorted(set(ids)) and result.truncated and not result.query_complete

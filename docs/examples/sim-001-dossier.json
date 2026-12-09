@@ -115,7 +115,7 @@
         "ra": 2.0,
         "radius_arcsec": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [
             "metadata.adopted_radius_arcsec"
           ],
@@ -124,7 +124,7 @@
         },
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err × 60 (scientific_defaults.yaml v3 (project conventions))",
+          "evidence": "pos_err × 60 (scientific_defaults.yaml v4 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -136,35 +136,35 @@
       "metadata": {
         "adopted_radius_arcsec": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "policy_default",
           "value": 210
         },
         "candidate_id_persistence": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "policy_default",
           "value": true
         },
         "coordinate_reference": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "policy_default",
           "value": "equatorial J2000"
         },
         "dec_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "policy_default",
           "value": "deg"
         },
         "flux_absorption": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
@@ -173,31 +173,31 @@
           "assumptions": [
             "flux_energy_band_kev"
           ],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": [
-            0.5,
-            4.0
+            0.1,
+            6.0
           ]
         },
         "flux_statistic": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "flux_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "policy_default",
           "value": "erg cm^-2 s^-1"
         },
         "frac_flux": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "policy_default",
           "value": {
@@ -210,42 +210,42 @@
         },
         "known_flux_definition": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "native_pos_err_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "policy_default",
           "value": "arcmin"
         },
         "numerical_light_curve_access": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "numerical_light_curve_format": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "observation_time_scale": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "policy_default",
           "value": "UTC"
         },
         "physical_duration": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
@@ -254,28 +254,28 @@
           "assumptions": [
             "pos_err_containment_probability"
           ],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "inferred",
           "value": 0.9
         },
         "ra_unit": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "policy_default",
           "value": "deg"
         },
         "ratio_flux_definition": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
         },
         "source_id_physical_identity": {
           "assumptions": [],
-          "evidence": "scientific_defaults.yaml v3 (project conventions)",
+          "evidence": "scientific_defaults.yaml v4 (project conventions)",
           "inputs": [],
           "status": "unknown",
           "value": null
@@ -303,6 +303,7 @@
         "pdf_url": null,
         "records": null,
         "spectrum_url": null,
+        "ta_records_url": null,
         "url": null
       },
       "provenance": {
@@ -344,7 +345,7 @@
           "ratio_flux": -2,
           "source_id": "00023"
         },
-        "policy_version": "3",
+        "policy_version": "4",
         "quarantined": false,
         "table": null
       },
@@ -545,8 +546,8 @@
   },
   "counterpart_history": null,
   "flux_band": {
-    "high_kev": 4.0,
-    "low_kev": 0.5
+    "high_kev": 6.0,
+    "low_kev": 0.1
   },
   "gcn_queries": [
     {
@@ -937,8 +938,8 @@
     "band_estimates": [
       {
         "band": {
-          "high_kev": 4.0,
-          "low_kev": 0.5
+          "high_kev": 6.0,
+          "low_kev": 0.1
         },
         "factor": null,
         "flux": null,
@@ -1010,8 +1011,8 @@
       },
       {
         "band": {
-          "high_kev": 4.0,
-          "low_kev": 0.5
+          "high_kev": 6.0,
+          "low_kev": 0.1
         },
         "factor": null,
         "flux": null,
@@ -1083,8 +1084,8 @@
       },
       {
         "band": {
-          "high_kev": 4.0,
-          "low_kev": 0.5
+          "high_kev": 6.0,
+          "low_kev": 0.1
         },
         "factor": null,
         "flux": null,
@@ -1156,8 +1157,8 @@
       },
       {
         "band": {
-          "high_kev": 4.0,
-          "low_kev": 0.5
+          "high_kev": 6.0,
+          "low_kev": 0.1
         },
         "factor": null,
         "flux": null,
@@ -2021,8 +2022,8 @@
       "unit": "arcsec"
     },
     "target_band": {
-      "high_kev": 4.0,
-      "low_kev": 0.5
+      "high_kev": 6.0,
+      "low_kev": 0.1
     }
   },
   "hypotheses": [

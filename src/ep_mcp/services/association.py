@@ -208,19 +208,21 @@ def _keys(row: Counterpart) -> set[str]:
 
 
 def _group(estimates: list[PositionEstimate]) -> list[Association]:
-    groups: list[tuple[set[str], list[PositionEstimate]]] = []
-    for estimate in estimates:
+    groups: dict[int, tuple[set[str], list[PositionEstimate]]] = {}
+    group_ids: dict[str, int] = {}
+    for group_id, estimate in enumerate(estimates):
         keys = _keys(estimate.source)
-        members = [estimate]
-        for index in reversed(range(len(groups))):
-            other, rows = groups[index]
-            if keys & other:
-                keys.update(other)
-                members = rows + members
-                groups.pop(index)
-        groups.append((keys, members))
+        members = []
+        for previous in sorted({group_ids[key] for key in keys if key in group_ids}):
+            other, rows = groups.pop(previous)
+            keys.update(other)
+            members.extend(rows)
+        members.append(estimate)
+        groups[group_id] = (keys, members)
+        for key in keys:
+            group_ids[key] = group_id
     alternatives = []
-    for keys, rows in groups:
+    for keys, rows in groups.values():
         identities = {
             (r.source.provenance[0].provider, r.source.provenance[0].record_id)
             for r in rows

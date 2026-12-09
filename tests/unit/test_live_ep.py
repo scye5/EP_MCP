@@ -225,7 +225,7 @@ def test_candidate_id_is_stable_across_snapshot_retrievals():
                 assert type(one.provenance.payload["id"]) is int
                 assert one.metadata["candidate_id_persistence"].value is True
                 assert (
-                    "scientific_defaults.yaml v3"
+                    "scientific_defaults.yaml v4"
                     in one.metadata["candidate_id_persistence"].evidence
                 )
                 for alias in (one.identity.so_id, one.identity.source_id):

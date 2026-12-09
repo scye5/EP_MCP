@@ -298,12 +298,17 @@ def test_async_keyset_replays_boundary_and_preserves_previous_rows(body):
 
     def reply(req):
         adql = req.url.params["QUERY"]
-        assert adql.endswith("ORDER BY oid")
+        assert "b.oid + 0 AS cone_sort" in adql
+        assert adql.endswith("ORDER BY cone_sort")
         ids = next(pages)
         if ids[0] != 1:
             assert "AND b.oid > " in adql
         return httpx.Response(
-            200, json={**body, "data": [[oid, *template[1:]] for oid in ids]}
+            200,
+            json={
+                "metadata": [*body["metadata"], {"name": "cone_sort"}],
+                "data": [[oid, *template[1:], oid] for oid in ids],
+            },
         )
 
     async def run():

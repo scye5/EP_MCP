@@ -34,8 +34,12 @@ class ServerConfig(Record):
     ep_query: CandidateQuery | None = None
     ep_timeout: Annotated[float, Field(gt=0, le=120)] = 25
     scientific_defaults: Path | None = None
-    archive_timeout: Annotated[float, Field(gt=0, le=120)] = 30
+    archive_timeout: Annotated[float, Field(gt=0, le=300)] = 60
     archive_concurrency: Annotated[int, Field(ge=1, le=32)] = 8
+    archive_gaia_rows: Annotated[int, Field(ge=1, le=6000)] = 1000
+    archive_ned_rows: Annotated[int, Field(ge=1, le=8000)] = 1000
+    archive_simbad_rows: Annotated[int, Field(ge=1, le=500)] = 500
+    archive_gcn_pages: Annotated[int, Field(ge=1, le=40)] = 8
 
     @model_validator(mode="after")
     def compatible_modes(self) -> Self:
@@ -109,6 +113,10 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
     parser.add_argument("--scientific-defaults", type=Path)
     parser.add_argument("--archive-timeout", type=float, metavar="SECONDS")
     parser.add_argument("--archive-concurrency", type=int)
+    parser.add_argument("--archive-gaia-rows", type=int)
+    parser.add_argument("--archive-ned-rows", type=int)
+    parser.add_argument("--archive-simbad-rows", type=int)
+    parser.add_argument("--archive-gcn-pages", type=int)
     args = parser.parse_args(argv)
     ep_mode = args.ep_mode or os.getenv("EP_PROVIDER_MODE", "fixture")
     archive_mode = args.archive_mode or os.getenv(
@@ -130,10 +138,14 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
                 "scientific_defaults": args.scientific_defaults,
                 "archive_timeout": args.archive_timeout
                 if args.archive_timeout is not None
-                else os.getenv("EP_ARCHIVE_TIMEOUT", "30"),
+                else os.getenv("EP_ARCHIVE_TIMEOUT", "60"),
                 "archive_concurrency": args.archive_concurrency
                 if args.archive_concurrency is not None
                 else os.getenv("EP_ARCHIVE_CONCURRENCY", "8"),
+                "archive_gaia_rows": args.archive_gaia_rows if args.archive_gaia_rows is not None else 1000,
+                "archive_ned_rows": args.archive_ned_rows if args.archive_ned_rows is not None else 1000,
+                "archive_simbad_rows": args.archive_simbad_rows if args.archive_simbad_rows is not None else 500,
+                "archive_gcn_pages": args.archive_gcn_pages if args.archive_gcn_pages is not None else 8,
             }
         )
     except ValidationError as exc:
@@ -148,5 +160,5 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
                 "Live archive mode requires an offline EP export or live EP snapshot."
             ) from exc
         raise ConfigurationError(
-            "Check EP and archive modes, timeouts (0–120 s), and archive concurrency (1–32)."
+            "Check EP and archive modes, timeouts, and archive request budgets."
         ) from exc

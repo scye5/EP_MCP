@@ -261,6 +261,8 @@ class SimbadProvider:
                     raise ValueError(f"unexpected {name} frame or epoch")
             names.append(name)
         required = set(self.columns)
+        if result.query.get("sort_key") == "cone_sort":
+            required.add("cone_sort")
         if center is None:
             required.add("matched_id")
         if set(names) != required or len(names) != len(required):
@@ -272,7 +274,13 @@ class SimbadProvider:
                 rejected += 1
                 continue
             try:
-                match = SimbadMatch.model_validate(dict(zip(names, values)))
+                fields = dict(zip(names, values))
+                if "cone_sort" in fields and (
+                    type(fields["cone_sort"]) is not int
+                    or fields.pop("cone_sort") != fields["oid"]
+                ):
+                    raise ValueError("SIMBAD cone sort key differs from OID")
+                match = SimbadMatch.model_validate(fields)
                 if center:
                     if match.ra is None or match.dec is None:
                         raise ValueError("cone row lacks coordinates")
@@ -312,14 +320,14 @@ class AsyncSimbadProvider:
         mirror: Literal["idia", "harvard"] = "idia",
         transport: httpx.AsyncBaseTransport | None = None,
     ):
-        if type(limit) is not int or not 1 <= limit <= 100:
-            raise ValueError("limit must be 1 through 100")
+        if type(limit) is not int or not 1 <= limit <= 500:
+            raise ValueError("limit must be 1 through 500")
         if page_size is not None and (
-            type(page_size) is not int or not 1 <= page_size <= limit
+            type(page_size) is not int or not 1 <= page_size <= min(100, limit)
         ):
-            raise ValueError("page_size must be between one and limit")
+            raise ValueError("page_size must be 1 through 100 and within the total limit")
         self.limit = limit
-        self.client = SimbadProvider(limit=page_size or limit, include_errors=True)
+        self.client = SimbadProvider(limit=page_size or min(100, limit), include_errors=True)
         self.endpoint = (
             ENDPOINT
             if mirror == "idia"
@@ -356,8 +364,14 @@ class AsyncSimbadProvider:
             return self._result(native)
         base = str(native.query["adql"])
         paged = self.client.limit < self.limit
+        order = "oid"
+        if paged and self.endpoint == ENDPOINT:
+            # IDIA's plain OID sort has timed out on narrow cones.
+            base = base.replace("b.oid,", "b.oid, b.oid + 0 AS cone_sort,", 1)
+            order = "cone_sort"
+            native.query["sort_key"] = order
         if paged:
-            native.query["adql"] = base + " ORDER BY oid"
+            native.query["adql"] = f"{base} ORDER BY {order}"
         result = await self._execute(native, center)
         result.pagination_supported = True
         indexed = {int(item.provenance[0].record_id): item for item in result.items}
@@ -369,7 +383,9 @@ class AsyncSimbadProvider:
             page = self.client._cone_request(
                 pos.ra_deg, pos.dec_deg, radius_in(region, "deg")
             )
-            page.query["adql"] = f"{base} AND b.oid > {cursor} ORDER BY oid"
+            page.query["adql"] = f"{base} AND b.oid > {cursor} ORDER BY {order}"
+            if "sort_key" in native.query:
+                page.query["sort_key"] = native.query["sort_key"]
             response = await self._execute(page, center)
             result.evidence += response.evidence
             result.warnings += response.warnings

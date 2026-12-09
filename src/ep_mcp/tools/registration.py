@@ -109,6 +109,61 @@ def _status(outcomes: list[ArchiveOutcome], *, has_result: bool) -> ReplyStatus:
     return "unavailable"
 
 
+def _describe_partial_vetting(
+    dossier: CandidateDossier, outcomes: list[ArchiveOutcome]
+) -> str:
+    completed: list[str] = []
+    incomplete: list[str] = []
+    counterpart = dossier.counterpart_history
+    counterpart_count = len(counterpart.measurements) if counterpart else 0
+    for index, entry in enumerate(outcomes):
+        outcome = entry.outcome
+        label = outcome.provider
+        if outcome.release:
+            label += f" {outcome.release}"
+        elif outcome.provider == "HiLIGT":
+            parameters = outcome.query.get("parameters")
+            mission = parameters.get("mission") if isinstance(parameters, dict) else None
+            if isinstance(mission, str):
+                label += f" {mission}"
+        if index >= len(outcomes) - counterpart_count:
+            label += " (counterpart position)"
+        line = (
+            f"- {label} / {outcome.operation}: {outcome.status} "
+            f"({entry.returned_count} returned)"
+        )
+        if entry.query_complete:
+            completed.append(f"{line}. {outcome.detail[:360]}" if outcome.detail else line)
+            continue
+        reasons = []
+        if entry.truncated:
+            reasons.append("Results were truncated.")
+        if entry.next_cursor is not None:
+            reasons.append("A continuation page remains.")
+        if outcome.detail:
+            reasons.append(outcome.detail)
+        reasons.extend(entry.warnings)
+        detail = " ".join(dict.fromkeys(reasons)) or "No further diagnostic was reported."
+        incomplete.append(f"{line}. {detail[:360]}")
+    lines = [
+        f"Completed queries ({len(completed)})",
+        *completed,
+        f"Incomplete queries ({len(incomplete)})",
+        *incomplete,
+    ]
+    if counterpart and counterpart.warning:
+        lines.append(f"Counterpart history: {counterpart.warning}")
+    return "\n".join(lines)
+
+
+def _shorten_provider_diagnostics(reply: ToolReply[ResultT]) -> None:
+    reply.warnings.append("Provider diagnostics were shortened in this reply.")
+    for entry in reply.provider_outcomes:
+        entry.warnings = ()
+        entry.endpoint = None
+        entry.outcome = entry.outcome.model_copy(update={"query": {}, "detail": None})
+
+
 def _input_warnings(model: type[Record], error: ValidationError) -> list[str]:
     """Report schema fields and constraints without echoing submitted values."""
     warnings = []
@@ -172,6 +227,14 @@ class Publication:
             warnings=payload.warnings,
             provider_outcomes=payload.outcomes,
         )
+        if (
+            reply.status == "partial"
+            and isinstance(reply.result, DossierSummary)
+            and isinstance(payload.details, CandidateDossier)
+        ):
+            reply.result.description = _describe_partial_vetting(
+                payload.details, reply.provider_outcomes
+            )
         if self.secret is not None and (
             self.secret.is_present_in(reply.model_dump_json())
             or (
@@ -190,6 +253,19 @@ class Publication:
             payload = Payload(None)
         if payload.details:
             self._reference(reply, payload.details)
+        if (
+            reply.status == "partial"
+            and isinstance(reply.result, DossierSummary)
+            and isinstance(payload.details, CandidateDossier)
+        ):
+            if reply.details is None:
+                description = reply.result.description or _describe_partial_vetting(
+                    payload.details, reply.provider_outcomes
+                )
+                reply.result.description = f"{description}\n{reply.warnings[-1]}"
+            # Keep the summary inline when query bodies cause an overflow.
+            if len(reply.model_dump_json().encode("utf-8")) > INLINE_BYTES:
+                _shorten_provider_diagnostics(reply)
         if len(reply.model_dump_json().encode("utf-8")) > INLINE_BYTES:
             if (
                 reply.details is None
@@ -202,15 +278,7 @@ class Publication:
                 "Inline response limit exceeded. See details when available."
             )
             if len(reply.model_dump_json().encode("utf-8")) > INLINE_BYTES:
-                reply.warnings.append(
-                    "Provider diagnostics were shortened in this reply."
-                )
-                for outcome in reply.provider_outcomes:
-                    outcome.warnings = ()
-                    outcome.endpoint = None
-                    outcome.outcome = outcome.outcome.model_copy(
-                        update={"query": {}, "detail": None}
-                    )
+                _shorten_provider_diagnostics(reply)
         return types.CallToolResult(
             isError=reply.status in ("invalid_input", "error"),
             content=[types.TextContent(type="text", text=reply.model_dump_json())],
