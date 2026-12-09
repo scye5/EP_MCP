@@ -1,7 +1,7 @@
 # 安装并连接 EP MCP
 
 > [!NOTE]
-> 也可以把仓库 URL 交给本地智能体，请它按本教程安装并连接 EP MCP。
+> 最简单的方式是把仓库 URL 交给本地智能体，请它按本教程安装并连接 EP MCP。以下步骤不一定是必须的。
 
 在包含 `pyproject.toml` 和 `uv.lock` 的仓库根目录运行以下命令。首次安装需要访问软件包索引或使用已有的 uv 缓存。安装后，Linux 和 macOS 的可执行文件为 `.venv/bin/ep-mcp`，Windows 为 `.venv\Scripts\ep-mcp.exe`。[uv 安装说明](https://docs.astral.sh/uv/getting-started/installation/)
 
