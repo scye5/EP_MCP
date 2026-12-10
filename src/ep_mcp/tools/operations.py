@@ -4,8 +4,30 @@ from dataclasses import dataclass, field
 from itertools import islice
 from typing import Generic, Literal
 
+from ep_mcp.adapters.ep_coverage import EPCoverageProvider
+from ep_mcp.adapters.ep_observations import FXTObservationProvider, WXTNavigationProvider
+from ep_mcp.adapters.live_ep import LiveEPError, LiveEPProvider
 from ep_mcp.models.archive import Cone, EventRecord, XRayMeasurement
-from ep_mcp.models.ep_api import EPCapabilities
+from ep_mcp.models.ep_alerts_plans import (
+    EPAlertByObservation,
+    EPAlertSearch,
+    EPAlertUnavailable,
+)
+from ep_mcp.models.ep_api import (
+    CandidateQuery,
+    EPCapabilities,
+    LiveEPAvailability,
+    ProductManifestLookup,
+    ProductReferenceQuery,
+)
+from ep_mcp.models.ep_coverage import CoverageLookup, CoverageQuery
+from ep_mcp.models.ep_observations import (
+    FXTSearchQuery,
+    FXTSearchResult,
+    ObservationDetailQuery,
+    ObservationDetailResult,
+    ObservationStatus,
+)
 from ep_mcp.models.measurement_report import (
     CandidateSource,
     EPMeasurementValidationReport,
@@ -20,14 +42,17 @@ from ep_mcp.services.candidate_investigation import (
     InvestigationInputError,
     validated_region,
 )
+from ep_mcp.services.ep_observations import search_public_fxt_coverage
 from ep_mcp.services.history import HistoricalInvestigation
 from ep_mcp.services.measurement_report import validate_ep_measurements
+from ep_mcp.services.product_manifest import ProductManifestService
 from ep_mcp.tools.schemas import (
     ArchiveBatch,
     ArchiveOutcome,
     AssessmentInput,
     AssessmentResult,
     AssociationInput,
+    CandidateDiscoveryResult,
     CandidateInput,
     CandidateListInput,
     CandidatePage,
@@ -39,6 +64,7 @@ from ep_mcp.tools.schemas import (
     MeasurementValidationSummary,
     ReplyStatus,
     ResultT,
+    TransientCandidateSummary,
     VetInput,
     XRayInput,
     archive_outcomes,
@@ -51,7 +77,7 @@ class Payload(Generic[ResultT]):
     status: ReplyStatus | None = None
     outcomes: list[ArchiveOutcome] = field(default_factory=list)
     details: CandidateDossier | EPMeasurementValidationReport | None = None
-    synthetic: bool = False
+    synthetic: bool | None = None
     warnings: list[str] = field(default_factory=list)
 
 
@@ -59,6 +85,210 @@ class Payload(Generic[ResultT]):
 class Operations:
     investigation: CandidateInvestigationService
     results: ResultStore
+    ep_coverage: EPCoverageProvider
+    product_manifests: ProductManifestService
+    wxt_navigation: WXTNavigationProvider
+    fxt_observations: FXTObservationProvider | None
+    fxt_unavailable: ObservationStatus
+    candidate_discovery: LiveEPProvider | None = None
+    candidate_discovery_state: LiveEPAvailability = "disabled"
+
+    async def ep_alerts(
+        self, _args: EPAlertSearch | EPAlertByObservation
+    ) -> Payload[EPAlertUnavailable]:
+        return Payload(
+            EPAlertUnavailable(),
+            status="unavailable",
+            synthetic=False,
+            warnings=["EP Swagger does not document a native alert query for this operation."],
+        )
+
+    async def discover_candidates(
+        self, args: CandidateQuery
+    ) -> Payload[CandidateDiscoveryResult]:
+        if self.candidate_discovery is None:
+            return Payload(
+                CandidateDiscoveryResult(
+                    query=args, access_state=self.candidate_discovery_state
+                ),
+                status="unavailable",
+                synthetic=False,
+                warnings=[
+                    "Require Credentials. WXT discovery requires live candidate discovery and a locally configured "
+                    "API-eligible TDIC token with WXT_ACCESS or TA_TOOLS."
+                ],
+            )
+        batch = await self.candidate_discovery.search_candidates(args)
+        items = [
+            TransientCandidateSummary.from_observation(obs)
+            for obs in batch.observations
+        ]
+        quarantined = sum(item.quarantined for item in items)
+        missing_time = sum(item.observed_at is None for item in items)
+        warnings = []
+        if quarantined:
+            warnings.append("Some candidate rows are quarantined by the metadata normalizer.")
+        if missing_time:
+            warnings.append("Some candidate rows lack a usable observation start time.")
+        status: ReplyStatus
+        if warnings:
+            status = "partial"
+        else:
+            status = "ok" if items else "empty"
+        return Payload(
+            CandidateDiscoveryResult(
+                query=args,
+                access_state="available",
+                access_scope="authorized",
+                release=batch.context.release,
+                synthetic=batch.context.synthetic,
+                upstream_status=200,
+                truncated=False,
+                submitted_cone=batch.submitted_cone,
+                provenance=batch.provenance,
+                returned_count=len(items),
+                quarantined_count=quarantined,
+                missing_time_count=missing_time,
+                items=items,
+            ),
+            status=status,
+            synthetic=batch.context.synthetic,
+            warnings=warnings,
+        )
+
+    async def search_fxt(self, args: FXTSearchQuery) -> Payload[FXTSearchResult]:
+        if args.window is not None:
+            return self.fxt_reply(await search_public_fxt_coverage(args, self.ep_coverage))
+        if self.fxt_observations is not None:
+            return self.fxt_reply(await self.fxt_observations.search(args))
+        return self.fxt_reply(
+            FXTSearchResult(
+                query=args,
+                branch=args.branch,
+                source="live",
+                access_scope=None,
+                synthetic=False,
+                status=self.fxt_unavailable,
+                detail=(
+                    "Require Credentials. Live FXT search requires a locally configured API-eligible TDIC token "
+                    "with FXT_ACCESS or FXT_VIEW."
+                ),
+            )
+        )
+
+    @staticmethod
+    def fxt_reply(lookup: FXTSearchResult) -> Payload[FXTSearchResult]:
+        page = lookup.observations
+        coverage = lookup.coverage.coverage if lookup.coverage is not None else None
+        status: ReplyStatus
+        if page is not None:
+            if page.truncated or page.unclassified_records:
+                status = "partial"
+            else:
+                status = "ok" if page.count else "empty"
+        elif coverage is not None:
+            if not coverage.result_complete or coverage.page.has_more:
+                status = "partial"
+            else:
+                status = "ok" if coverage.items else "empty"
+        else:
+            status = "empty" if lookup.status == "not_found" else "unavailable"
+        return Payload(
+            lookup,
+            status=status,
+            synthetic=lookup.synthetic,
+            warnings=[lookup.detail] if lookup.detail else [],
+        )
+
+    async def observation_detail(
+        self, args: ObservationDetailQuery
+    ) -> Payload[ObservationDetailResult]:
+        source = self.wxt_navigation
+        if args.so_id is not None:
+            result = ObservationDetailResult(
+                query=args, source="live", synthetic=False, status="missing_credential",
+                detail="Require Credentials. Configure EP_TDIC_TOKEN and enable live candidate discovery.",
+            )
+            if self.candidate_discovery is not None:
+                result.synthetic = self.candidate_discovery.synthetic
+                try:
+                    body, evidence = await self.candidate_discovery.source_observation_detail(args.so_id)
+                    result.source_observation = body
+                    result.provenance = evidence
+                    result.status = "ok"
+                    result.upstream_status = 200
+                    result.detail = "Native SO response. Scientific field completeness is unverified."
+                except LiveEPError as exc:
+                    result.status = "unavailable"
+                    result.upstream_status = exc.status
+                    result.detail = str(exc)
+            return Payload(result, status="partial" if result.status == "ok" else "unavailable",
+                           synthetic=result.synthetic, warnings=[result.detail] if result.detail else [])
+        if args.instrument == "WXT" and args.detnam is not None:
+            result = await source.navigation(args)
+            if result.navigation is not None:
+                result.detail = "EP returned WXT version navigation only."
+        else:
+            missing = (
+                ["instrument"] if args.instrument is None
+                else ["detnam"] if args.instrument == "WXT" else []
+            )
+            result = ObservationDetailResult(
+                query=args,
+                source=source.source,
+                synthetic=source.synthetic,
+                status="missing_selectors" if missing else "metadata_unsupported",
+                missing_selectors=missing,
+                detail=(
+                    "The verified observation detail operation supplies WXT version "
+                    "navigation by ObsID and detector."
+                ),
+            )
+        status: ReplyStatus
+        if result.status in ("ok", "missing_selectors", "metadata_unsupported"):
+            status = "partial"
+        elif result.status == "not_found":
+            status = "empty"
+        else:
+            status = "unavailable"
+        return Payload(
+            result,
+            status=status,
+            synthetic=result.synthetic,
+            warnings=[result.detail] if result.detail else [],
+        )
+
+    async def product_reference(self, args: ProductReferenceQuery) -> Payload[ProductManifestLookup]:
+        lookup = await self.product_manifests.lookup(args)
+        page = lookup.manifest
+        status: ReplyStatus
+        if lookup.status == "missing_selectors":
+            status = "partial"
+        elif lookup.status == "invalid_selector":
+            status = "invalid_input"
+        elif page is None:
+            status = "unavailable"
+        elif page.page.has_more:
+            status = "partial"
+        else:
+            status = "ok" if page.items else "empty"
+        return Payload(
+            lookup, status=status, synthetic=lookup.synthetic,
+            warnings=[lookup.detail] if lookup.detail else [],
+        )
+
+    async def coverage(self, args: CoverageQuery) -> Payload[CoverageLookup]:
+        lookup = await self.ep_coverage.query_coverage(args)
+        page = lookup.coverage
+        status: ReplyStatus
+        if page is None:
+            status = "invalid_input" if lookup.status == "invalid_request" else "unavailable"
+        elif not page.result_complete or page.page.has_more:
+            status = "partial"
+        else:
+            status = "ok" if page.items else "empty"
+        warnings = [lookup.detail] if lookup.detail else []
+        return Payload(lookup, status=status, synthetic=lookup.synthetic, warnings=warnings)
 
     async def list_candidates(self, args: CandidateListInput) -> Payload[CandidatePage]:
         start = int(args.cursor or "0")
@@ -101,6 +331,8 @@ class Operations:
             candidate_source=source,
             capabilities=capabilities,
             check_availability=args.check_availability,
+            manifest_query=args.product_manifest,
+            manifest_service=self.product_manifests,
         )
         return Payload(
             MeasurementValidationSummary(
@@ -113,7 +345,7 @@ class Operations:
                 "No candidate record was available for the requested ID in this source."
             ] if observation is None else [],
             details=report,
-            synthetic=report.synthetic is True,
+            synthetic=True if report.synthetic else None,
         )
 
     async def catalogue(self, args: AssociationInput) -> Payload[AssociationResult]:
@@ -132,7 +364,7 @@ class Operations:
         return Payload(
             result,
             outcomes=archive_outcomes(result.queries),
-            synthetic=observation.provenance.context.synthetic,
+            synthetic=observation.provenance.context.synthetic or None,
         )
 
     async def xray(self, args: XRayInput) -> Payload[ArchiveBatch[XRayMeasurement]]:
@@ -198,7 +430,7 @@ class Operations:
             ),
             details=dossier,
             outcomes=outcomes,
-            synthetic=dossier.association.observation.provenance.context.synthetic,
+            synthetic=dossier.association.observation.provenance.context.synthetic or None,
         )
 
     async def _assessment(
@@ -269,7 +501,7 @@ class Operations:
                 limitations=dossier.limitations,
             ),
             outcomes=outcomes,
-            synthetic=observation.provenance.context.synthetic,
+            synthetic=observation.provenance.context.synthetic or None,
         )
 
     async def stellar(self, args: AssessmentInput) -> Payload[AssessmentResult]:

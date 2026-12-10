@@ -26,10 +26,10 @@ class Record(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
-def canonical_record_json(record: Record) -> str:
+def canonical_record_json(record: Record, *, exclude: set[str] | None = None) -> str:
     """Serialize a captured record deterministically for hashing and replay."""
     return json.dumps(
-        record.model_dump(mode="json"),
+        record.model_dump(mode="json", exclude=exclude),
         ensure_ascii=False,
         allow_nan=False,
         sort_keys=True,

@@ -176,9 +176,28 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
         )
 
     policy = HttpPolicy(total_seconds=config.archive_timeout)
+    simbad_page_timeout = min(15, config.archive_timeout / 3)
+    simbad_policy = HttpPolicy(
+        connect_seconds=min(5, simbad_page_timeout),
+        read_seconds=simbad_page_timeout,
+        total_seconds=simbad_page_timeout,
+        retries=0,
+    )
+    simbad_page_size = min(50, config.archive_simbad_rows)
+    simbad_fallback = await stack.enter_async_context(
+        AsyncSimbadProvider(
+            limit=config.archive_simbad_rows,
+            page_size=simbad_page_size,
+            mirror="harvard",
+            policy=simbad_policy,
+        )
+    )
     simbad = await stack.enter_async_context(
         AsyncSimbadProvider(
-            limit=config.archive_simbad_rows, page_size=min(50, config.archive_simbad_rows)
+            limit=config.archive_simbad_rows,
+            page_size=simbad_page_size,
+            policy=simbad_policy,
+            fallback=simbad_fallback,
         )
     )
     ned = await stack.enter_async_context(

@@ -6,6 +6,7 @@ import json
 import math
 import re
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Literal, Never, Self, TypeVar
 from urllib.parse import urlencode
@@ -26,6 +27,7 @@ from ep_mcp.adapters.http import (
     HttpPolicy,
 )
 from ep_mcp.models import Provenance
+from ep_mcp.models.archive import Cone
 from ep_mcp.models.ep_api import (
     CandidateQuery,
     EPMetadataRead,
@@ -34,7 +36,7 @@ from ep_mcp.models.ep_api import (
     LiveEPAvailability,
     LiveEPErrorKind,
     ObservationVersions,
-    ProductPage,
+    ProductManifestQuery,
     ScienceProduct,
     ScienceProductContent,
     ScienceProductPage,
@@ -51,18 +53,22 @@ from ep_mcp.services.coordinates import radius_in, transform
 from ep_mcp.services.ep_products import TDIC_ORIGIN, preview_references
 from ep_mcp.services.metadata import MeasurementMetadata, MetadataResolver
 from ep_mcp.services.normalize import normalize
+from ep_mcp.services.product_manifest import (
+    PRODUCT_PATH as PRODUCT_PATH,
+    PRODUCTS_PATH as PRODUCTS_PATH,
+    Page,
+    ProductManifestError,
+    read_product_manifest,
+)
 
 ORIGIN = TDIC_ORIGIN
 AUTH_PATH = "/ep/api/check_auth"
 CANDIDATES_PATH = "/ep/data_center/api/wxt_source_candidates_by_time"
 VERSIONS_PATH = "/ep/api/datacenter/obsevation_data/wxt_observation_detail/"
-PRODUCTS_PATH = "/ep/api/science/observations/{instrument}/{obs_id}/products"
-PRODUCT_PATH = "/ep/api/science/products/{product_id}"
 CONTRACT = "TDIC API 0.1.0"
 DECIMAL_ID = re.compile(r"(?:0|[1-9][0-9]{0,159})", re.ASCII)
 JSON = TypeAdapter(JsonValue)
 R = TypeVar("R", bound=BaseModel)
-Page = TypeVar("Page", bound=ProductPage[ScienceProduct] | LightCurvePage)
 
 
 class LiveEPError(RuntimeError):
@@ -112,23 +118,39 @@ def _validate(model: type[R], body: JsonValue, message: str) -> R:
         raise LiveEPError("invalid_response", message) from None
 
 
-class LiveEPProvider:
-    """Acquire a single immutable candidate snapshot on entering the async context.
+def wxt_candidate_request(query: CandidateQuery) -> tuple[dict[str, str], Cone | None]:
+    """Translate the bounded UTC query into TDIC's whole-second and degree selectors."""
+    params = {"start_time": _utc_second(query.start), "end_time": _utc_second(query.end)}
+    if query.cone is None:
+        return params, None
+    center = query.cone.center
+    if center.frame != "FK5_J2000":
+        center = transform(center, "FK5_J2000")
+    cone = Cone(center=center, radius=radius_in(query.cone, "deg"), unit="deg")
+    params.update(ra=str(center.ra_deg), dec=str(center.dec_deg), radius=str(cone.radius))
+    return params, cone
 
-    Candidate list and by-ID lookup then implement the synchronous EPProvider
-    interface. Additional metadata operations use the same authenticated client.
-    """
+
+@dataclass(frozen=True)
+class WXTCandidateBatch:
+    observations: tuple[Observation, ...]
+    context: SourceContext
+    provenance: Provenance
+    submitted_cone: Cone | None
+
+
+class AuthenticatedTDIC:
+    """Bounded, connection-local TDIC transport with operation-specific permissions."""
 
     def __init__(
         self,
-        resolver: MetadataResolver,
-        query: CandidateQuery,
         token: SecretStr,
         *,
+        permissions: tuple[str, ...],
+        denial_message: str,
         policy: HttpPolicy | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         synthetic: bool = False,
-        measurement_metadata: MeasurementMetadata | None = None,
         expires_at: datetime | None = None,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ):
@@ -145,17 +167,18 @@ class LiveEPProvider:
         self._identity: int | None = None
         self._disabled: Literal["expired", "revoked"] | None = None
         self._auth_lock = asyncio.Lock()
-        self._resolver = resolver
-        self._measurement_metadata = measurement_metadata
-        self._query = query.model_copy(deep=True)
+        self._permissions = permissions
+        self._denial_message = denial_message
         self._synthetic = synthetic or isinstance(transport, httpx.MockTransport)
         self._policy = policy or HttpPolicy(
             total_seconds=25, max_bytes=8_000_000, retries=1
         )
         self._transport = transport
         self._http: ArchiveHTTP | None = None
-        self._rows: tuple[Observation, ...] | None = None
-        self._context: SourceContext | None = None
+
+    @property
+    def synthetic(self) -> bool:
+        return self._synthetic
 
     async def __aenter__(self) -> Self:
         if self._http is not None:
@@ -168,42 +191,13 @@ class LiveEPProvider:
             accept_cookies=False,
             trust_env=False,
         )
-        try:
-            await self.revalidate()
-            await self._load_candidates()
-        except BaseException:
-            await self.__aexit__()
-            raise
         return self
 
     async def __aexit__(self, *args: object) -> None:
         http, self._http = self._http, None
-        self._rows = self._context = None
         self._credential = self._identity = None
         if http is not None:
             await http.__aexit__(*args)
-
-    @property
-    def context(self) -> SourceContext:
-        if self._context is None:
-            raise RuntimeError("open the TDIC provider context before use")
-        return self._context.model_copy(deep=True)
-
-    def _snapshot(self) -> tuple[Observation, ...]:
-        if self._http is not None:
-            self.ensure_active()
-        if self._rows is None:
-            raise RuntimeError("open the TDIC provider context before use")
-        return self._rows
-
-    def list_candidates(self) -> Iterator[Observation]:
-        return (row.model_copy(deep=True) for row in self._snapshot())
-
-    def get_candidate(self, detection_id: str) -> Observation | None:
-        if not DECIMAL_ID.fullmatch(detection_id):
-            raise InvalidCandidateID("TDIC lookup requires a decimal candidate ID.")
-        row = candidate_by_id(iter(self._snapshot()), detection_id)
-        return row.model_copy(deep=True) if row is not None else None
 
     async def _request(
         self,
@@ -280,7 +274,6 @@ class LiveEPProvider:
     def _invalidate(self, kind: Literal["expired", "revoked"]) -> None:
         self._disabled = kind
         self._credential = self._identity = None
-        self._rows = self._context = None
 
     def ensure_active(self) -> None:
         """Fail closed on local expiry or an observed loss of authorization."""
@@ -293,7 +286,7 @@ class LiveEPProvider:
             raise LiveEPError("authentication", "TDIC authorization is unavailable.")
 
     async def revalidate(self) -> None:
-        """Verify the same account and its snapshot permission before protected use."""
+        """Verify the same account and the permissions required by this client."""
         async with self._auth_lock:
             self.ensure_active()
             try:
@@ -335,28 +328,96 @@ class LiveEPProvider:
                 "invalid_response", "TDIC returned malformed permission metadata."
             )
         if not any(
-            permission in ("WXT_ACCESS", "TA_TOOLS") for permission in permissions
+            permission in self._permissions for permission in permissions
         ):
-            raise LiveEPError("forbidden", "TDIC denied WXT candidate metadata access.")
+            raise LiveEPError("forbidden", self._denial_message)
         identity = user["id"]
         assert isinstance(identity, int)
         return identity
 
-    async def _load_candidates(self) -> None:
-        query = self._query
-        params = {
-            "start_time": _utc_second(query.start),
-            "end_time": _utc_second(query.end),
-        }
-        if query.cone is not None:
-            position = query.cone.center
-            if position.frame != "FK5_J2000":
-                position = transform(position, "FK5_J2000")
-            params.update(
-                ra=str(position.ra_deg),
-                dec=str(position.dec_deg),
-                radius=str(radius_in(query.cone, "deg")),
-            )
+
+class LiveEPProvider(AuthenticatedTDIC):
+    """Read authorized WXT candidates with an optional startup snapshot."""
+
+    def __init__(
+        self,
+        resolver: MetadataResolver,
+        query: CandidateQuery | None,
+        token: SecretStr,
+        *,
+        policy: HttpPolicy | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
+        synthetic: bool = False,
+        measurement_metadata: MeasurementMetadata | None = None,
+        expires_at: datetime | None = None,
+        now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ):
+        super().__init__(
+            token,
+            permissions=("WXT_ACCESS", "TA_TOOLS"),
+            denial_message="TDIC denied WXT candidate metadata access.",
+            policy=policy,
+            transport=transport,
+            synthetic=synthetic,
+            expires_at=expires_at,
+            now=now,
+        )
+        self._resolver = resolver
+        self._measurement_metadata = measurement_metadata
+        self._query = query.model_copy(deep=True) if query is not None else None
+        self._rows: tuple[Observation, ...] | None = None
+        self._context: SourceContext | None = None
+
+    async def __aenter__(self) -> Self:
+        await super().__aenter__()
+        if self._query is None:
+            return self
+        try:
+            await self.revalidate()
+            batch = await self._read_candidates(self._query)
+            self._rows, self._context = batch.observations, batch.context
+        except BaseException:
+            await self.__aexit__()
+            raise
+        return self
+
+    async def __aexit__(self, *args: object) -> None:
+        self._rows = self._context = None
+        await super().__aexit__(*args)
+
+    def _invalidate(self, kind: Literal["expired", "revoked"]) -> None:
+        super()._invalidate(kind)
+        self._rows = self._context = None
+
+    @property
+    def context(self) -> SourceContext:
+        if self._context is None:
+            raise RuntimeError("open the TDIC provider context before use")
+        return self._context.model_copy(deep=True)
+
+    def _snapshot(self) -> tuple[Observation, ...]:
+        if self._http is not None:
+            self.ensure_active()
+        if self._rows is None:
+            raise RuntimeError("open the TDIC provider context before use")
+        return self._rows
+
+    def list_candidates(self) -> Iterator[Observation]:
+        return (row.model_copy(deep=True) for row in self._snapshot())
+
+    def get_candidate(self, detection_id: str) -> Observation | None:
+        if not DECIMAL_ID.fullmatch(detection_id):
+            raise InvalidCandidateID("TDIC lookup requires a decimal candidate ID.")
+        row = candidate_by_id(iter(self._snapshot()), detection_id)
+        return row.model_copy(deep=True) if row is not None else None
+
+    async def search_candidates(self, query: CandidateQuery) -> WXTCandidateBatch:
+        """Run a per-call TDIC query without replacing the connection's snapshot."""
+        await self.revalidate()
+        return await self._read_candidates(query)
+
+    async def _read_candidates(self, query: CandidateQuery) -> WXTCandidateBatch:
+        params, cone = wxt_candidate_request(query)
         body, evidence = await self._read(CANDIDATES_PATH, params)
         if not isinstance(body, list):
             raise LiveEPError(
@@ -385,8 +446,8 @@ class LiveEPProvider:
             native = _validate(
                 SourceObservation, value, "Malformed TDIC candidate row."
             )
-            rows.append(self._normalize(native, context, evidence, index))
-        self._rows, self._context = tuple(rows), context
+            rows.append(self._normalize(native, context, evidence, index, query))
+        return WXTCandidateBatch(tuple(rows), context, evidence, cone)
 
     def _normalize(
         self,
@@ -394,6 +455,7 @@ class LiveEPProvider:
         context: SourceContext,
         evidence: Provenance,
         index: int,
+        query: CandidateQuery,
     ) -> Observation:
         valid_id = type(native.id) is int and DECIMAL_ID.fullmatch(str(native.id))
         obs = normalize(
@@ -431,13 +493,22 @@ class LiveEPProvider:
             )
         if (
             obs.timing.obs_time is not None
-            and not self._query.start < obs.timing.obs_time < self._query.end
+            and not query.start < obs.timing.obs_time < query.end
         ):
             obs.provenance.issues["timing.obs_time"] = (
                 "Observation start falls outside the requested TDIC open interval."
             )
             obs.provenance.quarantined = True
         return obs
+
+    async def source_observation_detail(self, so_id: int) -> tuple[dict[str, JsonValue], Provenance]:
+        """Read the authorized SO document, whose success schema is unspecified."""
+        await self.revalidate()
+        body, evidence = await self._read(f"/ep/api/datacenter/source_observation/{so_id}")
+        if not isinstance(body, dict):
+            raise LiveEPError("invalid_response", "Expected a TDIC source observation object.")
+        evidence.record_id = str(so_id)
+        return body, evidence
 
     async def get_observation_versions(
         self,
@@ -497,43 +568,13 @@ class LiveEPProvider:
     async def _list_product_page(
         self, query: ScienceProductQuery, page_model: type[Page]
     ) -> EPMetadataRead[Page]:
-        path = PRODUCTS_PATH.format(instrument=query.instrument, obs_id=query.obs_id)
-        params = {
-            "level": "3",
-            "detnam": query.detnam,
-            "version": query.version,
-            "product_type": query.product_type,
-            "page_size": str(query.page_size),
-        }
-        if query.cursor is not None:
-            params["cursor"] = query.cursor
-        body, evidence = await self._read(path, params)
-        metadata = _validate(
-            page_model, body, "TDIC returned a malformed science-product inventory."
+        selector = ProductManifestQuery.model_validate(
+            query.model_dump() | {"level": 3}, strict=True
         )
-        if (
-            len(metadata.items) > query.page_size
-            or metadata.page.next_cursor is not None
-            and metadata.page.next_cursor == query.cursor
-            or any(
-                (row.instrument, row.obs_id, row.detnam, row.version, row.product_type)
-                != (
-                    query.instrument,
-                    query.obs_id,
-                    query.detnam,
-                    query.version,
-                    query.product_type,
-                )
-                for row in metadata.items
-            )
-        ):
-            raise LiveEPError(
-                "invalid_response",
-                "TDIC inventory does not match the requested selector or continuation.",
-            )
-        evidence.record_id = query.obs_id
-        evidence.revision = query.version
-        return EPMetadataRead(metadata=metadata, provenance=evidence)
+        try:
+            return await read_product_manifest(selector, self._read, page_model)
+        except ProductManifestError as exc:
+            raise LiveEPError("invalid_response", str(exc)) from None
 
     def list_so_product_references(self, detection_id: str) -> list[ProductReference]:
         """Return URL metadata from the snapshot, including missing references."""

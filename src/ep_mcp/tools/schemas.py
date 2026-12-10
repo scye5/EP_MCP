@@ -8,19 +8,27 @@ from pydantic import (
     AwareDatetime,
     ConfigDict,
     Field,
+    JsonValue,
     StringConstraints,
     model_validator,
 )
 
-from ep_mcp.models import Digest, EnergyBand, ProviderOutcome, Record
+from ep_mcp.models import Digest, EnergyBand, Provenance, ProviderOutcome, Record
 from ep_mcp.models.archive import (
     ArchiveQueryResult,
     ArchiveRecord,
+    Cone,
     EquatorialPosition,
     TimeWindow,
 )
+from ep_mcp.models.ep_api import (
+    CandidateQuery,
+    LiveEPAvailability,
+    LiveEPErrorKind,
+    ProductReferenceQuery,
+)
 from ep_mcp.models.measurement_report import ValidationOutcome
-from ep_mcp.models.observation import DetectionLocalization, Identity, Observation
+from ep_mcp.models.observation import DetectionLocalization, Identity, NativeID, Observation
 from ep_mcp.services.assessment import Hypothesis, Triage
 from ep_mcp.services.association import BackgroundDensity, SearchPolicy
 from ep_mcp.services.candidate_investigation import (
@@ -73,6 +81,10 @@ class MeasurementValidationInput(Record):
     candidate_id: Identifier | None = None
     observation: Observation | None = None
     check_availability: bool = False
+    product_manifest: ProductReferenceQuery | None = Field(
+        default=None,
+        description="Optionally look up one exact public manifest page for the same observation.",
+    )
 
     @model_validator(mode="after")
     def one_target(self) -> Self:
@@ -222,6 +234,110 @@ class CandidateSummary(Record):
 class CandidatePage(Record):
     items: list[CandidateSummary]
     next_cursor: str | None
+
+
+class NativeCandidateIdentity(Record):
+    id: NativeID | None = None
+    source_id: NativeID | None = None
+    so_id: NativeID | None = None
+    obs_id: str | None = None
+
+
+def _native_identifier(value: JsonValue) -> NativeID | None:
+    if isinstance(value, str) and value.strip():
+        return value
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        return value
+    return None
+
+
+# NotebookQuickToolSO.properties in the pinned EP OpenAPI contract.
+QUICK_TOOL_FIELDS = (
+    "classification",
+    "dec",
+    "detnam",
+    "ep_name",
+    "exp_time",
+    "flux",
+    "id",
+    "obs_id",
+    "obs_time",
+    "pos_err",
+    "ra",
+    "records",
+    "significance",
+    "source_id",
+    "type",
+    "url",
+    "version",
+)
+
+
+class TransientCandidateSummary(Record):
+    identity: NativeCandidateIdentity
+    position: EquatorialPosition | None
+    observed_at: AwareDatetime | None
+    detnam: str | None
+    version: str | None
+    evidence_id: str
+    row_locator: str
+    quarantined: bool
+    quick_tool_fields: dict[str, JsonValue] = Field(
+        default_factory=dict,
+        description=(
+            "Declared NotebookQuickToolSO fields present in the EP response. "
+            "Values retain their native representation. pos_err is in arcsec, "
+            "exp_time is in seconds, and flux is the upstream display value."
+        ),
+    )
+
+    @classmethod
+    def from_observation(cls, obs: Observation) -> Self:
+        native = obs.provenance.payload
+        loc = obs.localization
+        evidence = obs.provenance.api
+        assert evidence is not None
+        return cls(
+            identity=NativeCandidateIdentity(
+                id=_native_identifier(native.get("id")),
+                source_id=_native_identifier(native.get("source_id")),
+                so_id=_native_identifier(native.get("so_id")),
+                obs_id=obs.identity.obs_id,
+            ),
+            position=(
+                EquatorialPosition(ra_deg=loc.ra, dec_deg=loc.dec, frame="FK5_J2000")
+                if loc.ra is not None and loc.dec is not None
+                else None
+            ),
+            observed_at=obs.timing.obs_time,
+            detnam=obs.pipeline.detnam,
+            version=obs.pipeline.version,
+            evidence_id=obs.provenance.evidence_id,
+            row_locator=evidence.field_locator,
+            quarantined=obs.provenance.quarantined,
+            quick_tool_fields={key: native[key] for key in QUICK_TOOL_FIELDS if key in native},
+        )
+
+
+class CandidateDiscoveryResult(Record):
+    query: CandidateQuery
+    access_state: LiveEPAvailability
+    access_scope: Literal["authorized"] | None = None
+    release: str | None = None
+    synthetic: bool = False
+    max_window_days: Literal[3] = 3
+    interval: Literal["open"] = "open"
+    pagination_supported: Literal[False] = False
+    next_cursor: None = None
+    upstream_status: int | None = None
+    error_kind: LiveEPErrorKind | None = None
+    truncated: bool | None = None
+    submitted_cone: Cone | None = None
+    provenance: Provenance | None = None
+    returned_count: int | None = None
+    quarantined_count: int | None = None
+    missing_time_count: int | None = None
+    items: list[TransientCandidateSummary] | None = None
 
 
 class ArchiveBatch(Record, Generic[ItemT]):

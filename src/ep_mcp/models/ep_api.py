@@ -1,5 +1,6 @@
 """Selectors and response metadata for the pinned TDIC read operations."""
 
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Generic, Literal, Self, TypeVar
@@ -23,6 +24,19 @@ Version = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,16}$")]
 Cursor = Annotated[str, StringConstraints(min_length=1, max_length=2048)]
 LightCurveType = Literal["LC", "BKLC"]
 ScienceProductType = Literal["IMG", "LC", "BKLC", "PHA", "BKPHA"]
+ProductInstrument = Literal["FXT", "WXT"]
+ProductLevel = Annotated[int, Field(ge=1, le=3, strict=True)]
+ProductType = Annotated[str, StringConstraints(pattern=r"^[A-Z0-9]{1,32}$")]
+ProductDetector = Annotated[str, StringConstraints(min_length=1, max_length=10)]
+PRODUCT_TYPES_BY_SELECTION: dict[tuple[ProductInstrument, int], frozenset[str]] = {
+    ("FXT", 1): frozenset({"EVT"}),
+    ("FXT", 2): frozenset({"EXPO", "EXPOPNG", "PDS", "PDSPNG", "IMG", "IMGPNG"}),
+    ("FXT", 3): frozenset({
+        "GTI", "NOVIGNEXPO", "LC", "LCPNG", "EXPO", "EXPOPNG", "ARF", "RMF",
+        "PHA", "PHAPNG", "IMG", "IMGPNG",
+    }),
+    ("WXT", 3): frozenset({"IMG", "LC", "BKLC", "PHA", "BKPHA", "ARF", "RMF", "CAT"}),
+}
 LiveEPErrorKind = Literal[
     "authentication",
     "expired",
@@ -68,14 +82,17 @@ class EPCapabilities(Record):
 
 
 class CandidateQuery(TimeWindow):
-    """One TDIC open interval with an optional complete spatial selector."""
+    """A timezone-qualified open interval up to three days, with an optional cone."""
 
     cone: Cone | None = None
 
     @field_validator("start", "end")
     @classmethod
     def normalize_utc(cls, value: datetime) -> datetime:
-        return value.astimezone(UTC)
+        try:
+            return value.astimezone(UTC)
+        except OverflowError as exc:
+            raise ValueError("The candidate window is outside the supported UTC range.") from exc
 
     @model_validator(mode="after")
     def tdic_window(self) -> Self:
@@ -102,12 +119,7 @@ class ScienceProductQuery(Record):
     @model_validator(mode="after")
     def instrument_selector(self) -> Self:
         if self.instrument == "WXT":
-            if (
-                len(self.detnam) != 6
-                or not self.detnam.startswith("CMOS")
-                or not self.detnam[-2:].isascii()
-                or not self.detnam[-2:].isdecimal()
-            ):
+            if not re.fullmatch(r"CMOS[0-9]{1,2}", self.detnam):
                 raise ValueError("use the exact WXT CMOSnn archive detector name")
         elif self.detnam not in ("FXTA", "FXTB") or self.product_type != "LC":
             raise ValueError(
@@ -118,6 +130,76 @@ class ScienceProductQuery(Record):
 
 class LightCurveQuery(ScienceProductQuery):
     product_type: LightCurveType = "LC"
+
+
+class ProductReferenceQuery(Record):
+    """Public product metadata lookup with explicit missing selectors."""
+
+    obs_id: ObservationID = Field(description="11-digit EP observation ID with leading zeros.")
+    product_type: ProductType | None = Field(
+        default=None,
+        description="Short product code such as LC (light curve), IMG (image), or PHA (spectrum).",
+    )
+    instrument: ProductInstrument | None = Field(
+        default=None, description="EP instrument, FXT or WXT.",
+    )
+    level: ProductLevel | None = Field(
+        default=None,
+        description=(
+            "Archive product level. FXT level 1 includes EVT (event lists). "
+            "FXT level 2 includes PDS (power spectra), EXPO (exposure maps), IMG (images), "
+            "and their PNG previews. FXT level 3 includes LC (light curves), IMG (images), "
+            "PHA (energy spectra), ARF and RMF (response files), GTI (good time intervals), "
+            "exposure maps, and selected PNG previews. WXT supports level 3. "
+            "Availability depends on the observation, detector, version, and public release."
+        ),
+    )
+    detnam: ProductDetector | None = Field(
+        default=None, description="Exact detector name. Use FXTA or FXTB for FXT, or CMOSnn for WXT.",
+    )
+    version: Version | None = Field(
+        default=None,
+        description=(
+            "Exact selection version for this observation and detector (HLver for FXT). "
+            "For example, '01' when confirmed. Preserve leading zeros. "
+            "This differs from the returned archive_version."
+        ),
+    )
+    page_size: Annotated[int, Field(ge=1, le=100, strict=True)] = 20
+    cursor: Cursor | None = None
+
+    @field_validator("obs_id", mode="before")
+    @classmethod
+    def recover_excel_obs_id(cls, value: object) -> object:
+        if isinstance(value, (str, int)) and re.fullmatch(r"[0-9]{10}", str(value)):
+            return "0" + str(value)
+        return value
+
+    def missing_selectors(self) -> list[str]:
+        return [
+            key for key in ("instrument", "level", "detnam", "version", "product_type")
+            if getattr(self, key) is None
+        ]
+
+
+class ProductManifestQuery(ProductReferenceQuery):
+    instrument: ProductInstrument
+    level: ProductLevel
+    detnam: ProductDetector
+    version: Version
+    product_type: ProductType
+
+    @model_validator(mode="after")
+    def archive_selector(self) -> Self:
+        if self.instrument == "FXT" and self.detnam not in ("FXTA", "FXTB"):
+            raise ValueError("Use FXTA or FXTB for FXT.")
+        if self.instrument == "WXT" and not re.fullmatch(r"CMOS[0-9]{1,2}", self.detnam):
+            raise ValueError("Use the exact WXT CMOSnn detector name.")
+        if self.product_type not in PRODUCT_TYPES_BY_SELECTION.get(
+            (self.instrument, self.level), frozenset()
+        ):
+            raise ValueError("This product type is unsupported for the instrument and level.")
+        return self
 
 
 class TDICRecord(Record):
@@ -131,20 +213,32 @@ class ObservationVersions(TDICRecord):
     all_versions: dict[Text, Text]
 
 
-class ScienceProduct(TDICRecord):
+class ManifestProduct(TDICRecord):
     product_id: Cursor
     obs_id: ObservationID
-    instrument: Literal["WXT", "FXT"]
+    instrument: ProductInstrument
     detnam: Text
     version: Version
-    level: Literal[3]
-    product_type: ScienceProductType
+    level: ProductLevel
+    product_type: ProductType
     filename: Text
     mime_type: Text
     content_url: Text
     archive_version: str | None = None
     checksum: str | None = None
     size_bytes: Annotated[int, Field(ge=0)] | None = None
+
+
+class ScienceProduct(ManifestProduct):
+    level: Literal[3]
+    product_type: ScienceProductType
+
+
+class ProductManifestItem(ManifestProduct):
+    model_config = ConfigDict(extra="ignore")
+
+    citation_url: None = None
+    download_url: str | None = None
 
 
 class LightCurveProduct(ScienceProduct):
@@ -157,7 +251,7 @@ class ProductContinuation(TDICRecord):
     next_cursor: Cursor | None = None
 
 
-P = TypeVar("P", bound=ScienceProduct)
+P = TypeVar("P", bound=ManifestProduct)
 
 
 class ProductPage(TDICRecord, Generic[P]):
@@ -183,6 +277,34 @@ class LightCurvePage(ProductPage[LightCurveProduct]):
 
 class ScienceProductPage(ProductPage[ScienceProduct]):
     pass
+
+
+class PublicProductManifestPage(ProductPage[ProductManifestItem]):
+    model_config = ConfigDict(extra="ignore")
+
+    access_scope: Literal["public"]
+
+
+ManifestSource = Literal["fixture", "offline", "live"]
+ManifestStatus = Literal[
+    "ok", "missing_selectors", "invalid_selector", "access_denied",
+    "not_found_or_inaccessible", "stale_cursor", "selection_too_large",
+    "unavailable", "invalid_response", "not_captured",
+]
+
+
+class ProductManifestLookup(Record):
+    query: ProductReferenceQuery
+    status: ManifestStatus
+    source: ManifestSource
+    synthetic: bool
+    missing_selectors: list[str] = Field(default_factory=list)
+    manifest: PublicProductManifestPage | None = None
+    provenance: Provenance | None = None
+    upstream_status: int | None = None
+    truncated: bool = False
+    retryable: bool | None = None
+    detail: str | None = None
 
 
 class TARecord(TDICRecord):

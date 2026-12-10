@@ -12,7 +12,7 @@ uv run --frozen ep-mcp --help
 
 ## Prepare a candidate snapshot
 
-The [candidate snapshot](docs/examples/candidates.json) contains five real, processed WXT records. The `context` object describes the source, and `records` contains the candidates. The walkthrough uses HD 14784 (`3181374`) for all candidate-specific calls.
+The [candidate snapshot](docs/examples/candidates.json) contains five real, processed WXT records. The `context` object describes the source, and `records` contains the candidates. The walkthrough uses HD 14784 (`3181374`) for the snapshot investigation.
 
 | EP candidate ID | Name in the export |
 | --- | --- |
@@ -68,7 +68,15 @@ codex mcp add ep-mcp -- (Resolve-Path '.venv\Scripts\ep-mcp.exe').Path --ep-mode
 
 ## Run the tools and check their results
 
-Read `ep://capabilities` and confirm that EP mode is `offline` and archive mode is `live`. All candidate-specific calls below use HD 14784 (`3181374`). The results show an example of a completed live investigation. Archive contents and availability can change. [Tools and resources](docs/tools_reference.md)
+Read `ep://capabilities` and confirm that EP mode is `offline` and archive mode is `live`. The snapshot investigation examples use HD 14784 (`3181374`). The results show an example of a completed live investigation. Archive contents and availability can change. [Tools and resources](docs/tools_reference.md)
+
+For the live EP queries in the table, append these arguments to the server command and reconnect. Authorized calls also require an eligible credential in the server process environment variable `EP_TDIC_TOKEN`.
+
+~~~text
+--ep-product-mode live --ep-coverage-mode live --ep-observation-mode live --ep-candidate-discovery-live
+~~~
+
+The public FXT examples use FRB 20190520B. Pass the ObsID as a string. Coordinates and times come from the light curve FITS header, with ICRS coordinates for the coverage query. The four windows belong to one observation. The same detector and version also returned level 3 IMG, ARF and RMF and level 2 PDS references. [FXT sample](docs/examples/fxt_cand.json)
 
 | Tool | Input | Result |
 | --- | --- | --- |
@@ -82,6 +90,14 @@ Read `ep://capabilities` and confirm that EP mode is `offline` and archive mode 
 | `assess_stellar_flare` | `{"candidate_id":"3181374","counterpart_id":"HD 14784"}` | Uses the identifier from the catalogue response for a conditional assessment. This run returned `insufficient_evidence`. |
 | `assess_agn` | `{"candidate_id":"3181374","counterpart_id":"HD 14784"}` | Assesses the AGN host and transient separately. The activity assessment returned `insufficient_evidence`. |
 | `vet_ep_candidate` | `{"candidate_id":"3181374","gcn":{"name":"HD 14784","literal_name":true}}` | This run returned `ok` with `query_complete: true` for all ten archive queries. |
+| `get_data_product_reference` | `{"instrument":"FXT","obs_id":"06800001704","level":3,"detnam":"FXTA","version":"01","product_type":"LC"}` | `ok`, HTTP 200. One light curve with `result.manifest.items[0].download_url`. The download returned HTTP 200 and 89,280 bytes. |
+| `check_ep_coverage` | `{"instrument":"FXT","ra_deg":240.51778435664144,"dec_deg":-11.28814766792375,"start_time":"2026-08-14T10:30:22.890Z","end_time":"2026-08-14T11:17:01.844Z"}` | `ok`, `covered`. One distinct ObsID, four windows, 2798.954 s of combined wall time. |
+| `search_fxt_observations` | `{"position":{"ra_deg":240.5177917,"dec_deg":-11.2881441,"frame":"FK5_J2000"},"window":{"start":"2026-08-14T10:30:22.890Z","end":"2026-08-14T11:17:01.844Z"}}` | `ok`. Recovered `06800001704`, with versions `01` and `02` for both FXTA and FXTB. `result_complete=true`. |
+| `get_ep_observation` | `{"so_id":3181276}` | Without a credential, returns `unavailable / missing_credential`. SO detail requires TDIC. The authorized response fields await verification. |
+| `list_ep_transient_candidates` | `{"start":"2026-11-26T21:50:00Z","end":"2026-11-26T22:10:00Z","cone":{"center":{"ra_deg":35.546,"dec_deg":-0.629,"frame":"FK5_J2000"},"radius":0.1,"unit":"deg"}}` | EP261126a. Without a local TDIC credential the tool returns `unavailable` before sending a candidate query. A direct anonymous API request returned HTTP 403. |
+| `search_ep_alerts` | `{"window":{"start":"2025-08-02T10:20:00Z","end":"2025-08-02T11:10:00Z"},"cone":{"center":{"ra_deg":303.321,"dec_deg":24.814,"frame":"FK5_J2000"},"radius":0.1,"unit":"deg"}}` | EP250802a. Registered tool returns `unavailable`, `result.status=unsupported`, and `items=null`. Swagger has no documented native alert search. |
+| `get_ep_alerts` | `{"obs_id":"06800000790"}` | WXT ObsID of EP250802a. Returns the same `unsupported` result. Swagger has no documented native alert lookup by ObsID. |
+| `get_ep_observation_plan` | — | Unregistered. No MCP arguments are available. The Swagger coverage endpoint rejected `mode=planned` with HTTP 422. |
 
 Use this position input for both X-ray lookup tools.
 

@@ -101,6 +101,7 @@ def test_report_from_saved_dossier_keeps_provenance_and_policy_assumptions():
             report.findings[f"metadata_fields.metadata.{field}"].status == "unresolved"
         )
     assert report.outcome == "partial"
+    assert "product_manifest" not in json.loads(report.canonical_json())
     Draft202012Validator(EPMeasurementValidationReport.model_json_schema()).validate(
         json.loads(report.canonical_json())
     )

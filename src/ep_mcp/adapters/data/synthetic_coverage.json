@@ -1,0 +1,101 @@
+{
+  "schema_version": "1",
+  "synthetic": true,
+  "captured_at": "2026-01-01T00:00:00Z",
+  "entries": [
+    {
+      "query": {
+        "instrument": "FXT", "ra_deg": 2, "dec_deg": -4,
+        "start_time": "2026-01-01T00:00:00Z", "end_time": "2026-01-01T00:10:00Z"
+      },
+      "response": {
+        "instrument": "FXT", "mode": "observed", "assessment_scope": "public_data",
+        "coverage_status": "covered", "result_complete": true, "missing_geometry_count": 0,
+        "matched_observations": 1, "covered_wall_time_s": 180, "effective_exposure_s": null,
+        "items": [
+          {
+            "obs_id": "00000000001", "detnam": "FXTA", "version": "01",
+            "start_time": "2026-01-01T00:01:00Z", "end_time": "2026-01-01T00:03:00Z"
+          },
+          {
+            "obs_id": "00000000001", "detnam": "FXTB", "version": "01",
+            "start_time": "2026-01-01T00:02:00Z", "end_time": "2026-01-01T00:04:00Z"
+          }
+        ],
+        "page": {"returned_count": 2, "has_more": false},
+        "warnings": ["Synthetic fixture. Wall time is the union of the two detector windows."]
+      }
+    },
+    {
+      "query": {
+        "instrument": "FXT", "ra_deg": 2, "dec_deg": -4, "page_size": 1,
+        "start_time": "2026-01-01T00:00:00Z", "end_time": "2026-01-01T00:10:00Z"
+      },
+      "response": {
+        "instrument": "FXT", "mode": "observed", "assessment_scope": "public_data",
+        "coverage_status": "covered", "result_complete": true, "missing_geometry_count": 0,
+        "matched_observations": 1, "covered_wall_time_s": 180, "effective_exposure_s": null,
+        "items": [
+          {
+            "obs_id": "00000000001", "detnam": "FXTA", "version": "01",
+            "start_time": "2026-01-01T00:01:00Z", "end_time": "2026-01-01T00:03:00Z"
+          }
+        ],
+        "page": {"returned_count": 1, "has_more": true, "next_cursor": "synthetic-page-2"},
+        "warnings": ["Synthetic fixture. The reported wall time covers the full query."]
+      }
+    },
+    {
+      "query": {
+        "instrument": "FXT", "ra_deg": 2, "dec_deg": -4, "page_size": 1,
+        "cursor": "synthetic-page-2",
+        "start_time": "2026-01-01T00:00:00Z", "end_time": "2026-01-01T00:10:00Z"
+      },
+      "response": {
+        "instrument": "FXT", "mode": "observed", "assessment_scope": "public_data",
+        "coverage_status": "covered", "result_complete": true, "missing_geometry_count": 0,
+        "matched_observations": 1, "covered_wall_time_s": 180, "effective_exposure_s": null,
+        "items": [
+          {
+            "obs_id": "00000000001", "detnam": "FXTB", "version": "01",
+            "start_time": "2026-01-01T00:02:00Z", "end_time": "2026-01-01T00:04:00Z"
+          }
+        ],
+        "page": {"returned_count": 1, "has_more": false},
+        "warnings": ["Synthetic fixture. The reported wall time covers the full query."]
+      }
+    },
+    {
+      "query": {
+        "instrument": "WXT", "ra_deg": 2, "dec_deg": -4,
+        "start_time": "2026-01-01T00:00:00Z", "end_time": "2026-01-01T00:10:00Z"
+      },
+      "response": {
+        "instrument": "WXT", "mode": "observed", "assessment_scope": "public_data",
+        "coverage_status": "unknown", "result_complete": true, "missing_geometry_count": 0,
+        "matched_observations": 0, "covered_wall_time_s": 0, "effective_exposure_s": null,
+        "items": [], "page": {"returned_count": 0, "has_more": false},
+        "warnings": ["Synthetic fixture. Coverage remains unknown for an empty match."]
+      }
+    },
+    {
+      "query": {
+        "instrument": "WXT", "ra_deg": 3, "dec_deg": -4,
+        "start_time": "2026-01-01T00:00:00Z", "end_time": "2026-01-01T00:10:00Z"
+      },
+      "response": {
+        "instrument": "WXT", "mode": "observed", "assessment_scope": "public_data",
+        "coverage_status": "covered", "result_complete": false, "missing_geometry_count": 2,
+        "matched_observations": null, "covered_wall_time_s": null, "effective_exposure_s": null,
+        "items": [
+          {
+            "obs_id": "00000000002", "detnam": "CMOS01",
+            "start_time": "2026-01-01T00:02:00Z", "end_time": "2026-01-01T00:03:00Z"
+          }
+        ],
+        "page": {"returned_count": 1, "has_more": false},
+        "warnings": ["Synthetic fixture. Two detector records lack valid field geometry."]
+      }
+    }
+  ]
+}

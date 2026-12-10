@@ -84,7 +84,15 @@ codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode fixture --archive-mode
 
 ## 运行工具并检查结果
 
-先读取 `ep://capabilities`，确认 EP 模式为 `offline`、档案模式为 `live`。以下查证都使用 HD 14784（`3181374`）。结果列记录了一次完整联网查证的示例，档案内容和服务状态会随时间变化。[工具和资源参考](docs/tools_reference-cn.md)
+先读取 `ep://capabilities`，确认 EP 模式为 `offline`、档案模式为 `live`。快照查证示例使用 HD 14784（`3181374`）。结果列记录了一次完整联网查证的示例，档案内容和服务状态会随时间变化。[工具和资源参考](docs/tools_reference-cn.md)
+
+运行表中的 EP 在线查询时，将以下参数追加到服务器启动命令并重新连接。授权查询还需在服务器进程的环境变量 `EP_TDIC_TOKEN` 中配置有相应权限的凭据。
+
+~~~text
+--ep-product-mode live --ep-coverage-mode live --ep-observation-mode live --ep-candidate-discovery-live
+~~~
+
+公开 FXT 示例使用 FRB 20190520B。请将 ObsID 作为字符串传入。坐标和时间取自光变曲线的 FITS 头，覆盖查询使用 ICRS。四条窗口属于同一次观测；相同探测器和版本还返回三级 IMG、ARF、RMF 和二级 PDS 产品引用。[FXT 样本](docs/examples/fxt_cand.json)
 
 | 工具                              | 参数                                                                       | 结果                                                                  |
 | --------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -98,6 +106,14 @@ codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode fixture --archive-mode
 | `assess_stellar_flare`            | `{"candidate_id":"3181374","counterpart_id":"HD 14784"}`                   | 用目录结果中的标识符做条件评估。本次结果为 `insufficient_evidence`。  |
 | `assess_agn`                      | `{"candidate_id":"3181374","counterpart_id":"HD 14784"}`                   | 分别评估 AGN 宿主和暂现活动。本次活动评估为 `insufficient_evidence`。 |
 | `vet_ep_candidate`                | `{"candidate_id":"3181374","gcn":{"name":"HD 14784","literal_name":true}}` | 本次综合查证返回 `ok`，十项档案查询均为 `query_complete: true`。      |
+| `get_data_product_reference` | `{"instrument":"FXT","obs_id":"06800001704","level":3,"detnam":"FXTA","version":"01","product_type":"LC"}` | `ok`，HTTP 200。返回一条光变曲线记录及 `result.manifest.items[0].download_url`。下载返回 200，文件为 89,280 字节。 |
+| `check_ep_coverage` | `{"instrument":"FXT","ra_deg":240.51778435664144,"dec_deg":-11.28814766792375,"start_time":"2026-08-14T10:30:22.890Z","end_time":"2026-08-14T11:17:01.844Z"}` | `ok`，`covered`。1 个 ObsID，4 条窗口，时间并集 2798.954 秒。 |
+| `search_fxt_observations` | `{"position":{"ra_deg":240.5177917,"dec_deg":-11.2881441,"frame":"FK5_J2000"},"window":{"start":"2026-08-14T10:30:22.890Z","end":"2026-08-14T11:17:01.844Z"}}` | `ok`，查回 `06800001704`。FXTA、FXTB 各有 `01`、`02` 两个版本，`result_complete=true`。 |
+| `get_ep_observation` | `{"so_id":3181276}` | 无凭据时返回 `unavailable / missing_credential`。SO 详情需要 TDIC，授权成功响应的字段仍待验证。 |
+| `list_ep_transient_candidates` | `{"start":"2026-11-26T21:50:00Z","end":"2026-11-26T22:10:00Z","cone":{"center":{"ra_deg":35.546,"dec_deg":-0.629,"frame":"FK5_J2000"},"radius":0.1,"unit":"deg"}}` | EP261126a。缺少本地 TDIC 凭据时返回 `unavailable`，工具在发出候选体查询前停止。直接匿名请求该接口返回 403。 |
+| `search_ep_alerts` | `{"window":{"start":"2025-08-02T10:20:00Z","end":"2025-08-02T11:10:00Z"},"cone":{"center":{"ra_deg":303.321,"dec_deg":24.814,"frame":"FK5_J2000"},"radius":0.1,"unit":"deg"}}` | EP250802a。工具已注册，返回 `unavailable`、`result.status=unsupported`、`items=null`。Swagger 尚无原生告警搜索。 |
+| `get_ep_alerts` | `{"obs_id":"06800000790"}` | EP250802a 的 WXT ObsID。返回同样的 `unsupported`，尚无按 ObsID 取原生告警的 Swagger 操作。 |
+| `get_ep_observation_plan` | — | 未注册，没有可调用的 MCP 参数。Swagger 覆盖端点实测拒绝 `mode=planned`（HTTP 422）。 |
 
 两个按位置查询的工具共用以下参数。
 

@@ -1,0 +1,1456 @@
+{
+  "synthetic": false,
+  "origin": "https://ep.bao.ac.cn/ep/api/science/coverage/query",
+  "retrieved_at": "2026-12-10T07:50:07.885597+00:00",
+  "scope": "Literature follow-up targets and a public FXT product example. Coverage windows are geometric matches.",
+  "records": [
+    {
+      "name": "EP240315a",
+      "ra_deg": 141.639,
+      "dec_deg": -9.541,
+      "frame": "FK5_J2000",
+      "literature": "https://gcn.nasa.gov/circulars/35951",
+      "id": null,
+      "so_id": null,
+      "query": {
+        "instrument": "FXT",
+        "ra_deg": 141.63899317404397,
+        "dec_deg": -9.540994587311456,
+        "start_time": "2024-03-15T00:00:00+00:00",
+        "end_time": "2024-03-22T00:00:00+00:00",
+        "page_size": 100
+      },
+      "coverage": {
+        "assessment_scope": "public_data",
+        "coverage_status": "unknown",
+        "covered_wall_time_s": 0.0,
+        "effective_exposure_s": null,
+        "instrument": "FXT",
+        "items": [],
+        "matched_observations": 0,
+        "missing_geometry_count": 0,
+        "mode": "observed",
+        "page": {
+          "has_more": false,
+          "next_cursor": null,
+          "returned_count": 0
+        },
+        "result_complete": true,
+        "warnings": [
+          "Archived public observation geometry only; archive completeness and GTI are not established. An empty match is unknown, not evidence of no EP coverage."
+        ]
+      },
+      "retrieved_at": "2026-12-10T07:50:07.885597+00:00"
+    },
+    {
+      "name": "EP240414a",
+      "ra_deg": 191.498,
+      "dec_deg": -9.695,
+      "frame": "FK5_J2000",
+      "literature": "https://gcn.nasa.gov/circulars/36129",
+      "id": null,
+      "so_id": null,
+      "query": {
+        "instrument": "FXT",
+        "ra_deg": 191.4979926273741,
+        "dec_deg": -9.694998624823027,
+        "start_time": "2024-04-14T00:00:00+00:00",
+        "end_time": "2024-04-21T00:00:00+00:00",
+        "page_size": 100
+      },
+      "coverage": {
+        "assessment_scope": "public_data",
+        "coverage_status": "unknown",
+        "covered_wall_time_s": 0.0,
+        "effective_exposure_s": null,
+        "instrument": "FXT",
+        "items": [],
+        "matched_observations": 0,
+        "missing_geometry_count": 0,
+        "mode": "observed",
+        "page": {
+          "has_more": false,
+          "next_cursor": null,
+          "returned_count": 0
+        },
+        "result_complete": true,
+        "warnings": [
+          "Archived public observation geometry only; archive completeness and GTI are not established. An empty match is unknown, not evidence of no EP coverage."
+        ]
+      },
+      "retrieved_at": "2026-12-10T07:50:07.885597+00:00"
+    },
+    {
+      "name": "EP240801a",
+      "ra_deg": 345.14,
+      "dec_deg": 32.61,
+      "frame": "FK5_J2000",
+      "literature": "https://gcn.nasa.gov/circulars/36997",
+      "id": null,
+      "so_id": null,
+      "query": {
+        "instrument": "FXT",
+        "ra_deg": 345.1399906353906,
+        "dec_deg": 32.60999613911952,
+        "start_time": "2024-08-01T00:00:00+00:00",
+        "end_time": "2024-08-08T00:00:00+00:00",
+        "page_size": 100
+      },
+      "coverage": {
+        "assessment_scope": "public_data",
+        "coverage_status": "covered",
+        "covered_wall_time_s": 34109.277,
+        "effective_exposure_s": null,
+        "instrument": "FXT",
+        "items": [
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-01T09:20:40.789000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.159000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-01T09:20:40.789000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.158000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-01T10:56:53.790000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.158000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-01T10:56:53.772000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.159000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-01T10:56:53.790000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.158000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-01T10:56:53.772000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.159000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-01T10:56:53.790000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.158000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-01T10:56:53.772000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.159000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-01T10:56:53.790000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.158000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-01T10:56:53.772000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.159000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-01T10:56:53.790000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.158000Z",
+            "version": "06"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-01T10:56:53.772000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.159000Z",
+            "version": "06"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T04:30:00.839000Z",
+            "obs_id": "06800000025",
+            "start_time": "2024-08-03T03:48:10.885000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T04:30:00.853000Z",
+            "obs_id": "06800000025",
+            "start_time": "2024-08-03T03:48:10.892000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T04:30:00.839000Z",
+            "obs_id": "06800000025",
+            "start_time": "2024-08-03T03:48:10.885000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T04:30:00.853000Z",
+            "obs_id": "06800000025",
+            "start_time": "2024-08-03T03:48:10.892000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T11:03:42.774000Z",
+            "obs_id": "06800000026",
+            "start_time": "2024-08-03T10:13:05.911000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T11:03:42.769000Z",
+            "obs_id": "06800000026",
+            "start_time": "2024-08-03T10:13:05.915000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T14:16:10.776000Z",
+            "obs_id": "06800000026",
+            "start_time": "2024-08-03T10:13:05.911000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T14:16:10.783000Z",
+            "obs_id": "06800000026",
+            "start_time": "2024-08-03T10:13:05.915000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T14:16:10.783000Z",
+            "obs_id": "06800000026",
+            "start_time": "2024-08-03T10:13:05.915000Z",
+            "version": "06"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T14:16:10.776000Z",
+            "obs_id": "06800000026",
+            "start_time": "2024-08-03T10:13:05.911000Z",
+            "version": "06"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T14:16:10.776000Z",
+            "obs_id": "06800000026",
+            "start_time": "2024-08-03T10:13:05.911000Z",
+            "version": "07"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T14:16:10.783000Z",
+            "obs_id": "06800000026",
+            "start_time": "2024-08-03T10:13:05.915000Z",
+            "version": "07"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T04:30:00.853000Z",
+            "obs_id": "06800000025",
+            "start_time": "2024-08-03T03:48:10.892000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T04:30:00.839000Z",
+            "obs_id": "06800000025",
+            "start_time": "2024-08-03T03:48:10.885000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-08T00:00:00Z",
+            "obs_id": "08500000138",
+            "start_time": "2024-08-07T21:44:44.837000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-08T00:00:00Z",
+            "obs_id": "08500000138",
+            "start_time": "2024-08-07T21:44:43.856000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-08T00:00:00Z",
+            "obs_id": "08500000138",
+            "start_time": "2024-08-07T21:44:43.856000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-08T00:00:00Z",
+            "obs_id": "08500000138",
+            "start_time": "2024-08-07T21:44:44.837000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-08T00:00:00Z",
+            "obs_id": "08500000138",
+            "start_time": "2024-08-07T21:44:44.837000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-08T00:00:00Z",
+            "obs_id": "08500000138",
+            "start_time": "2024-08-07T21:44:43.856000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-08T00:00:00Z",
+            "obs_id": "08500000138",
+            "start_time": "2024-08-07T21:44:44.837000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-08T00:00:00Z",
+            "obs_id": "08500000138",
+            "start_time": "2024-08-07T21:44:43.856000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-05T14:16:34.853000Z",
+            "obs_id": "10202076161",
+            "start_time": "2024-08-05T13:35:01.192000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-05T14:16:34.853000Z",
+            "obs_id": "10202076161",
+            "start_time": "2024-08-05T13:35:01.200000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-01T10:56:53.790000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.158000Z",
+            "version": "07"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-01T10:56:53.772000Z",
+            "obs_id": "01709015181",
+            "start_time": "2024-08-01T09:10:09.159000Z",
+            "version": "07"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T14:16:10.776000Z",
+            "obs_id": "06800000026",
+            "start_time": "2024-08-03T10:13:05.911000Z",
+            "version": "08"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T14:16:10.783000Z",
+            "obs_id": "06800000026",
+            "start_time": "2024-08-03T10:13:05.915000Z",
+            "version": "08"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T04:30:00.853000Z",
+            "obs_id": "06800000025",
+            "start_time": "2024-08-03T03:48:10.892000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T04:30:00.839000Z",
+            "obs_id": "06800000025",
+            "start_time": "2024-08-03T03:48:10.885000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-05T14:16:34.853000Z",
+            "obs_id": "10202076161",
+            "start_time": "2024-08-05T13:35:01.192000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-05T14:16:34.853000Z",
+            "obs_id": "10202076161",
+            "start_time": "2024-08-05T13:35:01.200000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-08T00:00:00Z",
+            "obs_id": "08500000138",
+            "start_time": "2024-08-07T21:44:43.856000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-08T00:00:00Z",
+            "obs_id": "08500000138",
+            "start_time": "2024-08-07T21:44:44.837000Z",
+            "version": "05"
+          }
+        ],
+        "matched_observations": 5,
+        "missing_geometry_count": 0,
+        "mode": "observed",
+        "page": {
+          "has_more": false,
+          "next_cursor": null,
+          "returned_count": 46
+        },
+        "result_complete": true,
+        "warnings": [
+          "Archived public observation geometry only; archive completeness and GTI are not established. An empty match is unknown, not evidence of no EP coverage."
+        ]
+      },
+      "retrieved_at": "2026-12-10T07:50:07.885597+00:00"
+    },
+    {
+      "name": "EP240802a",
+      "ra_deg": 287.807,
+      "dec_deg": -2.3125,
+      "frame": "FK5_J2000",
+      "literature": "https://gcn.nasa.gov/circulars/37019",
+      "id": null,
+      "so_id": null,
+      "query": {
+        "instrument": "FXT",
+        "ra_deg": 287.8069936099659,
+        "dec_deg": -2.3125060359770413,
+        "start_time": "2024-08-02T00:00:00+00:00",
+        "end_time": "2024-08-09T00:00:00+00:00",
+        "page_size": 100
+      },
+      "coverage": {
+        "assessment_scope": "public_data",
+        "coverage_status": "covered",
+        "covered_wall_time_s": 38026.923,
+        "effective_exposure_s": null,
+        "instrument": "FXT",
+        "items": [
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T06:04:09.846000Z",
+            "obs_id": "08500000134",
+            "start_time": "2024-08-03T05:13:02.892000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T06:04:09.854000Z",
+            "obs_id": "08500000134",
+            "start_time": "2024-08-03T05:13:02.900000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T07:40:24.853000Z",
+            "obs_id": "08500000134",
+            "start_time": "2024-08-03T05:13:02.892000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T07:40:24.828000Z",
+            "obs_id": "08500000134",
+            "start_time": "2024-08-03T05:13:02.900000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T09:16:38.860000Z",
+            "obs_id": "08500000134",
+            "start_time": "2024-08-03T05:13:02.892000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T09:16:38.851000Z",
+            "obs_id": "08500000134",
+            "start_time": "2024-08-03T05:13:02.900000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-04T06:07:42.841000Z",
+            "obs_id": "06800000029",
+            "start_time": "2024-08-04T05:16:42.877000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-04T06:07:42.855000Z",
+            "obs_id": "06800000029",
+            "start_time": "2024-08-04T05:16:42.902000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-04T07:43:56.867000Z",
+            "obs_id": "06800000029",
+            "start_time": "2024-08-04T05:16:42.877000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-04T07:43:56.863000Z",
+            "obs_id": "06800000029",
+            "start_time": "2024-08-04T05:16:42.902000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-04T09:20:10.843000Z",
+            "obs_id": "06800000029",
+            "start_time": "2024-08-04T05:16:42.877000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-04T09:20:10.870000Z",
+            "obs_id": "06800000029",
+            "start_time": "2024-08-04T05:16:42.902000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-04T09:20:10.843000Z",
+            "obs_id": "06800000029",
+            "start_time": "2024-08-04T05:16:42.877000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-04T09:20:10.870000Z",
+            "obs_id": "06800000029",
+            "start_time": "2024-08-04T05:16:42.902000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-07T11:59:22.282000Z",
+            "obs_id": "06800000035",
+            "start_time": "2024-08-07T10:16:24.903000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-07T11:59:22.361000Z",
+            "obs_id": "06800000035",
+            "start_time": "2024-08-07T10:16:24.903000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-07T12:43:07.865000Z",
+            "obs_id": "06800000035",
+            "start_time": "2024-08-07T10:16:24.903000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-07T12:43:07.844000Z",
+            "obs_id": "06800000035",
+            "start_time": "2024-08-07T10:16:24.903000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-07T12:43:07.865000Z",
+            "obs_id": "06800000035",
+            "start_time": "2024-08-07T10:16:24.903000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-07T12:43:07.844000Z",
+            "obs_id": "06800000035",
+            "start_time": "2024-08-07T10:16:24.903000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-07T12:43:07.844000Z",
+            "obs_id": "06800000035",
+            "start_time": "2024-08-07T10:16:24.903000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-07T12:43:07.865000Z",
+            "obs_id": "06800000035",
+            "start_time": "2024-08-07T10:16:24.903000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T09:16:38.860000Z",
+            "obs_id": "08500000134",
+            "start_time": "2024-08-03T05:13:02.892000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T09:16:38.851000Z",
+            "obs_id": "08500000134",
+            "start_time": "2024-08-03T05:13:02.900000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-04T09:20:10.843000Z",
+            "obs_id": "06800000029",
+            "start_time": "2024-08-04T05:16:42.877000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-04T09:20:10.870000Z",
+            "obs_id": "06800000029",
+            "start_time": "2024-08-04T05:16:42.902000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-04T09:20:10.843000Z",
+            "obs_id": "06800000029",
+            "start_time": "2024-08-04T05:16:42.877000Z",
+            "version": "06"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-04T09:20:10.870000Z",
+            "obs_id": "06800000029",
+            "start_time": "2024-08-04T05:16:42.902000Z",
+            "version": "06"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-03T09:16:38.860000Z",
+            "obs_id": "08500000134",
+            "start_time": "2024-08-03T05:13:02.892000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-03T09:16:38.851000Z",
+            "obs_id": "08500000134",
+            "start_time": "2024-08-03T05:13:02.900000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-07T12:43:07.844000Z",
+            "obs_id": "06800000035",
+            "start_time": "2024-08-07T10:16:24.903000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-07T12:43:07.865000Z",
+            "obs_id": "06800000035",
+            "start_time": "2024-08-07T10:16:24.903000Z",
+            "version": "05"
+          }
+        ],
+        "matched_observations": 3,
+        "missing_geometry_count": 0,
+        "mode": "observed",
+        "page": {
+          "has_more": false,
+          "next_cursor": null,
+          "returned_count": 32
+        },
+        "result_complete": true,
+        "warnings": [
+          "Archived public observation geometry only; archive completeness and GTI are not established. An empty match is unknown, not evidence of no EP coverage."
+        ]
+      },
+      "retrieved_at": "2026-12-10T07:50:07.885597+00:00"
+    },
+    {
+      "name": "EP240804a",
+      "ra_deg": 337.6638,
+      "dec_deg": -39.1243,
+      "frame": "FK5_J2000",
+      "literature": "https://gcn.nasa.gov/circulars/events/ep240804a",
+      "id": null,
+      "so_id": null,
+      "query": {
+        "instrument": "FXT",
+        "ra_deg": 337.66379701635316,
+        "dec_deg": -39.124304438898186,
+        "start_time": "2024-08-04T00:00:00+00:00",
+        "end_time": "2024-08-11T00:00:00+00:00",
+        "page_size": 100
+      },
+      "coverage": {
+        "assessment_scope": "public_data",
+        "coverage_status": "covered",
+        "covered_wall_time_s": 12240.840999999999,
+        "effective_exposure_s": null,
+        "instrument": "FXT",
+        "items": [
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-04T23:46:04.825000Z",
+            "obs_id": "01709017305",
+            "start_time": "2024-08-04T21:41:15.441000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-04T23:46:04.836000Z",
+            "obs_id": "01709017305",
+            "start_time": "2024-08-04T21:41:15.427000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-04T23:46:04.836000Z",
+            "obs_id": "01709017305",
+            "start_time": "2024-08-04T21:41:15.427000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-04T23:46:04.825000Z",
+            "obs_id": "01709017305",
+            "start_time": "2024-08-04T21:41:15.441000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-04T23:46:04.836000Z",
+            "obs_id": "01709017305",
+            "start_time": "2024-08-04T21:41:15.427000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-04T23:46:04.825000Z",
+            "obs_id": "01709017305",
+            "start_time": "2024-08-04T21:41:15.441000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T10:58:43.829000Z",
+            "obs_id": "10202077441",
+            "start_time": "2024-08-06T10:16:46.668000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T10:58:43.846000Z",
+            "obs_id": "10202077441",
+            "start_time": "2024-08-06T10:16:46.643000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T10:58:43.829000Z",
+            "obs_id": "10202077441",
+            "start_time": "2024-08-06T10:16:46.668000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T10:58:43.846000Z",
+            "obs_id": "10202077441",
+            "start_time": "2024-08-06T10:16:46.643000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-05T09:12:03.830000Z",
+            "obs_id": "10202075649",
+            "start_time": "2024-08-05T08:37:56.877000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-05T09:12:03.875000Z",
+            "obs_id": "10202075649",
+            "start_time": "2024-08-05T08:37:56.916000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T05:30:10.842000Z",
+            "obs_id": "10202076929",
+            "start_time": "2024-08-06T05:27:03.641000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T05:30:10.872000Z",
+            "obs_id": "10202076929",
+            "start_time": "2024-08-06T05:27:03.671000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T10:58:43.829000Z",
+            "obs_id": "10202077441",
+            "start_time": "2024-08-06T10:16:46.668000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T10:58:43.846000Z",
+            "obs_id": "10202077441",
+            "start_time": "2024-08-06T10:16:46.643000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-04T23:46:04.836000Z",
+            "obs_id": "01709017305",
+            "start_time": "2024-08-04T21:41:15.427000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-04T23:46:04.825000Z",
+            "obs_id": "01709017305",
+            "start_time": "2024-08-04T21:41:15.441000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-05T09:12:03.875000Z",
+            "obs_id": "10202075649",
+            "start_time": "2024-08-05T08:37:56.916000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-05T09:12:03.830000Z",
+            "obs_id": "10202075649",
+            "start_time": "2024-08-05T08:37:56.877000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T05:30:10.872000Z",
+            "obs_id": "10202076929",
+            "start_time": "2024-08-06T05:27:03.671000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T05:30:10.842000Z",
+            "obs_id": "10202076929",
+            "start_time": "2024-08-06T05:27:03.641000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T10:58:43.846000Z",
+            "obs_id": "10202077441",
+            "start_time": "2024-08-06T10:16:46.643000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T10:58:43.829000Z",
+            "obs_id": "10202077441",
+            "start_time": "2024-08-06T10:16:46.668000Z",
+            "version": "04"
+          }
+        ],
+        "matched_observations": 4,
+        "missing_geometry_count": 0,
+        "mode": "observed",
+        "page": {
+          "has_more": false,
+          "next_cursor": null,
+          "returned_count": 24
+        },
+        "result_complete": true,
+        "warnings": [
+          "Archived public observation geometry only; archive completeness and GTI are not established. An empty match is unknown, not evidence of no EP coverage."
+        ]
+      },
+      "retrieved_at": "2026-12-10T07:50:07.885597+00:00"
+    },
+    {
+      "name": "EP240806a",
+      "ra_deg": 11.491,
+      "dec_deg": 5.091,
+      "frame": "FK5_J2000",
+      "literature": "https://gcn.nasa.gov/circulars/events/ep240806a",
+      "id": null,
+      "so_id": null,
+      "query": {
+        "instrument": "FXT",
+        "ra_deg": 11.490993111431422,
+        "dec_deg": 5.090998624099706,
+        "start_time": "2024-08-06T00:00:00+00:00",
+        "end_time": "2024-08-13T00:00:00+00:00",
+        "page_size": 100
+      },
+      "coverage": {
+        "assessment_scope": "public_data",
+        "coverage_status": "covered",
+        "covered_wall_time_s": 18892.606,
+        "effective_exposure_s": null,
+        "instrument": "FXT",
+        "items": [
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T06:29:56.776000Z",
+            "obs_id": "08500000135",
+            "start_time": "2024-08-06T05:39:11.872000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T06:29:56.808000Z",
+            "obs_id": "08500000135",
+            "start_time": "2024-08-06T05:39:11.894000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T08:06:11.783000Z",
+            "obs_id": "08500000135",
+            "start_time": "2024-08-06T05:39:11.872000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T08:06:11.783000Z",
+            "obs_id": "08500000135",
+            "start_time": "2024-08-06T05:39:11.894000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T09:42:26.791000Z",
+            "obs_id": "08500000135",
+            "start_time": "2024-08-06T05:39:11.872000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T09:42:26.809000Z",
+            "obs_id": "08500000135",
+            "start_time": "2024-08-06T05:39:11.894000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T15:21:22.366000Z",
+            "obs_id": "10202077697",
+            "start_time": "2024-08-06T15:18:13.166000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T15:21:22.350000Z",
+            "obs_id": "10202077697",
+            "start_time": "2024-08-06T15:18:13.199000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T15:54:10.859000Z",
+            "obs_id": "10202077697",
+            "start_time": "2024-08-06T15:18:13.199000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T15:54:10.869000Z",
+            "obs_id": "10202077697",
+            "start_time": "2024-08-06T15:18:13.166000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T15:54:10.869000Z",
+            "obs_id": "10202077697",
+            "start_time": "2024-08-06T15:18:13.166000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T15:54:10.859000Z",
+            "obs_id": "10202077697",
+            "start_time": "2024-08-06T15:18:13.199000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T15:54:10.859000Z",
+            "obs_id": "10202077697",
+            "start_time": "2024-08-06T15:18:13.199000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T15:54:10.869000Z",
+            "obs_id": "10202077697",
+            "start_time": "2024-08-06T15:18:13.166000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T22:19:37.862000Z",
+            "obs_id": "10202078721",
+            "start_time": "2024-08-06T21:43:57.903000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T22:19:37.849000Z",
+            "obs_id": "10202078721",
+            "start_time": "2024-08-06T21:43:57.896000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T09:42:26.791000Z",
+            "obs_id": "08500000135",
+            "start_time": "2024-08-06T05:39:11.872000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T09:42:26.809000Z",
+            "obs_id": "08500000135",
+            "start_time": "2024-08-06T05:39:11.894000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T15:54:10.869000Z",
+            "obs_id": "10202077697",
+            "start_time": "2024-08-06T15:18:13.166000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T15:54:10.859000Z",
+            "obs_id": "10202077697",
+            "start_time": "2024-08-06T15:18:13.199000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-08-06T22:19:37.849000Z",
+            "obs_id": "10202078721",
+            "start_time": "2024-08-06T21:43:57.896000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-08-06T22:19:37.862000Z",
+            "obs_id": "10202078721",
+            "start_time": "2024-08-06T21:43:57.903000Z",
+            "version": "02"
+          }
+        ],
+        "matched_observations": 3,
+        "missing_geometry_count": 0,
+        "mode": "observed",
+        "page": {
+          "has_more": false,
+          "next_cursor": null,
+          "returned_count": 22
+        },
+        "result_complete": true,
+        "warnings": [
+          "Archived public observation geometry only; archive completeness and GTI are not established. An empty match is unknown, not evidence of no EP coverage."
+        ]
+      },
+      "retrieved_at": "2026-12-10T07:50:07.885597+00:00"
+    },
+    {
+      "name": "EP241101a",
+      "ra_deg": 37.7526,
+      "dec_deg": 22.7175,
+      "frame": "FK5_J2000",
+      "literature": "https://gcn.nasa.gov/circulars/38073",
+      "id": null,
+      "so_id": null,
+      "query": {
+        "instrument": "FXT",
+        "ra_deg": 37.75259116110997,
+        "dec_deg": 22.71750138578199,
+        "start_time": "2024-11-01T00:00:00+00:00",
+        "end_time": "2024-11-08T00:00:00+00:00",
+        "page_size": 100
+      },
+      "coverage": {
+        "assessment_scope": "public_data",
+        "coverage_status": "covered",
+        "covered_wall_time_s": 17609.891,
+        "effective_exposure_s": null,
+        "instrument": "FXT",
+        "items": [
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-11-02T01:30:38.839000Z",
+            "obs_id": "01709114858",
+            "start_time": "2024-11-02T00:40:02.885000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-11-02T01:30:38.850000Z",
+            "obs_id": "01709114858",
+            "start_time": "2024-11-02T00:40:02.885000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-11-02T01:30:38.850000Z",
+            "obs_id": "01709114858",
+            "start_time": "2024-11-02T00:40:02.885000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-11-02T01:30:38.839000Z",
+            "obs_id": "01709114858",
+            "start_time": "2024-11-02T00:40:02.885000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-11-02T09:31:31.827000Z",
+            "obs_id": "06800000197",
+            "start_time": "2024-11-02T08:40:58.923000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-11-02T09:31:31.829000Z",
+            "obs_id": "06800000197",
+            "start_time": "2024-11-02T08:40:58.916000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-11-02T12:01:20.589000Z",
+            "obs_id": "06800000197",
+            "start_time": "2024-11-02T08:40:58.923000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-11-02T12:01:20.621000Z",
+            "obs_id": "06800000197",
+            "start_time": "2024-11-02T08:40:58.916000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-11-02T12:01:20.621000Z",
+            "obs_id": "06800000197",
+            "start_time": "2024-11-02T08:40:58.916000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-11-02T12:01:20.589000Z",
+            "obs_id": "06800000197",
+            "start_time": "2024-11-02T08:40:58.923000Z",
+            "version": "03"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-11-02T01:30:38.839000Z",
+            "obs_id": "01709114858",
+            "start_time": "2024-11-02T00:40:02.885000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-11-02T01:30:38.850000Z",
+            "obs_id": "01709114858",
+            "start_time": "2024-11-02T00:40:02.885000Z",
+            "version": "04"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2024-11-02T12:43:52.833000Z",
+            "obs_id": "06800000197",
+            "start_time": "2024-11-02T08:40:58.916000Z",
+            "version": "05"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2024-11-02T12:43:52.842000Z",
+            "obs_id": "06800000197",
+            "start_time": "2024-11-02T08:40:58.923000Z",
+            "version": "05"
+          }
+        ],
+        "matched_observations": 2,
+        "missing_geometry_count": 0,
+        "mode": "observed",
+        "page": {
+          "has_more": false,
+          "next_cursor": null,
+          "returned_count": 14
+        },
+        "result_complete": true,
+        "warnings": [
+          "Archived public observation geometry only; archive completeness and GTI are not established. An empty match is unknown, not evidence of no EP coverage."
+        ]
+      },
+      "retrieved_at": "2026-12-10T07:50:07.885597+00:00"
+    },
+    {
+      "name": "EP250802a",
+      "ra_deg": 303.3308,
+      "dec_deg": 24.8268,
+      "frame": "FK5_J2000",
+      "literature": "https://gcn.nasa.gov/circulars/41257",
+      "id": null,
+      "so_id": null,
+      "query": {
+        "instrument": "FXT",
+        "ra_deg": 303.3307932107823,
+        "dec_deg": 24.82679399253154,
+        "start_time": "2025-08-02T00:00:00+00:00",
+        "end_time": "2025-08-09T00:00:00+00:00",
+        "page_size": 100
+      },
+      "coverage": {
+        "assessment_scope": "public_data",
+        "coverage_status": "covered",
+        "covered_wall_time_s": 1438.859,
+        "effective_exposure_s": null,
+        "instrument": "FXT",
+        "items": [
+          {
+            "detnam": "FXTA",
+            "end_time": "2025-08-04T04:35:38.804000Z",
+            "obs_id": "06800000796",
+            "start_time": "2025-08-04T04:11:40.902000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2025-08-04T04:35:39.761000Z",
+            "obs_id": "06800000796",
+            "start_time": "2025-08-04T04:11:40.905000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2025-08-04T04:35:39.761000Z",
+            "obs_id": "06800000796",
+            "start_time": "2025-08-04T04:11:40.905000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2025-08-04T04:35:38.804000Z",
+            "obs_id": "06800000796",
+            "start_time": "2025-08-04T04:11:40.902000Z",
+            "version": "02"
+          }
+        ],
+        "matched_observations": 1,
+        "missing_geometry_count": 0,
+        "mode": "observed",
+        "page": {
+          "has_more": false,
+          "next_cursor": null,
+          "returned_count": 4
+        },
+        "result_complete": true,
+        "warnings": [
+          "Archived public observation geometry only; archive completeness and GTI are not established. An empty match is unknown, not evidence of no EP coverage."
+        ]
+      },
+      "retrieved_at": "2026-12-10T07:50:07.885597+00:00"
+    },
+    {
+      "name": "EP261122b",
+      "ra_deg": 17.8019,
+      "dec_deg": 1.8008,
+      "frame": "FK5_J2000",
+      "literature": "https://gcn.nasa.gov/circulars/46356",
+      "id": null,
+      "so_id": null,
+      "query": {
+        "instrument": "FXT",
+        "ra_deg": 17.801893449118236,
+        "dec_deg": 1.800799283244341,
+        "start_time": "2026-11-22T00:00:00+00:00",
+        "end_time": "2026-11-29T00:00:00+00:00",
+        "page_size": 100
+      },
+      "coverage": {
+        "assessment_scope": "public_data",
+        "coverage_status": "unknown",
+        "covered_wall_time_s": 0.0,
+        "effective_exposure_s": null,
+        "instrument": "FXT",
+        "items": [],
+        "matched_observations": 0,
+        "missing_geometry_count": 0,
+        "mode": "observed",
+        "page": {
+          "has_more": false,
+          "next_cursor": null,
+          "returned_count": 0
+        },
+        "result_complete": true,
+        "warnings": [
+          "Archived public observation geometry only; archive completeness and GTI are not established. An empty match is unknown, not evidence of no EP coverage."
+        ]
+      },
+      "retrieved_at": "2026-12-10T07:50:07.885597+00:00"
+    },
+    {
+      "name": "EP261126a",
+      "ra_deg": 35.5409,
+      "dec_deg": -0.6357,
+      "frame": "FK5_J2000",
+      "literature": "https://gcn.nasa.gov/circulars/46387",
+      "id": null,
+      "so_id": null,
+      "query": {
+        "instrument": "FXT",
+        "ra_deg": 35.54089370509913,
+        "dec_deg": -0.6356988436462221,
+        "start_time": "2026-11-26T00:00:00+00:00",
+        "end_time": "2026-12-03T00:00:00+00:00",
+        "page_size": 100
+      },
+      "coverage": {
+        "assessment_scope": "public_data",
+        "coverage_status": "unknown",
+        "covered_wall_time_s": 0.0,
+        "effective_exposure_s": null,
+        "instrument": "FXT",
+        "items": [],
+        "matched_observations": 0,
+        "missing_geometry_count": 0,
+        "mode": "observed",
+        "page": {
+          "has_more": false,
+          "next_cursor": null,
+          "returned_count": 0
+        },
+        "result_complete": true,
+        "warnings": [
+          "Archived public observation geometry only; archive completeness and GTI are not established. An empty match is unknown, not evidence of no EP coverage."
+        ]
+      },
+      "retrieved_at": "2026-12-10T07:50:07.885597+00:00"
+    },
+    {
+      "name": "FRB 20190520B",
+      "obs_id": "06800001704",
+      "id": null,
+      "so_id": null,
+      "ra_deg": 240.5177917,
+      "dec_deg": -11.2881441,
+      "frame": "FK5_J2000",
+      "retrieved_at": "2026-12-10T08:51:31.258048+00:00",
+      "source": "https://ep.bao.ac.cn/ep/api/science/observations/FXT/06800001704/products?level=3&detnam=FXTA&version=01&product_type=LC",
+      "field_source": "FXTA level 3 light curve FITS header: OBJECT, OBS_ID, RA_OBJ, DEC_OBJ, DATE-OBS, DATE-END",
+      "query": {
+        "instrument": "FXT",
+        "ra_deg": 240.51778435664144,
+        "dec_deg": -11.28814766792375,
+        "start_time": "2026-08-14T10:30:22.890Z",
+        "end_time": "2026-08-14T11:17:01.844Z"
+      },
+      "coverage": {
+        "assessment_scope": "public_data",
+        "coverage_status": "covered",
+        "covered_wall_time_s": 2798.954,
+        "effective_exposure_s": null,
+        "instrument": "FXT",
+        "items": [
+          {
+            "detnam": "FXTB",
+            "end_time": "2026-08-14T11:17:01.844000Z",
+            "obs_id": "06800001704",
+            "start_time": "2026-08-14T10:30:22.890000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2026-08-14T11:17:01.844000Z",
+            "obs_id": "06800001704",
+            "start_time": "2026-08-14T10:30:22.890000Z",
+            "version": "01"
+          },
+          {
+            "detnam": "FXTA",
+            "end_time": "2026-08-14T11:17:01.844000Z",
+            "obs_id": "06800001704",
+            "start_time": "2026-08-14T10:30:22.890000Z",
+            "version": "02"
+          },
+          {
+            "detnam": "FXTB",
+            "end_time": "2026-08-14T11:17:01.844000Z",
+            "obs_id": "06800001704",
+            "start_time": "2026-08-14T10:30:22.890000Z",
+            "version": "02"
+          }
+        ],
+        "matched_observations": 1,
+        "missing_geometry_count": 0,
+        "mode": "observed",
+        "page": {
+          "has_more": false,
+          "next_cursor": null,
+          "returned_count": 4
+        },
+        "result_complete": true,
+        "warnings": [
+          "Archived public observation geometry only; archive completeness and GTI are not established. An empty match is unknown, not evidence of no EP coverage."
+        ]
+      }
+    }
+  ]
+}

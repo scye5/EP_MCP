@@ -34,6 +34,13 @@ POSITION = {"ra_deg": 2, "dec_deg": -4, "frame": "FK5_J2000"}
 XRAY = {"position": POSITION, "radius_arcsec": 90}
 CANDIDATE = {"candidate_id": "SIM-001"}
 EXPECTED = {
+    "check_ep_coverage",
+    "get_data_product_reference",
+    "search_fxt_observations",
+    "get_ep_observation",
+    "list_ep_transient_candidates",
+    "search_ep_alerts",
+    "get_ep_alerts",
     "list_ep_candidates",
     "get_ep_candidate",
     "validate_ep_measurements",
@@ -71,6 +78,20 @@ def test_stdio_workflow(tmp_path):
                 assert initialized.capabilities.resources is not None
                 tools = {tool.name: tool for tool in (await client.list_tools()).tools}
                 assert tools.keys() == EXPECTED
+                for name, query in (
+                    ("search_ep_alerts", {
+                        "window": {
+                            "start": "2025-08-02T10:20:00Z",
+                            "end": "2025-08-02T11:10:00Z",
+                        },
+                    }),
+                    ("get_ep_alerts", {"obs_id": "06800000790"}),
+                ):
+                    reply = await client.call_tool(name, query)
+                    body = reply.structuredContent
+                    Draft202012Validator(tools[name].outputSchema).validate(body)
+                    assert body["status"] == "unavailable" and not body["synthetic"]
+                    assert body["result"] == {"status": "unsupported", "items": None}
                 for name in ("search_catalog_counterparts", "vet_ep_candidate"):
                     schema = Draft202012Validator(tools[name].inputSchema)
                     search = {"frame": POSITION["frame"], "rationale": "Fixture check"}
@@ -668,8 +689,11 @@ def test_live_archive_contexts_close_without_queries():
         async with AsyncExitStack() as stack:
             archives = await open_archives(config, stack)
             provider = archives.simbad.call.invoke.__self__
+            fallback = provider.fallback
+            assert fallback is not None and not fallback.http.client.is_closed
             assert not provider.http.client.is_closed
         assert provider.http.client.is_closed
+        assert fallback.http.client.is_closed
 
     asyncio.run(run())
 

@@ -109,6 +109,40 @@ def candidates(rows):
     return handle
 
 
+def test_mcp_discovery_preserves_declared_quick_tool_fields(monkeypatch):
+    row = ROW | {
+        "so_id": "separate-so-key",
+        "significance": None,
+        "classification": "Star",
+        "url": "/ep/synthetic-candidate",
+    }
+    monkeypatch.setattr(
+        "ep_mcp.server.LiveEPProvider",
+        lambda resolver, query, token, **kwargs: provider(candidates([row]), query=query),
+    )
+    contract = json.loads((ROOT / "contracts/ep-openapi.json").read_bytes())
+    fields = contract["components"]["schemas"]["NotebookQuickToolSO"]["properties"]
+
+    async def run():
+        async with (
+            open_server(
+                parse_config(["--ep-candidate-discovery-live"]),
+                credential=EPCredential(SecretStr(TOKEN)),
+            ) as server,
+            create_connected_server_and_client_session(server) as client,
+        ):
+            reply = await client.call_tool(
+                "list_ep_transient_candidates", QUERY.model_dump(mode="json")
+            )
+            body = reply.structuredContent
+            assert body is not None and body["status"] == "ok" and body["synthetic"]
+            (item,) = body["result"]["items"]
+            assert item["identity"]["so_id"] == row["so_id"]
+            assert item["quick_tool_fields"] == {key: row[key] for key in fields if key in row}
+
+    asyncio.run(run())
+
+
 def test_snapshot_normalizes_through_provider_interface():
     observed = []
     query = CandidateQuery(

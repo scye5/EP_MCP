@@ -10,7 +10,9 @@ from pydantic import Field, ValidationError, model_validator
 
 from ep_mcp.models import Record
 from ep_mcp.models.archive import Cone, EquatorialPosition
-from ep_mcp.models.ep_api import CandidateQuery
+from ep_mcp.models.ep_api import CandidateQuery, ManifestSource
+from ep_mcp.models.ep_coverage import CoverageMode
+from ep_mcp.models.ep_observations import ObservationMode
 
 EPMode = Literal["fixture", "offline", "live"]
 ArchiveMode = Literal["fixture", "offline", "live"]
@@ -31,6 +33,13 @@ class ServerConfig(Record):
     ep_mode: EPMode = "fixture"
     archive_mode: ArchiveMode = "fixture"
     offline_record_path: Path | None = None
+    ep_coverage_mode: CoverageMode | None = None
+    ep_coverage_export_path: Path | None = None
+    ep_product_mode: ManifestSource | None = None
+    ep_product_export_path: Path | None = None
+    ep_observation_mode: ObservationMode | None = None
+    ep_observation_export_path: Path | None = None
+    ep_candidate_discovery_live: bool = False
     ep_query: CandidateQuery | None = None
     ep_timeout: Annotated[float, Field(gt=0, le=120)] = 25
     scientific_defaults: Path | None = None
@@ -40,6 +49,22 @@ class ServerConfig(Record):
     archive_ned_rows: Annotated[int, Field(ge=1, le=8000)] = 1000
     archive_simbad_rows: Annotated[int, Field(ge=1, le=500)] = 500
     archive_gcn_pages: Annotated[int, Field(ge=1, le=40)] = 8
+
+    @property
+    def coverage_mode(self) -> CoverageMode:
+        return self.ep_coverage_mode or self.archive_mode
+
+    @property
+    def product_mode(self) -> ManifestSource:
+        return self.ep_product_mode or self.archive_mode
+
+    @property
+    def observation_mode(self) -> ObservationMode:
+        return self.ep_observation_mode or self.ep_mode
+
+    @property
+    def live_candidate_discovery(self) -> bool:
+        return self.ep_candidate_discovery_live or self.ep_mode == "live"
 
     @model_validator(mode="after")
     def compatible_modes(self) -> Self:
@@ -97,6 +122,25 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
     parser.add_argument("--archive-mode", choices=("fixture", "offline", "live"))
     parser.add_argument("--offline-record-path", type=Path)
     parser.add_argument(
+        "--ep-coverage-mode", choices=("fixture", "offline", "live"),
+        help="Public coverage source (defaults to archive mode, independent of candidate access)",
+    )
+    parser.add_argument("--ep-coverage-export-path", type=Path)
+    parser.add_argument(
+        "--ep-product-mode", choices=("fixture", "offline", "live"),
+        help="Public product manifest source (defaults to archive mode)",
+    )
+    parser.add_argument("--ep-product-export-path", type=Path)
+    parser.add_argument(
+        "--ep-observation-mode", choices=("fixture", "offline", "live"),
+        help="FXT search and WXT version navigation source (defaults to EP mode)",
+    )
+    parser.add_argument("--ep-observation-export-path", type=Path)
+    parser.add_argument(
+        "--ep-candidate-discovery-live", action="store_true",
+        help="Allow authorized per-call WXT discovery without a startup candidate snapshot",
+    )
+    parser.add_argument(
         "--ep-start-time", help="Live candidate window start (ISO 8601 with timezone)"
     )
     parser.add_argument(
@@ -135,6 +179,19 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
                 "offline_record_path": args.offline_record_path
                 or os.getenv("EP_OFFLINE_RECORD_PATH")
                 or None,
+                "ep_coverage_mode": args.ep_coverage_mode
+                or os.getenv("EP_COVERAGE_MODE") or None,
+                "ep_coverage_export_path": args.ep_coverage_export_path
+                or os.getenv("EP_COVERAGE_EXPORT_PATH") or None,
+                "ep_product_mode": args.ep_product_mode
+                or os.getenv("EP_PRODUCT_MODE") or None,
+                "ep_product_export_path": args.ep_product_export_path
+                or os.getenv("EP_PRODUCT_EXPORT_PATH") or None,
+                "ep_observation_mode": args.ep_observation_mode
+                or os.getenv("EP_OBSERVATION_MODE") or None,
+                "ep_observation_export_path": args.ep_observation_export_path
+                or os.getenv("EP_OBSERVATION_EXPORT_PATH") or None,
+                "ep_candidate_discovery_live": args.ep_candidate_discovery_live,
                 "scientific_defaults": args.scientific_defaults,
                 "archive_timeout": args.archive_timeout
                 if args.archive_timeout is not None

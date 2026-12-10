@@ -6,6 +6,7 @@ import logging
 import sys
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
+from dataclasses import replace
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
 from importlib.resources import files
@@ -24,14 +25,33 @@ from ep_mcp.adapters.ep_auth import (
     InvalidLocalEPSecret,
     take_ep_credential,
 )
+from ep_mcp.adapters.ep_coverage import (
+    EPCoverageProvider,
+    LiveEPCoverageProvider,
+    OfflineEPCoverageProvider,
+)
+from ep_mcp.adapters.ep_manifest import LiveEPManifestProvider, OfflineEPManifestProvider
+from ep_mcp.adapters.ep_observations import (
+    FXTObservationProvider,
+    LiveFXTObservationProvider,
+    LiveWXTNavigationProvider,
+    OfflineEPObservationProvider,
+    WXTNavigationProvider,
+)
 from ep_mcp.adapters.http import HttpPolicy
 from ep_mcp.adapters.live_ep import LiveEPError, LiveEPProvider, live_ep_availability
 from ep_mcp.adapters.runtime import open_archives
 from ep_mcp.config import ConfigurationError, EPMode, ServerConfig, parse_config
 from ep_mcp.models.ep_api import LiveEPAvailability
+from ep_mcp.models.ep_observations import ObservationStatus
 from ep_mcp.repositories.results import ResultStore
 from ep_mcp.services.candidate_investigation import CandidateInvestigationService
 from ep_mcp.services.metadata import MetadataResolver
+from ep_mcp.services.product_manifest import (
+    ProductManifestError,
+    ProductManifestProvider,
+    ProductManifestService,
+)
 from ep_mcp.tools.operations import Operations
 from ep_mcp.tools.registration import LiveToolAccess, Publication, register_tools
 
@@ -75,6 +95,72 @@ async def open_server(
             "Could not load the scientific defaults policy."
         ) from exc
     async with AsyncExitStack() as stack:
+        if not config.live_candidate_discovery and config.observation_mode != "live":
+            credential = None
+        coverage: EPCoverageProvider
+        if config.coverage_mode == "live":
+            coverage = await stack.enter_async_context(
+                LiveEPCoverageProvider(
+                    policy=HttpPolicy(
+                        total_seconds=config.ep_timeout, max_bytes=128_000, retries=1
+                    )
+                )
+            )
+        else:
+            try:
+                coverage = OfflineEPCoverageProvider(
+                    config.ep_coverage_export_path, fixture=config.coverage_mode == "fixture"
+                )
+            except (OSError, ValueError) as exc:
+                raise ConfigurationError("Could not load the EP coverage export.") from exc
+        manifests: ProductManifestProvider
+        if config.product_mode == "live":
+            manifests = await stack.enter_async_context(
+                LiveEPManifestProvider(timeout=config.ep_timeout)
+            )
+        else:
+            try:
+                manifests = OfflineEPManifestProvider(
+                    config.ep_product_export_path, fixture=config.product_mode == "fixture"
+                )
+            except (OSError, ValueError, ProductManifestError) as exc:
+                raise ConfigurationError("Could not load the EP product manifest export.") from exc
+        product_service = ProductManifestService(manifests)
+        navigation: WXTNavigationProvider
+        fxt_local: FXTObservationProvider | None = None
+        fxt_live: LiveFXTObservationProvider | None = None
+        fxt_unavailable: ObservationStatus = (
+            "invalid_credential" if invalid_local_secret else "missing_credential"
+        )
+        if config.observation_mode == "live":
+            navigation = await stack.enter_async_context(
+                LiveWXTNavigationProvider(
+                    policy=HttpPolicy(
+                        total_seconds=config.ep_timeout, max_bytes=128_000, retries=1
+                    )
+                )
+            )
+            if credential is not None:
+                try:
+                    fxt_live = await stack.enter_async_context(
+                        LiveFXTObservationProvider(
+                            credential,
+                            policy=HttpPolicy(
+                                total_seconds=config.ep_timeout, max_bytes=8_000_000, retries=1
+                            ),
+                        )
+                    )
+                except LiveEPError:
+                    fxt_unavailable = "access_denied"
+        else:
+            try:
+                observations = OfflineEPObservationProvider(
+                    config.ep_observation_export_path,
+                    fixture=config.observation_mode == "fixture",
+                )
+            except (OSError, ValueError) as exc:
+                raise ConfigurationError("Could not load the EP observation export.") from exc
+            navigation = fxt_local = observations
         ep: EPProvider = EmptyEPProvider()
         local_snapshot = False
         synthetic_ep = False
@@ -95,6 +181,9 @@ async def open_server(
 
         live: LiveEPProvider | None = None
         state: LiveEPAvailability = "disabled"
+        candidate_policy = HttpPolicy(
+            total_seconds=config.ep_timeout, max_bytes=8_000_000, retries=1
+        )
         if config.ep_mode == "live":
             assert config.ep_query is not None
             state = (
@@ -108,36 +197,81 @@ async def open_server(
                             config.ep_query,
                             credential.token,
                             expires_at=credential.expires_at,
-                            policy=HttpPolicy(
-                                total_seconds=config.ep_timeout,
-                                max_bytes=8_000_000,
-                                retries=1,
-                            ),
+                            policy=candidate_policy,
                         )
                     )
                 except LiveEPError as exc:
                     state = live_ep_availability(exc)
-        else:
-            credential = None
+        discovery_provider = live
+        discovery_state: LiveEPAvailability = "disabled"
+        if config.live_candidate_discovery and discovery_provider is None:
+            discovery_state = (
+                "invalid_credential" if invalid_local_secret else "missing_credential"
+            )
+            if credential is not None:
+                try:
+                    discovery_provider = await stack.enter_async_context(
+                        LiveEPProvider(
+                            resolver,
+                            None,
+                            credential.token,
+                            expires_at=credential.expires_at,
+                            policy=candidate_policy,
+                        )
+                    )
+                except LiveEPError as exc:
+                    discovery_state = live_ep_availability(exc)
         archives = await open_archives(config, stack)
         results = ResultStore()
         stack.callback(results.clear)
+        operations = Operations(
+            CandidateInvestigationService(ep, resolver, archives, config.archive_mode == "fixture"),
+            results,
+            coverage,
+            product_service,
+            navigation,
+            fxt_local,
+            fxt_unavailable,
+            candidate_discovery_state=discovery_state,
+        )
         live_access = None
         if live is not None:
             protected_results = ResultStore()
             live_access = LiveToolAccess(
                 live,
-                Operations(
-                    CandidateInvestigationService(
+                replace(
+                    operations,
+                    investigation=CandidateInvestigationService(
                         live, resolver, archives, config.archive_mode == "fixture"
                     ),
-                    protected_results,
+                    results=protected_results,
+                    candidate_discovery=live,
                 ),
                 Publication(
                     config, protected_results, live.context.synthetic, secret=credential
                 ),
             )
             stack.callback(protected_results.clear)
+        discovery_access = live_access
+        if discovery_provider is not None and live_access is None:
+            discovery_results = ResultStore()
+            discovery_access = LiveToolAccess(
+                discovery_provider,
+                replace(operations, candidate_discovery=discovery_provider),
+                Publication(
+                    config, discovery_results, discovery_provider.synthetic, secret=credential
+                ),
+            )
+            stack.callback(discovery_results.clear)
+        fxt_access = None
+        if fxt_live is not None:
+            fxt_results = ResultStore()
+            fxt_access = LiveToolAccess(
+                fxt_live,
+                replace(operations, fxt_observations=fxt_live),
+                Publication(config, fxt_results, fxt_live.synthetic, secret=credential),
+            )
+            stack.callback(fxt_results.clear)
 
         claimed = False
 
@@ -153,9 +287,14 @@ async def open_server(
                 yield None
             finally:
                 results.clear()
-                if live_access is not None:
-                    live_access.publication.store.clear()
-                    await live_access.provider.__aexit__()
+                for protected in (
+                    live_access,
+                    fxt_access,
+                    discovery_access if discovery_access is not live_access else None,
+                ):
+                    if protected is not None:
+                        protected.publication.store.clear()
+                        await protected.provider.__aexit__()
 
         try:
             server_version = version("ep-mcp-server")
@@ -173,14 +312,11 @@ async def open_server(
         )
         register_tools(
             server,
-            Operations(
-                CandidateInvestigationService(
-                    ep, resolver, archives, config.archive_mode == "fixture"
-                ),
-                results,
-            ),
+            operations,
             Publication(config, results, synthetic_ep, local_mode, secret=credential),
             live=live_access,
+            fxt=fxt_access,
+            discovery=discovery_access,
             unavailable=state,
             local_snapshot=local_snapshot,
             secret=credential,
@@ -219,7 +355,7 @@ def main(argv: list[str] | None = None) -> int:
         config = parse_config(argv)
         credential = None
         invalid_local_secret = False
-        if config.ep_mode == "live":
+        if config.live_candidate_discovery or config.observation_mode == "live":
             try:
                 credential = take_ep_credential()
             except InvalidLocalEPSecret:

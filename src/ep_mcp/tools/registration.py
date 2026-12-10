@@ -17,11 +17,30 @@ from pydantic import AnyUrl, ValidationError
 from pydantic.json_schema import JsonSchemaMode, JsonSchemaValue
 
 from ep_mcp.adapters.ep_auth import EPCredential
-from ep_mcp.adapters.live_ep import LiveEPError, LiveEPProvider, live_ep_availability
+from ep_mcp.adapters.ep_observations import fxt_failure
+from ep_mcp.adapters.live_ep import AuthenticatedTDIC, LiveEPError, live_ep_availability
 from ep_mcp.config import EPMode, ServerConfig
 from ep_mcp.models import Record
 from ep_mcp.models.archive import EventRecord, XRayMeasurement
-from ep_mcp.models.ep_api import EPCapabilities, LiveEPAvailability
+from ep_mcp.models.ep_alerts_plans import (
+    EPAlertByObservation,
+    EPAlertSearch,
+    EPAlertUnavailable,
+)
+from ep_mcp.models.ep_api import (
+    CandidateQuery,
+    EPCapabilities,
+    LiveEPAvailability,
+    ProductManifestLookup,
+    ProductReferenceQuery,
+)
+from ep_mcp.models.ep_coverage import CoverageLookup, CoverageQuery
+from ep_mcp.models.ep_observations import (
+    FXTSearchQuery,
+    FXTSearchResult,
+    ObservationDetailQuery,
+    ObservationDetailResult,
+)
 from ep_mcp.models.measurement_report import (
     CandidateSource,
     EPMeasurementValidationReport,
@@ -39,6 +58,7 @@ from ep_mcp.tools.schemas import (
     AssessmentInput,
     AssessmentResult,
     AssociationInput,
+    CandidateDiscoveryResult,
     CandidateInput,
     CandidateListInput,
     CandidatePage,
@@ -220,9 +240,11 @@ class Publication:
             archive_mode=self.config.archive_mode,
             status=payload.status
             or _status(payload.outcomes, has_result=payload.result is not None),
-            synthetic=self.synthetic_ep
-            or self.config.archive_mode == "fixture"
-            or payload.synthetic,
+            synthetic=(
+                self.synthetic_ep or self.config.archive_mode == "fixture"
+                if payload.synthetic is None
+                else payload.synthetic
+            ),
             result=payload.result,
             warnings=payload.warnings,
             provider_outcomes=payload.outcomes,
@@ -399,9 +421,9 @@ class Tool(Generic[A, ResultT]):
 
 @dataclass
 class LiveToolAccess:
-    """A connection-owned binding of private snapshot operations and results."""
+    """A connection-owned binding of protected operations and results."""
 
-    provider: LiveEPProvider
+    provider: AuthenticatedTDIC
     operations: Operations
     publication: Publication
     state: LiveEPAvailability = "available"
@@ -457,6 +479,8 @@ def register_tools(
     publication: Publication,
     *,
     live: LiveToolAccess | None = None,
+    fxt: LiveToolAccess | None = None,
+    discovery: LiveToolAccess | None = None,
     unavailable: LiveEPAvailability = "disabled",
     local_snapshot: bool = True,
     secret: EPCredential | None = None,
@@ -481,7 +505,101 @@ def register_tools(
         )
         return await selected.measurement_report(args, capabilities_snapshot(), source)
 
+    async def fxt_search(
+        selected: Operations, args: FXTSearchQuery
+    ) -> Payload[FXTSearchResult]:
+        try:
+            return await selected.search_fxt(args)
+        except LiveEPError as exc:
+            assert fxt is not None
+            fxt.record_failure(exc)
+            return selected.fxt_reply(
+                fxt_failure(args, exc, synthetic=fxt.publication.synthetic_ep)
+            )
+
+    async def candidate_discovery(
+        selected: Operations, args: CandidateQuery
+    ) -> Payload[CandidateDiscoveryResult]:
+        try:
+            return await selected.discover_candidates(args)
+        except LiveEPError as exc:
+            assert discovery is not None
+            discovery.record_failure(exc)
+            synthetic = discovery.publication.synthetic_ep
+            return Payload(
+                CandidateDiscoveryResult(
+                    query=args,
+                    access_state=discovery.state,
+                    error_kind=exc.kind,
+                    upstream_status=exc.status,
+                    truncated=True if exc.kind == "oversize" else None,
+                    synthetic=synthetic,
+                ),
+                status="unavailable",
+                synthetic=synthetic,
+                warnings=[str(exc)],
+            )
+
     tools: dict[str, RegisteredTool] = {
+        "check_ep_coverage": Tool(
+            "check_ep_coverage",
+            "Check a point in ICRS degrees against public FXT or WXT archival geometry "
+            "over a timezone-qualified window of up to 30 days. An empty match is unknown.",
+            CoverageQuery,
+            ToolReply[CoverageLookup],
+            Operations.coverage,
+        ),
+        "get_data_product_reference": Tool(
+            "get_data_product_reference",
+            "List public EP product metadata and references for an exact instrument, ObsID, "
+            "level, detector (detnam), version and short product type. If the user has "
+            "not specified a selector, ask for the missing values and explain what they "
+            "mean and which choices the API accepts. You can pass the known selectors "
+            "with the ObsID to get this guidance in result.detail without an archive request. "
+            "FXT uses FXTA or FXTB and an exact HLver. Confirm the version with the user "
+            "when unknown. Each complete call lists one selection without downloading files.",
+            ProductReferenceQuery,
+            ToolReply[ProductManifestLookup],
+            Operations.product_reference,
+        ),
+        "search_fxt_observations": Tool(
+            "search_fxt_observations",
+            "Search FXT by authorized position or EP source ID. A position and time window "
+            "use public point coverage and return matching observation windows.",
+            FXTSearchQuery,
+            ToolReply[FXTSearchResult],
+            fxt_search,
+        ),
+        "get_ep_observation": Tool(
+            "get_ep_observation",
+            "Read authorized WXT source-observation detail by so_id. "
+            "Use obs_id and detector for WXT version navigation.",
+            ObservationDetailQuery,
+            ToolReply[ObservationDetailResult],
+            Operations.observation_detail,
+        ),
+        "list_ep_transient_candidates": Tool(
+            "list_ep_transient_candidates",
+            "Query authorized WXT/SY01 candidate detections in a strict open UTC time window "
+            "of up to three days, with an optional sky cone.",
+            CandidateQuery,
+            ToolReply[CandidateDiscoveryResult],
+            candidate_discovery,
+        ),
+        "search_ep_alerts": Tool(
+            "search_ep_alerts",
+            "Search native EP alerts. Currently unavailable through EP Swagger.",
+            EPAlertSearch,
+            ToolReply[EPAlertUnavailable],
+            Operations.ep_alerts,
+        ),
+        "get_ep_alerts": Tool(
+            "get_ep_alerts",
+            "Look up native EP alerts by ObsID. Currently unavailable through EP Swagger.",
+            EPAlertByObservation,
+            ToolReply[EPAlertUnavailable],
+            Operations.ep_alerts,
+        ),
         "list_ep_candidates": Tool(
             "list_ep_candidates",
             "List processed EP snapshots. Time filtering and pagination apply to the local export.",
@@ -498,7 +616,7 @@ def register_tools(
         ),
         "validate_ep_measurements": Tool(
             "validate_ep_measurements",
-            "Report EP measurement metadata, product references, consistency and optional access.",
+            "Report EP measurement metadata, product references, consistency and optional public manifest lookup.",
             MeasurementValidationInput,
             ToolReply[MeasurementValidationSummary],
             measurement_report,
@@ -578,6 +696,17 @@ def register_tools(
                 ToolReply[Record],
                 Payload(None, status="invalid_input", warnings=["Unknown tool."]),
             )
+        if (
+            name == "search_fxt_observations"
+            and fxt is not None
+            and arguments.get("window") is None
+        ):
+            return await tool.execute(arguments, fxt.operations, fxt.publication)
+        if discovery is not None and (
+            name == "list_ep_transient_candidates"
+            or (name == "get_ep_observation" and arguments.get("so_id") is not None)
+        ):
+            return await tool.execute(arguments, discovery.operations, discovery.publication)
         needs_candidate = name == "list_ep_candidates" or (
             name in CANDIDATE_TOOLS and arguments.get("candidate_id") is not None
         )
@@ -633,19 +762,20 @@ def register_tools(
             ]
         match = re.fullmatch(re.escape(PREFIX) + r"([0-9a-f]{32})", str(uri))
         payload = publication.store.read(match[1]) if match else None
-        if (
-            match
-            and payload is None
-            and live is not None
-            and live.publication.store.contains(match[1])
-        ):
-            try:
-                await live.authorize()
-                live.ensure_active()
-            except LiveEPError:
-                pass
-            else:
-                payload = live.publication.store.read(match[1])
+        for protected in (live, fxt, discovery if discovery is not live else None):
+            if (
+                match
+                and payload is None
+                and protected is not None
+                and protected.publication.store.contains(match[1])
+            ):
+                try:
+                    await protected.authorize()
+                    protected.ensure_active()
+                except LiveEPError:
+                    pass
+                else:
+                    payload = protected.publication.store.read(match[1])
         if payload is None:
             raise McpError(
                 types.ErrorData(

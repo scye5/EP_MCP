@@ -329,3 +329,78 @@ def test_async_keyset_replays_boundary_and_preserves_previous_rows(body):
         result.query_complete and result.returned_count == 7 and result.query_limit == 8
     )
     assert len(result.evidence) == 3 and not result.truncated
+
+
+@pytest.mark.parametrize("primary_reply", ["timeout", "bad_request", "empty"])
+def test_async_mirror_fallback_requires_a_transient_first_page_failure(body, primary_reply):
+    import asyncio
+
+    import httpx
+
+    from ep_mcp.models.archive import Cone, EquatorialPosition
+
+    metadata = [
+        *body["metadata"],
+        *({"name": key, "unit": unit} for key, unit in simbad.ELLIPSE_UNITS.items()),
+        {"name": "cone_sort"},
+    ]
+    first = body["data"][0]
+    hosts = []
+
+    def reply(request):
+        hosts.append(request.url.host)
+        adql = request.url.params["QUERY"]
+        assert adql.endswith("ORDER BY cone_sort")
+        assert "b.oid >" not in adql
+        if request.url.host == "simbad.idia.ac.za":
+            if primary_reply == "timeout":
+                raise httpx.ReadTimeout("test timeout", request=request)
+            if primary_reply == "bad_request":
+                return httpx.Response(400)
+            return httpx.Response(200, json={"metadata": metadata, "data": []})
+        return httpx.Response(
+            200,
+            json={"metadata": metadata, "data": [[*first, 0.1, 0.05, 10, first[0]]]},
+        )
+
+    async def run():
+        async with (
+            simbad.AsyncSimbadProvider(
+                limit=2,
+                page_size=1,
+                mirror="harvard",
+                transport=httpx.MockTransport(reply),
+            ) as backup,
+            simbad.AsyncSimbadProvider(
+                limit=2,
+                page_size=1,
+                policy=simbad.HttpPolicy(retries=0),
+                fallback=backup,
+                transport=httpx.MockTransport(reply),
+            ) as primary,
+        ):
+            return await primary.cone_search(
+                Cone(
+                    center=EquatorialPosition(ra_deg=359.99, dec_deg=0, frame="ICRS"),
+                    radius=3,
+                    unit="arcmin",
+                )
+            )
+
+    result = asyncio.run(run())
+    if primary_reply == "timeout":
+        assert hosts == ["simbad.idia.ac.za", "simbad.cfa.harvard.edu"]
+        assert result.query_complete
+        (star,) = result.items
+        assert "simbad.cfa.harvard.edu" in star.provenance[0].source_url
+        attempts = result.outcome.query["mirror_attempts"]
+        assert [attempt["status"] for attempt in attempts] == ["unavailable", "ok"]
+        assert attempts[0]["endpoint"] == simbad.ENDPOINT
+        assert "timeout" in attempts[0]["detail"]
+        assert attempts[1]["endpoint"] == result.endpoint
+    else:
+        assert hosts == ["simbad.idia.ac.za"]
+        assert "mirror_attempts" not in result.outcome.query
+        assert result.outcome.status == (
+            "empty" if primary_reply == "empty" else "unavailable"
+        )

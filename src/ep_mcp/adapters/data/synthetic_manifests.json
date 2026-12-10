@@ -1,0 +1,38 @@
+{
+  "synthetic": true,
+  "captured_at": "2026-01-01T00:00:00Z",
+  "entries": [
+    {
+      "query": {
+        "instrument": "WXT",
+        "obs_id": "00000000001",
+        "level": 3,
+        "detnam": "CMOS01",
+        "version": "01",
+        "product_type": "PHA"
+      },
+      "response": {
+        "access_scope": "public",
+        "items": [
+          {
+            "instrument": "WXT",
+            "obs_id": "00000000001",
+            "level": 3,
+            "detnam": "CMOS01",
+            "version": "01",
+            "archive_version": "synthetic-v2",
+            "product_type": "PHA",
+            "product_id": "synthetic-manifest-pha",
+            "filename": "synthetic.pha",
+            "size_bytes": 2880,
+            "mime_type": "application/fits",
+            "checksum": "00000000000000000000000000000000",
+            "content_url": "/ep/api/science/products/synthetic-manifest-pha/content"
+          }
+        ],
+        "page": {"returned_count": 1, "has_more": false, "next_cursor": null},
+        "result_complete": true
+      }
+    }
+  ]
+}
