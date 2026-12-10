@@ -191,8 +191,12 @@ class OfflineEPManifestProvider:
                 metadata=entry.response, provenance=evidence
             )
 
+    def captured_queries(self) -> list[ProductManifestQuery]:
+        return [ProductManifestQuery.model_validate_json(key) for key in sorted(self._pages)]
+
     async def read_manifest(
         self, query: ProductManifestQuery
     ) -> EPMetadataRead[PublicProductManifestPage] | None:
         page = self._pages.get(query.model_dump_json())
         return page.model_copy(deep=True) if page is not None else None
+

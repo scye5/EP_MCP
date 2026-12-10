@@ -32,15 +32,13 @@ from ep_mcp.models.ep_api import (
     EPCapabilities,
     LiveEPAvailability,
     ProductManifestLookup,
-    ProductReferenceQuery,
 )
 from ep_mcp.models.ep_coverage import CoverageLookup, CoverageQuery
 from ep_mcp.models.ep_observations import (
-    FXTSearchQuery,
     FXTSearchResult,
-    ObservationDetailQuery,
     ObservationDetailResult,
 )
+from ep_mcp.models.epsa import EPSALookup
 from ep_mcp.models.measurement_report import (
     CandidateSource,
     EPMeasurementValidationReport,
@@ -51,6 +49,7 @@ from ep_mcp.services.association import AssociationResult
 from ep_mcp.services.history import HistoricalInvestigation
 from ep_mcp.services.assessment import CandidateDossier
 from ep_mcp.services.candidate_investigation import InvestigationInputError
+from ep_mcp.services.data_inventory import InventoryResult
 from ep_mcp.tools.operations import Operations, Payload
 from ep_mcp.tools.schemas import (
     ArchiveBatch,
@@ -63,6 +62,10 @@ from ep_mcp.tools.schemas import (
     CandidateListInput,
     CandidatePage,
     DossierSummary,
+    EPInventoryInput,
+    EPObservationInput,
+    EPProductInput,
+    FXTSearchInput,
     GcnInput,
     HistoryInput,
     MeasurementValidationInput,
@@ -506,10 +509,10 @@ def register_tools(
         return await selected.measurement_report(args, capabilities_snapshot(), source)
 
     async def fxt_search(
-        selected: Operations, args: FXTSearchQuery
-    ) -> Payload[FXTSearchResult]:
+        selected: Operations, args: FXTSearchInput
+    ) -> Payload[FXTSearchResult | EPSALookup]:
         try:
-            return await selected.search_fxt(args)
+            return await selected.query_fxt(args)
         except LiveEPError as exc:
             assert fxt is not None
             fxt.record_failure(exc)
@@ -549,6 +552,15 @@ def register_tools(
             ToolReply[CoverageLookup],
             Operations.coverage,
         ),
+        "get_data_inventory": Tool(
+            "get_data_inventory",
+            "Discover EP product references by snapshot target name or 11-digit ObsID. "
+            "Set backend='astroquery' for a live ESA EPSA target-name or ObsID search. "
+            "Read tables[].markdown for type, level, filename and size per detector/version. Continue with next_offset. Availability is limited to the reported search scope.",
+            EPInventoryInput,
+            ToolReply[InventoryResult | EPSALookup],
+            Operations.query_inventory,
+        ),
         "get_data_product_reference": Tool(
             "get_data_product_reference",
             "List public EP product metadata and references for an exact instrument, ObsID, "
@@ -557,26 +569,29 @@ def register_tools(
             "mean and which choices the API accepts. You can pass the known selectors "
             "with the ObsID to get this guidance in result.detail without an archive request. "
             "FXT uses FXTA or FXTB and an exact HLver. Confirm the version with the user "
-            "when unknown. Each complete call lists one selection without downloading files.",
-            ProductReferenceQuery,
-            ToolReply[ProductManifestLookup],
-            Operations.product_reference,
+            "when unknown. Set backend='astroquery' for public ESA product metadata by "
+            "ObsID and optional instrument or supported ObsCore product type. This retrieves metadata only.",
+            EPProductInput,
+            ToolReply[ProductManifestLookup | EPSALookup],
+            Operations.query_product,
         ),
         "search_fxt_observations": Tool(
             "search_fxt_observations",
             "Search FXT by authorized position or EP source ID. A position and time window "
-            "use public point coverage and return matching observation windows.",
-            FXTSearchQuery,
-            ToolReply[FXTSearchResult],
+            "use public point coverage. Set backend='astroquery' with a position for a "
+            "credential-free cone search of ESA FXT product coordinates.",
+            FXTSearchInput,
+            ToolReply[FXTSearchResult | EPSALookup],
             fxt_search,
         ),
         "get_ep_observation": Tool(
             "get_ep_observation",
             "Read authorized WXT source-observation detail by so_id. "
-            "Use obs_id and detector for WXT version navigation.",
-            ObservationDetailQuery,
-            ToolReply[ObservationDetailResult],
-            Operations.observation_detail,
+            "Use obs_id and detector for WXT version navigation. Set backend='astroquery' "
+            "with obs_id to read public ESA archive metadata for FXT or WXT.",
+            EPObservationInput,
+            ToolReply[ObservationDetailResult | EPSALookup],
+            Operations.query_observation,
         ),
         "list_ep_transient_candidates": Tool(
             "list_ep_transient_candidates",
@@ -700,11 +715,16 @@ def register_tools(
             name == "search_fxt_observations"
             and fxt is not None
             and arguments.get("window") is None
+            and arguments.get("backend", "ep_openapi") == "ep_openapi"
         ):
             return await tool.execute(arguments, fxt.operations, fxt.publication)
         if discovery is not None and (
             name == "list_ep_transient_candidates"
-            or (name == "get_ep_observation" and arguments.get("so_id") is not None)
+            or (
+                name == "get_ep_observation"
+                and arguments.get("so_id") is not None
+                and arguments.get("backend", "ep_openapi") == "ep_openapi"
+            )
         ):
             return await tool.execute(arguments, discovery.operations, discovery.publication)
         needs_candidate = name == "list_ep_candidates" or (
@@ -784,3 +804,5 @@ def register_tools(
                 )
             )
         return [ReadResourceContents(content=payload, mime_type="application/json")]
+
+

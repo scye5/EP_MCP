@@ -2,11 +2,13 @@
 
 from dataclasses import dataclass, field
 from itertools import islice
-from typing import Generic, Literal
+from typing import Generic, Literal, TypeVar
 
 from ep_mcp.adapters.ep_coverage import EPCoverageProvider
 from ep_mcp.adapters.ep_observations import FXTObservationProvider, WXTNavigationProvider
+from ep_mcp.adapters.epsa import EPSAProvider, ROW_LIMIT
 from ep_mcp.adapters.live_ep import LiveEPError, LiveEPProvider
+from ep_mcp.models import Record
 from ep_mcp.models.archive import Cone, EventRecord, XRayMeasurement
 from ep_mcp.models.ep_alerts_plans import (
     EPAlertByObservation,
@@ -28,6 +30,7 @@ from ep_mcp.models.ep_observations import (
     ObservationDetailResult,
     ObservationStatus,
 )
+from ep_mcp.models.epsa import EPSALookup
 from ep_mcp.models.measurement_report import (
     CandidateSource,
     EPMeasurementValidationReport,
@@ -42,6 +45,7 @@ from ep_mcp.services.candidate_investigation import (
     InvestigationInputError,
     validated_region,
 )
+from ep_mcp.services.data_inventory import InventoryQuery, InventoryResult, inventory
 from ep_mcp.services.ep_observations import search_public_fxt_coverage
 from ep_mcp.services.history import HistoricalInvestigation
 from ep_mcp.services.measurement_report import validate_ep_measurements
@@ -58,22 +62,27 @@ from ep_mcp.tools.schemas import (
     CandidatePage,
     CandidateSummary,
     DossierSummary,
+    EPInventoryInput,
+    EPObservationInput,
+    EPProductInput,
+    FXTSearchInput,
     GcnInput,
     HistoryInput,
     MeasurementValidationInput,
     MeasurementValidationSummary,
     ReplyStatus,
-    ResultT,
     TransientCandidateSummary,
     VetInput,
     XRayInput,
     archive_outcomes,
 )
 
+PayloadT = TypeVar("PayloadT", bound=Record, covariant=True)
+
 
 @dataclass
-class Payload(Generic[ResultT]):
-    result: ResultT | None
+class Payload(Generic[PayloadT]):
+    result: PayloadT | None
     status: ReplyStatus | None = None
     outcomes: list[ArchiveOutcome] = field(default_factory=list)
     details: CandidateDossier | EPMeasurementValidationReport | None = None
@@ -90,8 +99,104 @@ class Operations:
     wxt_navigation: WXTNavigationProvider
     fxt_observations: FXTObservationProvider | None
     fxt_unavailable: ObservationStatus
+    epsa: EPSAProvider
     candidate_discovery: LiveEPProvider | None = None
     candidate_discovery_state: LiveEPAvailability = "disabled"
+
+    @staticmethod
+    def _epsa_reply(
+        lookup: EPSALookup, scope: str | None = None
+    ) -> Payload[EPSALookup]:
+        warnings = []
+        if lookup.detail:
+            warnings.append(lookup.detail)
+        if scope:
+            warnings.append(scope)
+            if lookup.status == "ok":
+                lookup.status = "partial"
+        return Payload(
+            lookup, status=lookup.status, synthetic=lookup.synthetic, warnings=warnings
+        )
+
+    async def query_fxt(
+        self, args: FXTSearchInput
+    ) -> Payload[FXTSearchResult | EPSALookup]:
+        if args.backend == "ep_openapi":
+            return await self.search_fxt(args)
+        if args.position is None or args.window is not None:
+            return self._epsa_reply(
+                EPSALookup(
+                    status="invalid_input",
+                    detail="EPSA FXT search takes a sky position and optional radius. "
+                    "Use EP OpenAPI for source_id or time-window coverage.",
+                )
+            )
+        lookup = await self.epsa.search(
+            position=args.position,
+            radius_arcsec=args.radius_arcsec or 60,
+            instrument="FXT",
+            limit=min(args.limit or 25, ROW_LIMIT),
+        )
+        return self._epsa_reply(lookup)
+
+    async def query_observation(
+        self, args: EPObservationInput
+    ) -> Payload[ObservationDetailResult | EPSALookup]:
+        if args.backend == "ep_openapi":
+            return await self.observation_detail(args)
+        if args.obs_id is None:
+            return self._epsa_reply(
+                EPSALookup(
+                    status="invalid_input",
+                    detail="EPSA takes obs_id. Use EP OpenAPI for SO detail.",
+                )
+            )
+        lookup = await self.epsa.search(obs_id=args.obs_id, instrument=args.instrument)
+        scope = (
+            "EPSA returns product metadata by ObsID. Detector and version navigation use EP OpenAPI."
+            if args.detnam
+            else None
+        )
+        return self._epsa_reply(lookup, scope)
+
+    async def query_inventory(
+        self, args: EPInventoryInput
+    ) -> Payload[InventoryResult | EPSALookup]:
+        if args.backend == "ep_openapi":
+            return await self.data_inventory(args)
+        lookup = await self.epsa.search(
+            obs_id=args.obs_id, target_name=args.target_name, offset=args.offset, limit=8
+        )
+        return self._epsa_reply(lookup)
+
+    async def query_product(
+        self, args: EPProductInput
+    ) -> Payload[ProductManifestLookup | EPSALookup]:
+        if args.backend == "ep_openapi":
+            return await self.product_reference(args)
+        if args.cursor is not None:
+            return self._epsa_reply(
+                EPSALookup(
+                    status="invalid_input",
+                    detail="Use the inventory tool to paginate EPSA metadata by offset.",
+                )
+            )
+        # These types appear verbatim in the EPSA ObsCore documentation.
+        code = args.product_type.lower() if args.product_type is not None else None
+        native_type = code if code in {"arf", "img", "lc", "pds", "pha", "rmf"} else None
+        scope = None
+        if args.detnam or args.version or args.level is not None or (code and native_type is None):
+            scope = (
+                "EPSA results use the ObsID, instrument and supported ObsCore product types. "
+                "Use EP OpenAPI for exact detector, level and version selections."
+            )
+        lookup = await self.epsa.search(
+            obs_id=args.obs_id,
+            instrument=args.instrument,
+            product_type=native_type,
+            limit=args.page_size,
+        )
+        return self._epsa_reply(lookup, scope)
 
     async def ep_alerts(
         self, _args: EPAlertSearch | EPAlertByObservation
@@ -257,6 +362,10 @@ class Operations:
             synthetic=result.synthetic,
             warnings=[result.detail] if result.detail else [],
         )
+
+    async def data_inventory(self, args: InventoryQuery) -> Payload[InventoryResult]:
+        result = await inventory(args, self.product_manifests, self.investigation.ep.list_candidates())
+        return Payload(result, status='partial', synthetic=self.product_manifests.provider.synthetic)
 
     async def product_reference(self, args: ProductReferenceQuery) -> Payload[ProductManifestLookup]:
         lookup = await self.product_manifests.lookup(args)
@@ -509,3 +618,4 @@ class Operations:
 
     async def agn(self, args: AssessmentInput) -> Payload[AssessmentResult]:
         return await self._assessment(args, "agn_activity")
+

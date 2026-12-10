@@ -35,6 +35,7 @@ XRAY = {"position": POSITION, "radius_arcsec": 90}
 CANDIDATE = {"candidate_id": "SIM-001"}
 EXPECTED = {
     "check_ep_coverage",
+    "get_data_inventory",
     "get_data_product_reference",
     "search_fxt_observations",
     "get_ep_observation",
@@ -703,3 +704,4 @@ def test_packaged_defaults_match_project_policy():
         files("ep_mcp.services").joinpath("data/scientific_defaults.yaml").read_bytes()
     )
     assert bundled == (ROOT / "config/scientific_defaults.yaml").read_bytes()
+

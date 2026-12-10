@@ -59,6 +59,19 @@ Pass the same selector under `product_manifest` in `validate_ep_measurements` to
 
 Results preserve the native candidate `id`, association `source_id`, separately supplied `so_id`, and string `obs_id`. EP's upstream response is unpaginated. Read `details.uri` for a result that exceeds the MCP inline budget. Authorized discovery reports missing credentials separately from an empty candidate list. Status filtering and public release are pending verified rules. [Discovery configuration](configuration.md#authorized-wxt-candidate-discovery)
 
+## Public ESA archive queries with astroquery
+
+Pass `"backend":"astroquery"` to the tools below to make an explicit, anonymous live request to the ESA Einstein Probe Space Archive (EPSA), including when using a local candidate snapshot. Omitting `backend` uses the existing data source. [Astroquery EPSA documentation](https://docs.astropy.org/projects/astroquery/en/latest/esa/emds/einsteinprobe/einsteinprobe.html)
+
+| Tool | ESA query |
+| --- | --- |
+| `get_data_inventory` | Exact archive `target_name`, ignoring case, or `obs_id`. Pages contain up to eight rows. Continue with `next_offset` up to offset 100. |
+| `get_data_product_reference` | `obs_id`, optional `instrument`, and documented ObsCore types `ARF`, `IMG`, `LC`, `PDS`, `PHA`, and `RMF`. Use EP OpenAPI for exact detector, level and version selection. |
+| `get_ep_observation` | `obs_id` and optional `instrument`. SO detail and WXT version navigation use EP OpenAPI. |
+| `search_fxt_observations` | `position` and optional `radius_arcsec`. The default radius is 60 arcseconds and the cone uses product center coordinates. The default limit is 25 rows and the maximum is 100. EP source IDs and time-window coverage use EP OpenAPI. |
+
+EPSA results carry `items`, native field `units`, truncation and provenance under the `esa_public_product_metadata` scope. `items[].access_url` carries an ESA HTTPS reference when supplied. A successful empty response describes the selected archive query. The tools retrieve metadata only.
+
 ## Results and resources
 
 Read `structuredContent.status` for `ok`, `empty`, `partial`, `unavailable`, `invalid_input` or `error`. Inspect individual provider outcomes for coverage, warnings and continuation. A partial result can still contain scientific evidence.

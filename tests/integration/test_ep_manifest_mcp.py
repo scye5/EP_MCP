@@ -269,3 +269,27 @@ def test_live_anonymous_manifest(obs_id, level, kind):
         )
 
     asyncio.run(run())
+
+def test_inventory_reads_captured_pages_by_name_and_obs_id():
+    from ep_mcp.adapters.ep_manifest import OfflineEPManifestProvider
+    from ep_mcp.models.observation import Observation
+    from ep_mcp.services.data_inventory import InventoryQuery, inventory
+    from ep_mcp.services.product_manifest import ProductManifestService
+
+    service = ProductManifestService(OfflineEPManifestProvider(fixture=True))
+    observation = Observation.model_validate(synthetic_observation())
+    observation.identity.ep_name = "Synthetic Target"
+    for query in (InventoryQuery(target_name="synthetic target"),
+                  InventoryQuery(obs_id=SELECTOR["obs_id"])):
+        result = asyncio.run(inventory(query, service, [observation]))
+        assert result.obs_ids == [SELECTOR["obs_id"]]
+        assert any(row.synthetic and row.manifest and row.manifest.items
+                   for row in result.selections)
+        table, = result.tables
+        assert (table.obs_id, table.instrument, table.detnam, table.version) == (
+            SELECTOR["obs_id"], "WXT", "CMOS01", "01"
+        )
+        assert table.model_dump()["markdown"].splitlines()[-1] == (
+            "| PHA | L3 | synthetic.pha | 2,880 B |"
+        )
+        assert table.rows[0].size_bytes == 2880

@@ -27,6 +27,7 @@ from ep_mcp.models.ep_api import (
     LiveEPErrorKind,
     ProductReferenceQuery,
 )
+from ep_mcp.models.ep_observations import FXTSearchQuery, ObservationDetailQuery
 from ep_mcp.models.measurement_report import ValidationOutcome
 from ep_mcp.models.observation import DetectionLocalization, Identity, NativeID, Observation
 from ep_mcp.services.assessment import Hypothesis, Triage
@@ -35,6 +36,7 @@ from ep_mcp.services.candidate_investigation import (
     CandidateInvestigation,
     InvestigationExecution,
 )
+from ep_mcp.services.data_inventory import InventoryQuery
 from ep_mcp.services.investigation import EventSearch
 
 Identifier = Annotated[
@@ -54,6 +56,30 @@ Radius = Annotated[float, Field(gt=0, le=3600, strict=True)]
 ResultT = TypeVar("ResultT", bound=Record)
 ItemT = TypeVar("ItemT", bound=ArchiveRecord)
 ReplyStatus = Literal["ok", "empty", "partial", "unavailable", "invalid_input", "error"]
+
+
+class EPQueryBackend(Record):
+    backend: Literal["ep_openapi", "astroquery"] = Field(
+        default="ep_openapi",
+        exclude=True,
+        description="Select astroquery for a live, anonymous ESA EPSA product metadata query.",
+    )
+
+
+class EPInventoryInput(InventoryQuery, EPQueryBackend):
+    pass
+
+
+class EPProductInput(ProductReferenceQuery, EPQueryBackend):
+    pass
+
+
+class FXTSearchInput(FXTSearchQuery, EPQueryBackend):
+    pass
+
+
+class EPObservationInput(ObservationDetailQuery, EPQueryBackend):
+    pass
 
 
 class CandidateListInput(Record):

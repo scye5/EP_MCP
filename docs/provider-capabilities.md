@@ -167,3 +167,9 @@ TAP MAXREC limits a response. ADQL TOP bounds the statement. Both sync and async
 The live server uses ESA Gaia DR3 TAP. Cone queries fetch a page of source IDs before requesting the joined measurements for those IDs. The result retains provenance for both requests and marks truncation when the row budget is reached. Select AIP directly with `GaiaProvider(archive="aip")` or enable `fallback_to_aip=True` on the ESA provider. AIP omits the geometric-distance join and retains its own astrometric-error projection. [ESA Gaia TAP](https://gea.esac.esa.int/tap-server/tap/sync) · [AIP Gaia TAP](https://gaia.aip.de/tap/)
 
 When a Gaia TAP server returns an HTML page before any usable results, the operation reports `unavailable` with the endpoint and response-format diagnostic. A failed continuation preserves previously verified rows and reports `partial`.
+
+## Provider decision log
+
+### 2026-12-10 · ESA Einstein Probe Space Archive
+
+Four observation and product tools accept explicit `backend="astroquery"` and send bounded synchronous TAP queries to the public `einsteinprobe.obscore_extended` table. EPSA ObsIDs, product classes, calibration levels and time values retain their archive meanings. EP OpenAPI supplies detector/version selection, authorized candidate and SO identity, and point-in-footprint coverage. Cone matches on ESA product center coordinates support product discovery. They provide no footprint or sensitivity evidence. [Astroquery EPSA contract](https://docs.astropy.org/projects/astroquery/en/latest/esa/emds/einsteinprobe/einsteinprobe.html) · [IVOA ADQL 2.1](https://www.ivoa.net/documents/ADQL/20231215/REC-ADQL-2.1.html)

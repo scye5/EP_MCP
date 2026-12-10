@@ -106,6 +106,7 @@ codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode fixture --archive-mode
 | `assess_stellar_flare`            | `{"candidate_id":"3181374","counterpart_id":"HD 14784"}`                   | 用目录结果中的标识符做条件评估。本次结果为 `insufficient_evidence`。  |
 | `assess_agn`                      | `{"candidate_id":"3181374","counterpart_id":"HD 14784"}`                   | 分别评估 AGN 宿主和暂现活动。本次活动评估为 `insufficient_evidence`。 |
 | `vet_ep_candidate`                | `{"candidate_id":"3181374","gcn":{"name":"HD 14784","literal_name":true}}` | 本次综合查证返回 `ok`，十项档案查询均为 `query_complete: true`。      |
+| `get_data_inventory` | `{"target_name":"EP241101a"}` | 按名称或 ObsID 列出可访问的产品元数据，不下载文件。用法见下方。 |
 | `get_data_product_reference` | `{"instrument":"FXT","obs_id":"06800001704","level":3,"detnam":"FXTA","version":"01","product_type":"LC"}` | `ok`，HTTP 200。返回一条光变曲线记录及 `result.manifest.items[0].download_url`。下载返回 200，文件为 89,280 字节。 |
 | `check_ep_coverage` | `{"instrument":"FXT","ra_deg":240.51778435664144,"dec_deg":-11.28814766792375,"start_time":"2026-08-14T10:30:22.890Z","end_time":"2026-08-14T11:17:01.844Z"}` | `ok`，`covered`。1 个 ObsID，4 条窗口，时间并集 2798.954 秒。 |
 | `search_fxt_observations` | `{"position":{"ra_deg":240.5177917,"dec_deg":-11.2881441,"frame":"FK5_J2000"},"window":{"start":"2026-08-14T10:30:22.890Z","end":"2026-08-14T11:17:01.844Z"}}` | `ok`，查回 `06800001704`。FXTA、FXTB 各有 `01`、`02` 两个版本，`result_complete=true`。 |
@@ -124,6 +125,19 @@ codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode fixture --archive-mode
 **测量能段和缺失字段。** 教程快照中各候选体的测量能段落在 0.1–6.0 keV 的总范围内。每条通量测量的实际能段以对应数据和元数据为准。快照省略了逐条能段。随附配置对此使用 0.1–6.0 keV 作为 WXT 默认值，并在报告中标为 `inferred`。定量比较通量前，先核对实际测量能段。候选记录可以缺少可选字段。比如缺少通量会限制通量比较，已有坐标和搜索半径仍可用于档案查询。`validate_ep_measurements` 的 `partial` 描述测量信息的检查范围，综合查证有自己的状态。
 
 在同一 MCP 连接中读取 `details.uri`，查看完整报告与数据出处。检查 `provider_outcomes` 中各档案的状态和 `query_complete`。`empty` 可以表示已完成但结果为空，例如本次的 GCN 查询。
+
+### 按目标名称或 ObsID 查看产品清单
+
+调用 `get_data_inventory` 时，以下两组参数任选一组，无需填写 Level、探测器、版本或产品类型。
+
+- 按名称查询两次已关联的观测：`{"target_name":"EP241101a"}`
+- 只查其中一次观测：`{"obs_id":"06800000197"}`。ObsID 使用 11 位字符串，以保留前导零。
+
+先看 `result.obs_ids` 确认匹配到的观测，再看 `result.tables`。每张表按 ObsID、仪器、探测器和版本分组。`markdown` 可直接展示**类型、Level、文件、大小**四列；程序可以读取 `rows` 中的完整文件名和字节数。大小未提供时显示“未提供”。
+
+每次最多查八组选择器。若 `result.next_offset` 为 8，用 `{"target_name":"EP241101a","offset":8}` 继续；以后使用每次实际返回的值，直到它为 `null`。若单个选择器的 `manifest.page.has_more` 为真，用该项的选择器和 `manifest.page.next_cursor` 作为 `cursor` 调用 `get_data_product_reference`，读取该选择器的后续文件。
+
+默认 fixture 模式只展示内置样本。EP241101a 有两条预置观测关联，样本中没有对应的产品清单，因此会返回两个 ObsID 和空表。要查询在线清单，使用 `--ep-product-mode live` 启动并重新连接。其他名称依赖当前候选快照的别名；若 `obs_ids` 为空，可改用已知 ObsID。用 `result.scope` 和 `result.selections` 核对版本范围和查询状态，不能从空表推断档案没有产品。
 
 ### 保存并阅读完整查证档案
 

@@ -90,6 +90,7 @@ The public FXT examples use FRB 20190520B. Pass the ObsID as a string. Coordinat
 | `assess_stellar_flare` | `{"candidate_id":"3181374","counterpart_id":"HD 14784"}` | Uses the identifier from the catalogue response for a conditional assessment. This run returned `insufficient_evidence`. |
 | `assess_agn` | `{"candidate_id":"3181374","counterpart_id":"HD 14784"}` | Assesses the AGN host and transient separately. The activity assessment returned `insufficient_evidence`. |
 | `vet_ep_candidate` | `{"candidate_id":"3181374","gcn":{"name":"HD 14784","literal_name":true}}` | This run returned `ok` with `query_complete: true` for all ten archive queries. |
+| `get_data_inventory` | `{"target_name":"EP241101a"}` | Lists accessible product metadata by name or ObsID without downloading files. See the inventory guide below. |
 | `get_data_product_reference` | `{"instrument":"FXT","obs_id":"06800001704","level":3,"detnam":"FXTA","version":"01","product_type":"LC"}` | `ok`, HTTP 200. One light curve with `result.manifest.items[0].download_url`. The download returned HTTP 200 and 89,280 bytes. |
 | `check_ep_coverage` | `{"instrument":"FXT","ra_deg":240.51778435664144,"dec_deg":-11.28814766792375,"start_time":"2026-08-14T10:30:22.890Z","end_time":"2026-08-14T11:17:01.844Z"}` | `ok`, `covered`. One distinct ObsID, four windows, 2798.954 s of combined wall time. |
 | `search_fxt_observations` | `{"position":{"ra_deg":240.5177917,"dec_deg":-11.2881441,"frame":"FK5_J2000"},"window":{"start":"2026-08-14T10:30:22.890Z","end":"2026-08-14T11:17:01.844Z"}}` | `ok`. Recovered `06800001704`, with versions `01` and `02` for both FXTA and FXTB. `result_complete=true`. |
@@ -108,6 +109,19 @@ Use this position input for both X-ray lookup tools.
 **Measurement bands and missing fields.** The candidates in the tutorial snapshot have measurement bands within an overall range of 0.1–6.0 keV. Each flux measurement has its own band, given by the corresponding data and metadata. The snapshot omits individual measurement bands, so the bundled configuration applies the 0.1–6.0 keV WXT default and labels it `inferred`. Check the actual measurement bands before comparing fluxes quantitatively. Optional fields may be absent. Missing flux limits flux comparisons, for example, while supplied coordinates and a search radius still allow archive searches. A `partial` measurement report describes the scope of `validate_ep_measurements`. The archive investigation reports its own status.
 
 Read `details.uri` in the same MCP connection to inspect the full report and its provenance. Check each archive's status and `query_complete` in `provider_outcomes`. A completed query can return `empty`, as the GCN query did in this example.
+
+### Browse products by target name or ObsID
+
+Call `get_data_inventory` with one of the following inputs. The tool supplies the level, detector, version and product type selectors.
+
+- Use `{"target_name":"EP241101a"}` to look up the two linked observations.
+- Use `{"obs_id":"06800000197"}` to inspect one observation. Pass the 11-digit ObsID as a string to preserve leading zeros.
+
+Check `result.obs_ids` for matched observations, then read `result.tables`. Each table groups files by ObsID, instrument, detector and version. Display its `markdown` field for the **type, level, filename and size** columns, or read `rows` for full filenames and numeric byte counts. A missing byte count is null in the row.
+
+Each call checks up to eight selector combinations. If `result.next_offset` is 8, continue with `{"target_name":"EP241101a","offset":8}`. Use each returned offset until it is null. If an individual selection has `manifest.page.has_more`, call `get_data_product_reference` with that selection and pass `manifest.page.next_cursor` as `cursor` to read the remaining files for it.
+
+The default fixture includes two observation associations for EP241101a and no corresponding product manifests, so it returns two ObsIDs and no tables. For online manifests, start the server with `--ep-product-mode live` and reconnect. Other names depend on aliases in the candidate snapshot. If `obs_ids` is empty, try a known ObsID. Check `result.scope` and `result.selections` for version coverage and lookup status before interpreting an empty table.
 
 ### Save and read the full dossier
 

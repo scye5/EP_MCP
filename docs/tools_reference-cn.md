@@ -63,3 +63,24 @@
 读取 `structuredContent.status`，其值可能为 `ok`、`empty`、`partial`、`unavailable`、`invalid_input` 或 `error`。检查各服务商的单独结果，以了解覆盖范围、警告和后续页信息。部分结果仍可能包含科学证据。
 
 读取 `ep://capabilities`，查看候选体数据源、本地快照可用性和可选实时访问状态。在同一连接中读取返回的 `details.uri` 所指向的详细 JSON。`result.report_sha256` 和 `result.dossier_sha256` 分别针对报告和档案资源的确切字节计算。结果存储最多保留 16 条结果，总计不超过 16 MiB，单条结果不超过 8 MiB。结果在被逐出或连接关闭时过期。[科学工作流](scientific_workflow-cn.md)
+
+### 按名称或观测号查询数据清单
+
+调用 `get_data_inventory`，传入 `{"target_name":"EP241101a"}` 或 `{"obs_id":"06800000197"}`。两种输入只能选一种。每次最多检查八组选择器，按返回的 `next_offset` 继续查询。产品链接位于 `selections[].manifest.items[].download_url`。若单个清单有后续页，可将该项的选择器和清单返回的 cursor 传给 `get_data_product_reference`。
+
+名称按当前候选快照中的别名精确匹配，忽略大小写。EP241101a 另有维护者提供的两条 FXT 观测关联。离线模式列出已采集的页。在线查询范围见 `scope`，不会下载文件。没有匹配到名称、未采集、访问受限和成功返回空清单各有不同含义，均不能据此断定目标没有观测。
+
+## 通过 astroquery 查询 ESA 公开归档
+
+在以下工具中显式传入 `"backend":"astroquery"`，即可匿名实时查询 ESA Einstein Probe Space Archive（EPSA）。即使使用本地候选快照，也可单独发起此查询。省略该参数时沿用工具原有数据源。 [Astroquery EPSA 文档](https://docs.astropy.org/projects/astroquery/en/latest/esa/emds/einsteinprobe/einsteinprobe.html)
+
+| 工具 | ESA 查询条件 |
+| --- | --- |
+| `get_data_inventory` | `target_name`（忽略大小写的归档目标名称精确匹配）或 `obs_id`。每页最多 8 条，下一页使用 `next_offset`，最大偏移量为 100。 |
+| `get_data_product_reference` | `obs_id`、可选的 `instrument`，以及已记录的产品类型 `ARF`、`IMG`、`LC`、`PDS`、`PHA`、`RMF`。按 `page_size` 限制结果。精确匹配探测器、级别和版本使用 EP OpenAPI。 |
+| `get_ep_observation` | `obs_id` 和可选的 `instrument`。SO ID 详情和 WXT 版本导航使用 EP OpenAPI。 |
+| `search_fxt_observations` | `position` 和可选的 `radius_arcsec`，默认 60 角秒。锥形匹配使用产品中心坐标，默认上限 25 条，最多 100 条。EP 源 ID 与时段覆盖查询使用 EP OpenAPI。 |
+
+EPSA 返回 `items`、原生字段单位 `units`、截断状态和来源。若归档提供 ESA HTTPS 产品链接，可在 `items[].access_url` 读取。归档产品元数据的作用域为 `esa_public_product_metadata`。空结果仅表示该次归档查询没有匹配项。查询只读取元数据。
+
+每次查询的 `result.tables` 按观测号、仪器、探测器和选择版本分组。`markdown` 可直接展示“类型、Level、文件、大小”四列，`rows` 保留完整文件名与整数形式的字节数。缺少大小时显示“未提供”。表中只列本页实际返回的文件，空表不代表观测没有产品。

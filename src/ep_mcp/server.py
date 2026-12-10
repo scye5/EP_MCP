@@ -38,6 +38,7 @@ from ep_mcp.adapters.ep_observations import (
     OfflineEPObservationProvider,
     WXTNavigationProvider,
 )
+from ep_mcp.adapters.epsa import EPSAProvider
 from ep_mcp.adapters.http import HttpPolicy
 from ep_mcp.adapters.live_ep import LiveEPError, LiveEPProvider, live_ep_availability
 from ep_mcp.adapters.runtime import open_archives
@@ -232,6 +233,7 @@ async def open_server(
             navigation,
             fxt_local,
             fxt_unavailable,
+            EPSAProvider(config.archive_timeout, config.archive_concurrency),
             candidate_discovery_state=discovery_state,
         )
         live_access = None
