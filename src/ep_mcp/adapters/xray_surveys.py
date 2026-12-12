@@ -10,6 +10,8 @@ from uuid import uuid4
 from xml.etree.ElementTree import ParseError
 
 import httpx
+from pydantic import JsonValue
+from scipy.special import gammaincc, gammainccinv
 from ep_survey_contract import (
     CATALOGS,
     DR1_BANDS,
@@ -38,6 +40,7 @@ RecordT = TypeVar("RecordT", bound=ArchiveRecord)
 Result = ArchiveQueryResult[XRayMeasurement]
 FLUX = "erg cm^-2 s^-1"
 NATIVE = ERODAT + "upperlimit/service"
+EROSITA_LIMIT_METHOD = "https://doi.org/10.1051/0004-6361/202346773"
 
 
 class _History:
@@ -370,7 +373,9 @@ class ErositaLimitProvider(_History):
         if data is None:
             return result
         try:
-            row = json.loads(data)
+            # eRODat can emit a bare Infinity token for just one upper limit.
+            # Keep the token as text in provenance so the other limit can be used.
+            row = json.loads(data, parse_constant=str)
             if not isinstance(row, dict):
                 raise ValueError("expected positional result")
             if row == {"error": "Position not in DE sky"}:
@@ -409,16 +414,42 @@ class ErositaLimitProvider(_History):
             if type(flag) is not int or flag not in (0, 1):
                 raise ValueError("unknown positional flag")
             low, high = DR1_BANDS[self.band]
+            warnings = []
             for field in ("UL_B", "UL_S"):
+                derived = False
+                try:
+                    value = _nonnegative(row[field])
+                except (KeyError, ValueError):
+                    warnings.append(f"{field}: missing or non-finite upper limit")
+                    if field != "UL_S" or row.get(field) != "Infinity":
+                        continue
+                    try:
+                        value = _derived_source_map_limit(row)
+                    except (KeyError, ValueError):
+                        continue
+                    derived = True
+                original = dict(row)
+                flags = ("near detected source",) if flag else ()
+                evidence_updates = {"field_locator": field}
+                if derived:
+                    flags += ("derived from published aperture photometry",)
+                    original["derived_UL_S"] = {
+                        "value": value,
+                        "method": EROSITA_LIMIT_METHOD,
+                        "method_version": "erosita-dr1-source-map-limit-v1",
+                        "inputs": ["Count", "Bkg_counts", "Bkg_SourceMap", "UL_B"],
+                    }
+                    evidence_updates.update(
+                        field_locator="Count, Bkg_counts, Bkg_SourceMap, UL_B",
+                        extraction_method="Derived gamma survival ratio and UL_B flux scale",
+                    )
                 result.items.append(
                     XRayMeasurement(
                         kind="upper_limit",
                         quantity="energy_flux",
                         mission=self.mission,
                         instrument="eROSITA",
-                        measurement=NativeQuantity(
-                            value=_nonnegative(row[field]), unit=FLUX
-                        ),
+                        measurement=NativeQuantity(value=value, unit=FLUX),
                         position=Localization(
                             ra_deg=center.ra_deg,
                             dec_deg=center.dec_deg,
@@ -433,22 +464,45 @@ class ErositaLimitProvider(_History):
                         statistic="smooth background"
                         if field == "UL_B"
                         else "source-map background; hypothetical additional source",
-                        quality_flags=("near detected source",) if flag else (),
-                        original=dict(row),
+                        quality_flags=flags,
+                        original=original,
                         provenance=[
                             result.evidence[0].model_copy(
-                                update={"field_locator": field}
+                                update=evidence_updates
                             )
                         ],
                     )
                 )
-            result.outcome.status, result.outcome.coverage = "ok", "covered"
+            result.warnings = tuple(warnings)
+            result.outcome.status = "partial" if warnings else "ok"
+            result.outcome.coverage = "covered"
         except (ValueError, TypeError, KeyError) as exc:
             result.outcome.status, result.outcome.detail = (
                 "partial",
                 f"Incomplete eRODat response: {exc}",
             )
         return result
+
+
+def _derived_source_map_limit(row: dict[str, JsonValue]) -> float:
+    """Apply published DR1 Eqs. 4–6 without subtracting a CDF from one."""
+    count = row["Count"]
+    if type(count) is not int or count < 0 or row["dr_survey"] != "DR1_eRASS1":
+        raise ValueError("Expected DR1 integer aperture counts")
+    observed_limit = _nonnegative(row["UL_B"])
+    smooth = _nonnegative(row["Bkg_counts"])
+    source_map = _nonnegative(row["Bkg_SourceMap"])
+
+    def posterior_limit(background: float) -> float:
+        survival = float(gammaincc(count + 1, background))
+        bound = float(gammainccinv(count + 1, (1 - 0.9987) * survival)) - background
+        if not math.isfinite(bound) or bound <= 0:
+            raise ValueError("A finite positive posterior limit is unavailable")
+        return bound
+
+    if observed_limit <= 0:
+        raise ValueError("Expected a positive published flux scale")
+    return _nonnegative(observed_limit * posterior_limit(source_map) / posterior_limit(smooth))
 
 
 def _nonnegative(value: object) -> float:

@@ -85,6 +85,19 @@ def test_insufficient_conversion_metadata(changes):
     assert r.status == "not_comparable" and r.flux is None and r.reason
 
 
+def test_erosita_bright_neighbour_background_limit_is_not_comparable():
+    native = example(2).model_copy(
+        update={
+            "mission": "eROSITA",
+            "statistic": "smooth background",
+            "quality_flags": ("near detected source",),
+        }
+    )
+    result = band_flux(native, native.band)
+    assert result.native == native and result.flux is None
+    assert "hypothetical additional source" in result.reason
+
+
 @pytest.mark.parametrize(
     "release,exposure,expected",
     [(False, 0, "outside_release"), (True, 0, "no_coverage"), (True, 50, "covered")],

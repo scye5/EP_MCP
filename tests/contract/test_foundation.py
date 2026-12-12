@@ -22,6 +22,9 @@ def test_projection_coverage():
 
 def test_scientific_policy():
     policy = yaml.safe_load((ROOT / "config/scientific_defaults.yaml").read_text())
+    bundled = ROOT / "src/ep_mcp/services/data/scientific_defaults.yaml"
+    assert yaml.safe_load(bundled.read_text()) == policy
+    assert policy["version"] == "4"
     assert policy["conventions"]["frac_flux"]["range"] == [0, 100]
     assert policy["wxt_conventions"] == {"adopted_radius_arcsec": 210, "native_pos_err_unit": "arcmin"}
     assert policy["conventions"]["candidate_id_persistence"] is True
@@ -29,7 +32,7 @@ def test_scientific_policy():
         "WXT": {
 
             "pos_err_containment_probability": 0.90,
-            "flux_energy_band_kev": [0.5, 4.0],
+            "flux_energy_band_kev": [0.1, 6.0],
         }
     }
     assert all(value is None for value in policy["unknown"].values())

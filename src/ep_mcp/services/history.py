@@ -128,7 +128,16 @@ def band_flux(native: XRayMeasurement, band: EnergyBand) -> BandFlux:
     """Scale an integrated energy flux at fixed spectral shape, within its fitted band."""
     result = BandFlux(native=native, band=band, status="not_comparable", reason="")
     source = native.band
-    if native.quantity != "energy_flux":
+    if (
+        native.mission == "eROSITA"
+        and native.statistic == "smooth background"
+        and "near detected source" in native.quality_flags
+    ):
+        result.reason = (
+            "The eROSITA smooth-background limit near a detected source "
+            "cannot constrain a hypothetical additional source."
+        )
+    elif native.quantity != "energy_flux":
         result.reason = "A count or photon rate requires a response or documented conversion factor."
     elif source is None:
         result.reason = "Native energy band is unknown."

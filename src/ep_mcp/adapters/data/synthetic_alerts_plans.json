@@ -1,0 +1,70 @@
+{
+  "synthetic": true,
+  "as_of": "2040-01-10T10:30:00Z",
+  "alerts": [
+    {
+      "event_id": "SIM-ALERT-001",
+      "trigger_ids": ["SIM-TRIGGER-001"],
+      "obs_id": "SIM-WXT-OBS-001",
+      "revision": 1,
+      "trigger_epoch": {"value": "2040-01-10T09:36:00Z", "format": "iso", "scale": "UTC"},
+      "issued_epoch": {"value": "2040-01-10T09:37:00Z", "format": "iso", "scale": "UTC"},
+      "position": {"ra_deg": 15, "dec_deg": -5, "frame": "ICRS"},
+      "uncertainty": {"radius_arcsec": 180, "containment_probability": 0.9,
+                      "systematic_included": true},
+      "significance": {"value": 6, "metric": "synthetic_image_snr", "definition": "SIM-SNR-1"},
+      "synthetic": true
+    },
+    {
+      "event_id": "SIM-ALERT-001",
+      "trigger_ids": ["SIM-TRIGGER-001"],
+      "obs_id": "SIM-WXT-OBS-001",
+      "revision": 2,
+      "trigger_epoch": {"value": "2040-01-10T09:36:00Z", "format": "iso", "scale": "UTC"},
+      "issued_epoch": {"value": "2040-01-10T09:49:00Z", "format": "iso", "scale": "UTC"},
+      "position": {"ra_deg": 15.01, "dec_deg": -5, "frame": "ICRS"},
+      "uncertainty": {"ellipse": {"semimajor_arcsec": 150, "semiminor_arcsec": 85,
+                                  "position_angle_deg": 15},
+                      "containment_probability": 0.9},
+      "significance": {"value": 7, "metric": "synthetic_image_snr", "definition": "SIM-SNR-1"},
+      "synthetic": true
+    },
+    {
+      "event_id": "SIM-ALERT-002",
+      "trigger_ids": ["SIM-TRIGGER-002"],
+      "obs_id": "SIM-WXT-OBS-001",
+      "trigger_epoch": {"value": "2040-01-10T09:41:00Z", "format": "iso", "scale": "UTC"},
+      "position": {"ra_deg": 16, "dec_deg": -4, "frame": "ICRS"},
+      "significance": null,
+      "synthetic": true
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "SIM-PLAN-001",
+      "instrument": "FXT",
+      "window": {"start": "2040-01-10T11:00:00Z", "end": "2040-01-10T12:00:00Z"},
+      "time_scale": "UTC",
+      "fov": {"center": {"ra_deg": 15, "dec_deg": -5, "frame": "ICRS"},
+              "radius": 0.5, "unit": "deg"},
+      "status": "synthetic_scheduled",
+      "updated_at": {"value": "2040-01-10T10:00:00Z", "format": "iso", "scale": "UTC"},
+      "synthetic": true
+    },
+    {
+      "plan_id": "SIM-PLAN-002",
+      "instrument": "WXT",
+      "window": {"start": "2040-01-10T12:00:00Z", "end": "2040-01-10T13:00:00Z"},
+      "time_scale": "UTC",
+      "fov": {"vertices": [
+        {"ra_deg": 14, "dec_deg": -6, "frame": "ICRS"},
+        {"ra_deg": 17, "dec_deg": -6, "frame": "ICRS"},
+        {"ra_deg": 17, "dec_deg": -3, "frame": "ICRS"},
+        {"ra_deg": 14, "dec_deg": -3, "frame": "ICRS"}
+      ]},
+      "status": "synthetic_rescheduled",
+      "updated_at": {"value": "2040-01-10T10:24:00Z", "format": "iso", "scale": "UTC"},
+      "synthetic": true
+    }
+  ]
+}

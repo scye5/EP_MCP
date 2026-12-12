@@ -24,12 +24,35 @@ uv run --frozen ep-mcp --ep-mode offline --archive-mode offline \
 
 只有在联合处理并向公共存档传输数据已获授权时，才添加 `--archive-mode live --archive-timeout 30 --archive-concurrency 8`。为确保运行可复现，请记录运行模式、导出文件修订版和检索日期、本地策略版本、参数及结果摘要。
 
+## EP 公开观测覆盖
+
+使用 `uv run --frozen ep-mcp --ep-coverage-mode live` 启用 `check_ep_coverage` 的 EP 匿名 JSON API 查询。该选项独立于候选体访问模式。覆盖数据源默认沿用归档模式。使用 `--ep-coverage-mode offline --ep-coverage-export-path PATH` 回放本地查询结果。导出文件保存原始查询、结果页、采集时间与合成数据标记。 [合成导出示例](../src/ep_mcp/adapters/data/synthetic_coverage.json) · [工具和结果说明](tools_reference-cn.md)
+
+## EP 公开产品清单
+
+使用 `uv run --frozen ep-mcp --ep-product-mode live` 启用匿名清单查询，适用于独立工具和测量验证中的可选 `product_manifest`。产品模式默认沿用归档模式。使用 `--ep-product-mode offline --ep-product-export-path PATH` 回放本地采集的公开清单页。 [合成导出示例](../src/ep_mcp/adapters/data/synthetic_manifests.json)
+
+## FXT 搜索和 WXT 观测版本
+
+使用 `--ep-observation-mode live` 启用 FXT 搜索和 WXT 版本导航。FXT 按位置或源 ID 查询需要本地注入具备 API 资格的 `EP_TDIC_TOKEN`，且具有 `FXT_ACCESS` 或 `FXT_VIEW` 权限。WXT 版本导航使用匿名访问。按位置和时间查询 FXT 公开覆盖时，使用 `--ep-coverage-mode live`。离线回放使用 `--ep-observation-export-path PATH`。 [合成导出示例](../src/ep_mcp/adapters/data/synthetic_observations.json)
+
+## 获授权的 WXT 候选体查询
+
+使用 `--ep-candidate-discovery-live` 启用 `list_ep_transient_candidates`，并在本地配置具有 API 资格且具备 `WXT_ACCESS` 或 `TA_TOOLS` 权限的 `EP_TDIC_TOKEN`。查询的时间窗口由工具参数提供。使用 `--ep-mode live` 时也可使用该工具。 [凭据配置](../SECURITY-cn.md)
+
 ## 设置项
 
 | 标志 | 环境变量 | 默认值或适用范围 |
 | --- | --- | --- |
 | `--ep-mode` | `EP_PROVIDER_MODE` | `fixture` |
 | `--archive-mode` | `EP_ARCHIVE_MODE` | EP 为 fixture 时使用 `fixture`，其他情况使用 `offline` |
+| `--ep-coverage-mode` | `EP_COVERAGE_MODE` | 默认沿用归档模式，独立于候选体访问 |
+| `--ep-coverage-export-path` | `EP_COVERAGE_EXPORT_PATH` | 可选的离线覆盖 JSON 导出文件 |
+| `--ep-product-mode` | `EP_PRODUCT_MODE` | 默认沿用归档模式，独立于候选体访问 |
+| `--ep-product-export-path` | `EP_PRODUCT_EXPORT_PATH` | 可选的离线公开产品清单 JSON 导出文件 |
+| `--ep-observation-mode` | `EP_OBSERVATION_MODE` | 默认沿用 EP 模式，控制 FXT 搜索和 WXT 版本导航 |
+| `--ep-observation-export-path` | `EP_OBSERVATION_EXPORT_PATH` | 可选的离线观测查询 JSON 导出文件 |
+| `--ep-candidate-discovery-live` | | 启用无需启动快照的获授权 WXT 候选体查询 |
 | `--offline-record-path` | `EP_OFFLINE_RECORD_PATH` | 离线 EP 模式下必填；实时 EP 模式下可选的回退数据 |
 | `--archive-timeout` | `EP_ARCHIVE_TIMEOUT` | 每次存档操作 30 秒，包含排队时间；上限 120 秒 |
 | `--archive-concurrency` | `EP_ARCHIVE_CONCURRENCY` | 每个进程最多并行执行 8 次存档操作；允许范围为 1–32 |

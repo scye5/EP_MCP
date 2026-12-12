@@ -3,7 +3,13 @@
 import httpx
 from pydantic import JsonValue
 
-from ep_mcp.models.ep_api import EPCapabilities, LiveEPAvailability, TAReviewHistory
+from ep_mcp.models.ep_api import (
+    EPCapabilities,
+    LiveEPAvailability,
+    ProductManifestLookup,
+    ProductReferenceQuery,
+    TAReviewHistory,
+)
 from ep_mcp.models.measurement_report import (
     CandidateSource,
     EPMeasurementValidationReport,
@@ -15,9 +21,11 @@ from ep_mcp.models.observation import Observation
 from ep_mcp.models.product_validation import Availability, Consistency
 from ep_mcp.services.measurement_validation import validate_observation_metadata
 from ep_mcp.services.product_validation import (
+    manifest_scope_conflicts,
     probe_ep_product_availability,
     validate_ep_products,
 )
+from ep_mcp.services.product_manifest import ProductManifestService
 
 METADATA_STATUS: dict[MetadataStatus, ValidationStatus] = {
     "confirmed": "validated",
@@ -57,6 +65,37 @@ AUTH_STATUS: dict[LiveEPAvailability, ValidationStatus] = {
 }
 
 
+async def _manifest_evidence(
+    observation: Observation | None,
+    query: ProductReferenceQuery,
+    service: ProductManifestService | None,
+) -> tuple[ProductManifestLookup | None, MeasurementFinding]:
+    finding = MeasurementFinding(status="unresolved", requires="public_manifest")
+    if observation is None or observation.provenance.quarantined or observation.identity.obs_id is None:
+        finding.detail = "A usable observation with a recorded ObsID is required for manifest validation."
+        return None, finding
+    conflicts = manifest_scope_conflicts(observation, query)
+    if conflicts:
+        finding.status = "inconsistent"
+        finding.detail = "Manifest selectors disagree with the observation on " + ", ".join(conflicts) + "."
+        return None, finding
+    if service is None:
+        finding.detail = "The public manifest service is unavailable."
+        return None, finding
+    lookup = await service.lookup(query)
+    finding.evidence_pointer = "/product_manifest"
+    finding.detail = lookup.detail
+    if lookup.manifest is not None:
+        if lookup.manifest.items:
+            finding.status = "validated"
+            finding.detail = "EP returned reference metadata for the requested observation selection."
+        else:
+            finding.detail = "EP returned an empty manifest page for the requested selection."
+    elif lookup.status == "access_denied":
+        finding.status = "inaccessible"
+    return lookup, finding
+
+
 async def validate_ep_measurements(
     observation: Observation | None,
     *,
@@ -66,8 +105,10 @@ async def validate_ep_measurements(
     check_availability: bool = False,
     ta_history: TAReviewHistory | dict[str, JsonValue] | None = None,
     transport: httpx.AsyncBaseTransport | None = None,
+    manifest_query: ProductReferenceQuery | None = None,
+    manifest_service: ProductManifestService | None = None,
 ) -> EPMeasurementValidationReport:
-    """Validate one captured observation. Only an explicit anonymous HEAD option uses the network."""
+    """Validate one captured observation with optional public manifest or HEAD checks."""
     capabilities = capabilities or EPCapabilities(
         candidate_mode="offline",
         local_candidate_snapshot=observation is not None,
@@ -181,14 +222,23 @@ async def validate_ep_measurements(
                 detail=detail,
             )
 
+    manifest = None
+    if manifest_query is not None:
+        manifest, findings["product_manifest"] = await _manifest_evidence(
+            observation, manifest_query, manifest_service
+        )
+
     return EPMeasurementValidationReport(
         candidate_id=observation.identity.id
         if observation is not None
         else candidate_id,
         candidate_source=candidate_source,
-        synthetic=observation.provenance.context.synthetic
-        if observation is not None
-        else None,
+        synthetic=(
+            observation.provenance.context.synthetic
+            or (manifest is not None and manifest.manifest is not None and manifest.synthetic)
+            if observation is not None
+            else None
+        ),
         outcome="inconsistent"
         if any(check.status == "inconsistent" for check in findings.values())
         else "partial",
@@ -196,5 +246,6 @@ async def validate_ep_measurements(
         anonymous_availability_requested=check_availability,
         metadata=metadata,
         cross_product=products,
+        product_manifest=manifest,
         findings=findings,
     )

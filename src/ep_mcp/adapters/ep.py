@@ -46,7 +46,7 @@ class OfflineEPProvider:
     """Serve one JSON export. Ambiguous detection IDs require a narrower snapshot."""
 
     def __init__(self, path: Path, resolver: MetadataResolver):
-        self._load(path.read_text(), resolver)
+        self._load(path.read_text(encoding="utf-8-sig"), resolver)
 
     def _load(self, data: str, resolver: MetadataResolver) -> None:
         self._export = Export.model_validate_json(data)

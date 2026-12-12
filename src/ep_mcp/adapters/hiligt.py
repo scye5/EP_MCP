@@ -117,7 +117,7 @@ class HiligtProvider(_History):
                 raise ValueError("expected JSON observation array")
         except (ValueError, UnicodeError) as exc:
             result.outcome.status, result.outcome.detail = (
-                "partial",
+                "unavailable",
                 f"Invalid HiLIGT response: {exc}",
             )
             return result

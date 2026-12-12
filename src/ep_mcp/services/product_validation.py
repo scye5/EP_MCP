@@ -8,7 +8,7 @@ import httpx
 from pydantic import JsonValue, ValidationError
 
 from ep_mcp.adapters.ep_public import PublicEPProductProbe
-from ep_mcp.models.ep_api import TAReviewHistory
+from ep_mcp.models.ep_api import ProductReferenceQuery, TAReviewHistory
 from ep_mcp.models.observation import NativeID, Observation, ProductReference
 from ep_mcp.models.product_validation import (
     VALIDATION_FIELDS,
@@ -70,6 +70,27 @@ def _known_id(value: object) -> bool:
         or type(value) is int
         and value >= 0
     )
+
+
+def manifest_scope_conflicts(
+    observation: Observation, query: ProductReferenceQuery
+) -> list[str]:
+    """Compare a requested manifest with the known observation and pipeline selectors."""
+    expected, _ = _scope(observation)
+    conflicts = _compare(
+        expected,
+        ProductScope(obs_id=query.obs_id, detnam=query.detnam, version=query.version),
+        excel_padding=False,
+    )
+    instrument = observation.pipeline.instrument or observation.provenance.context.instrument
+    if (
+        instrument is not None
+        and instrument.upper() in ("FXT", "WXT")
+        and query.instrument is not None
+        and instrument.upper() != query.instrument
+    ):
+        conflicts.append("instrument")
+    return conflicts
 
 
 def _scope(observation: Observation) -> tuple[ProductScope, list[str]]:

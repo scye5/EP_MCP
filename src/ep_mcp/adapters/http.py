@@ -12,7 +12,7 @@ from http.cookiejar import CookieJar, DefaultCookiePolicy
 from typing import Annotated, Literal, Self
 
 import httpx
-from pydantic import Field
+from pydantic import Field, JsonValue
 
 from ep_mcp.models import Positive, Record
 
@@ -52,6 +52,10 @@ class ArchiveHTTPError(Exception):
         self.retryable = retryable
         self.status = status
         self.retry_after = retry_after
+
+
+class ArchiveResponseFormatError(ValueError):
+    """The provider returned a page in place of the requested wire format."""
 
 
 def _retry_after(header: str | None, now: float) -> float | None:
@@ -163,6 +167,41 @@ class ArchiveHTTP:
         xml_response: bool = False,
         prefix_bytes: int | None = None,
     ) -> ArchiveResponse:
+        return await self._response(
+            "GET",
+            path,
+            params,
+            headers=headers,
+            xml_response=xml_response,
+            prefix_bytes=prefix_bytes,
+        )
+
+    async def post_json(
+        self,
+        path: str,
+        body: Mapping[str, JsonValue],
+        *,
+        headers: Mapping[str, str] | None = None,
+    ) -> ArchiveResponse:
+        """Run a documented read-only JSON query via POST."""
+        return await self._response("POST", path, headers=headers, json_body=body)
+
+    async def post_form(self, path: str, fields: Mapping[str, str]) -> ArchiveResponse:
+        """Run a documented read-only form query via POST."""
+        return await self._response("POST", path, form_body=fields)
+
+    async def _response(
+        self,
+        method: Literal["GET", "POST"],
+        path: str,
+        params: Mapping[str, str] | None = None,
+        *,
+        headers: Mapping[str, str] | None = None,
+        xml_response: bool = False,
+        prefix_bytes: int | None = None,
+        json_body: Mapping[str, JsonValue] | None = None,
+        form_body: Mapping[str, str] | None = None,
+    ) -> ArchiveResponse:
         """Read one relative resource, respecting a shared start interval and cooldown."""
         url = httpx.URL(path)
         if url.scheme or url.host or path.startswith("//"):
@@ -181,7 +220,12 @@ class ArchiveHTTP:
                         attempts += 1
                         try:
                             async with self.client.stream(
-                                "GET", path, params=params, headers=request_headers
+                                method,
+                                path,
+                                params=params,
+                                headers=request_headers,
+                                json=json_body,
+                                data=form_body,
                             ) as response:
                                 status = response.status_code
                                 if 200 <= status < 300:
@@ -210,7 +254,7 @@ class ArchiveHTTP:
                                             if media == "text/html"
                                             else "Expected VOTable XML."
                                         )
-                                        raise ValueError(detail)
+                                        raise ArchiveResponseFormatError(detail)
                                     data = bytearray()
                                     async for chunk in response.aiter_bytes():
                                         if (

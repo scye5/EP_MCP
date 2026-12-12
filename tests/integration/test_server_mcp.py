@@ -35,6 +35,14 @@ POSITION = {"ra_deg": 2, "dec_deg": -4, "frame": "FK5_J2000"}
 XRAY = {"position": POSITION, "radius_arcsec": 90}
 CANDIDATE = {"candidate_id": "SIM-001"}
 EXPECTED = {
+    "check_ep_coverage",
+    "get_data_inventory",
+    "get_data_product_reference",
+    "search_fxt_observations",
+    "get_ep_observation",
+    "list_ep_transient_candidates",
+    "search_ep_alerts",
+    "get_ep_alerts",
     "list_ep_candidates",
     "get_ep_candidate",
     "validate_ep_measurements",
@@ -72,6 +80,27 @@ def test_stdio_workflow(tmp_path):
                 assert initialized.capabilities.resources is not None
                 tools = {tool.name: tool for tool in (await client.list_tools()).tools}
                 assert tools.keys() == EXPECTED
+                for name, query in (
+                    ("search_ep_alerts", {
+                        "window": {
+                            "start": "2025-08-02T10:20:00Z",
+                            "end": "2025-08-02T11:10:00Z",
+                        },
+                    }),
+                    ("get_ep_alerts", {"obs_id": "06800000790"}),
+                ):
+                    reply = await client.call_tool(name, query)
+                    body = reply.structuredContent
+                    Draft202012Validator(tools[name].outputSchema).validate(body)
+                    assert body["status"] == "unavailable" and not body["synthetic"]
+                    if name == "get_ep_alerts":
+                        sources = body["result"]["sources"]
+                        assert [(source["source"], source["status"]) for source in sources] == [
+                            ("gcn", "unavailable"), ("atel", "unavailable")
+                        ]
+                        assert all(source["items"] is None for source in sources)
+                    else:
+                        assert body["result"] == {"status": "unsupported", "items": None}
                 for name in ("search_catalog_counterparts", "vet_ep_candidate"):
                     schema = Draft202012Validator(tools[name].inputSchema)
                     search = {"frame": POSITION["frame"], "rationale": "Fixture check"}
@@ -181,6 +210,7 @@ def test_stdio_workflow(tmp_path):
 
                 vet = await call("vet_ep_candidate", CANDIDATE)
                 assert vet["result"]["triage"] == "single_returned_candidate"
+                assert vet["result"]["description"] is None
                 assert len(vet["provider_outcomes"]) == 10
                 uri = AnyUrl(vet["details"]["uri"])
                 (snapshot,) = (await client.read_resource(uri)).contents
@@ -252,6 +282,10 @@ def test_stdio_workflow(tmp_path):
                     incomplete_dossier.association.observation.identity.id == "SIM-002"
                 )
                 assert incomplete_dossier.association.region is None
+                description = incomplete["result"]["description"]
+                assert "Completed queries (0)" in description
+                assert "not_queried" in description
+                assert "Processed EP position is missing or quarantined." in description
                 assert {
                     item["outcome"]["status"]
                     for item in incomplete["provider_outcomes"]
@@ -507,7 +541,8 @@ def test_offline_archive_outages_and_synthetic_provenance():
     asyncio.run(run())
 
 
-def test_provider_failure_partial_and_timeout_are_isolated(monkeypatch):
+@pytest.mark.parametrize("oversized_query", [False, True])
+def test_provider_failure_partial_and_timeout_are_isolated(monkeypatch, oversized_query):
     async def configure(config, stack):
         archives = await open_archives(config, stack)
         simbad = archives.simbad.call
@@ -517,6 +552,8 @@ def test_provider_failure_partial_and_timeout_are_isolated(monkeypatch):
             result.outcome.status = "partial"
             result.warnings = ("Synthetic row omitted.",)
             result.truncated = True
+            if oversized_query:
+                result.outcome.query["adql"] = "x" * 30_000
             return result
 
         async def failure(region):
@@ -545,10 +582,26 @@ def test_provider_failure_partial_and_timeout_are_isolated(monkeypatch):
             assert result["result"]["triage"] == "incomplete_search"
             simbad, ned, gaia = result["provider_outcomes"][:3]
             assert simbad["outcome"]["status"] == "partial" and simbad["truncated"]
-            assert simbad["warnings"] == ["Synthetic row omitted."]
-            assert ned["outcome"]["detail"] == "Archive adapter execution failed."
             assert gaia["outcome"]["retryable"] is True
-            assert "deadline" in gaia["outcome"]["detail"]
+            description = result["result"]["description"]
+            assert "Completed queries (7)" in description
+            assert "Incomplete queries (3)" in description
+            assert "eROSITA synthetic-v1 / query_history: nondetection" in description
+            assert "SIMBAD synthetic-v1 / cone_search: partial" in description
+            assert "Results were truncated. Synthetic row omitted." in description
+            assert "NED synthetic-v1 / cone_search: unavailable" in description
+            assert "Archive adapter execution failed." in description
+            assert "Gaia" in description and "deadline" in description
+            if oversized_query:
+                assert len(reply.content[0].text.encode("utf-8")) <= 24 * 1024
+                assert simbad["outcome"]["query"] == {}
+                assert "Provider diagnostics were shortened in this reply." in result[
+                    "warnings"
+                ]
+            else:
+                assert simbad["warnings"] == ["Synthetic row omitted."]
+                assert ned["outcome"]["detail"] == "Archive adapter execution failed."
+                assert "deadline" in gaia["outcome"]["detail"]
             assert "private token" not in reply.model_dump_json()
             assert result["result"]["counterpart_count"] == 1
             assert result["result"]["history_group_count"] > 0
@@ -656,8 +709,11 @@ def test_live_archive_contexts_close_without_queries():
         async with AsyncExitStack() as stack:
             archives = await open_archives(config, stack)
             provider = archives.simbad.call.invoke.__self__
+            fallback = provider.fallback
+            assert fallback is not None and not fallback.http.client.is_closed
             assert not provider.http.client.is_closed
         assert provider.http.client.is_closed
+        assert fallback.http.client.is_closed
 
     asyncio.run(run())
 
@@ -667,3 +723,4 @@ def test_packaged_defaults_match_project_policy():
         files("ep_mcp.services").joinpath("data/scientific_defaults.yaml").read_bytes()
     )
     assert bundled == (ROOT / "config/scientific_defaults.yaml").read_bytes()
+

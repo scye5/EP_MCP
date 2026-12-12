@@ -1,0 +1,57 @@
+{
+  "context": {
+    "origin": "Einstein Probe WXT processed candidates",
+    "release": "wxt-tutorial-v1",
+    "serializer": "native",
+    "retrieved_at": "2026-12-08T16:34:16.471189Z",
+    "synthetic": false,
+    "instrument": "WXT"
+  },
+  "records": [
+    {
+      "id": "3181374",
+      "ra": "35.879",
+      "dec": "22.452",
+      "pos_err": "2.528",
+      "obs_time": "2026-11-18 09:04:42",
+      "flux": "2.15e-11",
+      "simbad_name": "HD 14784"
+    },
+    {
+      "id": "3181276",
+      "ra": "69.595",
+      "dec": "-8.288",
+      "pos_err": "2.951",
+      "obs_time": "2026-11-18 06:06:43",
+      "flux": "2.12e-11",
+      "simbad_name": "HD 29501"
+    },
+    {
+      "id": "3179104",
+      "ra": "309.199",
+      "dec": "75.608",
+      "pos_err": "3.065",
+      "obs_time": "2026-11-17 04:12:04",
+      "flux": "1.36e-11",
+      "simbad_name": "VW Cep"
+    },
+    {
+      "id": "3179024",
+      "ra": "124.356",
+      "dec": "-7.49",
+      "pos_err": "3.054",
+      "obs_time": "2026-11-17 01:50:37",
+      "flux": "2.38e-11",
+      "simbad_name": "ACO 644"
+    },
+    {
+      "id": "3174727",
+      "ra": "154.899",
+      "dec": "19.887",
+      "pos_err": "2.787",
+      "obs_time": "2026-11-16 14:37:26",
+      "flux": "2.57e-11",
+      "simbad_name": "AD Leo"
+    }
+  ]
+}

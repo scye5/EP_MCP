@@ -43,7 +43,7 @@ def test_synthetic_snapshots(resolver):
     assert (large.activity.frac_flux, large.activity.ratio_flux) == (100, -2)
     assert large.localization.radius_arcsec.value == 210
     assert large.localization.radius_arcsec.assumptions == ()
-    assert large.metadata["flux_energy_band_kev"].value == [0.5, 4]
+    assert large.metadata["flux_energy_band_kev"].value == [0.1, 6.0]
     assert missing.photometry.flux is None and not missing.provenance.issues
     assert (
         "flux" in missing.provenance.payload and "ra" not in missing.provenance.payload
@@ -150,12 +150,12 @@ def test_reported_error_conversion_is_separate_from_wxt_default(
             "metadata.native_pos_err_unit",
         )
     if instrument == "WXT":
-        assert radius.status == "policy_default" and "scientific_defaults.yaml v3" in radius.evidence
+        assert radius.status == "policy_default" and "scientific_defaults.yaml v4" in radius.evidence
         assert radius.inputs == ("metadata.adopted_radius_arcsec",)
         assert not radius.assumptions
         assert row.metadata["pos_err_containment_probability"].status == "inferred"
         assert (
-            "scientific_defaults.yaml v3"
+            "scientific_defaults.yaml v4"
             in row.metadata["pos_err_containment_probability"].evidence
         )
 
@@ -236,7 +236,7 @@ def test_serialized_candidate_matrix(tmp_path, resolver):
         ),
         "native_pos_err_unit": ("arcmin", "policy_default"),
         "pos_err_containment_probability": (0.9, "inferred"),
-        "flux_energy_band_kev": ([0.5, 4], "inferred"),
+        "flux_energy_band_kev": ([0.1, 6.0], "inferred"),
         "flux_absorption": (None, "unknown"),
     }
     for key, (value, status) in expected.items():
@@ -250,14 +250,16 @@ def test_serialized_candidate_matrix(tmp_path, resolver):
         evidence="synthetic measurement note",
         native_pos_err_unit="arcsec",
         pos_err_containment_probability=0.68,
+        flux_energy_band_kev=(0.5, 4.0),
     )
     explicit = normalize(SourceObservation(**valid), ctx, resolver, measured)
     obj = json.loads(explicit.model_dump_json())
     assert obj["localization"]["radius_arcsec"]["value"] == 210
     assert obj["localization"]["reported_radius_arcsec"]["value"] == 2
-    for key in ("native_pos_err_unit", "pos_err_containment_probability"):
+    declared = measured.model_dump(mode="json")
+    for key in ("native_pos_err_unit", "pos_err_containment_probability", "flux_energy_band_kev"):
         assert obj["metadata"][key]["status"] == "confirmed"
-        assert obj["metadata"][key]["value"] == getattr(measured, key)
+        assert obj["metadata"][key]["value"] == declared[key]
         assert obj["metadata"][key]["evidence"] == measured.evidence
         assert "overrides" in obj["provenance"]["issues"]["metadata." + key]
     assert not obj["provenance"]["quarantined"]

@@ -58,6 +58,13 @@ def responses(isolated: bool) -> list[bytes]:
 )
 def test_offline_mcp_association(isolated):
     payloads = responses(isolated)
+    gaia_table = ET.fromstring(payloads[2])
+    table = gaia_table.find(".//TABLE")
+    for field in table.findall("FIELD")[1:]:
+        table.remove(field)
+    for row in table.findall(".//TR"):
+        del row[1:]
+    gaia_ids = ET.tostring(gaia_table)
     policy = MetadataResolver(FIXTURES.parents[1] / "config/scientific_defaults.yaml")
     context = next(FixtureEPProvider(policy).list_candidates()).provenance.context
     observation = normalize(
@@ -80,11 +87,15 @@ def test_offline_mcp_association(isolated):
     def transport(body):
         return httpx.MockTransport(lambda req: httpx.Response(200, content=body))
 
+    def gaia_response(req):
+        body = gaia_ids if "CONTAINS" in req.url.params["QUERY"] else payloads[2]
+        return httpx.Response(200, content=body)
+
     async def run():
         async with (
             AsyncSimbadProvider(transport=transport(payloads[0])) as simbad,
             NedProvider(transport=transport(payloads[1])) as ned,
-            GaiaProvider(transport=transport(payloads[2])) as gaia,
+            GaiaProvider(transport=httpx.MockTransport(gaia_response)) as gaia,
         ):
             server = FastMCP("synthetic-offline-association")
             register_association(server, simbad=simbad, ned=ned, gaia=gaia)
@@ -110,8 +121,9 @@ def test_offline_mcp_association(isolated):
 
     result = asyncio.run(run())
     assert [q.outcome.provider for q in result.queries] == ["SIMBAD", "NED", "Gaia"]
-    assert [q.evidence[0].response_sha256 for q in result.queries] == [
-        hashlib.sha256(body).hexdigest() for body in payloads
+    assert [q.evidence[-1].response_sha256 for q in result.queries] == [
+        hashlib.sha256(body).hexdigest()
+        for body in (*payloads[:2], gaia_ids if isolated else payloads[2])
     ]
     assert [q.outcome.status for q in result.queries] == (
         ["ok", "empty", "empty"] if isolated else ["ok"] * 3

@@ -24,12 +24,53 @@ Archive mode `offline` disables archive queries and returns `unavailable`. Use `
 
 Add `--archive-mode live --archive-timeout 30 --archive-concurrency 8` when joint processing and transmission to public archives are authorized. For reproducible runs, record the mode, export revision and retrieval date, local policy version, arguments and result digest.
 
+## Public EP coverage
+
+`check_ep_coverage` has its own data-source switch. To use the documented anonymous JSON API while keeping the candidate and other archives in fixture mode, configure the MCP launcher with:
+
+```sh
+uv run --frozen ep-mcp --ep-coverage-mode live
+```
+
+Coverage mode defaults to the configured archive mode. Use `--ep-coverage-mode offline --ep-coverage-export-path PATH` to replay captured pages. The [bundled synthetic export](../src/ep_mcp/adapters/data/synthetic_coverage.json) shows the format. Set the export's `synthetic` flag according to its data, retain its capture timestamp, and record each original query and response page. An uncaptured query or cursor returns `not_captured`. The credential-free fixture is enabled by default. [Tool arguments and result fields](tools_reference.md#public-ep-coverage)
+
+Opt in to live integration checks with `EP_COVERAGE_LIVE=1 uv run pytest -s tests/integration/test_ep_coverage_mcp.py -k live_anonymous`. The tests print the operation, instrument, reported access scope and coverage status.
+
+## Public EP product manifests
+
+Launch `uv run --frozen ep-mcp --ep-product-mode live` to enable anonymous manifest metadata for both `get_data_product_reference` and the optional `product_manifest` input of `validate_ep_measurements`. Product mode defaults to archive mode and is independent of candidate access. Use `--ep-product-mode offline --ep-product-export-path PATH` to replay exact public pages from a capture. Uncaptured selectors or cursors return `not_captured`. [Synthetic capture format](../src/ep_mcp/adapters/data/synthetic_manifests.json)
+
+Opt in to a live check with `EP_PRODUCT_LIVE=1 uv run pytest -s tests/integration/test_ep_manifest_mcp.py -k live_anonymous`.
+
+## FXT search and WXT observation navigation
+
+Launch with `--ep-observation-mode live` for FXT notebook searches and WXT version navigation. FXT notebook searches require an API-eligible local `EP_TDIC_TOKEN` with `FXT_ACCESS` or `FXT_VIEW`. They work independently of the WXT candidate snapshot. WXT version navigation uses anonymous access. Use `--ep-coverage-mode live` to enable anonymous time-filtered FXT coverage.
+
+Observation mode defaults to EP mode. In offline mode, use `--ep-observation-export-path PATH` for exact captured FXT selectors and WXT ObsID/detector pairs. Use only captures you are authorized to access. [Synthetic capture format](../src/ep_mcp/adapters/data/synthetic_observations.json)
+
+Opt in to the public coverage and navigation tests with `EP_OBSERVATION_LIVE=1 uv run pytest -s tests/integration/test_ep_observations_mcp.py -k live_public`.
+
+For authorized checks, use `EP_FXT_LIVE=1 uv run pytest -s tests/integration/test_ep_observations_mcp.py -k live_authorized`. Supply the credential through the local injection flow and provide permitted selectors through `EP_FXT_TEST_RA_DEG` and `EP_FXT_TEST_DEC_DEG`, or `EP_FXT_TEST_SOURCE_ID`.
+
+## Authorized WXT candidate discovery
+
+Launch with `--ep-candidate-discovery-live` to use `list_ep_transient_candidates` with a local API-eligible `EP_TDIC_TOKEN` that has `WXT_ACCESS` or `TA_TOOLS`. The request supplies the query window. This option supports discovery without a startup snapshot. With `--ep-mode live`, discovery is also enabled and uses the existing authorized connection when available. [Security and local token injection](../SECURITY.md)
+
+Opt in to checks for the published WXT transient EP250802a with `EP_CANDIDATE_DISCOVERY_VERIFY_LIVE=1 uv run pytest -s tests/integration/test_ep_candidate_discovery_live.py`. The anonymous check verifies the live access boundary. An authorized token is required for the check that reads candidate rows.
+
 ## Settings
 
 | Flag | Environment | Default or scope |
 | --- | --- | --- |
 | `--ep-mode` | `EP_PROVIDER_MODE` | `fixture` |
 | `--archive-mode` | `EP_ARCHIVE_MODE` | `fixture` for fixture EP, `offline` otherwise |
+| `--ep-coverage-mode` | `EP_COVERAGE_MODE` | Defaults to archive mode, independent of candidate access |
+| `--ep-coverage-export-path` | `EP_COVERAGE_EXPORT_PATH` | Optional JSON capture for offline coverage |
+| `--ep-product-mode` | `EP_PRODUCT_MODE` | Defaults to archive mode, independent of candidate access |
+| `--ep-product-export-path` | `EP_PRODUCT_EXPORT_PATH` | Optional JSON capture for offline public manifest replay |
+| `--ep-observation-mode` | `EP_OBSERVATION_MODE` | Defaults to EP mode. Controls FXT notebook search and WXT version navigation |
+| `--ep-observation-export-path` | `EP_OBSERVATION_EXPORT_PATH` | Optional JSON capture for offline observation replay |
+| `--ep-candidate-discovery-live` | | Enable authorized per-request WXT discovery without a startup candidate snapshot |
 | `--offline-record-path` | `EP_OFFLINE_RECORD_PATH` | Required for offline EP. Optional fallback in live EP |
 | `--archive-timeout` | `EP_ARCHIVE_TIMEOUT` | 30 seconds per archive operation including queue time, up to 120 |
 | `--archive-concurrency` | `EP_ARCHIVE_CONCURRENCY` | 8 concurrent archive operations per process, allowed range 1–32 |

@@ -101,7 +101,7 @@ def test_missing_null_blank_and_inferred_measurements_stay_distinct():
         "inferred",
         "null",
         None,
-        [0.5, 4.0],
+        [0.1, 6.0],
     )
     for field in (
         "flux_statistic",

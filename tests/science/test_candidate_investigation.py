@@ -5,6 +5,8 @@ from contextlib import AsyncExitStack
 from dataclasses import replace
 from importlib.resources import files
 
+import pytest
+
 from ep_mcp.adapters.ep import FixtureEPProvider
 from ep_mcp.adapters.runtime import open_archives
 from ep_mcp.config import ServerConfig
@@ -12,7 +14,7 @@ from ep_mcp.models.observation import SourceObservation
 from ep_mcp.services.assessment import reassess_dossier
 from ep_mcp.services.association import SearchPolicy
 from ep_mcp.services.candidate_investigation import CandidateInvestigationService
-from ep_mcp.services.investigation import EventSearch
+from ep_mcp.services.investigation import GCN_DOSSIER_PAGE_LIMIT, EventSearch
 from ep_mcp.services.metadata import MetadataResolver
 from ep_mcp.services.normalize import normalize
 
@@ -21,6 +23,64 @@ def _resolver():
     return MetadataResolver(
         files("ep_mcp.services").joinpath("data/scientific_defaults.yaml")
     )
+
+
+def test_gcn_literal_name_escapes_query_syntax():
+    assert EventSearch(name='subject:"GRB"').archive_name() == 'subject:"GRB"'
+    assert (
+        EventSearch(name="WXT J215152+083352", literal_name=True).archive_name()
+        == r'"WXT J215152\+083352"'
+    )
+
+
+@pytest.mark.parametrize(
+    "terminal_page, fail, repeated, expected_count, complete",
+    [
+        (3, False, False, 3, True),
+        (2, True, False, 1, False),
+        (2, False, True, 1, False),
+        (GCN_DOSSIER_PAGE_LIMIT + 1, False, False, GCN_DOSSIER_PAGE_LIMIT, False),
+    ],
+)
+def test_dossier_circular_pagination(
+    terminal_page, fail, repeated, expected_count, complete
+):
+    async def run():
+        async with AsyncExitStack() as stack:
+            archives = await open_archives(ServerConfig(), stack)
+            first = await archives.gcn.run(EventSearch(name="SIM-001"))
+            cursors = []
+
+            async def page(context: EventSearch):
+                assert context.name == "SIM-001"
+                cursors.append(context.cursor)
+                number = len(cursors)
+                if number == 2 and fail:
+                    return archives.gcn.skipped({}, "unavailable", "Fixture timeout.")
+                has_more = number < terminal_page
+                result = first.model_copy(deep=True)
+                result.request_id = f"fixture:{number}"
+                result.outcome.status = "partial" if has_more else "ok"
+                result.next_cursor = f"fixture:{number + 1}" if has_more else None
+                result.total_count = terminal_page
+                result.truncated = has_more
+                if not repeated:
+                    result.items[0].provenance[0].record_id = f"fixture:{number}"
+                return result
+
+            paged = replace(archives, gcn=replace(archives.gcn, invoke=page))
+            result = await paged.event_context(EventSearch(name="SIM-001"))
+
+        assert cursors == [None, *[f"fixture:{p}" for p in range(2, len(cursors) + 1)]]
+        assert result.returned_count == expected_count
+        assert result.query_complete == complete
+        assert len(result.outcome.query["page_requests"]) == len(cursors)
+        if fail:
+            assert result.next_cursor == "fixture:2"
+        if repeated:
+            assert "GCN Circular repeated across pages." in result.warnings
+
+    asyncio.run(run())
 
 
 def test_ambiguity_and_exact_repeats_keep_distinct_evidence():

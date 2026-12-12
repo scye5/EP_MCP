@@ -88,7 +88,7 @@ def test_report_from_saved_dossier_keeps_provenance_and_policy_assumptions():
     assert observed == dossier.association.observation.provenance
     assert observed.payload["id"] == "SIM-001"
     band = report.metadata.checks["metadata.flux_energy_band_kev"]
-    assert band.inferred_value == [0.5, 4.0] and band.value is None
+    assert band.inferred_value == [0.1, 6.0] and band.value is None
     assert band.assumptions == ("flux_energy_band_kev",)
     for field in (
         "coordinate_epoch",
@@ -101,6 +101,7 @@ def test_report_from_saved_dossier_keeps_provenance_and_policy_assumptions():
             report.findings[f"metadata_fields.metadata.{field}"].status == "unresolved"
         )
     assert report.outcome == "partial"
+    assert "product_manifest" not in json.loads(report.canonical_json())
     Draft202012Validator(EPMeasurementValidationReport.model_json_schema()).validate(
         json.loads(report.canonical_json())
     )

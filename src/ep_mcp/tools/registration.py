@@ -17,11 +17,29 @@ from pydantic import AnyUrl, ValidationError
 from pydantic.json_schema import JsonSchemaMode, JsonSchemaValue
 
 from ep_mcp.adapters.ep_auth import EPCredential
-from ep_mcp.adapters.live_ep import LiveEPError, LiveEPProvider, live_ep_availability
+from ep_mcp.adapters.ep_observations import fxt_failure
+from ep_mcp.adapters.live_ep import AuthenticatedTDIC, LiveEPError, live_ep_availability
 from ep_mcp.config import EPMode, ServerConfig
 from ep_mcp.models import Record
 from ep_mcp.models.archive import EventRecord, XRayMeasurement
-from ep_mcp.models.ep_api import EPCapabilities, LiveEPAvailability
+from ep_mcp.models.ep_alerts_plans import (
+    EPAlertLookup,
+    EPAlertLookupResult,
+    EPAlertSearch,
+    EPAlertUnavailable,
+)
+from ep_mcp.models.ep_api import (
+    CandidateQuery,
+    EPCapabilities,
+    LiveEPAvailability,
+    ProductManifestLookup,
+)
+from ep_mcp.models.ep_coverage import CoverageLookup, CoverageQuery
+from ep_mcp.models.ep_observations import (
+    FXTSearchResult,
+    ObservationDetailResult,
+)
+from ep_mcp.models.epsa import EPSALookup
 from ep_mcp.models.measurement_report import (
     CandidateSource,
     EPMeasurementValidationReport,
@@ -32,6 +50,7 @@ from ep_mcp.services.association import AssociationResult
 from ep_mcp.services.history import HistoricalInvestigation
 from ep_mcp.services.assessment import CandidateDossier
 from ep_mcp.services.candidate_investigation import InvestigationInputError
+from ep_mcp.services.data_inventory import InventoryResult
 from ep_mcp.tools.operations import Operations, Payload
 from ep_mcp.tools.schemas import (
     ArchiveBatch,
@@ -39,10 +58,15 @@ from ep_mcp.tools.schemas import (
     AssessmentInput,
     AssessmentResult,
     AssociationInput,
+    CandidateDiscoveryResult,
     CandidateInput,
     CandidateListInput,
     CandidatePage,
     DossierSummary,
+    EPInventoryInput,
+    EPObservationInput,
+    EPProductInput,
+    FXTSearchInput,
     GcnInput,
     HistoryInput,
     MeasurementValidationInput,
@@ -109,6 +133,61 @@ def _status(outcomes: list[ArchiveOutcome], *, has_result: bool) -> ReplyStatus:
     return "unavailable"
 
 
+def _describe_partial_vetting(
+    dossier: CandidateDossier, outcomes: list[ArchiveOutcome]
+) -> str:
+    completed: list[str] = []
+    incomplete: list[str] = []
+    counterpart = dossier.counterpart_history
+    counterpart_count = len(counterpart.measurements) if counterpart else 0
+    for index, entry in enumerate(outcomes):
+        outcome = entry.outcome
+        label = outcome.provider
+        if outcome.release:
+            label += f" {outcome.release}"
+        elif outcome.provider == "HiLIGT":
+            parameters = outcome.query.get("parameters")
+            mission = parameters.get("mission") if isinstance(parameters, dict) else None
+            if isinstance(mission, str):
+                label += f" {mission}"
+        if index >= len(outcomes) - counterpart_count:
+            label += " (counterpart position)"
+        line = (
+            f"- {label} / {outcome.operation}: {outcome.status} "
+            f"({entry.returned_count} returned)"
+        )
+        if entry.query_complete:
+            completed.append(f"{line}. {outcome.detail[:360]}" if outcome.detail else line)
+            continue
+        reasons = []
+        if entry.truncated:
+            reasons.append("Results were truncated.")
+        if entry.next_cursor is not None:
+            reasons.append("A continuation page remains.")
+        if outcome.detail:
+            reasons.append(outcome.detail)
+        reasons.extend(entry.warnings)
+        detail = " ".join(dict.fromkeys(reasons)) or "No further diagnostic was reported."
+        incomplete.append(f"{line}. {detail[:360]}")
+    lines = [
+        f"Completed queries ({len(completed)})",
+        *completed,
+        f"Incomplete queries ({len(incomplete)})",
+        *incomplete,
+    ]
+    if counterpart and counterpart.warning:
+        lines.append(f"Counterpart history: {counterpart.warning}")
+    return "\n".join(lines)
+
+
+def _shorten_provider_diagnostics(reply: ToolReply[ResultT]) -> None:
+    reply.warnings.append("Provider diagnostics were shortened in this reply.")
+    for entry in reply.provider_outcomes:
+        entry.warnings = ()
+        entry.endpoint = None
+        entry.outcome = entry.outcome.model_copy(update={"query": {}, "detail": None})
+
+
 def _input_warnings(model: type[Record], error: ValidationError) -> list[str]:
     """Report schema fields and constraints without echoing submitted values."""
     warnings = []
@@ -165,13 +244,23 @@ class Publication:
             archive_mode=self.config.archive_mode,
             status=payload.status
             or _status(payload.outcomes, has_result=payload.result is not None),
-            synthetic=self.synthetic_ep
-            or self.config.archive_mode == "fixture"
-            or payload.synthetic,
+            synthetic=(
+                self.synthetic_ep or self.config.archive_mode == "fixture"
+                if payload.synthetic is None
+                else payload.synthetic
+            ),
             result=payload.result,
             warnings=payload.warnings,
             provider_outcomes=payload.outcomes,
         )
+        if (
+            reply.status == "partial"
+            and isinstance(reply.result, DossierSummary)
+            and isinstance(payload.details, CandidateDossier)
+        ):
+            reply.result.description = _describe_partial_vetting(
+                payload.details, reply.provider_outcomes
+            )
         if self.secret is not None and (
             self.secret.is_present_in(reply.model_dump_json())
             or (
@@ -190,6 +279,19 @@ class Publication:
             payload = Payload(None)
         if payload.details:
             self._reference(reply, payload.details)
+        if (
+            reply.status == "partial"
+            and isinstance(reply.result, DossierSummary)
+            and isinstance(payload.details, CandidateDossier)
+        ):
+            if reply.details is None:
+                description = reply.result.description or _describe_partial_vetting(
+                    payload.details, reply.provider_outcomes
+                )
+                reply.result.description = f"{description}\n{reply.warnings[-1]}"
+            # Keep the summary inline when query bodies cause an overflow.
+            if len(reply.model_dump_json().encode("utf-8")) > INLINE_BYTES:
+                _shorten_provider_diagnostics(reply)
         if len(reply.model_dump_json().encode("utf-8")) > INLINE_BYTES:
             if (
                 reply.details is None
@@ -210,15 +312,7 @@ class Publication:
                     "Inline response limit exceeded and no result resource is available."
                 )
             if len(reply.model_dump_json().encode("utf-8")) > INLINE_BYTES:
-                reply.warnings.append(
-                    "Provider diagnostics were shortened in this reply."
-                )
-                for outcome in reply.provider_outcomes:
-                    outcome.warnings = ()
-                    outcome.endpoint = None
-                    outcome.outcome = outcome.outcome.model_copy(
-                        update={"query": {}, "detail": None}
-                    )
+                _shorten_provider_diagnostics(reply)
         return types.CallToolResult(
             isError=reply.status in ("invalid_input", "error"),
             content=[types.TextContent(type="text", text=reply.model_dump_json())],
@@ -339,9 +433,9 @@ class Tool(Generic[A, ResultT]):
 
 @dataclass
 class LiveToolAccess:
-    """A connection-owned binding of private snapshot operations and results."""
+    """A connection-owned binding of protected operations and results."""
 
-    provider: LiveEPProvider
+    provider: AuthenticatedTDIC
     operations: Operations
     publication: Publication
     state: LiveEPAvailability = "available"
@@ -397,6 +491,8 @@ def register_tools(
     publication: Publication,
     *,
     live: LiveToolAccess | None = None,
+    fxt: LiveToolAccess | None = None,
+    discovery: LiveToolAccess | None = None,
     unavailable: LiveEPAvailability = "disabled",
     local_snapshot: bool = True,
     secret: EPCredential | None = None,
@@ -421,7 +517,116 @@ def register_tools(
         )
         return await selected.measurement_report(args, capabilities_snapshot(), source)
 
+    async def fxt_search(
+        selected: Operations, args: FXTSearchInput
+    ) -> Payload[FXTSearchResult | EPSALookup]:
+        try:
+            return await selected.query_fxt(args)
+        except LiveEPError as exc:
+            assert fxt is not None
+            fxt.record_failure(exc)
+            return selected.fxt_reply(
+                fxt_failure(args, exc, synthetic=fxt.publication.synthetic_ep)
+            )
+
+    async def candidate_discovery(
+        selected: Operations, args: CandidateQuery
+    ) -> Payload[CandidateDiscoveryResult]:
+        try:
+            return await selected.discover_candidates(args)
+        except LiveEPError as exc:
+            assert discovery is not None
+            discovery.record_failure(exc)
+            synthetic = discovery.publication.synthetic_ep
+            return Payload(
+                CandidateDiscoveryResult(
+                    query=args,
+                    access_state=discovery.state,
+                    error_kind=exc.kind,
+                    upstream_status=exc.status,
+                    truncated=True if exc.kind == "oversize" else None,
+                    synthetic=synthetic,
+                ),
+                status="unavailable",
+                synthetic=synthetic,
+                warnings=[str(exc)],
+            )
+
     tools: dict[str, RegisteredTool] = {
+        "check_ep_coverage": Tool(
+            "check_ep_coverage",
+            "Check a point in ICRS degrees against public FXT or WXT archival geometry "
+            "over a timezone-qualified window of up to 30 days. An empty match is unknown.",
+            CoverageQuery,
+            ToolReply[CoverageLookup],
+            Operations.coverage,
+        ),
+        "get_data_inventory": Tool(
+            "get_data_inventory",
+            "Discover EP product references by snapshot target name or 11-digit ObsID. "
+            "Set backend='astroquery' for a live ESA EPSA target-name or ObsID search. "
+            "Read tables[].markdown for type, level, filename and size per detector/version. Continue with next_offset. Availability is limited to the reported search scope.",
+            EPInventoryInput,
+            ToolReply[InventoryResult | EPSALookup],
+            Operations.query_inventory,
+        ),
+        "get_data_product_reference": Tool(
+            "get_data_product_reference",
+            "List public EP product metadata and references for an exact instrument, ObsID, "
+            "level, detector (detnam), version and short product type. If the user has "
+            "not specified a selector, ask for the missing values and explain what they "
+            "mean and which choices the API accepts. You can pass the known selectors "
+            "with the ObsID to get this guidance in result.detail without an archive request. "
+            "FXT uses FXTA or FXTB and an exact HLver. Confirm the version with the user "
+            "when unknown. Set backend='astroquery' for public ESA product metadata by "
+            "ObsID and optional instrument or supported ObsCore product type. This retrieves metadata only.",
+            EPProductInput,
+            ToolReply[ProductManifestLookup | EPSALookup],
+            Operations.query_product,
+        ),
+        "search_fxt_observations": Tool(
+            "search_fxt_observations",
+            "Search FXT by authorized position or EP source ID. A position and time window "
+            "use public point coverage. Set backend='astroquery' with a position for a "
+            "credential-free cone search of ESA FXT product coordinates.",
+            FXTSearchInput,
+            ToolReply[FXTSearchResult | EPSALookup],
+            fxt_search,
+        ),
+        "get_ep_observation": Tool(
+            "get_ep_observation",
+            "Read authorized WXT source-observation detail by so_id. "
+            "Use obs_id and detector for WXT version navigation. Set backend='astroquery' "
+            "with obs_id to read public ESA archive metadata for FXT or WXT.",
+            EPObservationInput,
+            ToolReply[ObservationDetailResult | EPSALookup],
+            Operations.query_observation,
+        ),
+        "list_ep_transient_candidates": Tool(
+            "list_ep_transient_candidates",
+            "Query authorized WXT/SY01 candidate detections in a strict open UTC time window "
+            "of up to three days, with an optional sky cone.",
+            CandidateQuery,
+            ToolReply[CandidateDiscoveryResult],
+            candidate_discovery,
+        ),
+        "search_ep_alerts": Tool(
+            "search_ep_alerts",
+            "Search native EP alerts. Currently unavailable through EP Swagger.",
+            EPAlertSearch,
+            ToolReply[EPAlertUnavailable],
+            Operations.ep_alerts,
+        ),
+        "get_ep_alerts": Tool(
+            "get_ep_alerts",
+            "Find published GCN Circulars and ATels by name, labeled ObsID, so_id or EP id. "
+            "GCN and ATel are searched by default. The optional inclusive UTC window filters "
+            "publication time. Use atel_publication_id to read a known ATel directly. "
+            "Enable public queries with --ep-alerts-live or live archive mode.",
+            EPAlertLookup,
+            ToolReply[EPAlertLookupResult],
+            Operations.get_ep_alerts,
+        ),
         "list_ep_candidates": Tool(
             "list_ep_candidates",
             "Use when: you need to discover which candidates exist before analysing one, or to page the local snapshot.\n"
@@ -444,7 +649,7 @@ def register_tools(
         ),
         "validate_ep_measurements": Tool(
             "validate_ep_measurements",
-            "Use when: you need to know whether a candidate's metadata, product references and cross-product consistency are usable.\n"
+            "Use when: you need to know whether a candidate's metadata, product references and cross-product consistency are usable, or look up its public product manifest.\n"
             "Requires: candidate_id.\n"
             "Returns: a validation report resource at details.uri; status is normally 'partial' because findings are the point, not a failure.\n"
             "Do not: treat 'partial' as an error, or expect the measurements themselves.",
@@ -548,6 +753,22 @@ def register_tools(
                 ToolReply[Record],
                 Payload(None, status="invalid_input", warnings=["Unknown tool."]),
             )
+        if (
+            name == "search_fxt_observations"
+            and fxt is not None
+            and arguments.get("window") is None
+            and arguments.get("backend", "ep_openapi") == "ep_openapi"
+        ):
+            return await tool.execute(arguments, fxt.operations, fxt.publication)
+        if discovery is not None and (
+            name == "list_ep_transient_candidates"
+            or (
+                name == "get_ep_observation"
+                and arguments.get("so_id") is not None
+                and arguments.get("backend", "ep_openapi") == "ep_openapi"
+            )
+        ):
+            return await tool.execute(arguments, discovery.operations, discovery.publication)
         needs_candidate = name == "list_ep_candidates" or (
             name in CANDIDATE_TOOLS and arguments.get("candidate_id") is not None
         )
@@ -603,19 +824,20 @@ def register_tools(
             ]
         match = re.fullmatch(re.escape(PREFIX) + r"([0-9a-f]{32})", str(uri))
         payload = publication.store.read(match[1]) if match else None
-        if (
-            match
-            and payload is None
-            and live is not None
-            and live.publication.store.contains(match[1])
-        ):
-            try:
-                await live.authorize()
-                live.ensure_active()
-            except LiveEPError:
-                pass
-            else:
-                payload = live.publication.store.read(match[1])
+        for protected in (live, fxt, discovery if discovery is not live else None):
+            if (
+                match
+                and payload is None
+                and protected is not None
+                and protected.publication.store.contains(match[1])
+            ):
+                try:
+                    await protected.authorize()
+                    protected.ensure_active()
+                except LiveEPError:
+                    pass
+                else:
+                    payload = protected.publication.store.read(match[1])
         if payload is None:
             raise McpError(
                 types.ErrorData(
@@ -624,3 +846,5 @@ def register_tools(
                 )
             )
         return [ReadResourceContents(content=payload, mime_type="application/json")]
+
+

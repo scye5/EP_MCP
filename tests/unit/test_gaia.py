@@ -1,4 +1,5 @@
 import asyncio
+import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -26,11 +27,31 @@ def provider(handler, **kw):
     )
 
 
+def esa_response(req, data=DATA):
+    query = req.url.params["QUERY"]
+    root = ET.fromstring(data)
+    table = root.find(".//TABLE")
+    body = root.find(".//TABLEDATA")
+    if "g.source_id FROM gaiadr3.gaia_source AS g" in query:
+        for field in table.findall("FIELD")[1:]:
+            table.remove(field)
+        for row in body:
+            del row[1:]
+    elif match := re.search(r"g\.source_id IN \(([\d, ]+)\)", query):
+        source_ids = {source.strip() for source in match[1].split(",")}
+        for row in list(body):
+            if row[0].text not in source_ids:
+                body.remove(row)
+    return httpx.Response(200, content=ET.tostring(root))
+
+
 def test_common_cone_and_astrometry():
+    queries = []
+
     def handle(req):
         assert req.url.path.endswith("/tap/sync")
-        assert "CONTAINS" in req.url.params["QUERY"]
-        return httpx.Response(200, content=DATA)
+        queries.append(req.url.params["QUERY"])
+        return esa_response(req, DATA.replace(b"mas/yr", b"mas.yr**-1"))
 
     async def run():
         async with provider(handle) as gaia:
@@ -39,6 +60,11 @@ def test_common_cone_and_astrometry():
 
     result = asyncio.run(run())
     assert result.outcome.status == "ok"
+    cone, joined = queries
+    assert "CONTAINS" in cone and "JOIN" not in cone
+    assert "external.gaiaedr3_distance" in joined and " IN (" in joined
+    assert all(query.endswith("ORDER BY g.source_id") for query in queries)
+    assert len(result.evidence) == 2
     near, fast, poor, missing = result.items
     assert near.name == "Gaia DR3 9007199254740993"
     assert near.object_type == "SOLAR_LIKE" and near.separation_arcsec == pytest.approx(
@@ -46,6 +72,7 @@ def test_common_cone_and_astrometry():
     )
     assert (near.original["parallax"], near.original["parallax_error"]) == (100, 0.2)
     assert near.original["r_med_geo"] == 10.02
+    assert near.original["units"]["pmra"] == "mas.yr**-1"
     assert fast.separation_arcsec == pytest.approx(36)
     assert (poor.original["parallax"], poor.original["ruwe"]) == (-0.3, 8)
     assert (
@@ -61,8 +88,9 @@ def test_common_cone_and_astrometry():
 
 def test_epoch_motion_enters_cone():
     def handle(req):
-        assert "0.011" in req.url.params["QUERY"]  # 41 arcsec discovery radius
-        return httpx.Response(200, content=DATA)
+        query = req.url.params["QUERY"]
+        assert "0.011" in query or "g.source_id IN (" in query
+        return esa_response(req)
 
     async def run():
         async with provider(handle) as gaia:
@@ -78,6 +106,22 @@ def test_epoch_motion_enters_cone():
     assert fast.original["ra"] == 9.99 and fast.separation_arcsec < 0.001
     assert fast.localization.reference_epoch.value == "2026"
     assert "missing proper motion" in result.warnings[0]
+
+
+def test_esa_join_must_match_the_cone_ids():
+    def handle(req):
+        if "CONTAINS" in req.url.params["QUERY"]:
+            return esa_response(req)
+        return httpx.Response(200, content=DATA.replace(b"9007199254740993", b"1"))
+
+    async def run():
+        async with provider(handle) as gaia:
+            return await gaia.cone_search(REGION)
+
+    result = asyncio.run(run())
+    assert result.outcome.status == "partial"
+    assert "did not match the cone page IDs" in result.outcome.detail
+    assert not result.items
 
 
 @pytest.mark.parametrize(
@@ -105,17 +149,17 @@ def test_outcomes(mode, expected):
             return httpx.Response(503)
         if mode == "service":
             data = data.replace(b'value="OK"', b'value="ERROR"')
-        if mode == "overflow":
+        if mode == "overflow" and "CONTAINS" in req.url.params["QUERY"]:
             data = data.replace(b'value="OK"', b'value="OVERFLOW"')
         if mode == "unit":
             data = data.replace(b'unit="deg"', b'unit="rad"')
         if mode == "truncated":
-            data = data[:-30]
+            return httpx.Response(200, content=data[:-30])
         if mode == "empty":
             root = ET.fromstring(data)
             root.find(".//TABLEDATA").clear()
             data = ET.tostring(root)
-        return httpx.Response(200, content=data)
+        return esa_response(req, data)
 
     async def run():
         async with provider(handle, limit=1 if mode == "limit" else 50) as gaia:
@@ -123,7 +167,13 @@ def test_outcomes(mode, expected):
 
     result = asyncio.run(run())
     assert result.outcome.status == expected
-    assert len(calls) == (2 if mode in ("network", "http", "overflow") else 1)
+    assert len(calls) == (
+        4
+        if mode == "overflow"
+        else 2
+        if mode in ("network", "http", "limit", "unit")
+        else 1
+    )
     assert result.truncated == (mode in ("overflow", "limit"))
     if mode in ("network", "http", "service"):
         assert mode in result.outcome.detail.lower()
@@ -198,18 +248,22 @@ def test_keyset_pages_deduplicate_and_keep_page_provenance():
 
     pages = iter([[1, 2, 3, 4], [3, 4, 5, 6], [6, 7]])
     queries = []
+    ids = []
 
     def handle(req):
-        queries.append(req.url.params["QUERY"])
+        query = req.url.params["QUERY"]
+        if "CONTAINS" in query:
+            queries.append(query)
+            ids[:] = next(pages)
         root = ET.fromstring(DATA)
         body = root.find(".//TABLEDATA")
         template = body[0]
         body.clear()
-        for sid in next(pages):
+        for sid in ids:
             row = deepcopy(template)
             row[0].text = str(sid)
             body.append(row)
-        return httpx.Response(200, content=ET.tostring(root))
+        return esa_response(req, ET.tostring(root))
 
     async def run():
         async with provider(handle, page_size=3, limit=8) as gaia:
@@ -242,7 +296,8 @@ def test_html_is_endpoint_specific_failure(media):
             return await gaia.cone_search(REGION)
 
     result = asyncio.run(run())
-    assert not result.query_complete and result.outcome.status == "partial"
+    assert not result.query_complete and result.outcome.status == "unavailable"
+    assert not result.items
     assert (
         result.endpoint in result.outcome.detail
         and "html" in result.outcome.detail.lower()
@@ -276,14 +331,18 @@ def test_fallback_keeps_primary_diagnostic():
     assert ESA in result.warnings[0]
 
 
-@pytest.mark.parametrize("status", [429, 503])
+@pytest.mark.parametrize("status", [429, 503, 200])
 def test_failed_continuation_retains_first_page(status):
     attempts = []
 
     def reply(req):
         attempts.append(req)
-        if len(attempts) == 1:
-            return httpx.Response(200, content=DATA)
+        if len(attempts) <= 2:
+            return esa_response(req)
+        if status == 200:
+            return httpx.Response(
+                200, headers={"Content-Type": "text/html"}, content=b"<html/>"
+            )
         return httpx.Response(status)
 
     async def run():
@@ -291,9 +350,34 @@ def test_failed_continuation_retains_first_page(status):
             return await gaia.cone_search(REGION)
 
     result = asyncio.run(run())
-    assert len(attempts) == 3 and result.returned_count == 2
-    assert result.truncated and not result.query_complete and result.outcome.retryable
-    assert str(status) in result.outcome.detail and result.outcome.status == "partial"
+    assert len(attempts) == (3 if status == 200 else 4)
+    assert result.returned_count == 2 and result.truncated and not result.query_complete
+    assert result.outcome.status == "partial"
+    if status == 200:
+        assert "text/html" in result.outcome.detail
+    else:
+        assert str(status) in result.outcome.detail and result.outcome.retryable
+
+
+def test_cone_deadline_retains_verified_rows():
+    calls = 0
+
+    async def reply(req):
+        nonlocal calls
+        calls += 1
+        if calls > 2:
+            await asyncio.sleep(2)
+        return esa_response(req)
+
+    async def run():
+        async with provider(reply, page_size=2, limit=4, cone_timeout=0.1) as gaia:
+            return await gaia.cone_search(REGION)
+
+    result = asyncio.run(run())
+    assert calls == 3
+    assert result.returned_count == 2 and result.truncated
+    assert result.outcome.status == "partial" and result.outcome.retryable
+    assert "deadline" in result.outcome.detail
 
 
 def test_opt_in_aip_motion_covariance_projection():

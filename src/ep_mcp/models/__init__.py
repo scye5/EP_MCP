@@ -27,15 +27,15 @@ class Record(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
-# 指纹必须跨机器一致：同一份数据在两台电脑上算出的哈希应当相同。但 libm、
-# BLAS 在不同芯片上算出的最后一位本就不同（相对差约 1e-16），而哈希只要差一个
-# 字符就面目全非。因此序列化前把浮点统一截到 12 位有效数字——比任何 EP 物理量
-# 都精细得多，同时把机器噪声抹平。
 SIGNIFICANT_DIGITS = 12
 
 
 def quantize_floats(value: JsonValue) -> JsonValue:
-    """Round every float to a fixed number of significant digits."""
+    """Round every float to a fixed number of significant digits.
+
+    Hash-derived identifiers must not depend on the last bits of libm output,
+    which differ between architectures.
+    """
     if isinstance(value, bool):
         return value
     if isinstance(value, float):
@@ -50,10 +50,10 @@ def quantize_floats(value: JsonValue) -> JsonValue:
     return value
 
 
-def canonical_record_json(record: Record) -> str:
+def canonical_record_json(record: Record, *, exclude: set[str] | None = None) -> str:
     """Serialize a captured record deterministically for hashing and replay."""
     return json.dumps(
-        quantize_floats(record.model_dump(mode="json")),
+        quantize_floats(record.model_dump(mode="json", exclude=exclude)),
         ensure_ascii=False,
         allow_nan=False,
         sort_keys=True,

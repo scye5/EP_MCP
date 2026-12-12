@@ -34,6 +34,7 @@ from ep_mcp.services.association import (
 from ep_mcp.services.history import HistoricalInvestigation, assemble_history
 
 LOGGER = logging.getLogger(__name__)
+GCN_DOSSIER_PAGE_LIMIT = 8
 P = TypeVar("P", bound=Record)
 T = TypeVar("T", bound=ArchiveRecord)
 
@@ -47,6 +48,16 @@ class EventSearch(Record):
     name: str | None = None
     window: TimeWindow | None = None
     cursor: str | None = None
+    literal_name: bool = False
+
+    def archive_name(self) -> str | None:
+        """Quote an object name without interpreting it as GCN search syntax."""
+        if not self.literal_name or self.name is None:
+            return self.name
+        escaped = self.name.translate(
+            str.maketrans({character: "\\" + character for character in '+-=&|!(){}[]^"~*?:/\\'})
+        )
+        return f'"{escaped}"'
 
 
 @dataclass(frozen=True)
@@ -139,6 +150,7 @@ class Investigation:
     limits: tuple[ArchiveCall[HistoryPoint, XRayMeasurement], ...]
     coverage: ArchiveCall[Cone, ObservationCoverage]
     gcn: ArchiveCall[EventSearch, EventRecord]
+    gcn_page_limit: int = GCN_DOSSIER_PAGE_LIMIT
 
     async def catalogue(
         self,
@@ -190,15 +202,67 @@ class Investigation:
     async def event_context(
         self, context: EventSearch | None
     ) -> ArchiveQueryResult[EventRecord]:
-        return (
-            await self.gcn.run(context)
-            if context
-            else self.gcn.skipped(
+        """Collect a bounded Circular search for one dossier."""
+        if context is None:
+            return self.gcn.skipped(
                 {},
                 "not_queried",
                 "Supply an event name or a Circular submission window.",
             )
-        )
+        first = await self.gcn.run(context)
+        if first.next_cursor is None or first.outcome.status != "partial":
+            return first
+
+        result = first.model_copy(deep=True)
+        usable_statuses = {"ok", "empty", "partial"}
+        ids = {item.provenance[0].record_id for item in first.items}
+        cursors = {context.cursor}
+        requests: list[JsonValue] = [
+            {"request_id": first.request_id, "status": first.outcome.status}
+        ]
+        for _ in range(self.gcn_page_limit - 1):
+            cursor = result.next_cursor
+            if cursor is None:
+                break
+            if cursor in cursors:
+                result.warnings += ("GCN continuation cursor repeated.",)
+                break
+            cursors.add(cursor)
+            page = await self.gcn.run(context.model_copy(update={"cursor": cursor}))
+            requests.append(
+                {
+                    "request_id": page.request_id,
+                    "status": page.outcome.status,
+                    "detail": page.outcome.detail,
+                }
+            )
+            result.evidence += page.evidence
+            result.warnings += page.warnings
+            if page.outcome.status not in usable_statuses:
+                result.warnings += ("GCN continuation could not be read.",)
+                result.outcome.retryable = page.outcome.retryable
+                break
+            if page.total_count != result.total_count:
+                result.warnings += ("GCN result count changed during pagination.",)
+            for item in page.items:
+                key = item.provenance[0].record_id
+                if key in ids:
+                    result.warnings += ("GCN Circular repeated across pages.",)
+                    continue
+                ids.add(key)
+                result.items.append(item)
+            result.next_cursor = page.next_cursor
+            result.truncated = page.truncated
+            if page.outcome.status == "partial" and page.next_cursor is None:
+                result.warnings += ("GCN terminal page was incomplete.",)
+
+        result.outcome.query["page_requests"] = requests
+        result.outcome.query["page_limit"] = self.gcn_page_limit
+        if result.next_cursor is not None or result.truncated or result.warnings:
+            result.outcome.status = "partial"
+        else:
+            result.outcome.status = "ok" if result.items else "empty"
+        return result
 
 
 def observation_region(observation: Observation, search: SearchPolicy) -> Cone:
@@ -220,7 +284,7 @@ def observation_event(observation: Observation, *, fixture: bool) -> EventSearch
         return EventSearch(name=identity.id)
     for name in (identity.ep_name, identity.wxt_name, identity.src_name):
         if name and name.strip() and name.isprintable() and len(name) <= 256:
-            return EventSearch(name=name.strip())
+            return EventSearch(name=name.strip(), literal_name=True)
     if observation.timing.obs_time:
         start = observation.timing.obs_time.astimezone(UTC)
         return EventSearch(

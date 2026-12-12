@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "captured_at": "2026-01-01T00:00:00Z",
+  "fxt_searches": [
+    {
+      "query": {"position": {"ra_deg": 2, "dec_deg": -4, "frame": "FK5_J2000"}},
+      "response": {
+        "status": "success",
+        "data": {
+          "instrument": "fxt", "match_type": "position", "limit": 100,
+          "count": 1, "total": 1, "observation_count": 1, "total_observations": 1, "truncated": false,
+          "items": [
+            {
+              "obs_id": "00000000001", "detnam": "FXTA", "version": "01",
+              "record_id": 11, "record_type": "pointing", "spatial_match": "fov_coverage",
+              "pnt_ra": 2.1, "pnt_dec": -4.1, "exp_time": 120,
+              "obs_start": "2026-01-01T00:01:00Z", "obs_end": "2026-01-01T00:03:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "query": {"source_id": 1},
+      "response": {
+        "status": "success",
+        "data": {
+          "instrument": "fxt", "match_type": "source_or_target", "source_id": 1, "limit": 100,
+          "count": 2, "total": 2, "observation_count": 1, "total_observations": 1, "truncated": false,
+          "items": [
+            {
+              "obs_id": "00000000001", "detnam": "FXTA", "version": "01",
+              "record_id": 12, "record_type": "source_observation", "source_id": 1,
+              "flux": "1.23e-12", "flux_unit": "erg cm^-2 s^-1"
+            },
+            {
+              "obs_id": "00000000001", "detnam": "FXTB", "version": "01",
+              "record_id": 13, "record_type": "target_observation", "source_id": 1
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "wxt_versions": [
+    {
+      "query": {"instrument": "WXT", "obs_id": "00000000002", "detnam": "CMOS01"},
+      "response": {
+        "latest_version": "01",
+        "all_versions": {"01": "/ep/data_center/obsevation_data/synthetic-version-01"}
+      }
+    }
+  ]
+}
