@@ -23,7 +23,8 @@ from ep_mcp.config import EPMode, ServerConfig
 from ep_mcp.models import Record
 from ep_mcp.models.archive import EventRecord, XRayMeasurement
 from ep_mcp.models.ep_alerts_plans import (
-    EPAlertByObservation,
+    EPAlertLookup,
+    EPAlertLookupResult,
     EPAlertSearch,
     EPAlertUnavailable,
 )
@@ -610,10 +611,13 @@ def register_tools(
         ),
         "get_ep_alerts": Tool(
             "get_ep_alerts",
-            "Look up native EP alerts by ObsID. Currently unavailable through EP Swagger.",
-            EPAlertByObservation,
-            ToolReply[EPAlertUnavailable],
-            Operations.ep_alerts,
+            "Find published GCN Circulars and ATels by name, labeled ObsID, so_id or EP id. "
+            "GCN and ATel are searched by default. The optional inclusive UTC window filters "
+            "publication time. Use atel_publication_id to read a known ATel directly. "
+            "Enable public queries with --ep-alerts-live or live archive mode.",
+            EPAlertLookup,
+            ToolReply[EPAlertLookupResult],
+            Operations.get_ep_alerts,
         ),
         "list_ep_candidates": Tool(
             "list_ep_candidates",

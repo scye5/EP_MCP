@@ -1,8 +1,9 @@
 """Provisional EP alert and planning interfaces, independent of any wire format."""
 
+from datetime import UTC
 from typing import Annotated, Generic, Literal, Protocol, Self, TypeVar
 
-from pydantic import AwareDatetime, Field, model_validator
+from pydantic import AwareDatetime, ConfigDict, Field, model_validator
 
 from ep_mcp.models import Epoch, Probability, Provenance, Record, Text
 from ep_mcp.models.archive import Cone, EquatorialPosition, TimeWindow
@@ -27,6 +28,8 @@ class AlertUncertainty(Record):
     ellipse: AlertErrorEllipse | None = None
     containment_probability: Probability | None = None
     systematic_included: bool | None = None
+    reported_radius: Nonnegative | None = None
+    reported_unit: Literal["deg", "arcmin", "arcsec"] | None = None
 
 
 class AlertSignificance(Record):
@@ -67,6 +70,119 @@ class EPAlertSearch(Record):
 
 class EPAlertByObservation(Record):
     obs_id: Text
+
+
+AlertSource = Literal["gcn", "atel", "ep_fxt"]
+AlertSelector = Annotated[
+    str, Field(min_length=1, max_length=120, pattern=r"^\S(?:[^\r\n]*\S)?$")
+]
+
+
+class EPAlertLookup(Record):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "anyOf": [
+                {"required": ["name"], "properties": {"name": {"type": "string"}}},
+                {
+                    "required": ["atel_publication_id"],
+                    "properties": {"atel_publication_id": {"type": "integer"}},
+                },
+                {"required": ["obs_id"], "properties": {"obs_id": {"type": "string"}}},
+                {
+                    "required": ["so_id"],
+                    "properties": {"so_id": {"type": ["string", "integer"]}},
+                },
+                {
+                    "required": ["id"],
+                    "properties": {"id": {"type": ["string", "integer"]}},
+                },
+                {"required": ["window"], "properties": {"window": {"type": "object"}}},
+            ]
+        }
+    )
+
+    name: AlertSelector | None = None
+    atel_publication_id: Annotated[int, Field(ge=1, le=999_999_999)] | None = Field(
+        default=None, description="Known ATel Telegram number for direct publication lookup."
+    )
+    obs_id: Annotated[AlertSelector, Field(pattern=r"^[0-9]{11}$")] | None = None
+    so_id: NativeID | None = None
+    id: NativeID | None = None
+    window: TimeWindow | None = Field(
+        default=None, description="Inclusive publication-time range."
+    )
+    sources: Annotated[tuple[AlertSource, ...], Field(min_length=1, max_length=3)] = (
+        "gcn",
+        "atel",
+    )
+    gcn_cursor: Annotated[str, Field(max_length=100)] | None = None
+
+    @model_validator(mode="after")
+    def bounded_search(self) -> Self:
+        if all(
+            value is None
+            for value in (
+                self.name, self.obs_id, self.so_id, self.id, self.window, self.atel_publication_id
+            )
+        ):
+            raise ValueError("Supply an identifier or a publication window.")
+        if self.atel_publication_id is not None:
+            if "sources" not in self.model_fields_set:
+                self.sources = ("atel",)
+            if "atel" not in self.sources:
+                raise ValueError("An ATel publication number requires the ATel source.")
+            if "gcn" in self.sources and all(
+                value is None for value in (self.name, self.obs_id, self.so_id, self.id, self.window)
+            ):
+                raise ValueError("GCN requires a target selector or a publication window.")
+        if len(set(self.sources)) != len(self.sources):
+            raise ValueError("Each source may be selected once.")
+        if self.window is not None:
+            try:
+                self.window.start.astimezone(UTC)
+                self.window.end.astimezone(UTC)
+            except OverflowError as exc:
+                raise ValueError("Publication window is outside the supported UTC calendar.") from exc
+        if self.gcn_cursor is not None and "gcn" not in self.sources:
+            raise ValueError("GCN continuation requires the GCN source.")
+        if self.name is not None and not self.name.isprintable():
+            raise ValueError("The name must contain printable characters.")
+        for value in (self.so_id, self.id):
+            if value is not None and (
+                len(str(value)) > 120 or not str(value).isalnum()
+            ):
+                raise ValueError(
+                    "EP IDs must be alphanumeric and at most 120 characters."
+                )
+        return self
+
+
+class PublishedEPAlert(EPAlert):
+    model_config = ConfigDict(serialize_by_alias=True)
+
+    source: AlertSource
+    publication_id: Text
+    subject: Text
+    so_id: NativeID | None = None
+    id: NativeID | None = None
+    uncertainty: AlertUncertainty | None = Field(
+        default=None, serialization_alias="pos_err"
+    )
+
+
+class EPAlertSourceResult(Record):
+    source: AlertSource
+    status: Literal[
+        "ok", "empty", "partial", "unavailable", "unsupported", "invalid_input"
+    ]
+    items: tuple[PublishedEPAlert, ...] | None = None
+    detail: Text | None = None
+    next_cursor: str | None = None
+
+
+class EPAlertLookupResult(Record):
+    sources: tuple[EPAlertSourceResult, ...]
+    time_basis: Literal["publication_utc"] = "publication_utc"
 
 
 class EPAlertUnavailable(Record):

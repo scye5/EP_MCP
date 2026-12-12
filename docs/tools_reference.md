@@ -11,7 +11,7 @@ Use `tools/list` to retrieve the JSON argument and output schemas of the read-on
 | `list_ep_candidates`              | Page processed snapshots and optionally filter by observation time                              | `{"limit":2}`                                                                                                                                                        |
 | `list_ep_transient_candidates`    | Query authorized WXT/SY01 detections within a time window and optional cone                     | `{"start":"2025-08-02T00:00:00Z","end":"2025-08-03T00:00:00Z","cone":{"center":{"ra_deg":303.321,"dec_deg":24.814,"frame":"FK5_J2000"},"radius":0.15,"unit":"deg"}}` |
 | `search_ep_alerts` | Native EP alert search. The current Swagger contract leaves this operation unavailable. | `{"window":{"start":"2025-08-02T10:20:00Z","end":"2025-08-02T11:10:00Z"}}` |
-| `get_ep_alerts` | Native EP alerts by ObsID. The current Swagger contract leaves this operation unavailable. | `{"obs_id":"06800000790"}` |
+| `get_ep_alerts` | Search public GCN Circulars and ATels by name or labeled EP identifier, with an optional publication window. | `{"name":"EP250802a","window":{"start":"2025-08-02T00:00:00Z","end":"2025-08-09T00:00:00Z"}}` |
 | `get_ep_candidate`                | Retrieve one normalized detection and its provenance                                            | `{"candidate_id":"SIM-001"}`                                                                                                                                         |
 | `validate_ep_measurements`        | Validate metadata, product references, TA records and cross-product consistency                 | `{"candidate_id":"SIM-001"}`                                                                                                                                         |
 | `search_catalog_counterparts`     | Retrieve and rank SIMBAD, NED and Gaia alternatives                                             | `{"candidate_id":"SIM-001"}`                                                                                                                                         |
@@ -26,6 +26,16 @@ Use `tools/list` to retrieve the JSON argument and output schemas of the read-on
 - Catalogue search and candidate vetting accept a candidate ID, normalized `observation`, or position. For a bare position, provide a matching-frame `search` with `radius_override_arcsec` and `rationale`. The maximum cone including padding is 3,600 arcseconds.
 - Measurement validation accepts a candidate ID or normalized observation. It validates URLs locally by default. Set `check_availability` to `true` to enable anonymous HEAD checks of eligible references. Supply TA records only when authorized to use them. The detailed report identifies policy defaults, validated, inferred, unresolved, inaccessible, skipped and inconsistent findings.
 - Use a returned `alternatives` identifier to select a stellar or AGN assessment target. The assessment tools can reuse a vetting snapshot through its `snapshot_id`. In vetting, an optional `history_counterpart_id` requests separate historical point evidence at a selected alternative.
+
+## Published alert lookup
+
+Enable public requests with `--ep-alerts-live` or `--archive-mode live`. By default, the tool searches both GCN and ATel. Supply `name`, `obs_id`, `so_id`, `id`, or a timezone-qualified `window`. Keep `obs_id` as a string to preserve leading zeros. Multiple identifiers must match the same publication. The inclusive window filters publication time, recorded in `issued_epoch`. An explicitly reported detection time is returned separately in `trigger_epoch`.
+
+The server prefers atelParser for ATel publication downloads when version 1.0.2 is installed in its Python environment. To use a separate installation, set `--atelparser-python` or `EP_ATELPARSER_PYTHON` to the trusted Python interpreter. This mode needs no MySQL database and observes ATel's access restrictions.
+
+Use `{"atel_publication_id":16584}` to read a known ATel directly. This selector defaults to ATel and accepts an optional publication window or target filter. Include `"sources":["atel","gcn"]` and a target selector or window to also search GCN. Searches without an ATel publication number use the public ATel index to discover matching publication numbers.
+
+Each entry in `result.sources` reports its own status, matching publications and, for GCN, any continuation. To continue a GCN search, pass its `next_cursor` as `gcn_cursor` with the same query and `sources: ["gcn"]`. ATel reads up to five in-window hits per query and can return index metadata with `partial` status when publication details are inaccessible. The tool returns one record per publication with its source, link, and available `position`, `pos_err` and significance. Unreported, ambiguous and unsupported prose fields stay null. The explicit `ep_fxt` source requires a TDIC token and an authorized query contract, and currently reports `unsupported`.
 
 ## Public EP coverage
 

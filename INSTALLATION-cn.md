@@ -113,7 +113,7 @@ codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode fixture --archive-mode
 | `get_ep_observation` | `{"so_id":3181276}` | 无凭据时返回 `unavailable / missing_credential`。SO 详情需要 TDIC，授权成功响应的字段仍待验证。 |
 | `list_ep_transient_candidates` | `{"start":"2026-11-26T21:50:00Z","end":"2026-11-26T22:10:00Z","cone":{"center":{"ra_deg":35.546,"dec_deg":-0.629,"frame":"FK5_J2000"},"radius":0.1,"unit":"deg"}}` | EP261126a。缺少本地 TDIC 凭据时返回 `unavailable`，工具在发出候选体查询前停止。直接匿名请求该接口返回 403。 |
 | `search_ep_alerts` | `{"window":{"start":"2025-08-02T10:20:00Z","end":"2025-08-02T11:10:00Z"},"cone":{"center":{"ra_deg":303.321,"dec_deg":24.814,"frame":"FK5_J2000"},"radius":0.1,"unit":"deg"}}` | EP250802a。工具已注册，返回 `unavailable`、`result.status=unsupported`、`items=null`。Swagger 尚无原生告警搜索。 |
-| `get_ep_alerts` | `{"obs_id":"06800000790"}` | EP250802a 的 WXT ObsID。返回同样的 `unsupported`，尚无按 ObsID 取原生告警的 Swagger 操作。 |
+| `get_ep_alerts` | `{"obs_id":"06800000790"}` | EP250802a 的 WXT ObsID。使用 `--ep-alerts-live` 查询公开 GCN Circular 和 ATel。TDIC FXT 原生告警源返回 `unsupported`。 |
 | `get_ep_observation_plan` | — | 未注册，没有可调用的 MCP 参数。Swagger 覆盖端点实测拒绝 `mode=planned`（HTTP 422）。 |
 
 两个按位置查询的工具共用以下参数。

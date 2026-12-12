@@ -92,7 +92,14 @@ def test_stdio_workflow(tmp_path):
                     body = reply.structuredContent
                     Draft202012Validator(tools[name].outputSchema).validate(body)
                     assert body["status"] == "unavailable" and not body["synthetic"]
-                    assert body["result"] == {"status": "unsupported", "items": None}
+                    if name == "get_ep_alerts":
+                        sources = body["result"]["sources"]
+                        assert [(source["source"], source["status"]) for source in sources] == [
+                            ("gcn", "unavailable"), ("atel", "unavailable")
+                        ]
+                        assert all(source["items"] is None for source in sources)
+                    else:
+                        assert body["result"] == {"status": "unsupported", "items": None}
                 for name in ("search_catalog_counterparts", "vet_ep_candidate"):
                     schema = Draft202012Validator(tools[name].inputSchema)
                     search = {"frame": POSITION["frame"], "rationale": "Fixture check"}

@@ -11,7 +11,8 @@ from ep_mcp.adapters.live_ep import LiveEPError, LiveEPProvider
 from ep_mcp.models import Record
 from ep_mcp.models.archive import Cone, EventRecord, XRayMeasurement
 from ep_mcp.models.ep_alerts_plans import (
-    EPAlertByObservation,
+    EPAlertLookup,
+    EPAlertLookupResult,
     EPAlertSearch,
     EPAlertUnavailable,
 )
@@ -46,6 +47,7 @@ from ep_mcp.services.candidate_investigation import (
     validated_region,
 )
 from ep_mcp.services.data_inventory import InventoryQuery, InventoryResult, inventory
+from ep_mcp.services.ep_alerts import EPAlertLookupService
 from ep_mcp.services.ep_observations import search_public_fxt_coverage
 from ep_mcp.services.history import HistoricalInvestigation
 from ep_mcp.services.measurement_report import validate_ep_measurements
@@ -102,6 +104,7 @@ class Operations:
     epsa: EPSAProvider
     candidate_discovery: LiveEPProvider | None = None
     candidate_discovery_state: LiveEPAvailability = "disabled"
+    alert_lookup: EPAlertLookupService = field(default_factory=EPAlertLookupService)
 
     @staticmethod
     def _epsa_reply(
@@ -199,7 +202,7 @@ class Operations:
         return self._epsa_reply(lookup, scope)
 
     async def ep_alerts(
-        self, _args: EPAlertSearch | EPAlertByObservation
+        self, _args: EPAlertSearch
     ) -> Payload[EPAlertUnavailable]:
         return Payload(
             EPAlertUnavailable(),
@@ -207,6 +210,20 @@ class Operations:
             synthetic=False,
             warnings=["EP Swagger does not document a native alert query for this operation."],
         )
+
+    async def get_ep_alerts(self, args: EPAlertLookup) -> Payload[EPAlertLookupResult]:
+        result = await self.alert_lookup.lookup(args)
+        statuses = {source.status for source in result.sources}
+        status: ReplyStatus
+        if statuses == {"invalid_input"}:
+            status = "invalid_input"
+        elif statuses <= {"unsupported", "unavailable", "invalid_input"}:
+            status = "unavailable"
+        elif statuses <= {"ok", "empty"}:
+            status = "ok" if "ok" in statuses else "empty"
+        else:
+            status = "partial"
+        return Payload(result, status=status, synthetic=False)
 
     async def discover_candidates(
         self, args: CandidateQuery

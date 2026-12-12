@@ -97,7 +97,7 @@ The public FXT examples use FRB 20190520B. Pass the ObsID as a string. Coordinat
 | `get_ep_observation` | `{"so_id":3181276}` | Without a credential, returns `unavailable / missing_credential`. SO detail requires TDIC. The authorized response fields await verification. |
 | `list_ep_transient_candidates` | `{"start":"2026-11-26T21:50:00Z","end":"2026-11-26T22:10:00Z","cone":{"center":{"ra_deg":35.546,"dec_deg":-0.629,"frame":"FK5_J2000"},"radius":0.1,"unit":"deg"}}` | EP261126a. Without a local TDIC credential the tool returns `unavailable` before sending a candidate query. A direct anonymous API request returned HTTP 403. |
 | `search_ep_alerts` | `{"window":{"start":"2025-08-02T10:20:00Z","end":"2025-08-02T11:10:00Z"},"cone":{"center":{"ra_deg":303.321,"dec_deg":24.814,"frame":"FK5_J2000"},"radius":0.1,"unit":"deg"}}` | EP250802a. Registered tool returns `unavailable`, `result.status=unsupported`, and `items=null`. Swagger has no documented native alert search. |
-| `get_ep_alerts` | `{"obs_id":"06800000790"}` | WXT ObsID of EP250802a. Returns the same `unsupported` result. Swagger has no documented native alert lookup by ObsID. |
+| `get_ep_alerts` | `{"obs_id":"06800000790"}` | WXT ObsID of EP250802a. Use `--ep-alerts-live` for public GCN Circular and ATel lookups. The native TDIC FXT source reports `unsupported`. |
 | `get_ep_observation_plan` | — | Unregistered. No MCP arguments are available. The Swagger coverage endpoint rejected `mode=planned` with HTTP 422. |
 
 Use this position input for both X-ray lookup tools.

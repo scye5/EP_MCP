@@ -40,6 +40,8 @@ class ServerConfig(Record):
     ep_observation_mode: ObservationMode | None = None
     ep_observation_export_path: Path | None = None
     ep_candidate_discovery_live: bool = False
+    ep_alerts_live: bool = False
+    atelparser_python: Path | None = None
     ep_query: CandidateQuery | None = None
     ep_timeout: Annotated[float, Field(gt=0, le=120)] = 25
     scientific_defaults: Path | None = None
@@ -137,6 +139,14 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
     )
     parser.add_argument("--ep-observation-export-path", type=Path)
     parser.add_argument(
+        "--ep-alerts-live", action="store_true",
+        help="Enable public GCN and ATel queries independently of archive mode",
+    )
+    parser.add_argument(
+        "--atelparser-python", type=Path,
+        help="Python interpreter with atelParser 1.0.2 for ATel publication details",
+    )
+    parser.add_argument(
         "--ep-candidate-discovery-live", action="store_true",
         help="Allow authorized per-call WXT discovery without a startup candidate snapshot",
     )
@@ -192,6 +202,9 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
                 "ep_observation_export_path": args.ep_observation_export_path
                 or os.getenv("EP_OBSERVATION_EXPORT_PATH") or None,
                 "ep_candidate_discovery_live": args.ep_candidate_discovery_live,
+                "ep_alerts_live": args.ep_alerts_live,
+                "atelparser_python": args.atelparser_python
+                or os.getenv("EP_ATELPARSER_PYTHON") or None,
                 "scientific_defaults": args.scientific_defaults,
                 "archive_timeout": args.archive_timeout
                 if args.archive_timeout is not None

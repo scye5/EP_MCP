@@ -96,6 +96,7 @@ def test_live_alert_evidence_and_planning_boundary():
                 "offline",
                 "--ep-observation-mode",
                 "live",
+                "--ep-alerts-live",
                 "--ep-timeout",
                 "15",
             ],
@@ -120,14 +121,29 @@ def test_live_alert_evidence_and_planning_boundary():
                         "radius": 0.1, "unit": "deg",
                     },
                 }),
-                ("get_ep_alerts", {"obs_id": "06800000790"}),
-                ("get_ep_alerts", {"obs_id": "13600005096"}),
             ]
             for name, query in alert_queries:
                 alert = (await client.call_tool(name, query)).structuredContent
                 assert alert is not None and alert["status"] == "unavailable"
                 assert alert["result"] == {"status": "unsupported", "items": None}
                 assert not alert["synthetic"]
+
+            alert = (await client.call_tool("get_ep_alerts", {
+                "obs_id": "06800000790", "sources": ["gcn"],
+            })).structuredContent
+            assert alert is not None and alert["status"] in ("ok", "partial")
+            reports = alert["result"]["sources"][0]["items"]
+            report = next(report for report in reports if report["publication_id"] == "41221")
+            assert report["position"]["ra_deg"] == 303.321
+            assert report["pos_err"]["reported_radius"] == 3.1
+
+            alert = (await client.call_tool("get_ep_alerts", {
+                "name": "EP240408a", "sources": ["atel"],
+                "window": {"start": "2024-04-12T00:00:00Z", "end": "2024-04-13T00:00:00Z"},
+            })).structuredContent
+            assert alert is not None and alert["status"] in ("ok", "partial")
+            reports = alert["result"]["sources"][0]["items"]
+            assert any(report["publication_id"] == "16584" for report in reports)
 
             # The two-flare WXT observation of EP240305a (doi:10.1093/mnras/stag1138).
             reply = await client.call_tool(

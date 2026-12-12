@@ -14,6 +14,7 @@ from importlib.resources import files
 from mcp import types
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
+from ep_mcp.adapters.atel import ATelProvider
 from ep_mcp.adapters.ep import (
     EmptyEPProvider,
     EPProvider,
@@ -39,6 +40,7 @@ from ep_mcp.adapters.ep_observations import (
     WXTNavigationProvider,
 )
 from ep_mcp.adapters.epsa import EPSAProvider
+from ep_mcp.adapters.gcn import GcnProvider
 from ep_mcp.adapters.http import HttpPolicy
 from ep_mcp.adapters.live_ep import LiveEPError, LiveEPProvider, live_ep_availability
 from ep_mcp.adapters.runtime import open_archives
@@ -47,6 +49,7 @@ from ep_mcp.models.ep_api import LiveEPAvailability
 from ep_mcp.models.ep_observations import ObservationStatus
 from ep_mcp.repositories.results import ResultStore
 from ep_mcp.services.candidate_investigation import CandidateInvestigationService
+from ep_mcp.services.ep_alerts import EPAlertLookupService
 from ep_mcp.services.metadata import MetadataResolver
 from ep_mcp.services.product_manifest import (
     ProductManifestError,
@@ -223,6 +226,17 @@ async def open_server(
                 except LiveEPError as exc:
                     discovery_state = live_ep_availability(exc)
         archives = await open_archives(config, stack)
+        alert_lookup = EPAlertLookupService()
+        if config.ep_alerts_live or config.archive_mode == "live":
+            alert_policy = HttpPolicy(
+                total_seconds=min(config.archive_timeout, 15), max_bytes=500_000, retries=0
+            )
+            alert_lookup = EPAlertLookupService(
+                await stack.enter_async_context(GcnProvider(policy=alert_policy)),
+                await stack.enter_async_context(
+                    ATelProvider(alert_policy, atelparser_python=config.atelparser_python)
+                ),
+            )
         results = ResultStore()
         stack.callback(results.clear)
         operations = Operations(
@@ -235,6 +249,7 @@ async def open_server(
             fxt_unavailable,
             EPSAProvider(config.archive_timeout, config.archive_concurrency),
             candidate_discovery_state=discovery_state,
+            alert_lookup=alert_lookup,
         )
         live_access = None
         if live is not None:

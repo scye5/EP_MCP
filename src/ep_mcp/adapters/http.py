@@ -186,6 +186,10 @@ class ArchiveHTTP:
         """Run a documented read-only JSON query via POST."""
         return await self._response("POST", path, headers=headers, json_body=body)
 
+    async def post_form(self, path: str, fields: Mapping[str, str]) -> ArchiveResponse:
+        """Run a documented read-only form query via POST."""
+        return await self._response("POST", path, form_body=fields)
+
     async def _response(
         self,
         method: Literal["GET", "POST"],
@@ -196,6 +200,7 @@ class ArchiveHTTP:
         xml_response: bool = False,
         prefix_bytes: int | None = None,
         json_body: Mapping[str, JsonValue] | None = None,
+        form_body: Mapping[str, str] | None = None,
     ) -> ArchiveResponse:
         """Read one relative resource, respecting a shared start interval and cooldown."""
         url = httpx.URL(path)
@@ -220,6 +225,7 @@ class ArchiveHTTP:
                                 params=params,
                                 headers=request_headers,
                                 json=json_body,
+                                data=form_body,
                             ) as response:
                                 status = response.status_code
                                 if 200 <= status < 300:

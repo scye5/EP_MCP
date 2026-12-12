@@ -11,7 +11,7 @@
 | `list_ep_candidates` | 分页读取已处理快照，可按观测时间筛选 | `{"limit":2}` |
 | `list_ep_transient_candidates` | 按时间和可选天区锥形范围查询获授权的 WXT/SY01 探测候选 | `{"start":"2025-08-02T00:00:00Z","end":"2025-08-03T00:00:00Z","cone":{"center":{"ra_deg":303.321,"dec_deg":24.814,"frame":"FK5_J2000"},"radius":0.15,"unit":"deg"}}` |
 | `search_ep_alerts` | 搜索 EP 原生告警。当前 Swagger 契约未提供该操作 | `{"window":{"start":"2025-08-02T10:20:00Z","end":"2025-08-02T11:10:00Z"}}` |
-| `get_ep_alerts` | 按 ObsID 查询 EP 原生告警。当前 Swagger 契约未提供该操作 | `{"obs_id":"06800000790"}` |
+| `get_ep_alerts` | 按名称或 EP 标识符搜索公开 GCN Circular 和 ATel，可用 `window` 限定发布时间。使用 `--ep-alerts-live` 启用公开查询。 | `{"name":"EP250802a","window":{"start":"2025-08-02T00:00:00Z","end":"2025-08-09T00:00:00Z"}}` |
 | `get_ep_candidate` | 获取一条规范化检测记录及其溯源 | `{"candidate_id":"SIM-001"}` |
 | `validate_ep_measurements` | 验证元数据、产品引用、TA 记录及跨产品一致性 | `{"candidate_id":"SIM-001"}` |
 | `search_catalog_counterparts` | 检索并排序 SIMBAD、NED 和 Gaia 的替代对应源 | `{"candidate_id":"SIM-001"}` |
@@ -26,6 +26,12 @@
 - 目录搜索和候选体核查接受候选体 ID、规范化 `observation` 或位置。对于独立提供的位置，需提供帧匹配的 `search`，并包含 `radius_override_arcsec` 和 `rationale`。包含填充范围在内的最大锥形搜索半径为 3,600 角秒。
 - 测量验证接受候选体 ID 或规范化观测数据。默认在本地验证 URL。将 `check_availability` 设为 `true`，可对符合条件的引用启用匿名 HEAD 检查。仅在获授权时提供 TA 记录。详细报告会指出策略默认值、已验证、推断、未解决、无法访问、已跳过及不一致的结果。
 - 使用返回的 `alternatives` 标识符选择恒星或 AGN 评估目标。评估工具可通过 `snapshot_id` 重用核查快照。在候选体核查中，提供可选的 `history_counterpart_id`，可针对选定替代项单独请求历史点源证据。
+
+## 公开公告查询
+
+使用 `--ep-alerts-live` 启用公开查询。服务器环境装有 `atelParser==1.0.2` 时优先用它下载 ATel 正文。若使用独立环境，请将 `--atelparser-python` 或 `EP_ATELPARSER_PYTHON` 指向其中的可信 Python 解释器。此模式无需 MySQL，仍遵循 ATel 的访问限制。
+
+已知公告编号时，传入 `{"atel_publication_id":16584}` 可直接读取该公告，默认只查询 ATel。可加目标名或 `window` 过滤结果。如需同时查询 GCN，请传入 `"sources":["atel","gcn"]` 并提供目标或时间窗。没有公告编号时，工具通过 ATel 公开索引查找匹配公告。
 
 ## EP 公开观测覆盖
 
