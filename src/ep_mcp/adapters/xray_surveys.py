@@ -11,7 +11,7 @@ from xml.etree.ElementTree import ParseError
 
 import httpx
 from pydantic import JsonValue
-from scipy.special import gammaincc, gammainccinv
+from scipy.special import gammaincc, gammainccinv  # type: ignore[import-untyped]
 from ep_survey_contract import (
     CATALOGS,
     DR1_BANDS,
@@ -429,7 +429,7 @@ class ErositaLimitProvider(_History):
                         continue
                     derived = True
                 original = dict(row)
-                flags = ("near detected source",) if flag else ()
+                flags: tuple[str, ...] = ("near detected source",) if flag else ()
                 evidence_updates = {"field_locator": field}
                 if derived:
                     flags += ("derived from published aperture photometry",)

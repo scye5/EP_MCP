@@ -54,9 +54,10 @@ class EventSearch(Record):
         """Quote an object name without interpreting it as GCN search syntax."""
         if not self.literal_name or self.name is None:
             return self.name
-        escaped = self.name.translate(
-            str.maketrans({character: "\\" + character for character in '+-=&|!(){}[]^"~*?:/\\'})
-        )
+        table: dict[int, str | int | None] = {
+            ord(character): "\\" + character for character in '+-=&|!(){}[]^"~*?:/\\'
+        }
+        escaped = self.name.translate(str.maketrans(table))
         return f'"{escaped}"'
 
 

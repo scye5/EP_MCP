@@ -45,7 +45,7 @@ class InventoryTable(Record):
     version: str
     rows: list[InventoryRow]
 
-    @computed_field
+    @computed_field  # type: ignore[prop-decorator]
     @property
     def markdown(self) -> str:
         lines = ["| 类型 | Level | 文件 | 大小 |", "|---|---|---|---:|"]

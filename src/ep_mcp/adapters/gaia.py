@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import sha256
-from typing import Literal, Self
+from typing import Literal, Self, cast
 from urllib.parse import urlencode
 from uuid import uuid4
 from xml.etree import ElementTree as ET
@@ -231,7 +231,7 @@ def _item(
             "source_id": str(sid),
             "best_class_name": label,
             **values,
-            "units": reported_units,
+            "units": cast("JsonValue", reported_units),
         },
         separation_arcsec=separation_arcsec(pos, center) if center else None,
         provenance=[

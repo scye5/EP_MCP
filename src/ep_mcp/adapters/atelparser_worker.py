@@ -26,7 +26,7 @@ def main() -> None:
         with tempfile.TemporaryDirectory(prefix="ep-mcp-atel-") as directory:
             with requests.Session() as session:
                 session.trust_env = False
-                response_metadata = {}
+                response_metadata: dict[str, object] = {}
 
                 def get(url: str, *, headers: dict[str, str]) -> SimpleNamespace:
                     target = urlsplit(url)
@@ -54,7 +54,7 @@ def main() -> None:
                         response_metadata["body"] = base64.b64encode(body).decode("ascii")
                         return SimpleNamespace(content=bytes(body))
 
-                module.requests = SimpleNamespace(get=get)
+                module.requests = SimpleNamespace(get=get)  # type: ignore[attr-defined]
                 downloader = module.download(
                     log=logging.getLogger(__name__), settings={"atel-directory": directory}
                 )

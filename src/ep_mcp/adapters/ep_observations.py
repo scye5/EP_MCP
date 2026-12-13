@@ -264,7 +264,8 @@ class OfflineEPObservationProvider:
             )
         for version in export.wxt_versions:
             query = version.query
-            if query.instrument != "WXT" or query.detnam is None:
+            obs_id, detnam = query.obs_id, query.detnam
+            if query.instrument != "WXT" or obs_id is None or detnam is None:
                 raise ValueError(
                     "A WXT navigation capture needs an ObsID and detector."
                 )
@@ -275,11 +276,11 @@ class OfflineEPObservationProvider:
                 )
             proof = _evidence(
                 VERSIONS_PATH,
-                {"obs_id": query.obs_id, "detnam": query.detnam},
+                {"obs_id": obs_id, "detnam": detnam},
                 version.response.model_dump_json().encode(),
                 "normalized WXT navigation export",
             )
-            proof.record_id = query.obs_id
+            proof.record_id = obs_id
             proof.retrieved_at = export.captured_at
             self._versions[key] = ObservationDetailResult(
                 query=query,
