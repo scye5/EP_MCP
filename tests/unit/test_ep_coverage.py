@@ -274,3 +274,17 @@ def test_coverage_mode_can_be_live_without_live_candidates():
     config = parse_config(["--ep-mode", "fixture", "--ep-coverage-mode", "live"])
     assert config.coverage_mode == "live"
     assert config.ep_mode == "fixture" and config.ep_query is None
+
+
+def test_coverage_policy_follows_configured_timeout():
+    """覆盖查询的读取预算必须跟随 --ep-timeout。
+
+    密集的 30 天 FXT 窗口约 15–16 秒返回，而 HttpPolicy 的 read 默认 15 秒，
+    曾导致真实结果被误报为 unavailable。
+    """
+    from ep_mcp.config import ServerConfig
+    from ep_mcp.server import coverage_policy
+
+    policy = coverage_policy(ServerConfig(ep_timeout=42))
+    assert policy.total_seconds == 42
+    assert policy.read_seconds == 42

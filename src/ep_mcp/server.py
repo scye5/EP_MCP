@@ -81,6 +81,21 @@ class JsonLogFormatter(logging.Formatter):
         return json.dumps(entry)
 
 
+def coverage_policy(config: ServerConfig) -> HttpPolicy:
+    """Coverage replies can take longer than the default per-read budget.
+
+    A dense 30-day FXT window answers in about 15-16 seconds while HttpPolicy
+    defaults to a 15-second read, so the reply used to time out and surface as
+    "unavailable". Tie both budgets to the configured EP timeout.
+    """
+    return HttpPolicy(
+        total_seconds=config.ep_timeout,
+        read_seconds=config.ep_timeout,
+        max_bytes=128_000,
+        retries=1,
+    )
+
+
 @asynccontextmanager
 async def open_server(
     config: ServerConfig,
@@ -104,11 +119,7 @@ async def open_server(
         coverage: EPCoverageProvider
         if config.coverage_mode == "live":
             coverage = await stack.enter_async_context(
-                LiveEPCoverageProvider(
-                    policy=HttpPolicy(
-                        total_seconds=config.ep_timeout, max_bytes=128_000, retries=1
-                    )
-                )
+                LiveEPCoverageProvider(policy=coverage_policy(config))
             )
         else:
             try:
