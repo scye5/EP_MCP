@@ -1,0 +1,290 @@
+# Demo C rule book: EP Galactic transient screening for XRB-like / CV-like candidates.
+# Rules are data; Python only interprets them. Edit thresholds/weights here, not in code.
+version: "0.1"
+methodology: "demo-c-v1"
+
+features:
+  F00:
+    name: "Crossmatch position and chance-alignment context"
+    unit: null
+  F01:
+    name: "X-ray to optical flux ratio F_X / F_opt (dereddened)"
+    unit: "dimensionless"
+  F02:
+    name: "X-ray hardness ratio (2-4 keV / 0.5-2 keV)"
+    unit: "ratio"
+  F03:
+    name: "X-ray variability and duration"
+    unit: "ks / days"
+  F04:
+    name: "Gaia BP-RP (dereddened)"
+    unit: "mag"
+  F05:
+    name: "Gaia parallax distance and Galactic disk location"
+    unit: "kpc"
+  F06:
+    name: "AllWISE W1-W2 colour and morphology"
+    unit: "mag"
+  F07:
+    name: "LAMOST emission-line equivalent widths"
+    unit: "angstrom"
+  F08:
+    name: "LAMOST spectral type and continuum"
+    unit: null
+  F09:
+    name: "Historical high-energy source match"
+    unit: "flux ratio"
+  F10:
+    name: "Historical optical outburst history"
+    unit: "mag / days"
+  F11:
+    name: "Known classification (SIMBAD / VSX)"
+    unit: null
+  F12:
+    name: "EP stellar flare list and M-dwarf activity"
+    unit: null
+
+feature_config:
+  optical_zero_flux_erg_cm2_s: 3.24e-6
+  a_g_per_ebv: 1.89
+  a_bprp_per_ebv: 1.30
+  color_disabled_ebv: 3.0
+  parallax_snr_min: 3.0
+  deep_optical_limit_mag: 21.0
+  disk_half_thickness_kpc: 1.0
+  m_dwarf_spectral_prefixes: ["M"]
+  m_dwarf_simbad_types: ["m*", "er*", "fl*", "dm", "m dwarf", "flare star", "ev*"]
+  known_xrb_types:
+    [
+      "xb*", "xb", "lxb", "lmxb", "hmxb", "xrb", "xb/bh*", "xb/hmxb",
+      "low-mass x-ray binary", "high-mass x-ray binary", "x-ray binary",
+      "x-ray burster", "lmxb", "hmxb",
+    ]
+  known_cv_types:
+    [
+      "cv*", "cv", "dn", "dn*", "ug", "ug*", "am*", "am her", "dq her",
+      "dq*", "no*", "cataclysmic variable", "dwarf nova", "polar",
+      "intermediate polar", "magnetic cv", "am herculis", "u gem",
+      "z cam", "nova-like", "sw sex", "ss cyp", "su uma",
+    ]
+  agn_types:
+    [
+      "agn", "qso", "seyfert", "sy1", "sy2", "blazar", "bll", "bla", "fsrq",
+      "liner", "quasar", "seyfert 1", "seyfert 2", "bl lac", "nlsy1",
+    ]
+  vsx_cv_types:
+    [
+      "dn", "ug", "ugsu", "ugem", "ugz", "am", "dq", "nl", "ss", "sw",
+      "polar", "ip", "ug+am", "cv", "zb", "zb+am",
+    ]
+
+crossmatch:
+  sigma_sys_arcsec: 0.2
+  k_match: 3.0
+  p_chance_max: 0.5
+  p_id_reliable: 0.9
+  magnitude_prior_mean: 19.5
+  magnitude_prior_sigma: 2.5
+  magnitude_range: 10.0
+  max_ambiguous_counterparts: 3
+
+scoring:
+  score_high: 70.0
+  score_candidate: 50.0
+  completeness_full: 0.6
+  completeness_min: 0.4
+  type_ambiguity_margin: 15.0
+  weight_score: 0.5
+  weight_completeness: 0.3
+  weight_science: 0.2
+
+hard_rules:
+  - id: S1
+    name: known_source
+    condition:
+      feature: F11
+      field: known_class
+      op: in
+      value: ["XRB", "CV"]
+    label: known
+    label_prefix: "known-"
+    rationale: "SIMBAD shows the counterpart is already a known XRB or CV; report as known with type and literature, do not re-score."
+    source: "Demo C plan section 8.3 S1; SIMBAD object type"
+  - id: S2
+    name: exclude_agn
+    condition:
+      any:
+        - {feature: F11, field: agn, op: "==", value: true}
+        - all:
+            - {feature: F06, field: w1_w2, op: ">", value: 0.8}
+            - {feature: F06, field: point_source, op: "==", value: true}
+    label: excluded-AGN
+    rationale: "AGN/QSO classification or the AllWISE W1-W2 > 0.8 point-source wedge indicates an active galactic nucleus."
+    source: "Demo C plan section 8.3 S2; Stern et al. 2012 AllWISE AGN wedge"
+  - id: S3
+    name: exclude_flare
+    condition:
+      any:
+        - {feature: F12, field: ep_flare_hit, op: "==", value: true}
+        - all:
+            - {feature: F12, field: m_dwarf, op: "==", value: true}
+            - {feature: F12, field: n_flares, op: ">=", value: 2}
+    label: excluded-flare
+    rationale: "EP stellar-flare list membership or an M-dwarf counterpart with repeated historical flares indicates a stellar flare."
+    source: "Demo C plan section 8.3 S3"
+  - id: S4
+    name: insufficient_position_or_no_counterpart
+    condition:
+      any:
+        - {feature: F00, field: p_chance, op: ">", value: 0.5}
+        - all:
+            - {feature: F00, field: has_optical_or_ir, op: "==", value: false}
+            - {feature: F00, field: deep_optical_limit, op: "==", value: false}
+    label: insufficient
+    rationale: "Chance-alignment probability above 0.5, or no optical/IR counterpart without a deep upper limit, cannot support a type label."
+    source: "Demo C plan section 6.3 and 8.3 S4"
+    # X06 allows a deep non-detection to continue scoring, so S4 fires only when the
+    # upper limit is absent or shallow. This is a documented interpretation of S4.
+
+score_rules:
+  - id: X01
+    label: XRB-like
+    weight: 15
+    condition: {feature: F01, field: ratio, op: ">", value: 10.0}
+    rationale: "High dereddened X-ray to optical flux ratio supports an accreting compact object dominating the optical light."
+    caveat: "Surveys with shallow optical limits can inflate the ratio; CVs in outburst may also reach 10."
+    source: "Demo C plan section 8.5 X01; Maccarone 2005 flux-ratio criteria"
+  - id: X02
+    label: XRB-like
+    weight: 10
+    condition:
+      all:
+        - {feature: F02, field: hardness_ratio, op: ">", value: 1.0}
+        - {feature: F03, field: duration_ks, op: ">", value: 1.0}
+    rationale: "Hard (2-4 keV / 0.5-2 keV > 1) and long-lived (> 1 ks) X-ray emission fits persistent or long-timescale XRB emission."
+    caveat: "Hard GRB afterglows can mimic the hardness; duration and fading shape matter."
+    source: "Demo C plan section 8.5 X02"
+  - id: X03
+    label: XRB-like
+    weight: 15
+    condition:
+      all:
+        - {feature: F09, field: matched, op: "==", value: true}
+        - {feature: F09, field: flux_ratio, op: ">=", value: 0.3}
+        - {feature: F09, field: flux_ratio, op: "<=", value: 3.0}
+    rationale: "A historical X-ray source at the same position with flux within a factor of three indicates a recurrent persistent emitter."
+    caveat: "A low-state LMXB can vary by more than a factor of three; treat a miss as weak counter-evidence."
+    source: "Demo C plan section 8.5 X03; ROSAT/eROSITA history matching experience"
+  - id: X04
+    label: XRB-like
+    weight: 12
+    condition:
+      all:
+        - {feature: F08, field: continuum, op: "==", value: late}
+        - {feature: F07, field: ew_ha, op: ">", value: 5.0}
+    rationale: "Late-type donor continuum with H-alpha emission supports accretion-related line emission from a late-type companion."
+    caveat: "Active M dwarfs also show H-alpha; S3 flare exclusion precedes this rule."
+    source: "Demo C plan section 8.5 X04"
+  - id: X05
+    label: XRB-like
+    weight: 6
+    condition:
+      all:
+        - {feature: F05, field: distance_kpc, op: "<", value: 20.0}
+        - {feature: F05, field: in_disk, op: "==", value: true}
+    rationale: "A significant parallax placing the counterpart within 20 kpc and near the Galactic plane is consistent with a Galactic XRB."
+    caveat: "A nearby CV also satisfies this geometric prior; this rule is weak by design."
+    source: "Demo C plan section 8.5 X05"
+  - id: X06
+    label: XRB-like
+    weight: 10
+    condition:
+      all:
+        - {feature: F00, field: has_optical_or_ir, op: "==", value: false}
+        - {feature: F00, field: deep_optical_limit, op: "==", value: true}
+    rationale: "No optical counterpart to a deep limit (G > 21) leaves a high X-ray/optical ratio consistent with an XRB."
+    caveat: "Only meaningful when the optical limit is verified and coverage is complete; heavy extinction can hide a counterpart."
+    source: "Demo C plan section 6.3 and 8.5 X06"
+  - id: X07
+    label: shared
+    weight: 5
+    condition: {feature: F06, field: w1_w2, op: "<", value: 0.8}
+    rationale: "W1-W2 below the AGN wedge is consistent with a Galactic compact object."
+    caveat: "Low-luminosity AGN can fall below 0.8; absence of WISE data is not evidence."
+    source: "Demo C plan section 8.5 X07"
+  - id: C01
+    label: CV-like
+    weight: 18
+    condition:
+      any:
+        - {feature: F07, field: ew_he2, op: ">", value: 1.0}
+        - {feature: F07, field: ew_he1, op: ">", value: 1.0}
+    rationale: "He II 4686 or He I 4471 emission in a LAMOST spectrum is characteristic of accretion in a CV, including magnetic systems."
+    caveat: "HMXBs can also show He II; require other evidence before claiming a CV."
+    source: "Demo C plan section 8.5 C01"
+  - id: C02
+    label: CV-like
+    weight: 18
+    condition:
+      all:
+        - {feature: F10, field: amplitude_mag, op: ">", value: 2.0}
+        - {feature: F10, field: outburst_duration_days, op: ">=", value: 3.0}
+        - {feature: F10, field: outburst_duration_days, op: "<=", value: 60.0}
+    rationale: "A historical optical outburst of 2-5 mag lasting 3-60 days is the defining signature of a dwarf nova or related CV."
+    caveat: "ZTF/ASAS-SN sampling gaps can mis-measure amplitude and duration."
+    source: "Demo C plan section 8.5 C02"
+  - id: C03
+    label: CV-like
+    weight: 10
+    condition: {feature: F04, field: bp_rp_dereddened, op: "<", value: 0.8}
+    rationale: "A blue dereddened Gaia BP-RP colour fits the white-dwarf plus accretion-disc continuum of a CV."
+    caveat: "Disabled when E(B-V) > 3 because extinction corrections dominate; X-ray heating can also blue a CV-like XRB."
+    source: "Demo C plan section 8.5 C03"
+  - id: C04
+    label: CV-like
+    weight: 8
+    condition: {feature: F02, field: hardness_ratio, op: "<", value: 1.0}
+    rationale: "Soft X-ray emission (hardness < 1) is typical of thermal emission from CV accretion flows."
+    caveat: "X-ray hardness depends on band definitions and absorption; keep band conventions fixed."
+    source: "Demo C plan section 8.5 C04"
+  - id: C05
+    label: CV-like
+    weight: 20
+    condition: {feature: F11, field: vsx_known_cv, op: "==", value: true}
+    rationale: "VSX already classifies the counterpart as a CV or dwarf nova."
+    caveat: "SIMBAD-known CVs are handled by hard rule S1; this rule covers VSX-only classifications."
+    source: "Demo C plan section 8.5 C05"
+  - id: C06
+    label: CV-like
+    weight: 8
+    condition: {feature: F03, field: short_timescale, op: "==", value: true}
+    rationale: "Flickering or a sub-day period in the X-ray/optical light curve supports rapid variability typical of CVs."
+    caveat: "Flickering is seeing- and cadence-dependent; short-period XRB pulsations can mimic it."
+    source: "Demo C plan section 8.5 C06"
+  - id: E01
+    label: exclusion
+    weight: -25
+    condition:
+      all:
+        - {feature: F06, field: w1_w2, op: ">", value: 0.8}
+        - {feature: F06, field: point_source, op: "==", value: true}
+    rationale: "AllWISE mid-infrared wedge: W1-W2 > 0.8 for a point source indicates an AGN."
+    caveat: "WISE blending in the Galactic plane can redden colours; check cc_flags."
+    source: "Demo C plan section 8.5 E01; Stern et al. 2012"
+  - id: E02
+    label: exclusion
+    weight: -30
+    condition: {feature: F12, field: ep_flare_hit, op: "==", value: true}
+    rationale: "The source is listed in the EP stellar flare list."
+    caveat: "Flare-list membership depends on the release version of the EP flare catalogue."
+    source: "Demo C plan section 8.5 E02"
+  - id: E03
+    label: exclusion
+    weight: -20
+    condition:
+      all:
+        - {feature: F12, field: m_dwarf, op: "==", value: true}
+        - {feature: F12, field: n_flares, op: ">=", value: 2}
+    rationale: "An M-dwarf counterpart with repeated historical flares indicates stellar activity, not accretion."
+    caveat: "An M dwarf in a CV or XRB would not flicker as a flare star; check flare amplitudes and decay times."
+    source: "Demo C plan section 8.5 E03"

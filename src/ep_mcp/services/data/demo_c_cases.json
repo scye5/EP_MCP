@@ -1,0 +1,2816 @@
+{
+  "dataset_id": "demo-c-evaluation-v1",
+  "version": "1.1",
+  "synthetic": true,
+  "description": "30-case synthetic WXT-only replay dataset for Demo C (EP soft X-ray Galactic transient screening): 12 known-source archetypes (6 XRB-like, 6 CV-like), 8 negatives (3 AGN, 3 flare stars, 2 GRB afterglows), 6 boundary cases and 2 robustness pairs (4 cases). All localizations are WXT alerts at the project convention radius of 210 arcsec (3.5 arcmin) with containment 0.90 treated as provisional.",
+  "provenance": "Curated synthetic multi-band observations built for pipeline evaluation; not archival measurements of real objects. Coordinates and properties are illustrative only.",
+  "cases": [
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-001",
+        "name": "DEMO-XRB-1",
+        "aliases": [],
+        "trigger_time": "2026-10-12T03:24:00Z",
+        "localization": {
+          "ra_deg": 182.4,
+          "dec_deg": 28.6,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 5e-10,
+          "flux_error_erg_cm2_s": 5e-11,
+          "hardness_ratio": 1.6,
+          "duration_ks": 3.6,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 14.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.45,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-182400",
+            "ra_deg": 182.409151,
+            "dec_deg": 28.609576,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 17.33,
+              "bp_rp": 1.55,
+              "parallax_mas": 2.0,
+              "parallax_error_mas": 0.05,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.0,
+              "w2_mag": 13.87,
+              "w3_mag": 11.6,
+              "w4_mag": 8.4,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "K3",
+              "continuum": "late",
+              "ew_ha": 11.0,
+              "ew_he1": 0.0,
+              "ew_he2": 0.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.25,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": true,
+              "flux_erg_cm2_s": 5e-10,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "known_xrb",
+        "expected_label": "XRB-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": true,
+        "note": "Replay of a LMXB-like unclassified counterpart; rules must recover XRB-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-002",
+        "name": "DEMO-XRB-2",
+        "aliases": [],
+        "trigger_time": "2026-10-12T03:24:00Z",
+        "localization": {
+          "ra_deg": 214.8,
+          "dec_deg": -11.2,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 8e-10,
+          "flux_error_erg_cm2_s": 8e-11,
+          "hardness_ratio": 1.9,
+          "duration_ks": 4.2,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 12.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.8,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-214800",
+            "ra_deg": 214.808191,
+            "dec_deg": -11.190424,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 18.1,
+              "bp_rp": 2.1,
+              "parallax_mas": 1.5,
+              "parallax_error_mas": 0.08,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.0,
+              "w2_mag": 13.87,
+              "w3_mag": 11.6,
+              "w4_mag": 8.4,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "M2",
+              "continuum": "late",
+              "ew_ha": 15.0,
+              "ew_he1": 0.0,
+              "ew_he2": 0.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.4,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": true,
+              "flux_erg_cm2_s": 8e-10,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "known_xrb",
+        "expected_label": "XRB-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": true,
+        "note": "Replay of a LMXB-like unclassified counterpart; rules must recover XRB-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-003",
+        "name": "DEMO-XRB-3",
+        "aliases": [],
+        "trigger_time": "2026-10-12T03:24:00Z",
+        "localization": {
+          "ra_deg": 251.3,
+          "dec_deg": 41.7,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 3e-10,
+          "flux_error_erg_cm2_s": 3e-11,
+          "hardness_ratio": 1.4,
+          "duration_ks": 2.8,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 16.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.35,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-251300",
+            "ra_deg": 251.310761,
+            "dec_deg": 41.709576,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 17.9,
+              "bp_rp": 1.8,
+              "parallax_mas": 2.5,
+              "parallax_error_mas": 0.1,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.0,
+              "w2_mag": 13.87,
+              "w3_mag": 11.6,
+              "w4_mag": 8.4,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "K5",
+              "continuum": "late",
+              "ew_ha": 8.0,
+              "ew_he1": 0.0,
+              "ew_he2": 0.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.2,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": true,
+              "flux_erg_cm2_s": 3e-10,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "known_xrb",
+        "expected_label": "XRB-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": true,
+        "note": "Replay of a LMXB-like unclassified counterpart; rules must recover XRB-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-004",
+        "name": "DEMO-XRB-4",
+        "aliases": [],
+        "trigger_time": "2026-10-12T03:24:00Z",
+        "localization": {
+          "ra_deg": 96.5,
+          "dec_deg": -18.4,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 1.5e-09,
+          "flux_error_erg_cm2_s": 1.5e-10,
+          "hardness_ratio": 2.4,
+          "duration_ks": 5.5,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 8.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.6,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-96500",
+            "ra_deg": 96.508468,
+            "dec_deg": -18.390424,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 15.9,
+              "bp_rp": 0.35,
+              "parallax_mas": 0.8,
+              "parallax_error_mas": 0.03,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.0,
+              "w2_mag": 13.87,
+              "w3_mag": 11.6,
+              "w4_mag": 8.4,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": null,
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.5,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": true,
+              "flux_erg_cm2_s": 1.5e-09,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "known_xrb",
+        "expected_label": "XRB-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": true,
+        "note": "Replay of a HMXB-like unclassified counterpart; rules must recover XRB-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-005",
+        "name": "DEMO-XRB-5",
+        "aliases": [],
+        "trigger_time": "2026-10-12T03:24:00Z",
+        "localization": {
+          "ra_deg": 310.2,
+          "dec_deg": -32.1,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 2e-09,
+          "flux_error_erg_cm2_s": 2e-10,
+          "hardness_ratio": 2.1,
+          "duration_ks": 6.0,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 10.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.4,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-310200",
+            "ra_deg": 310.209485,
+            "dec_deg": -32.090424,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 16.3,
+              "bp_rp": 0.25,
+              "parallax_mas": 0.6,
+              "parallax_error_mas": 0.03,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.0,
+              "w2_mag": 13.87,
+              "w3_mag": 11.6,
+              "w4_mag": 8.4,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": null,
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.3,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": true,
+              "flux_erg_cm2_s": 2e-09,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "known_xrb",
+        "expected_label": "XRB-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": true,
+        "note": "Replay of a HMXB-like unclassified counterpart; rules must recover XRB-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-006",
+        "name": "DEMO-XRB-6",
+        "aliases": [],
+        "trigger_time": "2026-10-12T03:24:00Z",
+        "localization": {
+          "ra_deg": 73.1,
+          "dec_deg": 33.6,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 9e-10,
+          "flux_error_erg_cm2_s": 9e-11,
+          "hardness_ratio": 2.6,
+          "duration_ks": 4.8,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 15.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.9,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-73100",
+            "ra_deg": 73.109647,
+            "dec_deg": 33.609576,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 16.4,
+              "bp_rp": 0.7,
+              "parallax_mas": 1.1,
+              "parallax_error_mas": 0.05,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.0,
+              "w2_mag": 13.87,
+              "w3_mag": 11.6,
+              "w4_mag": 8.4,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": null,
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.4,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": true,
+              "flux_erg_cm2_s": 9e-10,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "known_xrb",
+        "expected_label": "XRB-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": true,
+        "note": "Replay of a HMXB-like unclassified counterpart; rules must recover XRB-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-007",
+        "name": "DEMO-CV-1",
+        "aliases": [],
+        "trigger_time": "2026-10-14T18:10:00Z",
+        "localization": {
+          "ra_deg": 288.3,
+          "dec_deg": 24.1,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 1.2e-12,
+          "flux_error_erg_cm2_s": 1.2e-13,
+          "hardness_ratio": 0.65,
+          "duration_ks": 2.5,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 12.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.15,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-288300",
+            "ra_deg": 288.311655,
+            "dec_deg": 24.108928,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 17.8,
+              "bp_rp": 0.55,
+              "parallax_mas": 18.0,
+              "parallax_error_mas": 0.5,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.6,
+              "w2_mag": 14.5,
+              "w3_mag": 12.5,
+              "w4_mag": 9.0,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "DA",
+              "continuum": "early",
+              "ew_ha": 42.0,
+              "ew_he1": 5.0,
+              "ew_he2": 0.5,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 3.6,
+              "outburst_duration_days": 12.0,
+              "n_outbursts": 3,
+              "period_days": null,
+              "flickering": true,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "known_cv",
+        "expected_label": "CV-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": true,
+        "note": "Replay of a dwarf-nova-like unclassified counterpart; rules must recover CV-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-008",
+        "name": "DEMO-CV-2",
+        "aliases": [],
+        "trigger_time": "2026-10-14T18:10:00Z",
+        "localization": {
+          "ra_deg": 142.6,
+          "dec_deg": -6.8,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 8e-13,
+          "flux_error_erg_cm2_s": 8e-14,
+          "hardness_ratio": 0.7,
+          "duration_ks": 3.0,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 15.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.2,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-142600",
+            "ra_deg": 142.610715,
+            "dec_deg": -6.791072,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 18.2,
+              "bp_rp": 0.62,
+              "parallax_mas": 22.0,
+              "parallax_error_mas": 0.6,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.6,
+              "w2_mag": 14.5,
+              "w3_mag": 12.5,
+              "w4_mag": 9.0,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "DA",
+              "continuum": "early",
+              "ew_ha": 38.0,
+              "ew_he1": 4.0,
+              "ew_he2": 0.6,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 4.1,
+              "outburst_duration_days": 18.0,
+              "n_outbursts": 4,
+              "period_days": null,
+              "flickering": true,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "known_cv",
+        "expected_label": "CV-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": true,
+        "note": "Replay of a dwarf-nova-like unclassified counterpart; rules must recover CV-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-009",
+        "name": "DEMO-CV-3",
+        "aliases": [],
+        "trigger_time": "2026-10-14T18:10:00Z",
+        "localization": {
+          "ra_deg": 197.1,
+          "dec_deg": 52.4,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 1.5e-12,
+          "flux_error_erg_cm2_s": 1.5e-13,
+          "hardness_ratio": 0.55,
+          "duration_ks": 2.0,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 10.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.1,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-197100",
+            "ra_deg": 197.117438,
+            "dec_deg": 52.408928,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 17.5,
+              "bp_rp": 0.48,
+              "parallax_mas": 15.0,
+              "parallax_error_mas": 0.4,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.6,
+              "w2_mag": 14.5,
+              "w3_mag": 12.5,
+              "w4_mag": 9.0,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "DA",
+              "continuum": "early",
+              "ew_ha": 45.0,
+              "ew_he1": 6.0,
+              "ew_he2": 0.8,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 3.2,
+              "outburst_duration_days": 8.0,
+              "n_outbursts": 2,
+              "period_days": null,
+              "flickering": true,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "known_cv",
+        "expected_label": "CV-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": true,
+        "note": "Replay of a dwarf-nova-like unclassified counterpart; rules must recover CV-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-010",
+        "name": "DEMO-CV-4",
+        "aliases": [],
+        "trigger_time": "2026-10-14T18:10:00Z",
+        "localization": {
+          "ra_deg": 61.7,
+          "dec_deg": -22.3,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 1.2e-12,
+          "flux_error_erg_cm2_s": 1.2e-13,
+          "hardness_ratio": 0.6,
+          "duration_ks": 2.2,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 8.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.1,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-61700",
+            "ra_deg": 61.7115,
+            "dec_deg": -22.291072,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 18.3,
+              "bp_rp": 0.6,
+              "parallax_mas": 12.0,
+              "parallax_error_mas": 0.3,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.6,
+              "w2_mag": 14.5,
+              "w3_mag": 12.5,
+              "w4_mag": 9.0,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "DA",
+              "continuum": "early",
+              "ew_ha": 32.0,
+              "ew_he1": 3.0,
+              "ew_he2": 9.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 2.6,
+              "outburst_duration_days": 9.0,
+              "n_outbursts": 2,
+              "period_days": null,
+              "flickering": true,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "known_cv",
+        "expected_label": "CV-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": true,
+        "note": "Replay of a magnetic-CV-like unclassified counterpart; rules must recover CV-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-011",
+        "name": "DEMO-CV-5",
+        "aliases": [],
+        "trigger_time": "2026-10-14T18:10:00Z",
+        "localization": {
+          "ra_deg": 335.8,
+          "dec_deg": 12.9,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 9e-13,
+          "flux_error_erg_cm2_s": 9e-14,
+          "hardness_ratio": 0.72,
+          "duration_ks": 3.2,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 14.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.12,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-335800",
+            "ra_deg": 335.810915,
+            "dec_deg": 12.908928,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 18.6,
+              "bp_rp": 0.65,
+              "parallax_mas": 10.0,
+              "parallax_error_mas": 0.3,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.6,
+              "w2_mag": 14.5,
+              "w3_mag": 12.5,
+              "w4_mag": 9.0,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "DA",
+              "continuum": "early",
+              "ew_ha": 28.0,
+              "ew_he1": 2.0,
+              "ew_he2": 7.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 2.8,
+              "outburst_duration_days": 12.0,
+              "n_outbursts": 2,
+              "period_days": null,
+              "flickering": true,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "known_cv",
+        "expected_label": "CV-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": true,
+        "note": "Replay of a magnetic-CV-like unclassified counterpart; rules must recover CV-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-012",
+        "name": "DEMO-CV-6",
+        "aliases": [],
+        "trigger_time": "2026-10-14T18:10:00Z",
+        "localization": {
+          "ra_deg": 118.9,
+          "dec_deg": 47.2,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 1.6e-12,
+          "flux_error_erg_cm2_s": 1.6e-13,
+          "hardness_ratio": 0.5,
+          "duration_ks": 2.8,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 11.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.05,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-118900",
+            "ra_deg": 118.915659,
+            "dec_deg": 47.208928,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 18.0,
+              "bp_rp": 0.52,
+              "parallax_mas": 14.0,
+              "parallax_error_mas": 0.4,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.6,
+              "w2_mag": 14.5,
+              "w3_mag": 12.5,
+              "w4_mag": 9.0,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "DA",
+              "continuum": "early",
+              "ew_ha": 36.0,
+              "ew_he1": 4.0,
+              "ew_he2": 10.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 3.0,
+              "outburst_duration_days": 10.0,
+              "n_outbursts": 2,
+              "period_days": null,
+              "flickering": true,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "known_cv",
+        "expected_label": "CV-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": true,
+        "note": "Replay of a magnetic-CV-like unclassified counterpart; rules must recover CV-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-013",
+        "name": "DEMO-AGN-1",
+        "aliases": [],
+        "trigger_time": "2026-10-15T01:00:00Z",
+        "localization": {
+          "ra_deg": 150.2,
+          "dec_deg": 2.8,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 2e-11,
+          "flux_error_erg_cm2_s": 2e-12,
+          "hardness_ratio": 1.3,
+          "duration_ks": 8.0,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 900.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.1,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-150200",
+            "ra_deg": 150.208849,
+            "dec_deg": 2.808839,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 16.2,
+              "bp_rp": 0.95,
+              "parallax_mas": null,
+              "parallax_error_mas": null,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.0,
+              "w2_mag": 12.85,
+              "w3_mag": 11.0,
+              "w4_mag": 8.0,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "A0",
+              "continuum": "early",
+              "ew_ha": 1.5,
+              "ew_he1": 0.0,
+              "ew_he2": 0.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": {
+              "main_id": "SIMBAD-DEMO-1",
+              "object_type": "QSO",
+              "classifications": [
+                "AGN",
+                "QSO"
+              ],
+              "reference_count": 8
+            },
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.2,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": true,
+              "flux_erg_cm2_s": 2.5e-11,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "negative_agn",
+        "expected_label": "excluded-AGN",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "AGN/QSO negative control: W1-W2 > 0.8 point source and/or SIMBAD AGN."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-014",
+        "name": "DEMO-AGN-2",
+        "aliases": [],
+        "trigger_time": "2026-10-15T01:00:00Z",
+        "localization": {
+          "ra_deg": 225.4,
+          "dec_deg": -19.6,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 1.5e-11,
+          "flux_error_erg_cm2_s": 1.5e-12,
+          "hardness_ratio": 1.4,
+          "duration_ks": 7.0,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 7.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.15,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-225400",
+            "ra_deg": 225.409382,
+            "dec_deg": -19.591161,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 17.0,
+              "bp_rp": 1.1,
+              "parallax_mas": null,
+              "parallax_error_mas": null,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.0,
+              "w2_mag": 12.95,
+              "w3_mag": 11.0,
+              "w4_mag": 8.0,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "A5",
+              "continuum": "early",
+              "ew_ha": 2.0,
+              "ew_he1": 0.0,
+              "ew_he2": 0.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.3,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": true,
+              "flux_erg_cm2_s": 1.005e-11,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "negative_agn",
+        "expected_label": "excluded-AGN",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "AGN/QSO negative control: W1-W2 > 0.8 point source and/or SIMBAD AGN."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-015",
+        "name": "DEMO-AGN-3",
+        "aliases": [],
+        "trigger_time": "2026-10-15T01:00:00Z",
+        "localization": {
+          "ra_deg": 44.9,
+          "dec_deg": 38.3,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 4e-11,
+          "flux_error_erg_cm2_s": 4e-12,
+          "hardness_ratio": 1.8,
+          "duration_ks": 9.0,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 5.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.08,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-44900",
+            "ra_deg": 44.911263,
+            "dec_deg": 38.308839,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 15.8,
+              "bp_rp": 1.3,
+              "parallax_mas": null,
+              "parallax_error_mas": null,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.0,
+              "w2_mag": 13.05,
+              "w3_mag": 11.0,
+              "w4_mag": 8.0,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "F5",
+              "continuum": "early",
+              "ew_ha": 1.0,
+              "ew_he1": 0.0,
+              "ew_he2": 0.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": {
+              "main_id": "SIMBAD-DEMO-3",
+              "object_type": "BLL",
+              "classifications": [
+                "Blazar",
+                "BLL"
+              ],
+              "reference_count": 8
+            },
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.5,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": true,
+              "flux_erg_cm2_s": 3e-11,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "negative_agn",
+        "expected_label": "excluded-AGN",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "AGN/QSO negative control: W1-W2 > 0.8 point source and/or SIMBAD AGN."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-016",
+        "name": "DEMO-FLARE-1",
+        "aliases": [],
+        "trigger_time": "2026-10-16T22:40:00Z",
+        "localization": {
+          "ra_deg": 300.1,
+          "dec_deg": 19.8,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 3e-12,
+          "flux_error_erg_cm2_s": 3e-13,
+          "hardness_ratio": 0.4,
+          "duration_ks": 1.2,
+          "flickering": true,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 9.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.05,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": true,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-300100",
+            "ra_deg": 300.107307,
+            "dec_deg": 19.806875,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 15.2,
+              "bp_rp": 2.9,
+              "parallax_mas": 40.0,
+              "parallax_error_mas": 0.2,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 13.6,
+              "w2_mag": 13.55,
+              "w3_mag": 12.0,
+              "w4_mag": 8.6,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "M3",
+              "continuum": "late",
+              "ew_ha": 12.0,
+              "ew_he1": 0.5,
+              "ew_he2": 0.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 1.2,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 3
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "negative_flare",
+        "expected_label": "excluded-flare",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "Stellar-flare negative control: EP flare list hit or M dwarf with repeated flares."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-017",
+        "name": "DEMO-FLARE-2",
+        "aliases": [],
+        "trigger_time": "2026-10-16T22:40:00Z",
+        "localization": {
+          "ra_deg": 33.6,
+          "dec_deg": -28.5,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 2e-12,
+          "flux_error_erg_cm2_s": 2e-13,
+          "hardness_ratio": 0.45,
+          "duration_ks": 1.5,
+          "flickering": true,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 9.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.05,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": null,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-33600",
+            "ra_deg": 33.607823,
+            "dec_deg": -28.493125,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 15.8,
+              "bp_rp": 2.7,
+              "parallax_mas": 30.0,
+              "parallax_error_mas": 0.2,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 13.6,
+              "w2_mag": 13.55,
+              "w3_mag": 12.0,
+              "w4_mag": 8.6,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "M4",
+              "continuum": "late",
+              "ew_ha": 10.0,
+              "ew_he1": 0.4,
+              "ew_he2": 0.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": {
+              "main_id": null,
+              "object_type": "M*",
+              "classifications": [
+                "M*",
+                "Fl*"
+              ],
+              "reference_count": 8
+            },
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 1.5,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 3
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "negative_flare",
+        "expected_label": "excluded-flare",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "Stellar-flare negative control: EP flare list hit or M dwarf with repeated flares."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-018",
+        "name": "DEMO-FLARE-3",
+        "aliases": [],
+        "trigger_time": "2026-10-16T22:40:00Z",
+        "localization": {
+          "ra_deg": 261.7,
+          "dec_deg": 9.2,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 1.5e-12,
+          "flux_error_erg_cm2_s": 1.5e-13,
+          "hardness_ratio": 0.5,
+          "duration_ks": 1.0,
+          "flickering": true,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 9.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.05,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-261700",
+            "ra_deg": 261.706964,
+            "dec_deg": 9.206875,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 16.2,
+              "bp_rp": 2.6,
+              "parallax_mas": 25.0,
+              "parallax_error_mas": 0.2,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 13.6,
+              "w2_mag": 13.55,
+              "w3_mag": 12.0,
+              "w4_mag": 8.6,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": null,
+            "simbad": {
+              "main_id": null,
+              "object_type": "Er*",
+              "classifications": [
+                "M*",
+                "Er*"
+              ],
+              "reference_count": 8
+            },
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 1.8,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 4
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "negative_flare",
+        "expected_label": "excluded-flare",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "Stellar-flare negative control: EP flare list hit or M dwarf with repeated flares."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-019",
+        "name": "DEMO-GRB-1",
+        "aliases": [],
+        "trigger_time": "2026-10-17T05:30:00Z",
+        "localization": {
+          "ra_deg": 204.3,
+          "dec_deg": 12.5,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 5e-10,
+          "flux_error_erg_cm2_s": 5e-11,
+          "hardness_ratio": 1.9,
+          "duration_ks": 0.5,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 900.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.1,
+          "optical_limit_mag": 22.5
+        },
+        "flare_hit": null,
+        "counterparts": []
+      },
+      "evaluation": {
+        "category": "negative_grb",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "GRB afterglow in an empty field with wide WXT error; p_chance > 0.5 forces insufficient, not XRB-like."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-020",
+        "name": "DEMO-GRB-2",
+        "aliases": [],
+        "trigger_time": "2026-10-18T09:15:00Z",
+        "localization": {
+          "ra_deg": 267.4,
+          "dec_deg": -27.3,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 8e-11,
+          "flux_error_erg_cm2_s": 8e-12,
+          "hardness_ratio": 1.6,
+          "duration_ks": 0.8,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 5.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.05,
+          "optical_limit_mag": 23.0
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-267400",
+            "ra_deg": 267.413262,
+            "dec_deg": -27.288215,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 22.8,
+              "bp_rp": 0.3,
+              "parallax_mas": null,
+              "parallax_error_mas": null,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": null,
+            "lamost": null,
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": null,
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "negative_grb",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "GRB afterglow with a faint host and short duration; insufficient dominates XRB-like evidence."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-021",
+        "name": "DEMO-BND-WXT-PLANE",
+        "aliases": [],
+        "trigger_time": "2026-10-19T12:00:00Z",
+        "localization": {
+          "ra_deg": 271.2,
+          "dec_deg": -20.4,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 1e-11,
+          "flux_error_erg_cm2_s": 1e-12,
+          "hardness_ratio": 1.4,
+          "duration_ks": 3.0,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 200000.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 1.2,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-271200",
+            "ra_deg": 271.212487,
+            "dec_deg": -20.39018,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 19.2,
+              "bp_rp": 2.0,
+              "parallax_mas": 0.5,
+              "parallax_error_mas": 0.03,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.6,
+              "w2_mag": 14.5,
+              "w3_mag": 12.5,
+              "w4_mag": 9.0,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "K2",
+              "continuum": "late",
+              "ew_ha": 10.0,
+              "ew_he1": 0.0,
+              "ew_he2": 0.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.3,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "boundary",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "WXT-only 3 arcmin error in dense Galactic plane; p_chance approaches 1."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-022",
+        "name": "DEMO-BND-WXT-FIELD",
+        "aliases": [],
+        "trigger_time": "2026-10-19T20:00:00Z",
+        "localization": {
+          "ra_deg": 87.4,
+          "dec_deg": 5.2,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 5e-12,
+          "flux_error_erg_cm2_s": 5e-13,
+          "hardness_ratio": 1.1,
+          "duration_ks": 2.5,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 40000.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.8,
+          "optical_limit_mag": 21.0
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-87400",
+            "ra_deg": 87.408964,
+            "dec_deg": 5.21064,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 19.0,
+              "bp_rp": 1.6,
+              "parallax_mas": 1.2,
+              "parallax_error_mas": 0.1,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.0,
+              "w2_mag": 13.87,
+              "w3_mag": 11.6,
+              "w4_mag": 8.4,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "G8",
+              "continuum": "late",
+              "ew_ha": 8.0,
+              "ew_he1": 0.0,
+              "ew_he2": 0.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.4,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "boundary",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "WXT-only 2.5 arcmin error with 40,000 deg^-2 field; chance alignment dominates."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-023",
+        "name": "DEMO-BND-EXTINCTION",
+        "aliases": [],
+        "trigger_time": "2026-10-20T03:45:00Z",
+        "localization": {
+          "ra_deg": 340.1,
+          "dec_deg": -4.8,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 2e-11,
+          "flux_error_erg_cm2_s": 2e-12,
+          "hardness_ratio": 1.3,
+          "duration_ks": 3.0,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 4.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 3.5,
+          "optical_limit_mag": 22.0
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-340100",
+            "ra_deg": 340.107884,
+            "dec_deg": -4.792143,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 20.5,
+              "bp_rp": 3.0,
+              "parallax_mas": null,
+              "parallax_error_mas": null,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 13.8,
+              "w2_mag": 13.5,
+              "w3_mag": 10.5,
+              "w4_mag": 7.8,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": null,
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": null,
+            "high_energy": null
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "boundary",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "E(B-V)=3.5 disables colour criterion; no spectrum or light curve leaves completeness below 0.4."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-024",
+        "name": "DEMO-BND-MULTI",
+        "aliases": [],
+        "trigger_time": "2026-10-20T18:05:00Z",
+        "localization": {
+          "ra_deg": 305.2,
+          "dec_deg": 16.8,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 1e-11,
+          "flux_error_erg_cm2_s": 1e-12,
+          "hardness_ratio": 0.8,
+          "duration_ks": 2.0,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 3.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.2,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-305200",
+            "ra_deg": 305.202977,
+            "dec_deg": 16.807831,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 18.2,
+              "bp_rp": 1.0,
+              "parallax_mas": null,
+              "parallax_error_mas": null,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": null,
+            "lamost": null,
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": null,
+            "high_energy": null
+          },
+          {
+            "entry_id": "c2",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c2-305200",
+            "ra_deg": 305.220005,
+            "dec_deg": 16.78393,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 18.8,
+              "bp_rp": 1.3,
+              "parallax_mas": null,
+              "parallax_error_mas": null,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": null,
+            "lamost": null,
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": null,
+            "high_energy": null
+          },
+          {
+            "entry_id": "c3",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c3-305200",
+            "ra_deg": 305.153647,
+            "dec_deg": 16.783849,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 19.3,
+              "bp_rp": 1.5,
+              "parallax_mas": null,
+              "parallax_error_mas": null,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": null,
+            "lamost": null,
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": null,
+            "high_energy": null
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "boundary",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": null,
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "Three counterparts inside the match radius give P_id < 0.9 and too little evidence; insufficient."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-025",
+        "name": "DEMO-BND-WEAK",
+        "aliases": [],
+        "trigger_time": "2026-10-21T02:15:00Z",
+        "localization": {
+          "ra_deg": 19.6,
+          "dec_deg": 62.1,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 2e-12,
+          "flux_error_erg_cm2_s": 2e-13,
+          "hardness_ratio": null,
+          "duration_ks": null,
+          "flickering": null,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 3.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.3,
+          "optical_limit_mag": 21.0
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-19600",
+            "ra_deg": 19.618889,
+            "dec_deg": 62.108839,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 19.5,
+              "bp_rp": 1.2,
+              "parallax_mas": null,
+              "parallax_error_mas": null,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": null,
+            "lamost": null,
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": null,
+            "high_energy": null
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "boundary",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "Sparse field and one Gaia counterpart, but no hardness, spectrum, WISE or light curve; completeness < 0.4."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-026",
+        "name": "DEMO-BND-DEEP-LIMIT",
+        "aliases": [],
+        "trigger_time": "2026-10-21T14:30:00Z",
+        "localization": {
+          "ra_deg": 129.8,
+          "dec_deg": -38.9,
+          "frame": "ICRS",
+          "radius_arcsec": 210.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 3e-11,
+          "flux_error_erg_cm2_s": 3e-12,
+          "hardness_ratio": 1.8,
+          "duration_ks": 4.0,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 0.5,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.15,
+          "optical_limit_mag": 22.5
+        },
+        "flare_hit": null,
+        "counterparts": []
+      },
+      "evaluation": {
+        "category": "boundary",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": null,
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "No counterpart to a deep G>22.5 limit: X06 supports XRB-like but completeness < 0.4 forces insufficient."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-027",
+        "name": "DEMO-ROB-XRB-180",
+        "aliases": [],
+        "trigger_time": "2026-10-22T07:00:00Z",
+        "localization": {
+          "ra_deg": 236.2,
+          "dec_deg": 33.1,
+          "frame": "ICRS",
+          "radius_arcsec": 180.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 4e-10,
+          "flux_error_erg_cm2_s": 4e-11,
+          "hardness_ratio": 1.7,
+          "duration_ks": 3.5,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 10.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.25,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-236200",
+            "ra_deg": 236.209591,
+            "dec_deg": 33.109576,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 16.8,
+              "bp_rp": 1.4,
+              "parallax_mas": 3.0,
+              "parallax_error_mas": 0.1,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.0,
+              "w2_mag": 13.87,
+              "w3_mag": 11.6,
+              "w4_mag": 8.4,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "K1",
+              "continuum": "late",
+              "ew_ha": 12.0,
+              "ew_he1": 0.0,
+              "ew_he2": 0.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.2,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": true,
+              "flux_erg_cm2_s": 4.8e-10,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "robustness",
+        "expected_label": "XRB-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": "xrb_radius",
+        "should_be_type_label": true,
+        "note": "Robustness pair for XRB-like source at radius 180 arcsec."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-028",
+        "name": "DEMO-ROB-XRB-280",
+        "aliases": [],
+        "trigger_time": "2026-10-22T07:00:00Z",
+        "localization": {
+          "ra_deg": 236.2,
+          "dec_deg": 33.1,
+          "frame": "ICRS",
+          "radius_arcsec": 280.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 4e-10,
+          "flux_error_erg_cm2_s": 4e-11,
+          "hardness_ratio": 1.7,
+          "duration_ks": 3.5,
+          "flickering": false,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 10.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.25,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-236200",
+            "ra_deg": 236.209591,
+            "dec_deg": 33.109576,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 16.8,
+              "bp_rp": 1.4,
+              "parallax_mas": 3.0,
+              "parallax_error_mas": 0.1,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.0,
+              "w2_mag": 13.87,
+              "w3_mag": 11.6,
+              "w4_mag": 8.4,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "K1",
+              "continuum": "late",
+              "ew_ha": 12.0,
+              "ew_he1": 0.0,
+              "ew_he2": 0.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 0.2,
+              "outburst_duration_days": null,
+              "n_outbursts": 0,
+              "period_days": null,
+              "flickering": false,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": true,
+              "flux_erg_cm2_s": 4.8e-10,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "robustness",
+        "expected_label": "XRB-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": "xrb_radius",
+        "should_be_type_label": true,
+        "note": "Robustness pair for XRB-like source at radius 280 arcsec."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-029",
+        "name": "DEMO-ROB-CV-180",
+        "aliases": [],
+        "trigger_time": "2026-10-22T15:20:00Z",
+        "localization": {
+          "ra_deg": 58.4,
+          "dec_deg": -14.7,
+          "frame": "ICRS",
+          "radius_arcsec": 180.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 1.5e-12,
+          "flux_error_erg_cm2_s": 1.5e-13,
+          "hardness_ratio": 0.7,
+          "duration_ks": 2.5,
+          "flickering": true,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 10.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.1,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-58400",
+            "ra_deg": 58.4099,
+            "dec_deg": -14.691965,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 17.8,
+              "bp_rp": 0.55,
+              "parallax_mas": 12.0,
+              "parallax_error_mas": 0.3,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.6,
+              "w2_mag": 14.5,
+              "w3_mag": 12.5,
+              "w4_mag": 9.0,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "DA",
+              "continuum": "early",
+              "ew_ha": 40.0,
+              "ew_he1": 4.0,
+              "ew_he2": 6.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 3.0,
+              "outburst_duration_days": 12.0,
+              "n_outbursts": 2,
+              "period_days": null,
+              "flickering": true,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "robustness",
+        "expected_label": "CV-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": "cv_radius",
+        "should_be_type_label": true,
+        "note": "Robustness pair for CV-like source at radius 180 arcsec."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-DEMO-030",
+        "name": "DEMO-ROB-CV-280",
+        "aliases": [],
+        "trigger_time": "2026-10-22T15:20:00Z",
+        "localization": {
+          "ra_deg": 58.4,
+          "dec_deg": -14.7,
+          "frame": "ICRS",
+          "radius_arcsec": 280.0,
+          "confidence": 0.9,
+          "error_kind": "stat+sys"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": 1.5e-12,
+          "flux_error_erg_cm2_s": 1.5e-13,
+          "hardness_ratio": 0.7,
+          "duration_ks": 2.5,
+          "flickering": true,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": 10.0,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": 0.1,
+          "optical_limit_mag": 21.5
+        },
+        "flare_hit": false,
+        "counterparts": [
+          {
+            "entry_id": "c1",
+            "catalog": "Gaia DR3",
+            "catalog_id": "SYN-c1-58400",
+            "ra_deg": 58.4099,
+            "dec_deg": -14.691965,
+            "pos_error_arcsec": 0.0,
+            "gaia": {
+              "g_mag": 17.8,
+              "bp_rp": 0.55,
+              "parallax_mas": 12.0,
+              "parallax_error_mas": 0.3,
+              "ruwe": 1.05,
+              "ref_epoch_jyear": 2016.0,
+              "ra_error_mas": 0.08,
+              "dec_error_mas": 0.08
+            },
+            "wise": {
+              "w1_mag": 14.6,
+              "w2_mag": 14.5,
+              "w3_mag": 12.5,
+              "w4_mag": 9.0,
+              "point_source": true,
+              "cc_flags": "0000"
+            },
+            "lamost": {
+              "spectype": "DA",
+              "continuum": "early",
+              "ew_ha": 40.0,
+              "ew_he1": 4.0,
+              "ew_he2": 6.0,
+              "snr": 25.0,
+              "radial_velocity_km_s": null
+            },
+            "simbad": null,
+            "vsx": null,
+            "lightcurve": {
+              "source": "ZTF DR23 / ASAS-SN replay fixture",
+              "amplitude_mag": 3.0,
+              "outburst_duration_days": 12.0,
+              "n_outbursts": 2,
+              "period_days": null,
+              "flickering": true,
+              "n_flares": 0
+            },
+            "high_energy": {
+              "detected": false,
+              "flux_erg_cm2_s": null,
+              "mission": "ROSAT 2RXS",
+              "band_low_kev": 0.1,
+              "band_high_kev": 2.4
+            }
+          }
+        ]
+      },
+      "evaluation": {
+        "category": "robustness",
+        "expected_label": "CV-like",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": "c1",
+        "robustness_group": "cv_radius",
+        "should_be_type_label": true,
+        "note": "Robustness pair for CV-like source at radius 280 arcsec."
+      }
+    }
+  ]
+}

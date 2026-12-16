@@ -56,6 +56,7 @@ from ep_mcp.services.product_manifest import (
     ProductManifestProvider,
     ProductManifestService,
 )
+from ep_mcp.services.screening import FixtureScreeningRepository, ScreeningService
 from ep_mcp.tools.operations import Operations
 from ep_mcp.tools.registration import LiveToolAccess, Publication, register_tools
 
@@ -239,6 +240,7 @@ async def open_server(
             )
         results = ResultStore()
         stack.callback(results.clear)
+        screening = ScreeningService(FixtureScreeningRepository.bundled())
         operations = Operations(
             CandidateInvestigationService(ep, resolver, archives, config.archive_mode == "fixture"),
             results,
@@ -250,6 +252,7 @@ async def open_server(
             EPSAProvider(config.archive_timeout, config.archive_concurrency),
             candidate_discovery_state=discovery_state,
             alert_lookup=alert_lookup,
+            screening=screening,
         )
         live_access = None
         if live is not None:
