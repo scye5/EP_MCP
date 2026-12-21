@@ -335,6 +335,22 @@ class ErositaProvider(_Catalogue):
 
     survey, mission, release = "erosita", "eROSITA", "DR1 eRASS1 main"
 
+    def capabilities(self) -> ProviderCapabilities:
+        return super().capabilities().model_copy(
+            update={"operations": ("query_history", "cone_search")}
+        )
+
+    async def cone_search(self, region: Cone) -> Result:
+        result = self._result(region.center, None)
+        result.outcome.operation = "cone_search"
+        result.outcome.query["region"] = region.model_dump(mode="json")
+        radius = radius_in(region, "arcsec")
+        if not 0 < radius <= 3600:
+            result.outcome.status = "invalid_input"
+            result.outcome.detail = "local cone limit is one degree"
+            return result
+        return await self._search(result, region.center, radius)
+
 
 class ErositaLimitProvider(_History):
     """eRODat DR1 positional bounds for one selected energy band."""

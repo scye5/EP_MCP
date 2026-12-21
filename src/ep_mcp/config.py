@@ -2,11 +2,13 @@
 
 import argparse
 import os
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Literal, Never, Self
+from urllib.parse import urlsplit
 
-from pydantic import Field, ValidationError, model_validator
+from pydantic import Field, ValidationError, field_validator, model_validator
 
 from ep_mcp.models import Record
 from ep_mcp.models.archive import Cone, EquatorialPosition
@@ -30,8 +32,13 @@ class ConfigParser(argparse.ArgumentParser):
 
 
 class ServerConfig(Record):
+    transport: Literal["stdio", "streamable-http"] = "stdio"
+    http_port: Annotated[int, Field(ge=1024, le=65535)] = 8765
+    http_trusted_proxy_origins: tuple[str, ...] = ()
     ep_mode: EPMode = "fixture"
     archive_mode: ArchiveMode = "fixture"
+    nadc_first: bool = True
+    archive_cache_seconds: Annotated[float, Field(ge=0, le=3600)] = 300
     offline_record_path: Path | None = None
     ep_coverage_mode: CoverageMode | None = None
     ep_coverage_export_path: Path | None = None
@@ -52,6 +59,31 @@ class ServerConfig(Record):
     archive_simbad_rows: Annotated[int, Field(ge=1, le=500)] = 500
     archive_gcn_pages: Annotated[int, Field(ge=1, le=40)] = 8
 
+    @field_validator("http_trusted_proxy_origins")
+    @classmethod
+    def validate_proxy_origins(cls, origins: tuple[str, ...]) -> tuple[str, ...]:
+        """Allow only exact HTTPS origins with DNS hostnames and optional ports."""
+        normalized = []
+        for origin in origins:
+            parsed = urlsplit(origin)
+            host = parsed.hostname or ""
+            if (
+                not re.fullmatch(r"[A-Za-z0-9.-]+", host)
+                or any(not label or label.startswith("-") or label.endswith("-") for label in host.split("."))
+                or parsed.scheme != "https"
+                or parsed.username is not None
+                or parsed.password is not None
+                or parsed.path
+                or parsed.query
+                or parsed.fragment
+                or parsed.netloc != host + (f":{parsed.port}" if parsed.port is not None else "")
+                or parsed.port == 0
+                or origin != f"https://{parsed.netloc}"
+            ):
+                raise ValueError("Trusted proxy must be an exact HTTPS origin")
+            normalized.append(f"https://{host}" if parsed.port == 443 else origin)
+        return tuple(dict.fromkeys(normalized))
+
     @property
     def coverage_mode(self) -> CoverageMode:
         return self.ep_coverage_mode or self.archive_mode
@@ -70,6 +102,17 @@ class ServerConfig(Record):
 
     @model_validator(mode="after")
     def compatible_modes(self) -> Self:
+        if self.transport == "streamable-http" and (
+            self.ep_mode == "live"
+            or (self.ep_mode == "fixture" and self.archive_mode != "fixture")
+            or (self.ep_mode == "offline" and self.archive_mode != "live")
+            or self.coverage_mode != "fixture"
+            or self.product_mode != "fixture"
+            or self.observation_mode != "fixture"
+            or self.live_candidate_discovery
+            or self.ep_alerts_live
+        ):
+            raise ValueError("Streamable HTTP requires fixture mode or a synthetic offline EP export with live archives and fixture EP ancillary providers.")
         if self.ep_mode == "offline" and self.offline_record_path is None:
             raise ValueError("offline EP mode requires --offline-record-path")
         if self.ep_mode == "live" and self.ep_query is None:
@@ -119,7 +162,13 @@ def _candidate_query(args: argparse.Namespace) -> CandidateQuery:
 
 
 def parse_config(argv: list[str] | None) -> ServerConfig:
-    parser = ConfigParser(description="Run the read-only EP MCP server over stdio.")
+    parser = ConfigParser(description="Run the read-only EP MCP server.")
+    parser.add_argument("--transport", choices=("stdio", "streamable-http"), default="stdio")
+    parser.add_argument("--http-port", type=int, default=8765, help="Loopback HTTP port")
+    parser.add_argument(
+        "--http-trusted-proxy-origin", action="append",
+        help="Exact HTTPS origin of a managed proxy (repeatable)",
+    )
     parser.add_argument("--ep-mode", choices=("fixture", "offline", "live"))
     parser.add_argument("--archive-mode", choices=("fixture", "offline", "live"))
     parser.add_argument("--offline-record-path", type=Path)
@@ -180,8 +229,15 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
     try:
         return ServerConfig.model_validate(
             {
+                "transport": args.transport,
+                "http_port": args.http_port,
+                "http_trusted_proxy_origins": args.http_trusted_proxy_origin
+                if args.http_trusted_proxy_origin is not None
+                else tuple(filter(None, (value.strip() for value in os.getenv("EP_HTTP_TRUSTED_PROXY_ORIGINS", "").split(",")))),
                 "ep_mode": ep_mode,
                 "archive_mode": archive_mode,
+                "nadc_first": os.getenv("EP_NADC_FIRST", "true"),
+                "archive_cache_seconds": os.getenv("EP_ARCHIVE_CACHE_SECONDS", "300"),
                 "ep_query": ep_query,
                 "ep_timeout": args.ep_timeout
                 if args.ep_timeout is not None
@@ -219,6 +275,10 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
             }
         )
     except ValidationError as exc:
+        if args.transport == "streamable-http":
+            raise ConfigurationError(
+                "Streamable HTTP requires fixture mode or a synthetic offline EP export with live archives, fixture EP ancillary providers, a valid unprivileged HTTP port and exact HTTPS trusted proxy origins."
+            ) from exc
         if ep_mode == "offline" and not (
             args.offline_record_path or os.getenv("EP_OFFLINE_RECORD_PATH")
         ):

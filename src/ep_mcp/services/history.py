@@ -199,6 +199,24 @@ class HistoricalInvestigation(Record):
     target_band: EnergyBand | None
     band_estimates: list[BandFlux]
 
+    def comparison_warnings(self) -> list[str]:
+        """Surface limits on flux comparisons even for direct archive calls."""
+        if self.target_band is None:
+            if any(group.measurements for group in self.groups):
+                return [
+                    "Native measurements only. Supply target_band and check absorption "
+                    "before computing flux ratios."
+                ]
+            return []
+        return list(
+            dict.fromkeys(
+                f"Exclude {estimate.native.quantity} from target-band flux ratios: "
+                f"{estimate.reason}"
+                for estimate in self.band_estimates
+                if estimate.status == "not_comparable"
+            )
+        )
+
 
 class CounterpartHistory(Record):
     """Point evidence conditional on an explicitly chosen catalogue association."""

@@ -253,7 +253,7 @@ def test_atel_access_restriction_pauses_concurrent_queries(
                 status,
                 headers=headers,
                 text=(
-                    "<title>The Astronomer's Telegram: We're Sorry!</title>"
+                    "<title>The Astronomer's Telegram: \n We're Sorry!</title>"
                     "<p>Contact the editor with the requesting IP address (192.0.2.1).</p>"
                 ),
             )
@@ -270,6 +270,7 @@ def test_atel_access_restriction_pauses_concurrent_queries(
                 atel.search_events(None, name="EP400412b"),
             )
             assert denied.outcome.status == queued.outcome.status == "unavailable"
+            assert denied.outcome.retryable is False
             assert "192.0.2.1" not in denied.model_dump_json()
             assert "paused" in queued.outcome.detail
             now = pause - 1

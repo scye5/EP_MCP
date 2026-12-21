@@ -78,6 +78,13 @@ def test_rosat_replay_and_params():
     assert flux.provenance[0].response_sha256 == result.evidence[0].response_sha256
 
 
+def test_incomplete_erosita_json_is_unavailable():
+    result, _ = replay(b"[\n", mission="eROSITA")
+    assert result.outcome.status == "unavailable" and result.outcome.retryable
+    assert result.outcome.detail == "Incomplete HiLIGT JSON observation array."
+    assert not result.items and result.evidence[0].response_sha256
+
+
 def test_rosat_limit():
     result, _ = replay([UPPER], ra=15.234, dec=5.678)
     assert result.outcome.status == "nondetection"

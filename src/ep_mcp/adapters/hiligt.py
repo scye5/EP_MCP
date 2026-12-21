@@ -116,6 +116,15 @@ class HiligtProvider(_History):
             if not isinstance(rows, list):
                 raise ValueError("expected JSON observation array")
         except (ValueError, UnicodeError) as exc:
+            if (
+                isinstance(exc, json.JSONDecodeError)
+                and payload.strip().startswith(b"[")
+                and not payload.strip().endswith(b"]")
+            ):
+                result.outcome.status = "unavailable"
+                result.outcome.detail = "Incomplete HiLIGT JSON observation array."
+                result.outcome.retryable = True
+                return result
             result.outcome.status, result.outcome.detail = (
                 "unavailable",
                 f"Invalid HiLIGT response: {exc}",

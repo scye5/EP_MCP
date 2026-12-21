@@ -48,6 +48,8 @@ from ep_mcp.services.candidate_investigation import (
 )
 from ep_mcp.services.data_inventory import InventoryQuery, InventoryResult, inventory
 from ep_mcp.services.ep_alerts import EPAlertLookupService
+from ep_mcp.models.remote_archive import ArchiveLookup, ArchiveEvidence
+from ep_mcp.services.remote_archive import lookup
 from ep_mcp.services.ep_observations import search_public_fxt_coverage
 from ep_mcp.services.history import HistoricalInvestigation
 from ep_mcp.services.measurement_report import validate_ep_measurements
@@ -493,6 +495,13 @@ class Operations:
             synthetic=observation.provenance.context.synthetic or None,
         )
 
+    async def public_evidence(self, args: ArchiveLookup) -> Payload[ArchiveEvidence]:
+        archives = self.investigation.archives
+        if not archives.public_live:
+            return Payload(None, status="unavailable", warnings=["Requires live archives."])
+        result = await lookup(args, archives)
+        return Payload(result, status=result.status, warnings=result.warnings, synthetic=False)
+
     async def xray(self, args: XRayInput) -> Payload[ArchiveBatch[XRayMeasurement]]:
         queries = await self.investigation.archives.xray(
             Cone(center=args.position, radius=args.radius_arcsec, unit="arcsec")
@@ -509,6 +518,7 @@ class Operations:
         )
         return Payload(
             result,
+            warnings=result.comparison_warnings(),
             outcomes=[
                 *archive_outcomes(result.measurements),
                 *archive_outcomes(result.coverage),
@@ -531,6 +541,7 @@ class Operations:
             background=args.background,
             gcn=args.gcn,
             history_counterpart_id=args.history_counterpart_id,
+            allwise_radius_arcsec=args.allwise_radius_arcsec,
         )
         if run is None:
             return Payload(None, status="empty")
@@ -555,6 +566,7 @@ class Operations:
                 else None
             ),
             details=dossier,
+            warnings=[f"AllWISE: {note}" for note in dossier.allwise.warnings] if dossier.allwise else [],
             outcomes=outcomes,
             synthetic=dossier.association.observation.provenance.context.synthetic or None,
         )
@@ -588,9 +600,12 @@ class Operations:
                 )
         else:
             search = args.search or DEFAULT_SEARCH
-            validated_region(observation, search)
+            region = validated_region(observation, search)
+            archives = self.investigation.archives
+            wise = await lookup(ArchiveLookup(dataset="allwise", position=region.center,
+                                radius_arcsec=region.radius), archives) if archives.public_live else None
             dossier = build_dossier(
-                await self.investigation.archives.catalogue(observation, search, None)
+                await archives.catalogue(observation, search, None), allwise=wise
             )
 
         outcomes = archive_outcomes(dossier.association.queries)
@@ -627,6 +642,7 @@ class Operations:
                 limitations=dossier.limitations,
             ),
             outcomes=outcomes,
+            warnings=dossier.allwise.warnings if dossier.allwise else [],
             synthetic=observation.provenance.context.synthetic or None,
         )
 

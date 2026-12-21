@@ -15,8 +15,11 @@ from ep_mcp.adapters.mission_tables import (
     RosatCoverageProvider,
 )
 from ep_mcp.adapters.ned import NedProvider
+from ep_mcp.adapters.nadc import Search, prefer_nadc
+from ep_mcp.adapters.rosat_priority import prefer_rosat
+from ep_mcp.services.query_cache import QueryCache
 from ep_mcp.adapters.simbad import AsyncSimbadProvider
-from ep_mcp.adapters.xray_surveys import ErositaLimitProvider, RosatProvider
+from ep_mcp.adapters.xray_surveys import ErositaLimitProvider, ErositaProvider, RosatProvider
 from ep_mcp.config import ServerConfig
 from ep_mcp.models import ProviderOutcome, Record
 from ep_mcp.models.archive import (
@@ -124,6 +127,9 @@ class ArchiveSetup:
             result_type,
             self.budget,
             synthetic if fixture else invoke,
+            cache=QueryCache(self.config.archive_cache_seconds)
+            if self.config.archive_mode == "live"
+            else None,
         )
 
 
@@ -217,8 +223,23 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
     )
     rosat = await stack.enter_async_context(RosatProvider(limit=25, policy=policy))
     erosita = await stack.enter_async_context(
-        ErositaCatalogueProvider(limit=25, policy=policy)
+        ErositaCatalogueProvider(
+            limit=25,
+            policy=policy.model_copy(update={"total_seconds": config.archive_timeout * 0.4}),
+        )
     )
+    erosita_vizier = await stack.enter_async_context(
+        ErositaProvider(
+            limit=25,
+            policy=policy.model_copy(update={"total_seconds": config.archive_timeout * 0.5}),
+        )
+    )
+
+    async def erosita_search(region: Cone) -> XRAY:
+        return await prefer_erosita_catalogue(
+            region, erosita.cone_search, erosita_vizier.cone_search
+        )
+
     coverage = await stack.enter_async_context(RosatCoverageProvider(policy=policy))
     gcn = await stack.enter_async_context(GcnProvider())
     # Enter the point-query providers independently so the exit stack also cleans up
@@ -236,19 +257,31 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
             params.window, name=params.archive_name(), cursor=params.cursor
         )
 
+    rosat_search = (
+        prefer_rosat(rosat.cone_search, config.archive_timeout)
+        if config.nadc_first
+        else rosat.cone_search
+    )
+    simbad_search: Search = simbad.cone_search
+    ned_search: Search = ned.cone_search
+    if config.nadc_first:
+        simbad_search = prefer_nadc(
+            "SIMBAD", simbad_search, config.archive_simbad_rows, config.archive_timeout
+        )
+        ned_search = prefer_nadc(
+            "NED", ned_search, config.archive_ned_rows, config.archive_timeout
+        )
     return Investigation(
         CatalogueSearch(
-            setup.call("SIMBAD", None, "cone_search", CATALOGUE, simbad.cone_search)
+            setup.call("SIMBAD", None, "cone_search", CATALOGUE, simbad_search)
         ),
-        CatalogueSearch(
-            setup.call("NED", None, "cone_search", CATALOGUE, ned.cone_search)
-        ),
+        CatalogueSearch(setup.call("NED", None, "cone_search", CATALOGUE, ned_search)),
         CatalogueSearch(
             setup.call("Gaia", "DR3", "cone_search", CATALOGUE, gaia.cone_search)
         ),
         (
-            setup.call("ROSAT", "2RXS", "cone_search", XRAY, rosat.cone_search),
-            setup.call("eROSITA", "DR1_Main", "cone_search", XRAY, erosita.cone_search),
+            setup.call("ROSAT", "2RXS", "cone_search", XRAY, rosat_search),
+            setup.call("eROSITA", "DR1_Main", "cone_search", XRAY, erosita_search),
         ),
         (
             _live_limit(setup, "HiLIGT", "RosatSurvey", hiligt_rosat.query_history),
@@ -259,6 +292,12 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
             "ROSAT", "ROSMASTER", "query_coverage", COVERAGE, coverage.query_coverage
         ),
         setup.call("GCN Circulars", None, "search_events", EVENTS, circulars),
+        public_live=True,
+        direct_rosat=setup.call(
+            "ROSAT", "2RXS", "cone_search", XRAY, rosat.cone_search
+        ),
+        wise_cache=QueryCache(config.archive_cache_seconds),
+        nadc_first=config.nadc_first,
         gcn_page_limit=config.archive_gcn_pages,
     )
 
@@ -273,6 +312,23 @@ def _local_limit(
         XRAY,
         replay=lambda query: fixtures.history(provider, release, query.position),
     )
+
+
+async def prefer_erosita_catalogue(
+    region: Cone,
+    native: Callable[[Cone], Awaitable[XRAY]],
+    vizier: Callable[[Cone], Awaitable[XRAY]],
+) -> XRAY:
+    """Use the published DR1 Main VizieR catalogue if eRODat is unavailable."""
+    primary = await native(region)
+    if primary.outcome.status != "unavailable":
+        return primary
+    fallback = await vizier(region)
+    fallback.evidence = primary.evidence + fallback.evidence
+    fallback.warnings += (
+        f"eRODat DR1_Main unavailable ({primary.outcome.detail or 'unspecified'}); queried the published VizieR DR1 main catalogue.",
+    )
+    return fallback
 
 
 def _live_limit(

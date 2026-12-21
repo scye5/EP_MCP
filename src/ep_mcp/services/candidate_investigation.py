@@ -11,6 +11,8 @@ from pydantic import AwareDatetime, Field
 from ep_mcp.adapters.ep import AmbiguousCandidateID, EPProvider, InvalidCandidateID
 from ep_mcp.models import EnergyBand, Record
 from ep_mcp.models.archive import Cone, EquatorialPosition
+from ep_mcp.models.remote_archive import ArchiveLookup
+from ep_mcp.services.remote_archive import lookup
 from ep_mcp.models.observation import Observation, SourceContext, SourceObservation
 from ep_mcp.services.assessment import (
     AssessmentEvidence,
@@ -117,11 +119,13 @@ class CandidateInvestigationService:
             self.resolver,
         )
         reference = target.metadata["coordinate_reference"]
-        target.metadata["coordinate_reference"] = reference.model_copy(update={
-            "value": position.frame,
-            "status": "confirmed",
-            "evidence": "Caller-supplied position.frame",
-        })
+        target.metadata["coordinate_reference"] = reference.model_copy(
+            update={
+                "value": position.frame,
+                "status": "confirmed",
+                "evidence": "Caller-supplied position.frame",
+            }
+        )
         return target, search
 
     async def investigate(
@@ -134,6 +138,7 @@ class CandidateInvestigationService:
         background: BackgroundDensity | None = None,
         gcn: EventSearch | None = None,
         history_counterpart_id: str | None = None,
+        allwise_radius_arcsec: float = 3.0,
         evidence: AssessmentEvidence | None = None,
     ) -> CandidateInvestigation | None:
         """Retrieve, query, assess, and capture the scientific inputs and outputs."""
@@ -153,13 +158,28 @@ class CandidateInvestigationService:
             else observation_event(target, fixture=self.fixture_archives)
         )
         blocker = _spatial_blocker(target, search)
+        allwise = None
         if blocker is None:
             region = validated_region(target, search)
-            association, history, events = await asyncio.gather(
+            core = asyncio.gather(
                 self.archives.catalogue(target, search, background),
                 self.archives.history(region, None, band),
                 self.archives.event_context(gcn),
             )
+            if self.archives.public_live:
+                (association, history, events), allwise = await asyncio.gather(
+                    core,
+                    lookup(
+                        ArchiveLookup(
+                            dataset="allwise",
+                            position=region.center,
+                            radius_arcsec=region.radius,
+                        ),
+                        self.archives,
+                    ),
+                )
+            else:
+                association, history, events = await core
         else:
             association, history = self._skip_spatial(
                 target, search, background, band, blocker
@@ -172,6 +192,8 @@ class CandidateInvestigationService:
         )
         dossier = build_dossier(
             association,
+            allwise=allwise,
+            allwise_radius_arcsec=allwise_radius_arcsec,
             history=history,
             gcn_queries=[events],
             evidence=evidence,

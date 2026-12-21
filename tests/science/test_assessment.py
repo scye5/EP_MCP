@@ -17,6 +17,8 @@ from ep_mcp.models.archive import (
     XRayMeasurement,
 )
 from ep_mcp.models.observation import SourceObservation
+from ep_mcp.models.remote_archive import ArchiveEvidence, ArchiveLookup
+from ep_mcp.models import Localization
 from ep_mcp.services.assessment import (
     AgnEventDiagnostic,
     AgnHostDiagnostic,
@@ -112,13 +114,49 @@ def association(*groups, absorption="unabsorbed"):
     )
 
 
+def test_allwise_neighbours_preserve_ambiguity_and_assessment():
+    groups = [
+        group(name, label, provider,
+              localization=Localization(ra_deg=10+offset/3600, dec_deg=1, original={}))
+        for name,label,provider,offset in [
+            ("WISEA synthetic","QSO","NED",0),
+            ("synthetic star","*","Gaia",1),
+            ("synthetic object","*","SIMBAD",-1),
+            ("distant","*","SIMBAD",10),
+        ]
+    ]
+    a = association(*groups)
+    original = build_dossier(a)
+    row = dict(source_id="A",ra=10.,dec=1.,ph_qual="AAAU",cc_flags="0000",
+               ext_flg="0",w1_mag=14.,w2_mag=13.,w3_mag=10.)
+    wise = ArchiveEvidence(
+        lookup=ArchiveLookup(dataset="allwise",position=REGION.center,radius_arcsec=60.),
+        route="nadc",endpoint="synthetic",operation="query_allwise",
+        retrieved_at="2025-01-01T00:00:00Z",warnings=[],status="partial",
+        records=[row,dict(row,source_id="B",ra=10.0005)],
+    )
+    dossier = build_dossier(a,allwise=wise,allwise_radius_arcsec=2.)
+    assert dossier.infrared.linked_groups==3
+    assert dossier.infrared.sources[0].w2_w3.value_mag==3.
+    agn=[h for h in dossier.hypotheses if h.name=="agn_activity"]
+    links=[m for h in agn for m in h.infrared_matches]
+    assert {m.catalogue for m in links}=={"SIMBAD","NED","Gaia"}
+    assert all(m.ambiguous for m in links)
+    assert len(links)==5 and sum(m.wise_designation for m in links)==2
+    assert not next(h for h in agn if "distant" in h.identifiers).infrared_matches
+    assert [(h.rank,h.host_agn_status,h.status) for h in original.hypotheses]==[
+        (h.rank,h.host_agn_status,h.status) for h in dossier.hypotheses]
+    assert reassess_dossier(dossier).canonical_json()==dossier.canonical_json()
+
+
 def review(a, **kw):
     return AssessmentEvidence(
         observation_evidence_id=a.observation.provenance.evidence_id, **kw
     )
 
 
-def test_competing_star_and_quasar():
+@pytest.mark.parametrize("ratio", [0.01, 3.1])
+def test_competing_star_and_quasar(ratio):
     a = association(
         group(
             "star",
@@ -151,7 +189,7 @@ def test_competing_star_and_quasar():
                     source=proof("processed excess fluence"),
                     band=BAND,
                     excess_fluence_erg_cm2=1e-6,
-                    bolometric_flux_erg_cm2_s=1e-8,
+                    bolometric_flux_erg_cm2_s=1e-10 / ratio,
                 ),
             )
         ],
@@ -168,7 +206,9 @@ def test_competing_star_and_quasar():
         (0.81 * expected, 1.44 * expected)
     )
     assert lum.excess_energy_erg == pytest.approx(expected * 1e4)
-    assert h.lx_over_lbol == pytest.approx(0.01)
+    assert h.lx_over_lbol == pytest.approx(ratio)
+    if ratio > 1:
+        assert any("1007.5300" in reason for reason in h.reasons)
     assert any(
         h.host_agn_status == "catalogued_agn" and h.rank == 2 for h in result.hypotheses
     )

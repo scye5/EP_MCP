@@ -219,6 +219,8 @@ class GcnInput(EventSearch):
 
 
 class VetInput(AssociationInput):
+    allwise_radius_arcsec: Annotated[float, Field(gt=0,le=30,strict=True,
+        description="AllWISE neighbourhood around each catalogue position, not a containment radius.")] = 3.0
     gcn: GcnInput | None = None
     history_counterpart_id: Identifier | None = None
 
@@ -371,6 +373,10 @@ class ArchiveBatch(Record, Generic[ItemT]):
 
 
 class DossierSummary(Record):
+    allwise_linked_groups: int | None = None
+    allwise_count: int | None = None
+    allwise_route: str | None = None
+    allwise_status: str | None = None
     candidate: CandidateSummary
     policy: str
     triage: Triage
@@ -389,6 +395,10 @@ class DossierSummary(Record):
     def from_investigation(cls, run: CandidateInvestigation) -> Self:
         dossier = run.dossier
         return cls(
+            allwise_linked_groups=dossier.infrared.linked_groups if dossier.infrared and dossier.allwise and dossier.allwise.status!="unavailable" else None,
+            allwise_count=len(dossier.allwise.records) if dossier.allwise and dossier.allwise.status!="unavailable" else None,
+            allwise_route=dossier.allwise.route if dossier.allwise else None,
+            allwise_status=dossier.allwise.status if dossier.allwise else None,
             candidate=CandidateSummary.from_observation(
                 dossier.association.observation
             ),

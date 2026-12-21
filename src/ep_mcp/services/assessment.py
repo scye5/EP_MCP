@@ -8,6 +8,7 @@ from astropy.cosmology import Planck18  # type: ignore[import-untyped]
 from astropy.time import Time  # type: ignore[import-untyped]
 from pydantic import Field, model_validator
 
+from ep_mcp.models.remote_archive import ArchiveEvidence
 from ep_mcp.models import (
     EnergyBand,
     Epoch,
@@ -26,6 +27,7 @@ from ep_mcp.models.archive import (
 )
 from ep_mcp.models.observation import Nonnegative, Observation
 from ep_mcp.services.association import Association, AssociationResult
+from ep_mcp.services.infrared import InfraredAssessment, InfraredMatch, associate_infrared
 from ep_mcp.services.coordinates import separation_arcsec
 from ep_mcp.services.history import (
     CounterpartHistory,
@@ -273,6 +275,7 @@ class Luminosity(Record):
 
 
 class Hypothesis(Record):
+    infrared_matches: list[InfraredMatch] = Field(default_factory=list, exclude_if=lambda v: not v)
     name: Literal["stellar_flare", "agn_activity", "other_origin"]
     identifiers: list[str]
     status: Status = "insufficient_evidence"
@@ -317,6 +320,8 @@ class Variability(Record):
 
 
 class CandidateDossier(Record):
+    infrared: InfraredAssessment | None = Field(default=None, exclude_if=lambda v: v is None)
+    allwise: ArchiveEvidence | None = Field(default=None, exclude_if=lambda value: value is None)
     policy: Literal["ep-assessment-v1"] = "ep-assessment-v1"
     workflow_version: Literal["ep-investigation-v1"] | None = None
     association: AssociationResult
@@ -539,6 +544,12 @@ def _assess_group(
             and absorption == "unabsorbed"
         ):
             stellar.lx_over_lbol = flux / phot.bolometric_flux_erg_cm2_s
+            if stellar.lx_over_lbol > 1:
+                stellar.reasons.append(
+                    "A flare can exceed quiescent bolometric luminosity. Compare band, "
+                    "duration and energy before excluding it (Osten et al. 2010, "
+                    "https://arxiv.org/abs/1007.5300)."
+                )
         fluence = phot.excess_fluence_erg_cm2
         if phot.processed_flare:
             stellar.evidence.append(phot.processed_flare.baseline_source)
@@ -781,6 +792,8 @@ def observation_band(observation: Observation) -> EnergyBand | None:
 def build_dossier(
     association: AssociationResult,
     *,
+    allwise: ArchiveEvidence | None = None,
+    allwise_radius_arcsec: float = 3.0,
     history: HistoricalInvestigation | None = None,
     gcn_queries: list[ArchiveQueryResult[EventRecord]] | None = None,
     evidence: AssessmentEvidence | None = None,
@@ -949,7 +962,22 @@ def build_dossier(
         triage = "multiple_returned_candidates"
     elif association.status == "empty_cones":
         triage = "no_match_in_queried_cones"
+    infrared = None
+    if allwise is not None:
+        infrared, wise_links = associate_infrared(association, allwise, allwise_radius_arcsec)
+        by_group = {tuple(association.alternatives[i].identifiers): rows
+                    for i,rows in wise_links.items()}
+        for hypothesis in hypotheses:
+            neighbours = by_group.get(tuple(hypothesis.identifiers))
+            if neighbours:
+                hypothesis.infrared_matches = neighbours
+                hypothesis.reasons.append(
+                    "AllWISE positional neighbours only. Inspect band flags, extension and "
+                    "ambiguity before interpreting colours. No event origin inferred."
+                )
     return CandidateDossier(
+        allwise=allwise,
+        infrared=infrared,
         workflow_version=workflow_version,
         association=association,
         history=history,
@@ -979,6 +1007,8 @@ def reassess_dossier(
         evidence = evidence.model_copy(update={"review_history": history})
     return build_dossier(
         snapshot.association,
+        allwise=snapshot.allwise,
+        allwise_radius_arcsec=snapshot.infrared.radius_arcsec if snapshot.infrared else 3.0,
         history=snapshot.history,
         gcn_queries=snapshot.gcn_queries,
         evidence=evidence,

@@ -47,6 +47,7 @@ EXPECTED = {
     "validate_ep_measurements",
     "search_catalog_counterparts",
     "search_xray_counterparts",
+    "search_archive_evidence",
     "get_historical_xray_constraints",
     "search_gcn_context",
     "assess_stellar_flare",
@@ -193,6 +194,7 @@ def test_stdio_workflow(tmp_path):
                 assert association["status"] == "single_candidate"
                 (counterpart_id,) = association["alternatives"][0]["identifiers"]
 
+                await call("search_archive_evidence", {**XRAY, "dataset": "allwise"}, "unavailable")
                 xray = (await call("search_xray_counterparts", XRAY))["result"]
                 assert xray["queries"][0]["items"][0]["quantity"] == "count_rate"
                 history = (await call("get_historical_xray_constraints", XRAY))[
@@ -692,7 +694,8 @@ def test_position_only_and_unsupported_history_filter():
 def test_live_archive_contexts_close_without_queries():
     async def run():
         config = ServerConfig(
-            ep_mode="offline", archive_mode="live", offline_record_path=EXPORT
+            ep_mode="offline", archive_mode="live", offline_record_path=EXPORT,
+            nadc_first=False,
         )
         async with AsyncExitStack() as stack:
             archives = await open_archives(config, stack)

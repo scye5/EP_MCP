@@ -1,5 +1,21 @@
 # Configuration
 
+In live archive mode, spatial vetting includes AllWISE as supplemental evidence in dossier.allwise. Its records do not determine associations or AGN identity. For ROSAT 2RXS, NADC supplies count rates and VizieR supplies energy fluxes. Matched rows retain the native FK5 J2000 to ICRS transformation and both sources. Conflicts fall back to VizieR. Counts alone remain partial when the supplement fails.
+
+Live archive operations and AllWISE share concurrent identical requests within one server instance. Completed results retain their original provenance for `EP_ARCHIVE_CACHE_SECONDS` (default 300, range 0–3600). Zero disables reuse after completion. Each operation holds up to 32 entries and 4 MB of serialized data. Service failures are not cached. A validated nonempty AllWISE response retains its completeness warning.
+
+In live archive mode, `search_archive_evidence` accepts a position and one dataset. Use `rosat_2rxs`, `allwise` or `alerts` with radius_arcsec. Alerts also require a time window. Use `hiligt` without a radius for cached leads only. NADC receives the position and applicable radius and time window. Set `EP_NADC_FIRST=false` to bypass it. Empty or failed responses trigger direct queries. Check route, status and warnings. Direct AllWISE uses IRSA TAP. The alert fallback returns the first GCN submission-time page without a spatial filter or ATel. Use get_historical_xray_constraints for formal limits.
+
+With `--archive-mode live`, SIMBAD and NED cone searches first send coordinates, radius and catalogue name to [NADC MCP](https://nadc.china-vo.org/ai/mcp). Set `EP_NADC_FIRST=false` in the launcher and restart to use direct queries only. Offline and fixture archive modes skip NADC. Offline EP records can still be used with live archives.
+
+Set `EP_NADC_PUBLIC_DNS=true` in the server process to resolve the NADC HTTPS hostname through the configured DNS resolver using `dig` (required on PATH). Each NADC MCP session resolves a public IPv4 address and retains the original HTTPS hostname, SNI and certificate verification. The option affects only NADC requests and uses direct HTTPS connectivity without modifying system DNS or hosts files. Default resolution uses the operating system.
+
+For alerts, explicitly set `alert_from` to `atel` or `gcn_circular` with a bounded UTC window. The ATel selector returns only ATel records from NADC. Successful empty responses describe the queried scope; archive completeness is unknown. Failed ATel requests return unavailable, since the direct GCN fallback cannot satisfy an ATel query.
+
+For an authorized managed HTTPS proxy, set `EP_HTTP_TRUSTED_PROXY_ORIGINS=https://science.china-vo.org` or pass `--http-trusted-proxy-origin https://science.china-vo.org`. Repeat the flag or separate environment entries with commas for multiple origins. Each exact HTTPS origin adds the matching Host authority and Origin to the HTTP transport validation. The server continues to bind to loopback, and default validation remains local-only when no proxy origin is configured. The proxy is responsible for HTTPS and client authentication.
+
+The server calls `query_counterpart_candidates` separately for each catalogue. Empty, incomplete, invalid or failed responses trigger direct lookup. The NADC timeout is one third of the archive deadline, capped at 15 seconds. Check endpoint, evidence and warnings for routing. Returned coordinates are assumed to be ICRS and marked accordingly.
+
 A trusted local MCP client starts one dedicated stdio process. Command-line flags take precedence over their matching environment settings. The launcher supplies environment settings directly to the process. The default requires no account, network connection or configuration file.
 
 | EP mode | Candidate source | Default archive mode |

@@ -19,6 +19,7 @@ from ep_mcp.models.archive import (
 )
 from ep_mcp.services.history import (
     HistoricalInvestigation,
+    assemble_history,
     band_flux,
     investigate_history,
 )
@@ -166,6 +167,15 @@ def test_coverage_and_limit_confidence(release, exposure, expected):
         and "3 sigma" in native.native.confidence_convention
     )
     assert math.isclose(native.flux.value, 3.4435681839e-13)
+    # EP241107a-like FXT comparison against a synthetic soft-band limit.
+    broad = EnergyBand(low_kev=0.5, high_kev=10)
+    comparison = assemble_history(region, [h], [], broad)
+    assert comparison.band_estimates[0].status == "not_comparable"
+    assert comparison.band_estimates[0].flux is None
+    assert any("Exclude energy_flux" in w for w in comparison.comparison_warnings())
+    assert "target_band" in assemble_history(region, [h], [], None).comparison_warnings()[0]
+    warnings = assemble_history(region, [h], [], native.band).comparison_warnings()
+    assert all("Exclude energy_flux" not in w for w in warnings)
     if exposure:
         assert all(
             m.kind == "upper_limit"

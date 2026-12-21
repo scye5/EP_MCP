@@ -37,6 +37,7 @@ class _Page(HTMLParser):
         super().__init__()
         self.text: list[str] = []
         self.title: list[str] = []
+        self.document_title: list[str] = []
         self.ids: list[str] = []
         self.subjects: list[list[str]] = []
         self.authors: list[list[str]] = []
@@ -52,6 +53,8 @@ class _Page(HTMLParser):
             self.skip = True
         if tag == "h1" and fields.get("class") == "title":
             self.capture = self.title
+        if tag == "title":
+            self.capture = self.document_title
         if tag == "td" and fields.get("class") == "num":
             self.capture = self.ids
         if tag == "td" and fields.get("class") in ("title", "author"):
@@ -62,7 +65,7 @@ class _Page(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if tag in ("script", "style"):
             self.skip = False
-        if tag in ("h1", "td"):
+        if tag in ("h1", "td", "title"):
             self.capture = None
 
     def handle_data(self, data: str) -> None:
@@ -218,7 +221,8 @@ class ATelProvider:
                     f"ATel restricted access (HTTP {exc.status})."
                 ) from exc
             page = _parse(raw)
-            if any(part == DENIAL_TITLE for part in page.text):
+            title = " ".join(" ".join(page.document_title).split())
+            if title == DENIAL_TITLE or any(part == DENIAL_TITLE for part in page.text):
                 self._resume_at = monotonic() + ACCESS_PAUSE_SECONDS
                 raise _ATelAccessPaused(
                     "ATel returned its access-denial page with a successful HTTP status."
@@ -272,6 +276,8 @@ class ATelProvider:
                 issued = datetime.fromisoformat(str(record.original["issued"]))
             except (ArchiveHTTPError, ValueError) as exc:
                 result.outcome.detail = str(exc)
+                if isinstance(exc, _ATelAccessPaused):
+                    result.outcome.retryable = False
                 return result
             if window is None or window.start <= issued <= window.end:
                 result.items.append(record)
@@ -314,6 +320,8 @@ class ATelProvider:
             result.total_count = total
         except (ArchiveHTTPError, ValueError) as exc:
             result.outcome.detail = str(exc)
+            if isinstance(exc, _ATelAccessPaused):
+                result.outcome.retryable = False
             return result
 
         warnings = []

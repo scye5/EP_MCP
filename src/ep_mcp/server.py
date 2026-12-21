@@ -1,4 +1,4 @@
-"""Run the EP candidate vetting service over MCP stdio."""
+"""Run the EP candidate vetting service over MCP."""
 
 import asyncio
 import json
@@ -71,9 +71,13 @@ class JsonLogFormatter(logging.Formatter):
         }
         if record.name.startswith("ep_mcp"):
             entry["event"] = record.getMessage()
-            for key in ("ep_mode", "archive_mode", "provider", "operation", "reason"):
+            for key in ("ep_mode", "archive_mode", "provider", "operation", "reason", "release", "status"):
                 value = getattr(record, key, None)
                 if isinstance(value, str):
+                    entry[key] = value
+            for key in ("elapsed_seconds", "returned_count"):
+                value = getattr(record, key, None)
+                if isinstance(value, (int, float)):
                     entry[key] = value
         else:
             # Dependency messages can include requests, payloads or filesystem paths.
@@ -182,6 +186,9 @@ async def open_server(
                 raise ConfigurationError(
                     "Could not load the configured EP JSON export."
                 ) from exc
+
+        if config.transport == "streamable-http" and not synthetic_ep:
+            raise ConfigurationError("Streamable HTTP requires a synthetic EP export.")
 
         live: LiveEPProvider | None = None
         state: LiveEPAvailability = "disabled"
@@ -377,11 +384,16 @@ def main(argv: list[str] | None = None) -> int:
                 credential = take_ep_credential()
             except InvalidLocalEPSecret:
                 invalid_local_secret = True
-        asyncio.run(
-            serve_stdio(
-                config, credential=credential, invalid_local_secret=invalid_local_secret
+        if config.transport == "streamable-http":
+            from ep_mcp.http_transport import serve_http
+
+            asyncio.run(serve_http(config))
+        else:
+            asyncio.run(
+                serve_stdio(
+                    config, credential=credential, invalid_local_secret=invalid_local_secret
+                )
             )
-        )
     except ConfigurationError as exc:
         LOGGER.error("startup_configuration_error", extra={"reason": str(exc)})
         return 2

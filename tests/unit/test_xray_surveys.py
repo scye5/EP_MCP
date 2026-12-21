@@ -8,7 +8,9 @@ import httpx
 import pytest
 
 from ep_mcp.adapters.http import HttpPolicy
+from ep_mcp.adapters.mission_tables import ErositaCatalogueProvider
 from ep_mcp.adapters.providers import XRayArchiveProvider
+from ep_mcp.adapters.runtime import prefer_erosita_catalogue
 from ep_mcp.adapters.xray_surveys import (
     ErositaLimitProvider,
     ErositaProvider,
@@ -104,6 +106,36 @@ def test_erass_flux_and_truncation():
     assert item.measurement.value == 1.55737944e-13 and item.band.high_kev == 2.3
     assert item.measurement.error_minus > 0
     assert item.original["native_unit"] == "mW.m**-2"
+
+
+def test_erosita_cone_falls_back_to_published_main_catalogue():
+    requests = []
+
+    def native(request):
+        requests.append(request)
+        raise httpx.ConnectError("synthetic connection failure")
+
+    def vizier(request):
+        requests.append(request)
+        return httpx.Response(200, content=(FIXTURES / "eros.xml").read_bytes())
+
+    async def check():
+        async with (
+            ErositaCatalogueProvider(transport=httpx.MockTransport(native), policy=HttpPolicy(retries=0)) as primary,
+            ErositaProvider(transport=httpx.MockTransport(vizier), policy=HttpPolicy(retries=0)) as fallback,
+        ):
+            region = Cone(center=POS, radius=90, unit="arcsec")
+            result = await prefer_erosita_catalogue(region, primary.cone_search, fallback.cone_search)
+            assert result.outcome.operation == "cone_search"
+            assert result.outcome.release == "DR1 eRASS1 main" and result.items
+            assert "eRODat DR1_Main unavailable" in result.warnings[-1]
+            assert result.items[0].provenance[0].source_url.startswith("https://vizier.")
+            assert result.items[0].band.high_kev == 2.3
+
+    asyncio.run(check())
+    assert len(requests) == 2
+    assert requests[1].url.params["-source"] == "J/A+A/682/A34/erass1-m"
+    assert float(requests[1].url.params["-c.rs"]) == 90
 
 
 @pytest.mark.parametrize(

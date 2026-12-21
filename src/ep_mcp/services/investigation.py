@@ -5,6 +5,7 @@ import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, timedelta
+from time import monotonic
 from typing import Generic, Literal, TypeVar
 
 from pydantic import JsonValue
@@ -24,6 +25,8 @@ from ep_mcp.models.archive import (
     archive_request_id,
 )
 from ep_mcp.models.observation import Observation
+from ep_mcp.models.remote_archive import ArchiveEvidence
+from ep_mcp.services.query_cache import QueryCache
 from ep_mcp.services.association import (
     AssociationResult,
     BackgroundDensity,
@@ -55,7 +58,7 @@ class EventSearch(Record):
         if not self.literal_name or self.name is None:
             return self.name
         escaped = self.name.translate(
-            str.maketrans({character: "\\" + character for character in '+-=&|!(){}[]^"~*?:/\\'})
+            {ord(character): "\\" + character for character in '+-=&|!(){}[]^"~*?:/\\'}
         )
         return f'"{escaped}"'
 
@@ -75,6 +78,7 @@ class ArchiveCall(Generic[P, T]):
     result_type: type[ArchiveQueryResult[T]]
     budget: ArchiveBudget
     invoke: Callable[[P], Awaitable[ArchiveQueryResult[T]]] | None
+    cache: QueryCache[ArchiveQueryResult[T]] | None = None
 
     def skipped(
         self,
@@ -101,6 +105,15 @@ class ArchiveCall(Generic[P, T]):
         return self.result_type(request_id=archive_request_id(outcome), outcome=outcome)
 
     async def run(self, params: P) -> ArchiveQueryResult[T]:
+        if self.cache is not None:
+            return await self.cache.get(
+                params.model_dump_json(),
+                lambda: self._run(params),
+                lambda value: value.query_complete,
+            )
+        return await self._run(params)
+
+    async def _run(self, params: P) -> ArchiveQueryResult[T]:
         if self.invoke is None:
             return self.skipped(
                 params.model_dump(mode="json"), "unavailable", "Archive disconnected."
@@ -109,13 +122,14 @@ class ArchiveCall(Generic[P, T]):
             "provider": self.capabilities.provider,
             "operation": self.operation,
         }
+        started = monotonic()
         try:
             async with asyncio.timeout(self.budget.seconds):
                 async with self.budget.slots:
-                    return await self.invoke(params)
+                    result = await self.invoke(params)
         except TimeoutError:
             LOGGER.warning("archive_timeout", extra=diagnostic)
-            return self.skipped(
+            result = self.skipped(
                 params.model_dump(mode="json"),
                 "unavailable",
                 "Archive operation exceeded the configured deadline.",
@@ -123,11 +137,22 @@ class ArchiveCall(Generic[P, T]):
             )
         except Exception:
             LOGGER.error("archive_error", extra=diagnostic)
-            return self.skipped(
+            result = self.skipped(
                 params.model_dump(mode="json"),
                 "unavailable",
                 "Archive adapter execution failed.",
             )
+        LOGGER.info(
+            "archive_operation_completed",
+            extra={
+                **diagnostic,
+                "release": result.outcome.release,
+                "status": result.outcome.status,
+                "elapsed_seconds": monotonic() - started,
+                "returned_count": len(result.items),
+            },
+        )
+        return result
 
 
 @dataclass(frozen=True)
@@ -151,6 +176,10 @@ class Investigation:
     coverage: ArchiveCall[Cone, ObservationCoverage]
     gcn: ArchiveCall[EventSearch, EventRecord]
     gcn_page_limit: int = GCN_DOSSIER_PAGE_LIMIT
+    public_live: bool = False
+    nadc_first: bool = False
+    wise_cache: QueryCache[ArchiveEvidence] | None = None
+    direct_rosat: ArchiveCall[Cone, XRayMeasurement] | None = None
 
     async def catalogue(
         self,

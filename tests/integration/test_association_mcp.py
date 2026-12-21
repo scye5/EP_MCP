@@ -120,6 +120,8 @@ def test_offline_mcp_association(isolated):
                 return AssociationResult.model_validate(reply.structuredContent)
 
     result = asyncio.run(run())
+    assert any("host centroid" in note for note in result.assumptions)
+    assert any("selection-matched" in note for note in result.assumptions)
     assert [q.outcome.provider for q in result.queries] == ["SIMBAD", "NED", "Gaia"]
     assert [q.evidence[-1].response_sha256 for q in result.queries] == [
         hashlib.sha256(body).hexdigest()

@@ -63,6 +63,15 @@ class Association(Record):
     measurements: list[PositionEstimate]
 
 
+POSITION_CAUTIONS = (
+    "Catalogue coordinates may identify a transient. Verify the host centroid "
+    "independently before interpreting a nuclear offset.",
+    "Chance alignment requires a selection-matched population and completeness review. "
+    "Mixed catalogue row counts do not estimate a magnitude-limited galaxy density.",
+    "A search radius selects records. A containment radius is not a Gaussian sigma.",
+)
+
+
 class AssociationResult(Record):
     methodology: Literal["M3.0-v1"] = "M3.0-v1"
     observation: Observation
@@ -77,6 +86,7 @@ class AssociationResult(Record):
     assumptions: tuple[str, ...] = (
         "Independent local Gaussian errors, circular EP containment and point-like counterparts.",
         "Ranks describe position only. A density ratio uses the supplied homogeneous background.",
+        *POSITION_CAUTIONS,
         "Coverage is limited to native-epoch cones and the stated search padding.",
         "Distinct measurements are retained separately. Prefer epoch-propagated positions, "
         "then available covariance, then input order (SIMBAD, NED, Gaia).",

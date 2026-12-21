@@ -10,6 +10,25 @@ uv sync --frozen --python 3.12
 uv run --frozen ep-mcp --help
 ```
 
+## Streamable HTTP testing
+
+Start the synthetic fixture service and configure a Streamable HTTP MCP client on the same host with `http://127.0.0.1:8765/mcp`.
+
+```sh
+uv run --frozen ep-mcp --transport streamable-http --http-port 8765 --ep-mode fixture --archive-mode fixture
+```
+
+The default transport remains `stdio`. The HTTP listener binds to loopback and maintains separate result storage for each session, with client termination and idle expiration. Stop the service with Ctrl+C. Public cluster hosting requires verified hosting permissions, an HTTPS gateway and client authentication.
+
+To test public archive integration, use the explicitly synthetic offline EP export and select live archives while retaining fixture EP coverage, products and observations. The public archive results retain their actual provider provenance and status.
+
+```sh
+uv run --frozen ep-mcp --transport streamable-http --ep-mode offline \
+  --offline-record-path src/ep_mcp/adapters/data/synthetic_export.json \
+  --archive-mode live --ep-coverage-mode fixture --ep-product-mode fixture \
+  --ep-observation-mode fixture
+```
+
 ## Prepare a candidate snapshot
 
 The [candidate snapshot](docs/examples/candidates.json) contains five real, processed WXT records. The `context` object describes the source, and `records` contains the candidates. The walkthrough uses HD 14784 (`3181374`) for the snapshot investigation.

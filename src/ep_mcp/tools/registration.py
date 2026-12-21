@@ -20,6 +20,7 @@ from ep_mcp.adapters.ep_auth import EPCredential
 from ep_mcp.adapters.ep_observations import fxt_failure
 from ep_mcp.adapters.live_ep import AuthenticatedTDIC, LiveEPError, live_ep_availability
 from ep_mcp.config import EPMode, ServerConfig
+from ep_mcp.models.remote_archive import ArchiveEvidence, ArchiveLookup
 from ep_mcp.models import Record
 from ep_mcp.models.archive import EventRecord, XRayMeasurement
 from ep_mcp.models.ep_alerts_plans import (
@@ -647,6 +648,13 @@ def register_tools(
             ToolReply[AssociationResult],
             Operations.catalogue,
         ),
+        "search_archive_evidence": Tool(
+            "search_archive_evidence",
+            "Prefer this live NADC-first lookup for rosat_2rxs count rates, allwise magnitudes, alerts (window required; alert_from='atel' or 'gcn_circular' selects a source), or cached hiligt limit leads. Supply radius_arcsec except for hiligt. Check route and warnings. Direct GCN fallback provides time context only. Use get_historical_xray_constraints for formal limits.",
+            ArchiveLookup,
+            ToolReply[ArchiveEvidence],
+            Operations.public_evidence,
+        ),
         "search_xray_counterparts": Tool(
             "search_xray_counterparts",
             "Search ROSAT 2RXS and eROSITA DR1 Main cones for published X-ray detections.",
@@ -677,14 +685,14 @@ def register_tools(
         ),
         "assess_agn": Tool(
             "assess_agn",
-            "Retrieve separate AGN host and transient assessments for an associated catalogue identifier.",
+            "Retrieve AGN host and transient assessments with available AllWISE colours, quality flags and positional neighbours. Colours alone do not identify an AGN.",
             AssessmentInput,
             ToolReply[AssessmentResult],
             Operations.agn,
         ),
         "vet_ep_candidate": Tool(
             "vet_ep_candidate",
-            "Investigate an EP candidate or supplied position and generate a detailed JSON evidence dossier.",
+            "Investigate an EP candidate or supplied position. Live dossiers include AllWISE photometry and links to Gaia, SIMBAD and NED.",
             VetInput,
             ToolReply[DossierSummary],
             Operations.vet,

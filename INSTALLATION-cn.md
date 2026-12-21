@@ -10,6 +10,25 @@ uv sync --frozen --python 3.12
 uv run --frozen ep-mcp --help
 ```
 
+## Streamable HTTP 测试模式
+
+启动合成数据服务，在同一主机的 Streamable HTTP MCP 客户端中填写 `http://127.0.0.1:8765/mcp`。
+
+```sh
+uv run --frozen ep-mcp --transport streamable-http --http-port 8765 --ep-mode fixture --archive-mode fixture
+```
+
+`stdio` 仍是默认传输方式。HTTP 服务绑定回环地址，保存会话独立的结果，支持客户端关闭会话及空闲超时。停止服务使用 Ctrl+C。集群公网部署需先确认平台的服务托管权限、HTTPS 网关和客户端认证机制。
+
+测试公开科学档案时，可使用明确标记为合成数据的离线 EP 快照，将档案模式切换为 live，同时使用 fixture EP 覆盖、产品清单和观测数据。公开档案结果保留实际来源和查询状态。
+
+```sh
+uv run --frozen ep-mcp --transport streamable-http --ep-mode offline \
+  --offline-record-path src/ep_mcp/adapters/data/synthetic_export.json \
+  --archive-mode live --ep-coverage-mode fixture --ep-product-mode fixture \
+  --ep-observation-mode fixture
+```
+
 ## 准备候选体快照
 
 [候选体快照](docs/examples/candidates.json)包含五条真实的 WXT 已处理记录。文件以 `context` 描述来源，以 `records` 保存候选体。教程从快照中选用 HD 14784（`3181374`）演示完整流程。

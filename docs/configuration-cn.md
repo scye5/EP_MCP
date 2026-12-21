@@ -1,5 +1,54 @@
 # 配置
 
+## AllWISE 颜色与对应体
+
+在线调用 `vet_ep_candidate` 时，`allwise_radius_arcsec` 指每个 Gaia、SIMBAD、NED 位置附近的红外检索半径，默认 3″，可设为大于 0 且不超过 30″。这是项目检索窗口，不代表置信区间。完整档案的 `infrared.sources` 给出颜色、误差和质量问题，`allwise.records` 保留原始行。通过 `assess_agn` 和 `assess_stellar_flare` 可读取 `hypothesis.infrared_matches`。同一红外源可出现在多个组，`ambiguous` 标明多重关联，`wise_designation` 提醒可能重复收录。自行、历元差及搜索圈边缘均会影响关联。详见[科学评估与文献判据](ASSESSMENT.md)。
+
+## 日常查证与缓存（2026-12-18 路由决策）
+
+`vet_ep_candidate` 在档案模式为 live 且目标可定位时，用相同的搜索圈并行查询 AllWISE。摘要中的 allwise_count、allwise_route、allwise_status 表示源数、路径与完整性。不可用时数量为 null。完整记录在 dossier.allwise 中。红外源是补充证据，不加入关联排名或自动 AGN 分类。NADC 缺少完整性声明时标为 partial，失败或空表时转 IRSA。
+
+ROSAT 2RXS 优先读取 NADC 计数率，再由 VizieR 提供能量流量。按源名、计数率和误差核对，冲突时采用原生记录并给出警告。匹配时使用原生 FK5 J2000 转换后的 ICRS 位置，保留 NADC 原始行及两份来源。只有 NADC 结果时按 ICRS 假设保留位置，标记 partial。计数率不会转换成流量。设置 `EP_NADC_FIRST=false` 可直接访问原生档案。
+
+每个 stdio 服务实例为在线档案操作和 AllWISE 维护独立内存缓存。相同操作和完全相同参数的并发请求只发一次。默认有效期 300 秒，设置 `EP_ARCHIVE_CACHE_SECONDS=0` 可关闭已完成结果的复用，仍合并并发请求。允许范围为 0–3600 秒。每个缓存最多 32 项，按序列化内容计至多 4 MB。完整档案结果及通过校验的非空 AllWISE 摘要可复用，保留原始检索时间和完整性标记。不缓存服务故障、EP 凭证或候选体档案。重启服务会清空缓存。
+
+## 公开档案快速查询
+
+`--archive-mode live` 下可调用 `search_archive_evidence`。默认先查询 [NADC MCP](https://nadc.china-vo.org/ai/mcp)，会发送公开查询所需的坐标、适用的搜索半径和时间窗。设置 `EP_NADC_FIRST=false` 后重启可直接使用回退路径。档案模式为 fixture 或 offline 时该工具返回 unavailable。
+
+```json
+{
+  "dataset": "allwise",
+  "position": {"ra_deg": 83.633, "dec_deg": 22.0145, "frame": "ICRS"},
+  "radius_arcsec": 30
+}
+```
+
+| dataset | NADC 工具 | 直接查询及限制 |
+|---|---|---|
+| rosat_2rxs | query_historical_xray_evidence | 原生 2RXS。NADC 仅返回计数率，需要能量流量时用 search_xray_counterparts |
+| hiligt | hilight_upperlimit | 不传半径。NADC 按 0.01 度缓存 24 小时，仅列出含小于号的流量线索，不能直接作定量上限。回退使用原生多任务点查询，须区分探测与上限 |
+| alerts | alert_search | 额外必填 window，包含带时区的 start 和 end。按中心坐标筛选，假定无时区时间为 UTC。回退仅返回 GCN 时间窗首页，可用 search_gcn_context 续查，不包含 ATel 或空间匹配保证 |
+| allwise | query_allwise | [IRSA TAP](https://irsa.ipac.caltech.edu/docs/program_interface/TAP.html) 的 allwise_p3as_psd，最多 500 行。保留 ph_qual、cc_flags，不自动判定 AGN |
+
+检查 `route`、`status` 和 `warnings`。空结果、异常、超时和已知截断会触发直连。可用但完备性未知的摘要标为 partial。NADC 和 IRSA 的 records 是结果行，native 的 records 是原有档案响应，具体条目在各自的 items 中。坐标比较采用 ICRS 假设。正式上限仍用 get_historical_xray_constraints。
+
+路由决策（2026-12-18）采用独立查询入口，保留原有完整查证的流量、置信度和检索范围。可通过 `uv run python benchmarks/compare_nadc.py --live --rounds 3` 显式发起配对测试。每行输出一组 JSON。两条路径独立计时，NADC 失败不会计作直连成功。
+
+使用 `--archive-mode live` 时，SIMBAD 和 NED 锥形搜索默认先把坐标、半径和星表名发送到 [NADC MCP](https://nadc.china-vo.org/ai/mcp)。如坐标不宜发送到 NADC，请在启动环境设置 `EP_NADC_FIRST=false` 并重启，以保留原有直连方式。档案模式为 offline 或 fixture 时不访问 NADC。候选体模式 `--ep-mode offline` 本身不会关闭在线档案查询。
+
+设置 `EP_NADC_PUBLIC_DNS=true` 可在服务进程中通过 `dig`（须在 PATH 中可用）查询配置的 DNS 解析器。每个 NADC MCP 会话解析公网 IPv4 地址，保留原 HTTPS 域名、SNI 和证书验证。此选项只对 NADC 请求启用直连 HTTPS，无需修改系统 DNS 或 hosts 文件。默认使用操作系统解析方式。
+
+查询 `alerts` 时可明确指定 `alert_from` 为 `atel` 或 `gcn_circular`，同时提供带时区的有限时间窗。ATel 选择器只返回 NADC 的 ATel 条目，成功空表仅描述查询范围，档案完整性未知。ATel 查询失败时返回 unavailable。
+
+使用经授权的 HTTPS 反向代理时，可设置 `EP_HTTP_TRUSTED_PROXY_ORIGINS=https://science.china-vo.org`，或启动时指定 `--http-trusted-proxy-origin https://science.china-vo.org`。环境变量支持逗号分隔的多个来源，命令行参数可重复。每个精确的 HTTPS 来源同时配置对应的 Host 和 Origin 校验。服务仍监听本地回环地址，未配置时仍仅允许本地来源。HTTPS 与客户端认证由网关负责。
+
+## 星表路由决策记录（2026-12-18）
+
+采用 `query_counterpart_candidates` 分别请求 simbad 和 ned。相比单表工具，它返回每个星表的完整性、条数和截断标志。仅接受完整、非空且通过范围和字段检查的结果。空表交由原生接口复核。超时、异常、截断或超过本地行数限制也会回退，在 warnings 中记录原因类别。NADC 最多使用档案超时的三分之一，上限 15 秒。endpoint 和 evidence 标识实际来源。
+
+请求坐标转换为 ICRS 度，半径使用角秒。按项目假设将返回坐标解释为 ICRS，并在结果中标记。保留原始行，不推断红移参考系。Gaia DR3 仍直连以保留参考历元、自行和距离信息。名称解析、历史流量上限、告警及科学评估沿用原有实现。
+
 受信任的本地 MCP 客户端会启动一个专用 stdio 进程。命令行标志优先于对应的环境设置。启动器直接向进程提供环境设置。默认配置无需账户、网络连接或配置文件。
 
 | EP 模式 | 候选体数据源 | 默认存档模式 |
