@@ -75,7 +75,8 @@ class EPCapabilities(Record):
     result_resource_discovery: str = (
         "Detailed results are connection-scoped and may expire. Use resources/read "
         "with the returned ep://results/ URI. resources/templates/list advertises "
-        "the template. resources/list does not enumerate individual results."
+        "the templates. For large results use details.first_page_uri and follow next_uri, "
+        "concatenating page text in order. resources/list does not enumerate individual results."
     )
     local_metadata_validation: Literal[True] = True
     anonymous_quick_look_validation: Literal[True] = True

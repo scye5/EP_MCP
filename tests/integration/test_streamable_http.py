@@ -43,6 +43,56 @@ def test_http_rejects_real_offline_export(tmp_path):
         asyncio.run(run())
 
 
+def test_http_real_export_requires_access_token_for_every_request(tmp_path):
+    # Synthetic input exercises the non-synthetic export access boundary only.
+    payload = json.loads(EXPORT.read_text())
+    payload["context"]["synthetic"] = False
+    path = tmp_path / "mock-export.json"
+    path.write_text(json.dumps(payload))
+    config = parse_config([
+        "--transport", "streamable-http", "--ep-mode", "offline",
+        "--offline-record-path", str(path), "--archive-mode", "offline",
+        "--http-allow-real-offline-export",
+    ])
+    with pytest.raises(ConfigurationError, match="EP_HTTP_ACCESS_TOKEN"):
+        create_http_app(config)
+    token = "a" * 32
+    headers = {"accept": "application/json, text/event-stream"}
+    auth = {"x-ep-mcp-access-token": token}
+    message = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+        "protocolVersion": "2025-11-25", "capabilities": {},
+        "clientInfo": {"name": "offline-export-test", "version": "1"},
+    }}
+    with TestClient(create_http_app(config, access_token=token), base_url="http://localhost:8765") as client:
+        assert client.post("/mcp", headers=headers, json=message).status_code == 401
+        assert client.post("/mcp", headers=headers | {"x-ep-mcp-access-token": "wrong"}, json=message).status_code == 401
+        response = client.post("/mcp", headers=headers | auth, json=message)
+        assert response.status_code == 200
+        session = {"mcp-session-id": response.headers["mcp-session-id"], "mcp-protocol-version": "2025-11-25"}
+        assert client.post("/mcp", headers=headers | session | auth, json={"jsonrpc": "2.0", "method": "notifications/initialized"}).status_code == 202
+        assert client.get("/mcp", headers=headers | session).status_code == 401
+        call = {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "get_ep_candidate", "arguments": {"candidate_id": "SIM-001"}}}
+        assert client.post("/mcp", headers=headers | session, json=call).status_code == 401
+        result = client.post("/mcp", headers=headers | session | auth, json=call).json()["result"]["structuredContent"]
+        assert result["status"] == "ok" and result["ep_mode"] == "offline"
+        assert not result["synthetic"]
+        assert client.delete("/mcp", headers=headers | session).status_code == 401
+        assert client.delete("/mcp", headers=headers | session | auth).status_code == 200
+
+
+def test_http_real_export_allows_public_providers_without_tdic(tmp_path):
+    config = parse_config([
+        "--transport", "streamable-http", "--ep-mode", "offline", "--archive-mode", "live",
+        "--offline-record-path", str(tmp_path / "export.json"), "--http-allow-real-offline-export",
+    ])
+    assert config.coverage_mode == config.product_mode == "live"
+    assert config.observation_mode == "offline" and not config.live_candidate_discovery
+    with pytest.raises(ConfigurationError):
+        parse_config(["--transport", "streamable-http", "--ep-mode", "offline", "--archive-mode", "live",
+                      "--offline-record-path", str(tmp_path / "export.json"), "--http-allow-real-offline-export",
+                      "--ep-observation-mode", "live"])
+
+
 def test_streamable_http_fixture_sessions():
     config = parse_config(["--transport", "streamable-http"])
     headers = {"accept": "application/json, text/event-stream"}

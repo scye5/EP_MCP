@@ -35,6 +35,7 @@ class ServerConfig(Record):
     transport: Literal["stdio", "streamable-http"] = "stdio"
     http_port: Annotated[int, Field(ge=1024, le=65535)] = 8765
     http_trusted_proxy_origins: tuple[str, ...] = ()
+    http_allow_real_offline_export: bool = False
     ep_mode: EPMode = "fixture"
     archive_mode: ArchiveMode = "fixture"
     nadc_first: bool = True
@@ -102,7 +103,17 @@ class ServerConfig(Record):
 
     @model_validator(mode="after")
     def compatible_modes(self) -> Self:
-        if self.transport == "streamable-http" and (
+        if self.http_allow_real_offline_export and (
+            self.transport != "streamable-http"
+            or self.ep_mode != "offline"
+            or self.archive_mode == "fixture"
+            or self.coverage_mode == "fixture"
+            or self.product_mode == "fixture"
+            or self.observation_mode != "offline"
+            or self.live_candidate_discovery
+        ):
+            raise ValueError("Real HTTP exports require offline EP, live or offline public archives, and offline EP observation access.")
+        if self.transport == "streamable-http" and not self.http_allow_real_offline_export and (
             self.ep_mode == "live"
             or (self.ep_mode == "fixture" and self.archive_mode != "fixture")
             or (self.ep_mode == "offline" and self.archive_mode != "live")
@@ -169,6 +180,10 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
         "--http-trusted-proxy-origin", action="append",
         help="Exact HTTPS origin of a managed proxy (repeatable)",
     )
+    parser.add_argument(
+        "--http-allow-real-offline-export", action="store_true",
+        help="Enable authorized real offline EP data behind an HTTP access token",
+    )
     parser.add_argument("--ep-mode", choices=("fixture", "offline", "live"))
     parser.add_argument("--archive-mode", choices=("fixture", "offline", "live"))
     parser.add_argument("--offline-record-path", type=Path)
@@ -231,6 +246,7 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
             {
                 "transport": args.transport,
                 "http_port": args.http_port,
+                "http_allow_real_offline_export": args.http_allow_real_offline_export,
                 "http_trusted_proxy_origins": args.http_trusted_proxy_origin
                 if args.http_trusted_proxy_origin is not None
                 else tuple(filter(None, (value.strip() for value in os.getenv("EP_HTTP_TRUSTED_PROXY_ORIGINS", "").split(",")))),
@@ -277,7 +293,7 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
     except ValidationError as exc:
         if args.transport == "streamable-http":
             raise ConfigurationError(
-                "Streamable HTTP requires fixture mode or a synthetic offline EP export with live archives, fixture EP ancillary providers, a valid unprivileged HTTP port and exact HTTPS trusted proxy origins."
+                "Check HTTP provider modes, real offline export opt-in, unprivileged port and exact HTTPS trusted proxy origins."
             ) from exc
         if ep_mode == "offline" and not (
             args.offline_record_path or os.getenv("EP_OFFLINE_RECORD_PATH")

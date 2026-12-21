@@ -1,10 +1,33 @@
 """Bounded process-local storage for detailed MCP results."""
 
 from collections import OrderedDict
+from hashlib import sha256
+from math import ceil
 from uuid import uuid4
 from zlib import compress, decompress
 
 PREFIX = "ep://results/"
+PAGE_CHARS = 4000
+
+
+def page_count(payload: str) -> int:
+    return max(1, ceil(len(payload) / PAGE_CHARS))
+
+
+def result_page(payload: str, snapshot_id: str, page: int) -> dict[str, str | int | None]:
+    """Return a lossless slice of the original JSON, indexed by Unicode code point."""
+    count = page_count(payload)
+    if not 1 <= page <= count:
+        raise ValueError("Page is outside the result range.")
+    start = (page - 1) * PAGE_CHARS
+    return {
+        "snapshot_id": snapshot_id,
+        "page": page,
+        "page_count": count,
+        "sha256": sha256(payload.encode("utf-8")).hexdigest(),
+        "text": payload[start : start + PAGE_CHARS],
+        "next_uri": f"{PREFIX}{snapshot_id}/pages/{page + 1}" if page < count else None,
+    }
 
 
 class ResultStore:

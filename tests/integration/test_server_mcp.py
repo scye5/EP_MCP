@@ -219,6 +219,15 @@ def test_stdio_workflow(tmp_path):
                 assert snapshot.mimeType == "application/json"
                 dossier = CandidateDossier.model_validate_json(snapshot.text)
                 assert dossier.workflow_version == "ep-investigation-v1"
+                paged = []
+                next_uri = vet["details"]["first_page_uri"]
+                while next_uri:
+                    (part,) = (await client.read_resource(AnyUrl(next_uri))).contents
+                    page = json.loads(part.text)
+                    paged.append(page["text"])
+                    next_uri = page["next_uri"]
+                assert len(paged) == vet["details"]["page_count"]
+                assert "".join(paged) == snapshot.text
                 assert (
                     vet["result"]["dossier_sha256"]
                     == hashlib.sha256(snapshot.text.encode("utf-8")).hexdigest()

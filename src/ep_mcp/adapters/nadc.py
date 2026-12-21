@@ -38,6 +38,7 @@ def failure_reason(exc: BaseException) -> str:
     pending = [exc]
     seen: set[int] = set()
     tls_failure = False
+    transport_failure: str | None = None
     while pending:
         current = pending.pop()
         if id(current) in seen:
@@ -54,13 +55,15 @@ def failure_reason(exc: BaseException) -> str:
             if "certificate has expired" in str(current):
                 return "TLS certificate expired"
             tls_failure = True
+        elif isinstance(current, (TimeoutError, httpx.TransportError)):
+            transport_failure = type(current).__name__
         if isinstance(current, BaseExceptionGroup):
             pending.extend(current.exceptions)
         if current.__cause__ is not None:
             pending.append(current.__cause__)
         if current.__context__ is not None:
             pending.append(current.__context__)
-    return "TLS certificate verification failed" if tls_failure else type(exc).__name__
+    return "TLS certificate verification failed" if tls_failure else transport_failure or type(exc).__name__
 
 
 def public_dns_address() -> str:

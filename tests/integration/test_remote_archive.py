@@ -153,6 +153,10 @@ def test_explicit_atel_source_and_no_gcn_fallback(monkeypatch):
     archives = SimpleNamespace(public_live=True, nadc_first=True, gcn=gcn)
     result = asyncio.run(lookup(q, archives))
     assert result.records[0]["alert_from"] == "ATel"
+    request.side_effect = [TimeoutError(), json.dumps(data)]
+    recovered = asyncio.run(lookup(q, archives))
+    assert recovered.records[0]["alert_from"] == "ATel"
+    assert "attempt 1" in recovered.warnings[-1]
     request.side_effect = TimeoutError
     failure = asyncio.run(lookup(q, archives))
     assert failure.status == "unavailable" and not failure.records

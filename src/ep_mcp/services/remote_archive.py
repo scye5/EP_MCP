@@ -1,13 +1,17 @@
 """Bound one public lookup and retain the scope of any direct fallback."""
 
 import asyncio
+import logging
 from datetime import UTC, datetime
+from time import monotonic
 
 from ep_mcp.adapters import remote_archive as adapter
 from ep_mcp.adapters.nadc import failure_reason
 from ep_mcp.models.archive import ArchiveQueryResult, Cone, EventRecord, XRayMeasurement
 from ep_mcp.models.remote_archive import ArchiveEvidence, ArchiveLookup
 from ep_mcp.services.investigation import EventSearch, Investigation
+
+LOGGER = logging.getLogger(__name__)
 
 
 async def _direct(q: ArchiveLookup, archives: Investigation) -> ArchiveEvidence:
@@ -67,22 +71,53 @@ async def lookup(q: ArchiveLookup, archives: Investigation) -> ArchiveEvidence:
     """Do not share a semaphore slot with nested direct archive calls."""
     if not archives.public_live:
         raise ValueError("Requires live archives")
+    started = monotonic()
     if q.dataset == "allwise" and getattr(archives, "wise_cache", None) is not None:
         assert archives.wise_cache is not None
-        return await archives.wise_cache.get(
+        result = await archives.wise_cache.get(
             q.model_dump_json(),
             lambda: _lookup(q, archives),
             lambda v: (
                 v.status in ("ok", "empty") or (v.route == "nadc" and bool(v.records))
             ),
         )
-    return await _lookup(q, archives)
+    else:
+        result = await _lookup(q, archives)
+    LOGGER.info(
+        "remote_archive_completed",
+        extra={
+            "provider": result.route,
+            "operation": q.dataset,
+            "status": result.status,
+            "elapsed_seconds": monotonic() - started,
+            "returned_count": len(result.records),
+        },
+    )
+    return result
 
 
 async def _lookup(q: ArchiveLookup, archives: Investigation) -> ArchiveEvidence:
     budget = archives.gcn.budget
     notes = []
     deadline = asyncio.get_running_loop().time() + budget.seconds
+    if q.dataset == "alerts" and q.alert_from == "atel" and archives.nadc_first:
+        # There is no equivalent direct ATel provider; give NADC the full budget.
+        # Retry once on a transport timeout with a fresh MCP session.
+        for attempt in range(2):
+            try:
+                remaining = deadline - asyncio.get_running_loop().time()
+                async with asyncio.timeout(remaining / (2 - attempt)), budget.slots:
+                    result = await adapter.remote(q)
+                result.warnings.extend(notes)
+                return result
+            except Exception as exc:
+                reason = failure_reason(exc)
+                notes.append(f"NADC ATel attempt {attempt + 1} failed ({reason})")
+                if reason not in ("TimeoutError", "ReadTimeout", "ConnectTimeout", "ConnectError", "ReadError", "RemoteProtocolError"):
+                    break
+        result = await _direct(q, archives)
+        result.warnings.extend(notes)
+        return result
     if archives.nadc_first:
         try:
             async with asyncio.timeout(min(15, budget.seconds / 3)), budget.slots:

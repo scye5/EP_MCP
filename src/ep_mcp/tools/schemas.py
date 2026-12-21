@@ -488,6 +488,8 @@ class ResultReference(Record):
     snapshot_id: SnapshotId
     uri: str
     media_type: Literal["application/json"] = "application/json"
+    page_count: int = 1
+    first_page_uri: str | None = None
 
 
 class ToolReply(Record, Generic[ResultT]):

@@ -1,5 +1,8 @@
-"""Session-isolated Streamable HTTP transport for synthetic EP and public archives."""
+"""Session-isolated Streamable HTTP for offline EP and public archives."""
 
+import hmac
+import os
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
@@ -13,9 +16,11 @@ from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.shared.message import SessionMessage
 from starlette.applications import Starlette
+from starlette.responses import PlainTextResponse
 from starlette.routing import Route
+from starlette.types import ASGIApp, Receive, Scope, Send
 
-from ep_mcp.config import ServerConfig
+from ep_mcp.config import ConfigurationError, ServerConfig
 from ep_mcp.server import open_server
 
 
@@ -46,9 +51,29 @@ class SessionServer(Server[object, types.ClientRequest]):
             )
 
 
-def create_http_app(config: ServerConfig) -> Starlette:
+class AccessTokenMiddleware:
+    """Authorize every HTTP request before allocating or accessing an MCP session."""
+
+    def __init__(self, app: ASGIApp, token: str) -> None:
+        self.app = app
+        self.token = token.encode("ascii")
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http":
+            values = [value for name, value in scope["headers"] if name == b"x-ep-mcp-access-token"]
+            if len(values) != 1 or not hmac.compare_digest(values[0], self.token):
+                await PlainTextResponse("Unauthorized", status_code=401)(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+def create_http_app(config: ServerConfig, *, access_token: str | None = None) -> Starlette:
     """Expose the test service on /mcp using bounded stateful sessions."""
     config = ServerConfig.model_validate({**config.model_dump(), "transport": "streamable-http"})
+    if (config.http_allow_real_offline_export or access_token is not None) and (
+        access_token is None or not re.fullmatch(r"[A-Za-z0-9_-]{32,256}", access_token)
+    ):
+        raise ConfigurationError("HTTP access requires a strong EP_HTTP_ACCESS_TOKEN.")
     proxy_hosts = []
     for origin in config.http_trusted_proxy_origins:
         authority = urlsplit(origin).netloc
@@ -73,17 +98,20 @@ def create_http_app(config: ServerConfig) -> Starlette:
         async with manager.run():
             yield
 
-    return Starlette(
+    app = Starlette(
         routes=[Route("/mcp", manager.asgi_app, methods=["GET", "POST", "DELETE"])],
         lifespan=lifespan,
     )
+    if access_token is not None:
+        app.add_middleware(AccessTokenMiddleware, token=access_token)
+    return app
 
 
 async def serve_http(config: ServerConfig) -> None:
     """Run the loopback-only MCP endpoint with a single process."""
     server = uvicorn.Server(
         uvicorn.Config(
-            create_http_app(config),
+            create_http_app(config, access_token=os.environ.pop("EP_HTTP_ACCESS_TOKEN", None)),
             host="127.0.0.1",
             port=config.http_port,
             access_log=False,

@@ -188,7 +188,7 @@ async def open_server(
                     "Could not load the configured EP JSON export."
                 ) from exc
 
-        if config.transport == "streamable-http" and not synthetic_ep:
+        if config.transport == "streamable-http" and not synthetic_ep and not config.http_allow_real_offline_export:
             raise ConfigurationError("Streamable HTTP requires a synthetic EP export.")
 
         live: LiveEPProvider | None = None

@@ -43,6 +43,8 @@ ROSAT 2RXS 优先读取 NADC 计数率，再由 VizieR 提供能量流量。按�
 
 使用经授权的 HTTPS 反向代理时，可设置 `EP_HTTP_TRUSTED_PROXY_ORIGINS=https://science.china-vo.org`，或启动时指定 `--http-trusted-proxy-origin https://science.china-vo.org`。环境变量支持逗号分隔的多个来源，命令行参数可重复。每个精确的 HTTPS 来源同时配置对应的 Host 和 Origin 校验。服务仍监听本地回环地址，未配置时仍仅允许本地来源。HTTPS 与客户端认证由网关负责。
 
+在私有 Streamable HTTP 服务中读取获授权的真实 EP 已处理导出，可设置 `--http-allow-real-offline-export --ep-mode offline --offline-record-path PATH --archive-mode live`。服务进程须提供随机生成的至少 32 字符 URL 安全令牌 `EP_HTTP_ACCESS_TOKEN`。所有 HTTP 请求均须携带匹配的 `X-EP-MCP-Access-Token` 请求头，包括初始化、工具及资源读取。客户端通过进程环境变量提供令牌，避免写入仓库。覆盖和产品模式可查询公开在线接口，EP 观测访问保持离线。此模式无需 TDIC 凭证，需确保导出和坐标查询获授权并使用合法 HTTPS 路由。
+
 ## 星表路由决策记录（2026-12-18）
 
 采用 `query_counterpart_candidates` 分别请求 simbad 和 ned。相比单表工具，它返回每个星表的完整性、条数和截断标志。仅接受完整、非空且通过范围和字段检查的结果。空表交由原生接口复核。超时、异常、截断或超过本地行数限制也会回退，在 warnings 中记录原因类别。NADC 最多使用档案超时的三分之一，上限 15 秒。endpoint 和 evidence 标识实际来源。

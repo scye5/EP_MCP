@@ -47,7 +47,7 @@ from ep_mcp.models.measurement_report import (
 )
 from ep_mcp.models.observation import Observation
 from ep_mcp.models.screening import ScreeningReport, ScreeningResult
-from ep_mcp.repositories.results import PREFIX, ResultStore
+from ep_mcp.repositories.results import PREFIX, ResultStore, page_count, result_page
 from ep_mcp.services.association import AssociationResult
 from ep_mcp.services.history import HistoricalInvestigation
 from ep_mcp.services.assessment import CandidateDossier
@@ -325,7 +325,10 @@ class Publication:
         snapshot_id = self.store.save(payload)
         if snapshot_id:
             reply.details = ResultReference(
-                snapshot_id=snapshot_id, uri=PREFIX + snapshot_id
+                snapshot_id=snapshot_id,
+                uri=PREFIX + snapshot_id,
+                page_count=page_count(payload),
+                first_page_uri=f"{PREFIX}{snapshot_id}/pages/1",
             )
         else:
             if reply.status in ("ok", "empty"):
@@ -787,9 +790,15 @@ def register_tools(
             types.ResourceTemplate(
                 uriTemplate=PREFIX + "{snapshot_id}",
                 name="Detailed EP tool result",
-                description="A JSON result retained by this stdio connection.",
+                description="A complete JSON result retained by this connection.",
                 mimeType="application/json",
-            )
+            ),
+            types.ResourceTemplate(
+                uriTemplate=PREFIX + "{snapshot_id}/pages/{page}",
+                name="Detailed EP result page",
+                description="Read bounded pages starting at 1. Concatenate text in page order to reconstruct the original JSON; next_uri links to the next page.",
+                mimeType="application/json",
+            ),
         ]
 
     @server.read_resource()  # type: ignore[no-untyped-call, untyped-decorator]
@@ -806,7 +815,9 @@ def register_tools(
                     mime_type="application/json",
                 )
             ]
-        match = re.fullmatch(re.escape(PREFIX) + r"([0-9a-f]{32})", str(uri))
+        match = re.fullmatch(
+            re.escape(PREFIX) + r"([0-9a-f]{32})(?:/pages/([1-9][0-9]{0,7}))?", str(uri)
+        )
         payload = publication.store.read(match[1]) if match else None
         for protected in (live, fxt, discovery if discovery is not live else None):
             if (
@@ -829,6 +840,11 @@ def register_tools(
                     message="Result reference is unavailable.",
                 )
             )
+        if match and match[2]:
+            try:
+                payload = json.dumps(result_page(payload, match[1], int(match[2])), ensure_ascii=False)
+            except ValueError as exc:
+                raise McpError(types.ErrorData(code=types.INVALID_PARAMS, message=str(exc))) from exc
         return [ReadResourceContents(content=payload, mime_type="application/json")]
 
 
