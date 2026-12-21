@@ -46,6 +46,7 @@ from ep_mcp.models.measurement_report import (
     EPMeasurementValidationReport,
 )
 from ep_mcp.models.observation import Observation
+from ep_mcp.models.screening import ScreeningReport, ScreeningResult
 from ep_mcp.repositories.results import PREFIX, ResultStore
 from ep_mcp.services.association import AssociationResult
 from ep_mcp.services.history import HistoricalInvestigation
@@ -75,6 +76,7 @@ from ep_mcp.tools.schemas import (
     ReplyStatus,
     ResultReference,
     ResultT,
+    ScreenInput,
     ToolReply,
     VetInput,
     XRayInput,
@@ -315,7 +317,9 @@ class Publication:
     def _reference(self, reply: ToolReply[ResultT], result: Record) -> None:
         payload = (
             result.canonical_json()
-            if isinstance(result, (CandidateDossier, EPMeasurementValidationReport))
+            if isinstance(
+                result, (CandidateDossier, EPMeasurementValidationReport, ScreeningResult)
+            )
             else result.model_dump_json()
         )
         snapshot_id = self.store.save(payload)
@@ -696,6 +700,16 @@ def register_tools(
             VetInput,
             ToolReply[DossierSummary],
             Operations.vet,
+        ),
+        "screen_ep_candidates": Tool(
+            "screen_ep_candidates",
+            "Screen EP Galactic transient candidates for XRB-like / CV-like evidence using "
+            "Bayesian counterpart matching and versioned YAML rules. Returns a ranked table "
+            "with labels, scores, missing evidence and a stored JSON dossier per source. "
+            "Fixture dataset is a synthetic replay, not live EP data.",
+            ScreenInput,
+            ToolReply[ScreeningReport],
+            Operations.screen_candidates,
         ),
     }
     definitions = [tool.definition() for tool in tools.values()]

@@ -53,6 +53,7 @@ EXPECTED = {
     "assess_stellar_flare",
     "assess_agn",
     "vet_ep_candidate",
+    "screen_ep_candidates",
 }
 
 

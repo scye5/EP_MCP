@@ -30,6 +30,7 @@ from ep_mcp.models.ep_api import (
 from ep_mcp.models.ep_observations import FXTSearchQuery, ObservationDetailQuery
 from ep_mcp.models.measurement_report import ValidationOutcome
 from ep_mcp.models.observation import DetectionLocalization, Identity, NativeID, Observation
+from ep_mcp.models.screening import Label
 from ep_mcp.services.assessment import Hypothesis, Triage
 from ep_mcp.services.association import BackgroundDensity, SearchPolicy
 from ep_mcp.services.candidate_investigation import (
@@ -223,6 +224,28 @@ class VetInput(AssociationInput):
         description="AllWISE neighbourhood around each catalogue position, not a containment radius.")] = 3.0
     gcn: GcnInput | None = None
     history_counterpart_id: Identifier | None = None
+
+
+class ScreenInput(Record):
+    candidate_ids: list[Identifier] | None = Field(
+        default=None,
+        max_length=100,
+        description="Restrict screening to these Demo C candidate IDs. Omit to screen the full dataset.",
+    )
+    labels: list[Label] | None = Field(
+        default=None,
+        description="Keep only these verdict labels (for example XRB-like, CV-like, insufficient).",
+    )
+    minimum_score: float | None = Field(
+        default=None,
+        description="Keep only candidates whose winning type score is at least this value.",
+    )
+    limit: int | None = Field(
+        default=None,
+        ge=1,
+        le=100,
+        description="Keep only the top ranked candidates after filtering.",
+    )
 
 
 class AssessmentInput(CandidateInput):

@@ -37,6 +37,7 @@ from ep_mcp.models.measurement_report import (
     EPMeasurementValidationReport,
 )
 from ep_mcp.models.observation import Observation
+from ep_mcp.models.screening import ScreeningReport, ScreeningResult
 from ep_mcp.repositories.results import ResultStore
 from ep_mcp.services.assessment import CandidateDossier, build_dossier
 from ep_mcp.services.association import AssociationResult
@@ -54,6 +55,7 @@ from ep_mcp.services.ep_observations import search_public_fxt_coverage
 from ep_mcp.services.history import HistoricalInvestigation
 from ep_mcp.services.measurement_report import validate_ep_measurements
 from ep_mcp.services.product_manifest import ProductManifestService
+from ep_mcp.services.screening import ScreeningInputError, ScreeningService
 from ep_mcp.tools.schemas import (
     ArchiveBatch,
     ArchiveOutcome,
@@ -75,6 +77,7 @@ from ep_mcp.tools.schemas import (
     MeasurementValidationInput,
     MeasurementValidationSummary,
     ReplyStatus,
+    ScreenInput,
     TransientCandidateSummary,
     VetInput,
     XRayInput,
@@ -89,7 +92,7 @@ class Payload(Generic[PayloadT]):
     result: PayloadT | None
     status: ReplyStatus | None = None
     outcomes: list[ArchiveOutcome] = field(default_factory=list)
-    details: CandidateDossier | EPMeasurementValidationReport | None = None
+    details: CandidateDossier | EPMeasurementValidationReport | ScreeningResult | None = None
     synthetic: bool | None = None
     warnings: list[str] = field(default_factory=list)
 
@@ -107,6 +110,7 @@ class Operations:
     candidate_discovery: LiveEPProvider | None = None
     candidate_discovery_state: LiveEPAvailability = "disabled"
     alert_lookup: EPAlertLookupService = field(default_factory=EPAlertLookupService)
+    screening: ScreeningService | None = None
 
     @staticmethod
     def _epsa_reply(
@@ -644,6 +648,31 @@ class Operations:
             outcomes=outcomes,
             warnings=dossier.allwise.warnings if dossier.allwise else [],
             synthetic=observation.provenance.context.synthetic or None,
+        )
+
+    async def screen_candidates(self, args: ScreenInput) -> Payload[ScreeningReport]:
+        if self.screening is None:
+            return Payload(
+                None,
+                status="unavailable",
+                synthetic=False,
+                warnings=["Demo C screening dataset is not configured for this server."],
+            )
+        try:
+            run = self.screening.screen(
+                candidate_ids=args.candidate_ids,
+                labels=args.labels,
+                minimum_score=args.minimum_score,
+                limit=args.limit,
+            )
+        except ScreeningInputError as exc:
+            raise InvestigationInputError(str(exc)) from exc
+        return Payload(
+            run.report,
+            status="ok" if run.report.rows else "empty",
+            synthetic=run.report.synthetic,
+            warnings=list(run.report.warnings),
+            details=run,
         )
 
     async def stellar(self, args: AssessmentInput) -> Payload[AssessmentResult]:
