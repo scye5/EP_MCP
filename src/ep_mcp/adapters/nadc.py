@@ -131,27 +131,28 @@ async def _session_request(
 def _parse(
     text: str, region: Cone, provider: str, limit: int, args: dict[str, JsonValue]
 ) -> ArchiveQueryResult[Counterpart]:
-    catalog = provider.lower()
-    response = json.loads(text)
+    catalog = "gaia_dr3" if provider == "Gaia" else provider.lower()
+    response = json.loads(text, parse_constant=str)
     data = response["data"]
     rows = data["candidates_by_catalog"][catalog]
     state = data["catalog_status"][catalog]
+    partial_gaia = provider == "Gaia" and state["completeness"] == "possibly_truncated"
     if (
         response["status"] != "ok"
         or response["errors"]
-        or response["warnings"]
+        or (response["warnings"] and not partial_gaia)
         or any(response["query"][key] != value for key, value in args.items())
         or any(response["units"][key] != "deg" for key in ("ra_deg", "dec_deg"))
         or response["units"]["radius_arcsec"] != "arcsec"
         or response["units"]["redshift"] != "dimensionless"
-        or data["all_requested_catalogs_complete"] is not True
+        or (data["all_requested_catalogs_complete"] is not True and not partial_gaia)
         or state["status"] != "ok"
-        or state["completeness"] != "complete"
+        or (state["completeness"] != "complete" and not partial_gaia)
         or state["upstream_truncated"] is not False
         or not 0 < len(rows) <= limit
         or len(rows) != state["count"]
         or len(rows) != data["candidate_count"]
-        or len(rows) >= state["known_result_cap"]
+        or (len(rows) >= state["known_result_cap"] and not partial_gaia)
     ):
         raise ValueError("Unconfirmed NADC result")
     digest = hashlib.sha256(text.encode()).hexdigest()
@@ -183,7 +184,7 @@ def _parse(
             raise ValueError("Outside requested cone")
         items.append(
             Counterpart(
-                name=row["candidate_id"],
+                name=f"Gaia DR3 {row['candidate_id']}" if provider == "Gaia" else row["candidate_id"],
                 object_type=row["object_type"],
                 redshift=row["redshift"] if provider == "NED" else None,
                 redshift_flag=row["raw"].get("redshift flag") or None,
@@ -211,7 +212,8 @@ def _parse(
         outcome=ProviderOutcome(
             provider=provider,
             operation="cone_search",
-            status="ok",
+            status="partial" if provider == "Gaia" else "ok",
+            release="DR3" if provider == "Gaia" else None,
             query={
                 "region": region.model_dump(mode="json"),
                 "tool": TOOL,
@@ -221,12 +223,14 @@ def _parse(
             },
         ),
         items=items,
+        truncated=partial_gaia,
+        warnings=("NADC Gaia projection lacks verified epoch and motion metadata; native Gaia preferred.",) if provider == "Gaia" else (),
         evidence=(evidence,),
     )
 
 
 def prefer_nadc(
-    provider: Literal["SIMBAD", "NED"], native: Search, limit: int, timeout: float
+    provider: Literal["SIMBAD", "NED", "Gaia"], native: Search, limit: int, timeout: float
 ) -> Search:
     """Reserve most of the shared archive deadline for direct access."""
 
@@ -243,12 +247,20 @@ def prefer_nadc(
             "ra_deg": center.ra_deg,
             "dec_deg": center.dec_deg,
             "radius_arcsec": radius,
-            "catalogs": [provider.lower()],
+            "catalogs": ["gaia_dr3" if provider == "Gaia" else provider.lower()],
         }
         try:
             async with asyncio.timeout(min(15, timeout / 3)):
                 payload = await _request(args)
-            return _parse(payload, region, provider, limit, args)
+            result = _parse(payload, region, provider, limit, args)
+            if provider != "Gaia":
+                return result
+            native_result = await native(region)
+            if native_result.items or native_result.outcome.status == "empty":
+                return native_result
+            result.warnings += ("Native Gaia unavailable; NADC returned limited astrometric evidence.",)
+            result.evidence += native_result.evidence
+            return result
         except Exception as exc:
             # SDK task groups wrap transport errors. Never expose upstream text.
             reason = failure_reason(exc)

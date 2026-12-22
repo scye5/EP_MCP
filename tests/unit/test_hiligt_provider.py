@@ -85,6 +85,31 @@ def test_incomplete_erosita_json_is_unavailable():
     assert not result.items and result.evidence[0].response_sha256
 
 
+def test_incomplete_erosita_array_retries_identical_query():
+    responses = iter([b"[\n", ERASS.read_bytes()])
+    requests = []
+
+    def handle(request):
+        requests.append(request.url)
+        return httpx.Response(200, content=next(responses))
+
+    async def run():
+        async with HiligtProvider(
+            "eROSITA", transport=httpx.MockTransport(handle),
+            policy=HttpPolicy(retries=1, interval_seconds=0),
+        ) as client:
+            return await client.query_history(
+                EquatorialPosition(ra_deg=201.365, dec_deg=-43.019, frame="ICRS")
+            )
+
+    result = asyncio.run(run())
+    assert len(requests) == 2 and requests[0] == requests[1]
+    assert result.outcome.status == "ok" and len(result.items) == 6
+    assert result.outcome.query["incomplete_response_retries"] == 1
+    assert len(result.evidence) == 2
+    assert result.items[0].provenance[0].response_sha256 == result.evidence[0].response_sha256
+
+
 def test_rosat_limit():
     result, _ = replay([UPPER], ra=15.234, dec=5.678)
     assert result.outcome.status == "nondetection"

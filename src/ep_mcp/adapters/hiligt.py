@@ -1,5 +1,6 @@
 """Dedicated adapter for the observed ESA HiLIGT browser JSON protocol."""
 
+import asyncio
 import json
 import math
 from datetime import datetime, timedelta
@@ -108,9 +109,29 @@ class HiligtProvider(_History):
         pos = transform(position, "ICRS")
         params = {k: str(v) for k, v in self.parameters.items()}
         params.update(ra=str(pos.ra_deg), dec=str(pos.dec_deg))
+        deadline = asyncio.get_running_loop().time() + self.http.policy.total_seconds
         payload = await self._fetch(result, params)
         if payload is None:
             return result
+        if (
+            payload.strip().startswith(b"[")
+            and not payload.strip().endswith(b"]")
+            and self.http.policy.retries > 0
+        ):
+            # ESA has returned HTTP 200 followed only by the opening array token.
+            # Retry the identical query once, retaining the original response digest.
+            original_evidence = result.evidence
+            try:
+                async with asyncio.timeout_at(deadline):
+                    repeated = await self._fetch(result, params)
+            except TimeoutError:
+                repeated = None
+            result.outcome.query["incomplete_response_retries"] = 1
+            if repeated is not None:
+                payload = repeated
+                result.evidence = (*result.evidence, *original_evidence)
+            else:
+                result.evidence = original_evidence
         try:
             rows = json.loads(payload)
             if not isinstance(rows, list):

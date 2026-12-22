@@ -538,7 +538,7 @@ class GaiaProvider:
                 async with asyncio.timeout_at(deadline):
                     if self.endpoint == ESA and center is not None:
                         rows = await self._esa_cone_page(
-                            result, where + condition, min(100, budget)
+                            result, where + condition, budget
                         )
                     else:
                         # AIP's arithmetic sort avoids a scan of the full source-ID index.
@@ -564,6 +564,7 @@ class GaiaProvider:
                         page_size=self.page_size,
                         policy=self.policy,
                         transport=self.transport,
+                        cone_timeout=self.cone_timeout * 0.3 if self.cone_timeout else None,
                     ) as alternate:
                         result.outcome.detail = None
                         result.outcome.retryable = None

@@ -45,6 +45,8 @@ class ArchiveHTTPError(Exception):
         retryable: bool,
         status: int | None = None,
         retry_after: float | None = None,
+        *,
+        phase: Literal["connect", "read"] | None = None,
     ):
         super().__init__(kind)
         self.kind = kind
@@ -52,6 +54,7 @@ class ArchiveHTTPError(Exception):
         self.retryable = retryable
         self.status = status
         self.retry_after = retry_after
+        self.phase = phase
 
 
 class ArchiveResponseFormatError(ValueError):
@@ -286,8 +289,16 @@ class ArchiveHTTP:
                                 failure = ArchiveHTTPError(
                                     "http", attempts, retryable, status, after
                                 )
+                        except httpx.ConnectTimeout:
+                            failure = ArchiveHTTPError("timeout", attempts, True, phase="connect")
+                        except httpx.ReadTimeout:
+                            failure = ArchiveHTTPError("timeout", attempts, True, phase="read")
                         except httpx.TimeoutException:
                             failure = ArchiveHTTPError("timeout", attempts, True)
+                        except httpx.ConnectError:
+                            failure = ArchiveHTTPError("network", attempts, True, phase="connect")
+                        except httpx.ReadError:
+                            failure = ArchiveHTTPError("network", attempts, True, phase="read")
                         except httpx.TransportError:
                             failure = ArchiveHTTPError("network", attempts, True)
                     if not failure.retryable or attempts > self.policy.retries:

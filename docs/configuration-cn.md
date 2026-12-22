@@ -45,6 +45,12 @@ ROSAT 2RXS 优先读取 NADC 计数率，再由 VizieR 提供能量流量。按�
 
 在私有 Streamable HTTP 服务中读取获授权的真实 EP 已处理导出，可设置 `--http-allow-real-offline-export --ep-mode offline --offline-record-path PATH --archive-mode live`。服务进程须提供随机生成的至少 32 字符 URL 安全令牌 `EP_HTTP_ACCESS_TOKEN`。所有 HTTP 请求均须携带匹配的 `X-EP-MCP-Access-Token` 请求头，包括初始化、工具及资源读取。客户端通过进程环境变量提供令牌，避免写入仓库。覆盖和产品模式可查询公开在线接口，EP 观测访问保持离线。此模式无需 TDIC 凭证，需确保导出和坐标查询获授权并使用合法 HTTPS 路由。
 
+### HTTP 公共与私有服务
+
+只使用公开科学档案时，启动 `ep-mcp --transport streamable-http --http-public-archives`。默认选择 offline EP 空候选体快照、live 公共档案、公开覆盖、公开产品清单及公开 WXT 版本导航。调用方可直接传入天体坐标或获授权的规范化观测。该服务不接收本地候选体导出或 TDIC 凭据；受保护的候选体查找返回不可用或空结果。
+
+本人授权的 TDIC 实时服务可使用 `ep-mcp --transport streamable-http --http-allow-live-ep --ep-mode live --archive-mode live`，并按下方配置查询窗口。启动前须分别注入 `EP_HTTP_ACCESS_TOKEN` 和 `EP_TDIC_TOKEN`。每个 MCP 会话独立初始化同一服务拥有者授权的 TDIC provider 和结果存储。仅限经拥有者授权使用该 TDIC 数据的客户端，公开托管服务应使用公共档案配置。私有 HTTP 接受标准 `Authorization: Bearer <EP_HTTP_ACCESS_TOKEN>` 或原 `X-EP-MCP-Access-Token` 请求头。SCOW 临时代理仍需要平台会话认证；由 NADC 管理的公共 HTTPS 路由才可提供无需 SCOW Cookie 的 URL 接入。
+
 ## 星表路由决策记录（2026-12-18）
 
 采用 `query_counterpart_candidates` 分别请求 simbad 和 ned。相比单表工具，它返回每个星表的完整性、条数和截断标志。仅接受完整、非空且通过范围和字段检查的结果。空表交由原生接口复核。超时、异常、截断或超过本地行数限制也会回退，在 warnings 中记录原因类别。NADC 最多使用档案超时的三分之一，上限 15 秒。endpoint 和 evidence 标识实际来源。

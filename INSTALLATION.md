@@ -29,6 +29,21 @@ uv run --frozen ep-mcp --transport streamable-http --ep-mode offline \
   --ep-observation-mode fixture
 ```
 
+## Docker deployment
+
+Build a Linux image from the repository root using Python 3.12 and the locked dependencies. The image excludes local EP exports, test artifacts and credentials.
+
+```sh
+docker build -t ep-mcp:0.1.0b2 .
+docker run --rm -p 127.0.0.1:8765:8765 ep-mcp:0.1.0b2
+```
+
+The default container command serves fixture MCP at `http://127.0.0.1:8765/mcp`. For public archives, run `docker run --rm -p 127.0.0.1:8765:8765 ep-mcp:0.1.0b2 --transport streamable-http --http-public-archives`. For stdio, run `docker run --rm -i ep-mcp:0.1.0b2 --transport stdio --ep-mode fixture`.
+
+The container listens on all interfaces in its own network namespace; the example restricts the host port to loopback. The native process defaults to loopback. Use `--http-bind-host` or `EP_HTTP_BIND_HOST` to set the listener. Configure the exact trusted proxy origin, supply credentials at runtime, and mount real offline exports read-only.
+
+Transfer the image with `docker save -o ep-mcp-0.1.0b2.tar ep-mcp:0.1.0b2` and import it with `docker load -i ep-mcp-0.1.0b2.tar`. Cluster OCI runtime and routing availability depend on platform configuration.
+
 ## Prepare a candidate snapshot
 
 The [candidate snapshot](docs/examples/candidates.json) contains five real, processed WXT records. The `context` object describes the source, and `records` contains the candidates. The walkthrough uses HD 14784 (`3181374`) for the snapshot investigation.

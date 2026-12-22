@@ -34,8 +34,11 @@ class ConfigParser(argparse.ArgumentParser):
 class ServerConfig(Record):
     transport: Literal["stdio", "streamable-http"] = "stdio"
     http_port: Annotated[int, Field(ge=1024, le=65535)] = 8765
+    http_bind_host: Literal["127.0.0.1", "0.0.0.0"] = "127.0.0.1"
     http_trusted_proxy_origins: tuple[str, ...] = ()
     http_allow_real_offline_export: bool = False
+    http_public_archives: bool = False
+    http_allow_live_ep: bool = False
     ep_mode: EPMode = "fixture"
     archive_mode: ArchiveMode = "fixture"
     nadc_first: bool = True
@@ -103,6 +106,22 @@ class ServerConfig(Record):
 
     @model_validator(mode="after")
     def compatible_modes(self) -> Self:
+        profiles = (self.http_public_archives, self.http_allow_live_ep, self.http_allow_real_offline_export)
+        if sum(profiles) > 1 or (any(profiles) and self.transport != "streamable-http"):
+            raise ValueError("Select one HTTP access profile for Streamable HTTP.")
+        if self.http_public_archives and (
+            self.ep_mode != "offline"
+            or self.archive_mode == "fixture"
+            or self.coverage_mode == "fixture"
+            or self.product_mode == "fixture"
+            or self.observation_mode == "fixture"
+            or self.live_candidate_discovery
+            or any((self.offline_record_path, self.ep_coverage_export_path,
+                    self.ep_product_export_path, self.ep_observation_export_path))
+        ):
+            raise ValueError("Public HTTP archives require offline EP without a candidate export and public archive sources.")
+        if self.http_allow_live_ep and self.ep_mode != "live":
+            raise ValueError("Private live HTTP requires live EP mode.")
         if self.http_allow_real_offline_export and (
             self.transport != "streamable-http"
             or self.ep_mode != "offline"
@@ -113,7 +132,7 @@ class ServerConfig(Record):
             or self.live_candidate_discovery
         ):
             raise ValueError("Real HTTP exports require offline EP, live or offline public archives, and offline EP observation access.")
-        if self.transport == "streamable-http" and not self.http_allow_real_offline_export and (
+        if self.transport == "streamable-http" and not any(profiles) and (
             self.ep_mode == "live"
             or (self.ep_mode == "fixture" and self.archive_mode != "fixture")
             or (self.ep_mode == "offline" and self.archive_mode != "live")
@@ -124,7 +143,7 @@ class ServerConfig(Record):
             or self.ep_alerts_live
         ):
             raise ValueError("Streamable HTTP requires fixture mode or a synthetic offline EP export with live archives and fixture EP ancillary providers.")
-        if self.ep_mode == "offline" and self.offline_record_path is None:
+        if self.ep_mode == "offline" and self.offline_record_path is None and not self.http_public_archives:
             raise ValueError("offline EP mode requires --offline-record-path")
         if self.ep_mode == "live" and self.ep_query is None:
             raise ValueError("live EP mode requires an explicit candidate query")
@@ -176,6 +195,8 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
     parser = ConfigParser(description="Run the read-only EP MCP server.")
     parser.add_argument("--transport", choices=("stdio", "streamable-http"), default="stdio")
     parser.add_argument("--http-port", type=int, default=8765, help="Loopback HTTP port")
+    parser.add_argument("--http-bind-host", choices=("127.0.0.1", "0.0.0.0"),
+                        help="HTTP listener address (use all interfaces inside a managed container)")
     parser.add_argument(
         "--http-trusted-proxy-origin", action="append",
         help="Exact HTTPS origin of a managed proxy (repeatable)",
@@ -184,6 +205,10 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
         "--http-allow-real-offline-export", action="store_true",
         help="Enable authorized real offline EP data behind an HTTP access token",
     )
+    parser.add_argument("--http-public-archives", action="store_true",
+                        help="Enable credential-free public archive HTTP service without a candidate export")
+    parser.add_argument("--http-allow-live-ep", action="store_true",
+                        help="Enable owner-authorized live EP over private token-protected HTTP")
     parser.add_argument("--ep-mode", choices=("fixture", "offline", "live"))
     parser.add_argument("--archive-mode", choices=("fixture", "offline", "live"))
     parser.add_argument("--offline-record-path", type=Path)
@@ -236,9 +261,9 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
     parser.add_argument("--archive-simbad-rows", type=int)
     parser.add_argument("--archive-gcn-pages", type=int)
     args = parser.parse_args(argv)
-    ep_mode = args.ep_mode or os.getenv("EP_PROVIDER_MODE", "fixture")
+    ep_mode = args.ep_mode or os.getenv("EP_PROVIDER_MODE", "offline" if args.http_public_archives else "fixture")
     archive_mode = args.archive_mode or os.getenv(
-        "EP_ARCHIVE_MODE", "fixture" if ep_mode == "fixture" else "offline"
+        "EP_ARCHIVE_MODE", "live" if args.http_public_archives else "fixture" if ep_mode == "fixture" else "offline"
     )
     ep_query = _candidate_query(args) if ep_mode == "live" else None
     try:
@@ -246,7 +271,10 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
             {
                 "transport": args.transport,
                 "http_port": args.http_port,
+                "http_bind_host": args.http_bind_host or os.getenv("EP_HTTP_BIND_HOST", "127.0.0.1"),
                 "http_allow_real_offline_export": args.http_allow_real_offline_export,
+                "http_public_archives": args.http_public_archives,
+                "http_allow_live_ep": args.http_allow_live_ep,
                 "http_trusted_proxy_origins": args.http_trusted_proxy_origin
                 if args.http_trusted_proxy_origin is not None
                 else tuple(filter(None, (value.strip() for value in os.getenv("EP_HTTP_TRUSTED_PROXY_ORIGINS", "").split(",")))),
@@ -270,7 +298,7 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
                 "ep_product_export_path": args.ep_product_export_path
                 or os.getenv("EP_PRODUCT_EXPORT_PATH") or None,
                 "ep_observation_mode": args.ep_observation_mode
-                or os.getenv("EP_OBSERVATION_MODE") or None,
+                or os.getenv("EP_OBSERVATION_MODE") or ("live" if args.http_public_archives and archive_mode == "live" else None),
                 "ep_observation_export_path": args.ep_observation_export_path
                 or os.getenv("EP_OBSERVATION_EXPORT_PATH") or None,
                 "ep_candidate_discovery_live": args.ep_candidate_discovery_live,

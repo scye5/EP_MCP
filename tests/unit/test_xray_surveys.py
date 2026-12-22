@@ -33,6 +33,8 @@ def run(provider_type, content, *, status=200, window=None, **kwargs):
 
     def handle(request):
         requests.append(request)
+        if isinstance(content, Exception):
+            raise content
         return httpx.Response(status, content=content)
 
     async def query():
@@ -248,6 +250,24 @@ def test_native_footprint_error_is_not_a_service_outage():
         "outside_release",
     )
     assert not result.items and result.evidence
+
+
+@pytest.mark.parametrize(
+    "failure, phase",
+    [(httpx.ConnectTimeout("timeout"), "connect"), (httpx.ReadError("read"), "read")],
+)
+def test_native_limit_transport_phase(failure, phase):
+    result, _ = run(ErositaLimitProvider, failure)
+    assert result.outcome.status == "unavailable"
+    assert result.outcome.coverage == "unknown" and result.outcome.retryable
+    assert f"phase={phase}" in result.outcome.detail
+    assert not result.items
+
+
+def test_native_malformed_json_is_retryable_unavailable():
+    result, _ = run(ErositaLimitProvider, b"{")
+    assert result.outcome.status == "unavailable" and result.outcome.retryable
+    assert result.outcome.coverage == "unknown" and not result.items
 
 
 def test_dr2_limit_band_contract():

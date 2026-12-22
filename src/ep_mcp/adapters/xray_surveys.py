@@ -111,6 +111,8 @@ class _History:
             result.outcome.detail = (
                 f"{exc.kind} (HTTP {exc.status}, attempts={exc.attempts})"
             )
+            if exc.phase is not None:
+                result.outcome.detail += f"; phase={exc.phase}"
             result.outcome.retryable = exc.retryable
             return None
         url = self.endpoint + "?" + urlencode(params)
@@ -492,6 +494,10 @@ class ErositaLimitProvider(_History):
             result.warnings = tuple(warnings)
             result.outcome.status = "partial" if warnings else "ok"
             result.outcome.coverage = "covered"
+        except json.JSONDecodeError:
+            result.outcome.status = "unavailable"
+            result.outcome.detail = "Invalid eRODat JSON positional response."
+            result.outcome.retryable = True
         except (ValueError, TypeError, KeyError) as exc:
             result.outcome.status, result.outcome.detail = (
                 "partial",

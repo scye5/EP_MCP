@@ -4,8 +4,13 @@ import pytest
 from pathlib import Path
 import json
 import asyncio
+import httpx
+from pydantic import SecretStr
 from starlette.testclient import TestClient
 
+from ep_mcp.adapters.ep_auth import EPCredential
+from ep_mcp.adapters.http import HttpPolicy
+from ep_mcp.adapters.live_ep import AUTH_PATH, CANDIDATES_PATH, LiveEPProvider
 from ep_mcp.config import ConfigurationError, parse_config
 from ep_mcp.http_transport import create_http_app
 from ep_mcp.server import open_server
@@ -93,6 +98,71 @@ def test_http_real_export_allows_public_providers_without_tdic(tmp_path):
                       "--ep-observation-mode", "live"])
 
 
+def test_public_http_profile_without_ep_data(monkeypatch):
+    def unexpected(*args, **kwargs):
+        pytest.fail("Public HTTP must not open an authorized EP provider")
+
+    monkeypatch.setattr("ep_mcp.server.LiveEPProvider", unexpected)
+    monkeypatch.setattr("ep_mcp.server.LiveFXTObservationProvider", unexpected)
+    config = parse_config(["--transport", "streamable-http", "--http-public-archives"])
+    assert config.ep_mode == "offline" and config.archive_mode == "live"
+    assert config.coverage_mode == config.product_mode == config.observation_mode == "live"
+    with pytest.raises(ConfigurationError):
+        parse_config(["--transport", "streamable-http", "--http-public-archives", "--offline-record-path", str(EXPORT)])
+    with TestClient(create_http_app(config, credential=EPCredential(SecretStr("unused-secret"))), base_url="http://localhost:8765") as client:
+        headers = {"accept": "application/json, text/event-stream"}
+        init = client.post("/mcp", headers=headers, json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+            "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "public-test", "version": "1"},
+        }})
+        assert init.status_code == 200
+        headers |= {"mcp-session-id": init.headers["mcp-session-id"], "mcp-protocol-version": "2025-11-25"}
+        assert client.post("/mcp", headers=headers, json={"jsonrpc": "2.0", "method": "notifications/initialized"}).status_code == 202
+        reply = client.post("/mcp", headers=headers, json={"jsonrpc": "2.0", "id": 2, "method": "resources/read", "params": {"uri": "ep://capabilities"}})
+        state = json.loads(reply.json()["result"]["contents"][0]["text"])
+        assert state["live_candidate_metadata"] == "disabled" and not state["local_candidate_snapshot"]
+        assert client.delete("/mcp", headers=headers).status_code == 200
+
+
+def test_private_live_http_uses_owner_credential_only_after_auth(monkeypatch):
+    tdic_token = "test-tdic-owner-only"
+    access_token = "b" * 32
+    seen = []
+
+    def handle(request):
+        assert request.headers["tdic-token"] == tdic_token
+        seen.append(request.url.path)
+        if request.url.path == AUTH_PATH:
+            return httpx.Response(200, json={"authenticated": True, "user": {"id": 1, "permissions": ["WXT_ACCESS"]}})
+        assert request.url.path == CANDIDATES_PATH
+        return httpx.Response(200, json=[{"id": 101, "ra": 2, "dec": -4, "obs_id": "02000000001", "detnam": "CMOS1", "obs_time": "2000-01-01T00:01:00", "version": "v1", "instrument": "WXT"}])
+
+    def provider(resolver, query, token, *, policy, expires_at):
+        return LiveEPProvider(resolver, query, token, expires_at=expires_at,
+                              policy=HttpPolicy(interval_seconds=0, retries=0), transport=httpx.MockTransport(handle))
+
+    monkeypatch.setattr("ep_mcp.server.LiveEPProvider", provider)
+    config = parse_config(["--transport", "streamable-http", "--http-allow-live-ep", "--ep-mode", "live", "--archive-mode", "offline", "--ep-observation-mode", "offline", "--ep-start-time", "2000-01-01T00:00:00Z", "--ep-end-time", "2000-01-02T00:00:00Z"])
+    with pytest.raises(ConfigurationError, match="EP_TDIC_TOKEN"):
+        create_http_app(config, access_token=access_token)
+    cred = EPCredential(SecretStr(tdic_token))
+    with TestClient(create_http_app(config, access_token=access_token, credential=cred), base_url="http://localhost:8765") as client:
+        headers = {"accept": "application/json, text/event-stream"}
+        init = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "private-live-test", "version": "1"}}}
+        assert client.post("/mcp", headers=headers, json=init).status_code == 401
+        assert not seen
+        headers["authorization"] = f"Bearer {access_token}"
+        reply = client.post("/mcp", headers=headers, json=init)
+        assert reply.status_code == 200
+        headers |= {"mcp-session-id": reply.headers["mcp-session-id"], "mcp-protocol-version": "2025-11-25"}
+        assert client.post("/mcp", headers=headers, json={"jsonrpc": "2.0", "method": "notifications/initialized"}).status_code == 202
+        reply = client.post("/mcp", headers=headers, json={"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "get_ep_candidate", "arguments": {"candidate_id": "101"}}})
+        data = reply.json()["result"]["structuredContent"]
+        assert data["status"] == "ok" and data["ep_mode"] == "live"
+        assert tdic_token not in reply.text and access_token not in reply.text
+        assert AUTH_PATH in seen and CANDIDATES_PATH in seen
+        assert client.delete("/mcp", headers=headers).status_code == 200
+
+
 def test_streamable_http_fixture_sessions():
     config = parse_config(["--transport", "streamable-http"])
     headers = {"accept": "application/json, text/event-stream"}
@@ -159,6 +229,16 @@ def test_trusted_proxy_origin_and_host(monkeypatch):
         for host in ("science.china-vo.org.evil.example", "science.china-vo.org:8443"):
             assert client.post("/mcp", headers=headers | {"host": host}, json=message).status_code == 421
         assert client.post("/mcp", headers=headers | {"host": "science.china-vo.org", "origin": "https://evil.example"}, json=message).status_code == 403
+
+
+def test_http_bind_host_for_container(monkeypatch):
+    monkeypatch.delenv("EP_HTTP_BIND_HOST", raising=False)
+    assert parse_config(["--transport", "streamable-http"]).http_bind_host == "127.0.0.1"
+    monkeypatch.setenv("EP_HTTP_BIND_HOST", "0.0.0.0")
+    assert parse_config(["--transport", "streamable-http"]).http_bind_host == "0.0.0.0"
+    assert parse_config(["--transport", "streamable-http", "--http-bind-host", "127.0.0.1"]).http_bind_host == "127.0.0.1"
+    with pytest.raises(ConfigurationError):
+        parse_config(["--transport", "streamable-http", "--http-bind-host", "192.168.1.1"])
 
 
 @pytest.mark.parametrize("origin", ["https://*", "http://science.china-vo.org", "https://science.china-vo.org/path", "https://user@science.china-vo.org", "https://science.china-vo.org?x=1", "https://science.china-vo.org:0"])

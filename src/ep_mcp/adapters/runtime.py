@@ -16,6 +16,7 @@ from ep_mcp.adapters.mission_tables import (
 )
 from ep_mcp.adapters.ned import NedProvider
 from ep_mcp.adapters.nadc import Search, prefer_nadc
+from ep_mcp.adapters.nadc_erosita import nadc_erosita
 from ep_mcp.adapters.rosat_priority import prefer_rosat
 from ep_mcp.services.query_cache import QueryCache
 from ep_mcp.adapters.simbad import AsyncSimbadProvider
@@ -218,26 +219,32 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
         GaiaProvider(
             limit=config.archive_gaia_rows,
             policy=policy,
-            cone_timeout=0.9 * config.archive_timeout,
+            page_size=min(250, config.archive_gaia_rows),
+            cone_timeout=0.55 * config.archive_timeout,
+            fallback_to_aip=True,
         )
     )
     rosat = await stack.enter_async_context(RosatProvider(limit=25, policy=policy))
     erosita = await stack.enter_async_context(
         ErositaCatalogueProvider(
             limit=25,
-            policy=policy.model_copy(update={"total_seconds": config.archive_timeout * 0.4}),
+            policy=policy.model_copy(update={"total_seconds": config.archive_timeout * (0.3 if config.nadc_first else 0.4)}),
         )
     )
     erosita_vizier = await stack.enter_async_context(
         ErositaProvider(
             limit=25,
-            policy=policy.model_copy(update={"total_seconds": config.archive_timeout * 0.5}),
+            policy=policy.model_copy(update={"total_seconds": config.archive_timeout * (0.35 if config.nadc_first else 0.5)}),
         )
     )
 
+    async def nadc_erosita_search(region: Cone) -> XRAY:
+        return await nadc_erosita(region, 25, min(15, config.archive_timeout * 0.25))
+
     async def erosita_search(region: Cone) -> XRAY:
         return await prefer_erosita_catalogue(
-            region, erosita.cone_search, erosita_vizier.cone_search
+            region, erosita.cone_search, erosita_vizier.cone_search,
+            nadc_erosita_search if config.nadc_first else None,
         )
 
     coverage = await stack.enter_async_context(RosatCoverageProvider(policy=policy))
@@ -250,7 +257,8 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
     hiligt_erosita = await stack.enter_async_context(
         HiligtProvider("eROSITA", policy=policy)
     )
-    native_limit = await stack.enter_async_context(ErositaLimitProvider(policy=policy))
+    hiligt_slew = await stack.enter_async_context(HiligtProvider("XMMslew", policy=policy))
+    native_limit = await stack.enter_async_context(ErositaLimitProvider(policy=policy.model_copy(update={"connect_seconds": min(15, config.archive_timeout / 3)})))
 
     async def circulars(params: EventSearch) -> ArchiveQueryResult[EventRecord]:
         return await gcn.search_events(
@@ -264,7 +272,9 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
     )
     simbad_search: Search = simbad.cone_search
     ned_search: Search = ned.cone_search
+    gaia_search: Search = gaia.cone_search
     if config.nadc_first:
+        gaia_search = prefer_nadc("Gaia", gaia_search, config.archive_gaia_rows, config.archive_timeout)
         simbad_search = prefer_nadc(
             "SIMBAD", simbad_search, config.archive_simbad_rows, config.archive_timeout
         )
@@ -277,7 +287,7 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
         ),
         CatalogueSearch(setup.call("NED", None, "cone_search", CATALOGUE, ned_search)),
         CatalogueSearch(
-            setup.call("Gaia", "DR3", "cone_search", CATALOGUE, gaia.cone_search)
+            setup.call("Gaia", "DR3", "cone_search", CATALOGUE, gaia_search)
         ),
         (
             setup.call("ROSAT", "2RXS", "cone_search", XRAY, rosat_search),
@@ -286,6 +296,7 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
         (
             _live_limit(setup, "HiLIGT", "RosatSurvey", hiligt_rosat.query_history),
             _live_limit(setup, "HiLIGT", "eROSITA", hiligt_erosita.query_history),
+            _live_limit(setup, "HiLIGT", "XMMslew", hiligt_slew.query_history),
             _live_limit(setup, "eROSITA", "eRASS1", native_limit.query_history),
         ),
         setup.call(
@@ -318,16 +329,30 @@ async def prefer_erosita_catalogue(
     region: Cone,
     native: Callable[[Cone], Awaitable[XRAY]],
     vizier: Callable[[Cone], Awaitable[XRAY]],
+    nadc: Callable[[Cone], Awaitable[XRAY]] | None = None,
 ) -> XRAY:
-    """Use the published DR1 Main VizieR catalogue if eRODat is unavailable."""
+    """Try eRODat, VizieR, then the optional NADC DR1 detection fallback."""
     primary = await native(region)
-    if primary.outcome.status != "unavailable":
+    if primary.items or primary.outcome.status not in ("unavailable", "partial"):
         return primary
     fallback = await vizier(region)
     fallback.evidence = primary.evidence + fallback.evidence
     fallback.warnings += (
-        f"eRODat DR1_Main unavailable ({primary.outcome.detail or 'unspecified'}); queried the published VizieR DR1 main catalogue.",
+        f"eRODat DR1_Main {primary.outcome.status} ({primary.outcome.detail or 'unspecified'}); queried the published VizieR DR1 main catalogue.",
     )
+    if nadc is None or fallback.query_complete or fallback.items:
+        return fallback
+    alternate = await nadc(region)
+    if alternate.items:
+        alternate.evidence = fallback.evidence + alternate.evidence
+        alternate.warnings += fallback.warnings + (
+            f"VizieR DR1 Main incomplete ({fallback.outcome.detail or fallback.outcome.status}); queried NADC eROSITA.",
+        )
+        return alternate
+    fallback.warnings += (
+        f"NADC eROSITA fallback unavailable ({alternate.outcome.detail or alternate.outcome.status}).",
+    )
+    fallback.evidence += alternate.evidence
     return fallback
 
 

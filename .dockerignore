@@ -1,0 +1,15 @@
+# Send only installation inputs. No local credentials, exports, tests or reports.
+**
+!Dockerfile
+!.dockerignore
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+!src/ep_mcp/
+!src/ep_mcp/**
+!xray_archive/
+!xray_archive/ep_survey_contract/
+!xray_archive/ep_survey_contract/**
+**/__pycache__
+**/*.py[cod]

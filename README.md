@@ -22,7 +22,7 @@ flowchart TB
 ```
 
 
-EP MCP 是一个只读的本地[模型上下文协议（Model Context Protocol）](https://modelcontextprotocol.io/)服务器，用于核查爱因斯坦探针已处理的候选体。它整理爱因斯坦探针元数据、识别候选体对应源、收集历史 X 射线和 GCN 上下文，并生成包含溯源、覆盖范围和科学不确定性的档案。此公开测试版本为 `v0.1.0-beta.1`（Python 包元数据中的版本为 `0.1.0b1`）。
+EP MCP 是一个只读的本地[模型上下文协议（Model Context Protocol）](https://modelcontextprotocol.io/)服务器，用于核查爱因斯坦探针已处理的候选体。它整理爱因斯坦探针元数据、识别候选体对应源、收集历史 X 射线和 GCN 上下文，并生成包含溯源、覆盖范围和科学不确定性的档案。此公开测试版本为 `v0.1.0-beta.2`（Python 包元数据中的版本为 `0.1.0b2`）。
 
 ## 运行真实候选体示例
 
@@ -60,7 +60,7 @@ uv run --frozen ep-mcp --help
 ---
 
 
-EP MCP is a read-only, local [Model Context Protocol](https://modelcontextprotocol.io/) server for vetting processed Einstein Probe candidates. It organizes EP metadata, identifies candidate counterparts, collects historical X-ray and GCN context, and produces a dossier with provenance, coverage, and scientific uncertainties. The proposed public beta is `v0.1.0-beta.1` (`0.1.0b1` in Python package metadata).
+EP MCP is a read-only, local [Model Context Protocol](https://modelcontextprotocol.io/) server for vetting processed Einstein Probe candidates. It organizes EP metadata, identifies candidate counterparts, collects historical X-ray and GCN context, and produces a dossier with provenance, coverage, and scientific uncertainties. The proposed public beta is `v0.1.0-beta.2` (`0.1.0b2` in Python package metadata).
 
 ```mermaid
 flowchart TB

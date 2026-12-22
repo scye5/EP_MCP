@@ -395,7 +395,24 @@ class ArchiveBatch(Record, Generic[ItemT]):
     queries: list[ArchiveQueryResult[ItemT]]
 
 
+class HistoricalFluxSummary(Record):
+    provider: str
+    release: str | None
+    mission: str | None
+    kind: Literal["detection", "upper_limit"]
+    value: float
+    unit: str
+    band: EnergyBand | None
+    confidence: float | None
+    confidence_convention: str | None
+    spectral_model: str | None
+    absorption: str | None
+    evidence_id: str
+
+
 class DossierSummary(Record):
+    historical_flux_examples: list[HistoricalFluxSummary] = Field(default_factory=list, max_length=12)
+    historical_flux_count: int = 0
     allwise_linked_groups: int | None = None
     allwise_count: int | None = None
     allwise_route: str | None = None
@@ -417,7 +434,22 @@ class DossierSummary(Record):
     @classmethod
     def from_investigation(cls, run: CandidateInvestigation) -> Self:
         dossier = run.dossier
+        fluxes = [
+            HistoricalFluxSummary(
+                provider=query.outcome.provider, release=query.outcome.release,
+                mission=row.mission, kind=row.kind, value=row.measurement.value,
+                unit=row.measurement.unit, band=row.band, confidence=row.confidence,
+                confidence_convention=row.confidence_convention,
+                spectral_model=row.spectral_model, absorption=row.absorption,
+                evidence_id=row.provenance[0].evidence_id,
+            )
+            for query in (dossier.history.measurements if dossier.history else [])
+            for row in query.items
+            if row.quantity == "energy_flux" and row.provenance
+        ]
         return cls(
+            historical_flux_examples=fluxes[:12],
+            historical_flux_count=len(fluxes),
             allwise_linked_groups=dossier.infrared.linked_groups if dossier.infrared and dossier.allwise and dossier.allwise.status!="unavailable" else None,
             allwise_count=len(dossier.allwise.records) if dossier.allwise and dossier.allwise.status!="unavailable" else None,
             allwise_route=dossier.allwise.route if dossier.allwise else None,

@@ -1,6 +1,6 @@
 [project]
 name = "ep-mcp-server"
-version = "0.1.0b1"
+version = "0.1.0b2"
 description = "Read-only MCP server for processed Einstein Probe candidate vetting"
 readme = "README.md"
 requires-python = ">=3.11"

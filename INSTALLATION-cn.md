@@ -29,6 +29,32 @@ uv run --frozen ep-mcp --transport streamable-http --ep-mode offline \
   --ep-observation-mode fixture
 ```
 
+## Docker 部署
+
+在仓库根目录构建 Linux 容器镜像。镜像使用 Python 3.12 和 `uv.lock` 安装锁定依赖，不包含本地 EP 导出、测试结果和凭据。
+
+```sh
+docker build -t ep-mcp:0.1.0b2 .
+docker run --rm -p 127.0.0.1:8765:8765 ep-mcp:0.1.0b2
+```
+
+默认以 fixture Streamable HTTP 模式启动，客户端使用 `http://127.0.0.1:8765/mcp`。公开科学档案模式通过以下命令启用。
+
+```sh
+docker run --rm -p 127.0.0.1:8765:8765 \
+  ep-mcp:0.1.0b2 --transport streamable-http --http-public-archives
+```
+
+容器内部默认监听 `0.0.0.0`，宿主机端口映射限定为回环地址。直接运行 Python 安装包时默认仍为 `127.0.0.1`。可使用 `--http-bind-host` 或 `EP_HTTP_BIND_HOST` 配置监听地址。在经授权的 HTTPS 网关后部署时，配置实际代理 Origin，将私有服务访问令牌和 TDIC Token 通过运行时环境注入，真实导出通过只读挂载提供。
+
+```sh
+docker run --rm -i ep-mcp:0.1.0b2 --transport stdio --ep-mode fixture
+docker save -o ep-mcp-0.1.0b2.tar ep-mcp:0.1.0b2
+docker load -i ep-mcp-0.1.0b2.tar
+```
+
+Altair 的 OCI 容器运行时和公网接入方式需按平台配置确认。
+
 ## 准备候选体快照
 
 [候选体快照](docs/examples/candidates.json)包含五条真实的 WXT 已处理记录。文件以 `context` 描述来源，以 `records` 保存候选体。教程从快照中选用 HD 14784（`3181374`）演示完整流程。

@@ -21,15 +21,17 @@ from starlette.routing import Route
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from ep_mcp.config import ConfigurationError, ServerConfig
+from ep_mcp.adapters.ep_auth import EPCredential
 from ep_mcp.server import open_server
 
 
 class SessionServer(Server[object, types.ClientRequest]):
     """Create an independent EP service for each SDK-managed session."""
 
-    def __init__(self, config: ServerConfig) -> None:
+    def __init__(self, config: ServerConfig, credential: EPCredential | None = None) -> None:
         super().__init__("ep-mcp")
         self.config = config
+        self.credential = credential
 
     async def run(
         self,
@@ -41,7 +43,7 @@ class SessionServer(Server[object, types.ClientRequest]):
     ) -> None:
         # The manager owns transport sessions; EP owns each session's providers,
         # result store and tool registration. Use the actual service capabilities.
-        async with open_server(self.config) as server:
+        async with open_server(self.config, credential=self.credential) as server:
             await server.run(
                 read_stream,
                 write_stream,
@@ -61,19 +63,27 @@ class AccessTokenMiddleware:
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] == "http":
             values = [value for name, value in scope["headers"] if name == b"x-ep-mcp-access-token"]
-            if len(values) != 1 or not hmac.compare_digest(values[0], self.token):
+            bearer = [value[7:] for name, value in scope["headers"]
+                      if name == b"authorization" and value[:7].lower() == b"bearer "]
+            supplied = values or bearer
+            if len(supplied) != 1 or not hmac.compare_digest(supplied[0], self.token):
                 await PlainTextResponse("Unauthorized", status_code=401)(scope, receive, send)
                 return
         await self.app(scope, receive, send)
 
 
-def create_http_app(config: ServerConfig, *, access_token: str | None = None) -> Starlette:
+def create_http_app(config: ServerConfig, *, access_token: str | None = None,
+                    credential: EPCredential | None = None) -> Starlette:
     """Expose the test service on /mcp using bounded stateful sessions."""
     config = ServerConfig.model_validate({**config.model_dump(), "transport": "streamable-http"})
-    if (config.http_allow_real_offline_export or access_token is not None) and (
+    if (config.http_allow_real_offline_export or config.http_allow_live_ep or access_token is not None) and (
         access_token is None or not re.fullmatch(r"[A-Za-z0-9_-]{32,256}", access_token)
     ):
         raise ConfigurationError("HTTP access requires a strong EP_HTTP_ACCESS_TOKEN.")
+    if config.http_allow_live_ep and credential is None:
+        raise ConfigurationError("Private live HTTP requires an authorized EP_TDIC_TOKEN.")
+    if not config.http_allow_live_ep:
+        credential = None
     proxy_hosts = []
     for origin in config.http_trusted_proxy_origins:
         authority = urlsplit(origin).netloc
@@ -85,7 +95,7 @@ def create_http_app(config: ServerConfig, *, access_token: str | None = None) ->
         allowed_origins=["http://127.0.0.1:*", "http://localhost:*", *config.http_trusted_proxy_origins],
     )
     manager = StreamableHTTPSessionManager(
-        app=SessionServer(config),
+        app=SessionServer(config, credential),
         security_settings=security,
         json_response=True,
         max_sessions=16,
@@ -107,12 +117,12 @@ def create_http_app(config: ServerConfig, *, access_token: str | None = None) ->
     return app
 
 
-async def serve_http(config: ServerConfig) -> None:
-    """Run the loopback-only MCP endpoint with a single process."""
+async def serve_http(config: ServerConfig, *, credential: EPCredential | None = None) -> None:
+    """Run the MCP endpoint on the configured listener with a single process."""
     server = uvicorn.Server(
         uvicorn.Config(
-            create_http_app(config, access_token=os.environ.pop("EP_HTTP_ACCESS_TOKEN", None)),
-            host="127.0.0.1",
+            create_http_app(config, access_token=os.environ.pop("EP_HTTP_ACCESS_TOKEN", None), credential=credential),
+            host=config.http_bind_host,
             port=config.http_port,
             access_log=False,
             log_config=None,

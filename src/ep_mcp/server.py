@@ -104,7 +104,7 @@ async def open_server(
             "Could not load the scientific defaults policy."
         ) from exc
     async with AsyncExitStack() as stack:
-        if not config.live_candidate_discovery and config.observation_mode != "live":
+        if config.http_public_archives or (not config.live_candidate_discovery and config.observation_mode != "live"):
             credential = None
         coverage: EPCoverageProvider
         if config.coverage_mode == "live":
@@ -188,7 +188,9 @@ async def open_server(
                     "Could not load the configured EP JSON export."
                 ) from exc
 
-        if config.transport == "streamable-http" and not synthetic_ep and not config.http_allow_real_offline_export:
+        if config.transport == "streamable-http" and not synthetic_ep and not (
+            config.http_allow_real_offline_export or config.http_allow_live_ep or config.http_public_archives
+        ):
             raise ConfigurationError("Streamable HTTP requires a synthetic EP export.")
 
         live: LiveEPProvider | None = None
@@ -382,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
         config = parse_config(argv)
         credential = None
         invalid_local_secret = False
-        if config.live_candidate_discovery or config.observation_mode == "live":
+        if not config.http_public_archives and (config.live_candidate_discovery or config.observation_mode == "live"):
             try:
                 credential = take_ep_credential()
             except InvalidLocalEPSecret:
@@ -390,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
         if config.transport == "streamable-http":
             from ep_mcp.http_transport import serve_http
 
-            asyncio.run(serve_http(config))
+            asyncio.run(serve_http(config, credential=credential))
         else:
             asyncio.run(
                 serve_stdio(
