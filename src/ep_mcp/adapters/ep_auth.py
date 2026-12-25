@@ -17,6 +17,7 @@ class InvalidLocalEPSecret(ValueError):
 class EPCredential:
     token: SecretStr = field(repr=False)
     expires_at: datetime | None = None
+    account_id: int | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         token = self.token.get_secret_value()
@@ -42,11 +43,11 @@ def contains_ep_token(serialized: str, token: str) -> bool:
     )
 
 
-def take_ep_credential() -> EPCredential | None:
-    """Consume optional environment injection in the dedicated stdio process."""
+def take_ep_credential(*, discard: bool = False) -> EPCredential | None:
+    """Consume environment credentials even when a local login takes precedence."""
     token = os.environ.pop("EP_TDIC_TOKEN", None)
     expires = os.environ.pop("EP_TDIC_TOKEN_EXPIRES_AT", None)
-    if not token:
+    if discard or not token:
         return None
     try:
         expiry = datetime.fromisoformat(expires) if expires else None

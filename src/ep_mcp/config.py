@@ -3,6 +3,7 @@
 import argparse
 import os
 import re
+from ipaddress import ip_network
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Literal, Never, Self
@@ -33,14 +34,19 @@ class ConfigParser(argparse.ArgumentParser):
 
 class ServerConfig(Record):
     transport: Literal["stdio", "streamable-http"] = "stdio"
+    tdic_session: bool = False
     http_port: Annotated[int, Field(ge=1024, le=65535)] = 8765
     http_bind_host: Literal["127.0.0.1", "0.0.0.0"] = "127.0.0.1"
     http_trusted_proxy_origins: tuple[str, ...] = ()
     http_allow_real_offline_export: bool = False
     http_public_archives: bool = False
+    http_public_test: bool = False
     http_allow_live_ep: bool = False
-    ep_mode: EPMode = "fixture"
-    archive_mode: ArchiveMode = "fixture"
+    http_user_keys: Path | None = None
+    http_self_service: bool = False
+    http_allowed_network: tuple[str, ...] = ()
+    ep_mode: EPMode = "offline"
+    archive_mode: ArchiveMode = "live"
     nadc_first: bool = True
     archive_cache_seconds: Annotated[float, Field(ge=0, le=3600)] = 300
     offline_record_path: Path | None = None
@@ -98,59 +104,66 @@ class ServerConfig(Record):
 
     @property
     def observation_mode(self) -> ObservationMode:
+        if self.personal_http and self.ep_mode == "offline" and self.ep_observation_mode is None:
+            return self.archive_mode
         return self.ep_observation_mode or self.ep_mode
 
     @property
     def live_candidate_discovery(self) -> bool:
         return self.ep_candidate_discovery_live or self.ep_mode == "live"
 
+    @property
+    def personal_http(self) -> bool:
+        return self.http_self_service or self.http_user_keys is not None
+
     @model_validator(mode="after")
     def compatible_modes(self) -> Self:
+        if "fixture" in (self.ep_mode, self.archive_mode, self.observation_mode, self.coverage_mode, self.product_mode):
+            raise ValueError("Synthetic modes are disabled.")
+        if self.http_self_service and self.http_user_keys is not None:
+            raise ValueError("Select self-service or the personal key list, not both.")
+        if self.personal_http:
+            if (not self.http_allow_live_ep or not self.http_trusted_proxy_origins
+                    or not self.http_allowed_network
+                    or any((self.offline_record_path, self.ep_coverage_export_path,
+                            self.ep_product_export_path, self.ep_observation_export_path))):
+                raise ValueError("User sessions require private live HTTP, HTTPS origins, source networks and no exports or fixtures.")
+            if any(ip_network(net).prefixlen == 0 for net in self.http_allowed_network):
+                raise ValueError("Specify restricted source networks.")
+        elif self.http_public_test:
+            if not self.http_allowed_network or any(ip_network(net).prefixlen == 0 for net in self.http_allowed_network):
+                raise ValueError("Plain HTTP tests require restricted client networks.")
+        elif self.http_allowed_network:
+            raise ValueError("Source networks require personal HTTPS or public HTTP testing.")
+        if self.http_public_test and (self.personal_http or not self.http_public_archives):
+            raise ValueError("HTTP testing is restricted to public archives.")
+        if self.tdic_session and self.transport != "stdio":
+            raise ValueError("--tdic-session is only available for stdio.")
         profiles = (self.http_public_archives, self.http_allow_live_ep, self.http_allow_real_offline_export)
         if sum(profiles) > 1 or (any(profiles) and self.transport != "streamable-http"):
             raise ValueError("Select one HTTP access profile for Streamable HTTP.")
         if self.http_public_archives and (
             self.ep_mode != "offline"
-            or self.archive_mode == "fixture"
-            or self.coverage_mode == "fixture"
-            or self.product_mode == "fixture"
-            or self.observation_mode == "fixture"
             or self.live_candidate_discovery
             or any((self.offline_record_path, self.ep_coverage_export_path,
                     self.ep_product_export_path, self.ep_observation_export_path))
         ):
             raise ValueError("Public HTTP archives require offline EP without a candidate export and public archive sources.")
-        if self.http_allow_live_ep and self.ep_mode != "live":
-            raise ValueError("Private live HTTP requires live EP mode.")
+        if self.http_allow_live_ep and self.offline_record_path is not None:
+            raise ValueError("Do not mix private live HTTP and a shared export.")
         if self.http_allow_real_offline_export and (
             self.transport != "streamable-http"
             or self.ep_mode != "offline"
-            or self.archive_mode == "fixture"
-            or self.coverage_mode == "fixture"
-            or self.product_mode == "fixture"
             or self.observation_mode != "offline"
             or self.live_candidate_discovery
         ):
             raise ValueError("Real HTTP exports require offline EP, live or offline public archives, and offline EP observation access.")
-        if self.transport == "streamable-http" and not any(profiles) and (
-            self.ep_mode == "live"
-            or (self.ep_mode == "fixture" and self.archive_mode != "fixture")
-            or (self.ep_mode == "offline" and self.archive_mode != "live")
-            or self.coverage_mode != "fixture"
-            or self.product_mode != "fixture"
-            or self.observation_mode != "fixture"
-            or self.live_candidate_discovery
-            or self.ep_alerts_live
-        ):
-            raise ValueError("Streamable HTTP requires fixture mode or a synthetic offline EP export with live archives and fixture EP ancillary providers.")
-        if self.ep_mode == "offline" and self.offline_record_path is None and not self.http_public_archives:
-            raise ValueError("offline EP mode requires --offline-record-path")
+        if self.transport == "streamable-http" and not any(profiles):
+            raise ValueError("Choose a public, personal or owner-authorized HTTP profile.")
+        if self.http_allow_real_offline_export and self.offline_record_path is None:
+            raise ValueError("Real export mode requires --offline-record-path")
         if self.ep_mode == "live" and self.ep_query is None:
             raise ValueError("live EP mode requires an explicit candidate query")
-        if self.ep_mode == "fixture" and self.archive_mode == "live":
-            raise ValueError(
-                "live archive mode requires an offline EP export or live EP snapshot"
-            )
         return self
 
 
@@ -194,6 +207,8 @@ def _candidate_query(args: argparse.Namespace) -> CandidateQuery:
 def parse_config(argv: list[str] | None) -> ServerConfig:
     parser = ConfigParser(description="Run the read-only EP MCP server.")
     parser.add_argument("--transport", choices=("stdio", "streamable-http"), default="stdio")
+    parser.add_argument("--tdic-session", action="store_true",
+                        help="Use the local stdio token saved by ep-mcp login. Clear with ep-mcp logout.")
     parser.add_argument("--http-port", type=int, default=8765, help="Loopback HTTP port")
     parser.add_argument("--http-bind-host", choices=("127.0.0.1", "0.0.0.0"),
                         help="HTTP listener address (use all interfaces inside a managed container)")
@@ -205,25 +220,31 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
         "--http-allow-real-offline-export", action="store_true",
         help="Enable authorized real offline EP data behind an HTTP access token",
     )
+    parser.add_argument("--http-public-test", action="store_true",
+                        help="Temporary HTTP testing with public archives and restricted client networks only")
     parser.add_argument("--http-public-archives", action="store_true",
                         help="Enable credential-free public archive HTTP service without a candidate export")
     parser.add_argument("--http-allow-live-ep", action="store_true",
                         help="Enable owner-authorized live EP over private token-protected HTTP")
-    parser.add_argument("--ep-mode", choices=("fixture", "offline", "live"))
-    parser.add_argument("--archive-mode", choices=("fixture", "offline", "live"))
+    parser.add_argument("--http-user-keys", type=Path, help="Personal MCP key SHA-256 digest file for native HTTPS")
+    parser.add_argument("--http-self-service", action="store_true",
+                        help="Enable browser-based TDIC authorization over native HTTPS")
+    parser.add_argument("--http-allowed-network", action="append", help="Allowed direct peer IP or CIDR (repeatable)")
+    parser.add_argument("--ep-mode", choices=("offline", "live"))
+    parser.add_argument("--archive-mode", choices=("offline", "live"))
     parser.add_argument("--offline-record-path", type=Path)
     parser.add_argument(
-        "--ep-coverage-mode", choices=("fixture", "offline", "live"),
+        "--ep-coverage-mode", choices=("offline", "live"),
         help="Public coverage source (defaults to archive mode, independent of candidate access)",
     )
     parser.add_argument("--ep-coverage-export-path", type=Path)
     parser.add_argument(
-        "--ep-product-mode", choices=("fixture", "offline", "live"),
+        "--ep-product-mode", choices=("offline", "live"),
         help="Public product manifest source (defaults to archive mode)",
     )
     parser.add_argument("--ep-product-export-path", type=Path)
     parser.add_argument(
-        "--ep-observation-mode", choices=("fixture", "offline", "live"),
+        "--ep-observation-mode", choices=("offline", "live"),
         help="FXT search and WXT version navigation source (defaults to EP mode)",
     )
     parser.add_argument("--ep-observation-export-path", type=Path)
@@ -261,20 +282,27 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
     parser.add_argument("--archive-simbad-rows", type=int)
     parser.add_argument("--archive-gcn-pages", type=int)
     args = parser.parse_args(argv)
-    ep_mode = args.ep_mode or os.getenv("EP_PROVIDER_MODE", "offline" if args.http_public_archives else "fixture")
+    ep_mode = args.ep_mode or os.getenv("EP_PROVIDER_MODE", "offline")
     archive_mode = args.archive_mode or os.getenv(
-        "EP_ARCHIVE_MODE", "live" if args.http_public_archives else "fixture" if ep_mode == "fixture" else "offline"
+        "EP_ARCHIVE_MODE", "live" if args.transport == "streamable-http" else "offline"
     )
-    ep_query = _candidate_query(args) if ep_mode == "live" else None
+    window = args.ep_start_time or args.ep_end_time or os.getenv("EP_LIVE_START_TIME") or os.getenv("EP_LIVE_END_TIME")
+    ep_query = _candidate_query(args) if ep_mode == "live" or window else None
     try:
         return ServerConfig.model_validate(
             {
                 "transport": args.transport,
+                "tdic_session": args.tdic_session,
                 "http_port": args.http_port,
                 "http_bind_host": args.http_bind_host or os.getenv("EP_HTTP_BIND_HOST", "127.0.0.1"),
                 "http_allow_real_offline_export": args.http_allow_real_offline_export,
                 "http_public_archives": args.http_public_archives,
+                "http_public_test": args.http_public_test,
                 "http_allow_live_ep": args.http_allow_live_ep,
+                "http_user_keys": args.http_user_keys,
+                "http_self_service": args.http_self_service,
+                "http_allowed_network": tuple(args.http_allowed_network or
+                    [v.strip() for v in os.getenv("EP_HTTP_ALLOWED_NETWORKS", "").split(",") if v.strip()]),
                 "http_trusted_proxy_origins": args.http_trusted_proxy_origin
                 if args.http_trusted_proxy_origin is not None
                 else tuple(filter(None, (value.strip() for value in os.getenv("EP_HTTP_TRUSTED_PROXY_ORIGINS", "").split(",")))),
@@ -322,16 +350,6 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
         if args.transport == "streamable-http":
             raise ConfigurationError(
                 "Check HTTP provider modes, real offline export opt-in, unprivileged port and exact HTTPS trusted proxy origins."
-            ) from exc
-        if ep_mode == "offline" and not (
-            args.offline_record_path or os.getenv("EP_OFFLINE_RECORD_PATH")
-        ):
-            raise ConfigurationError(
-                "Offline EP mode requires --offline-record-path or EP_OFFLINE_RECORD_PATH."
-            ) from exc
-        if ep_mode == "fixture" and archive_mode == "live":
-            raise ConfigurationError(
-                "Live archive mode requires an offline EP export or live EP snapshot."
             ) from exc
         raise ConfigurationError(
             "Check EP and archive modes, timeouts, and archive request budgets."

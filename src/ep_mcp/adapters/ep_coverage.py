@@ -28,6 +28,9 @@ MAX_EXPORT_BYTES = 8_000_000
 
 
 class EPCoverageProvider(Protocol):
+    @property
+    def synthetic(self) -> bool: ...
+
     async def query_coverage(self, query: CoverageQuery) -> CoverageLookup: ...
 
 
@@ -69,6 +72,10 @@ HTTP_ERRORS: dict[int, tuple[CoverageStatus, str]] = {
 
 class LiveEPCoverageProvider:
     """Use only the documented public JSON operation, with no session or token."""
+
+    @property
+    def synthetic(self) -> bool:
+        return self._synthetic
 
     def __init__(
         self,
@@ -159,6 +166,10 @@ class CoverageExport(Record):
 
 class OfflineEPCoverageProvider:
     """Replay captured pages by full query. Uncaptured queries stay unavailable."""
+
+    @property
+    def synthetic(self) -> bool:
+        return self._synthetic
 
     def __init__(
         self, path: Path | Traversable | None = None, *, fixture: bool = False

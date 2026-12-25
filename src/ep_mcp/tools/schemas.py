@@ -530,6 +530,8 @@ class ToolReply(Record, Generic[ResultT]):
     status: ReplyStatus
     ep_mode: Literal["fixture", "offline", "live"]
     archive_mode: Literal["fixture", "offline", "live"]
+    configured_ep_mode: Literal["offline", "live"] | None = None
+    data_sources: list[str] = Field(default_factory=list)
     synthetic: bool
     result: ResultT | None = None
     details: ResultReference | None = None

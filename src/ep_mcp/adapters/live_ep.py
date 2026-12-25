@@ -165,6 +165,7 @@ class AuthenticatedTDIC:
             raise ValueError("synthetic TDIC mode requires an injected transport")
         self._now = now
         self._identity: int | None = None
+        self.granted: frozenset[str] = frozenset()
         self._disabled: Literal["expired", "revoked"] | None = None
         self._auth_lock = asyncio.Lock()
         self._permissions = permissions
@@ -272,6 +273,7 @@ class AuthenticatedTDIC:
         return body, _evidence(path, params, response.body, "JSON")
 
     def _invalidate(self, kind: Literal["expired", "revoked"]) -> None:
+        self.granted = frozenset()
         self._disabled = kind
         self._credential = self._identity = None
 
@@ -284,6 +286,20 @@ class AuthenticatedTDIC:
             raise LiveEPError(self._disabled, "TDIC authorization is no longer active.")
         if self._credential is None:
             raise LiveEPError("authentication", "TDIC authorization is unavailable.")
+
+    def pin_account(self, account_id: int | None) -> None:
+        """Reject a different TDIC identity when rebuilding a session's providers."""
+        if account_id is not None:
+            if self._identity is not None and self._identity != account_id:
+                self._invalidate("revoked")
+                self.ensure_active()
+            self._identity = account_id
+
+    @property
+    def verified_identity(self) -> int:
+        if not self.granted or self._identity is None:
+            raise LiveEPError("authentication", "No verified account.")
+        return self._identity
 
     async def revalidate(self) -> None:
         """Verify the same account and the permissions required by this client."""
@@ -331,6 +347,7 @@ class AuthenticatedTDIC:
             permission in self._permissions for permission in permissions
         ):
             raise LiveEPError("forbidden", self._denial_message)
+        self.granted = frozenset(self._permissions).intersection(permissions)
         identity = user["id"]
         assert isinstance(identity, int)
         return identity

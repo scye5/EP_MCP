@@ -64,9 +64,9 @@ docker run --rm "${mount[@]}" --entrypoint python "$image" \
     || die '请检查 Docker 节点、文件路径和容器 UID 10001 的只读权限'
 
 export EP_HTTP_ACCESS_TOKEN
-cid=$(docker run -d --name "$name" -p "127.0.0.1:$port:8765" \
+cid=$(docker run -d --name "$name" --network host \
     "${mount[@]}" -e EP_HTTP_ACCESS_TOKEN -e EP_ARCHIVE_CACHE_SECONDS=0 \
-    "$image" --transport streamable-http --http-bind-host 0.0.0.0 --http-port 8765 \
+    "$image" --transport streamable-http --http-bind-host 127.0.0.1 --http-port "$port" \
     --http-trusted-proxy-origin https://science.china-vo.org \
     --http-allow-real-offline-export --ep-mode offline \
     --offline-record-path /data/candidates.json --ep-observation-mode offline \

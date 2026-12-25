@@ -15,10 +15,10 @@ from mcp import types
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
 from ep_mcp.adapters.atel import ATelProvider
+from ep_mcp.adapters.tdic_login import account_command, load_session
 from ep_mcp.adapters.ep import (
     EmptyEPProvider,
     EPProvider,
-    FixtureEPProvider,
     OfflineEPProvider,
 )
 from ep_mcp.adapters.ep_auth import (
@@ -56,16 +56,16 @@ from ep_mcp.services.product_manifest import (
     ProductManifestProvider,
     ProductManifestService,
 )
-from ep_mcp.services.screening import FixtureScreeningRepository, ScreeningService
 from ep_mcp.tools.operations import Operations
-from ep_mcp.tools.registration import LiveToolAccess, Publication, register_tools
+from ep_mcp.tools.registration import LiveToolAccess, Publication, ScienceTools, build_tools
+from ep_mcp.tools.runtime import SessionRuntime
 
 LOGGER = logging.getLogger(__name__)
 
 
 class JsonLogFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        entry = {
+        entry: dict[str, str | float] = {
             "time": datetime.fromtimestamp(record.created, UTC).isoformat(),
             "level": record.levelname,
             "logger": record.name,
@@ -87,13 +87,14 @@ class JsonLogFormatter(logging.Formatter):
 
 
 @asynccontextmanager
-async def open_server(
+async def _open_science(
     config: ServerConfig,
     *,
     credential: EPCredential | None = None,
     invalid_local_secret: bool = False,
-) -> AsyncIterator[Server[object, types.ClientRequest]]:
-    """Build a server for one stdio connection and its own local credential."""
+) -> AsyncIterator[ScienceTools]:
+    """Each mode pair owns fresh providers, caches and protected result stores."""
+    bound_secret = credential
     defaults = config.scientific_defaults or files("ep_mcp.services").joinpath(
         "data/scientific_defaults.yaml"
     )
@@ -104,7 +105,7 @@ async def open_server(
             "Could not load the scientific defaults policy."
         ) from exc
     async with AsyncExitStack() as stack:
-        if config.http_public_archives or (not config.live_candidate_discovery and config.observation_mode != "live"):
+        if config.http_public_archives or (config.http_allow_live_ep and config.ep_mode != "live") or (not config.live_candidate_discovery and config.observation_mode != "live"):
             credential = None
         coverage: EPCoverageProvider
         if config.coverage_mode == "live":
@@ -118,7 +119,7 @@ async def open_server(
         else:
             try:
                 coverage = OfflineEPCoverageProvider(
-                    config.ep_coverage_export_path, fixture=config.coverage_mode == "fixture"
+                    config.ep_coverage_export_path
                 )
             except (OSError, ValueError) as exc:
                 raise ConfigurationError("Could not load the EP coverage export.") from exc
@@ -130,7 +131,7 @@ async def open_server(
         else:
             try:
                 manifests = OfflineEPManifestProvider(
-                    config.ep_product_export_path, fixture=config.product_mode == "fixture"
+                    config.ep_product_export_path
                 )
             except (OSError, ValueError, ProductManifestError) as exc:
                 raise ConfigurationError("Could not load the EP product manifest export.") from exc
@@ -165,7 +166,6 @@ async def open_server(
             try:
                 observations = OfflineEPObservationProvider(
                     config.ep_observation_export_path,
-                    fixture=config.observation_mode == "fixture",
                 )
             except (OSError, ValueError) as exc:
                 raise ConfigurationError("Could not load the EP observation export.") from exc
@@ -176,9 +176,7 @@ async def open_server(
         local_mode: EPMode = "offline" if config.ep_mode == "live" else config.ep_mode
         try:
             local: OfflineEPProvider | None = None
-            if config.ep_mode == "fixture":
-                local = FixtureEPProvider(resolver)
-            elif config.offline_record_path is not None:
+            if config.offline_record_path is not None:
                 local = OfflineEPProvider(config.offline_record_path, resolver)
             if local is not None:
                 ep, local_snapshot, synthetic_ep = local, True, local.context.synthetic
@@ -188,16 +186,19 @@ async def open_server(
                     "Could not load the configured EP JSON export."
                 ) from exc
 
-        if config.transport == "streamable-http" and not synthetic_ep and not (
-            config.http_allow_real_offline_export or config.http_allow_live_ep or config.http_public_archives
-        ):
-            raise ConfigurationError("Streamable HTTP requires a synthetic EP export.")
+        if synthetic_ep or manifests.synthetic or navigation.synthetic or coverage.synthetic:
+            raise ConfigurationError("Synthetic sources are disabled.")
 
         live: LiveEPProvider | None = None
         state: LiveEPAvailability = "disabled"
         candidate_policy = HttpPolicy(
             total_seconds=config.ep_timeout, max_bytes=8_000_000, retries=1
         )
+        def pinned(provider: LiveEPProvider) -> LiveEPProvider:
+            if credential is not None:
+                provider.pin_account(credential.account_id)
+            return provider
+
         if config.ep_mode == "live":
             assert config.ep_query is not None
             state = (
@@ -206,13 +207,13 @@ async def open_server(
             if credential is not None:
                 try:
                     live = await stack.enter_async_context(
-                        LiveEPProvider(
+                        pinned(LiveEPProvider(
                             resolver,
                             config.ep_query,
                             credential.token,
                             expires_at=credential.expires_at,
                             policy=candidate_policy,
-                        )
+                        ))
                     )
                 except LiveEPError as exc:
                     state = live_ep_availability(exc)
@@ -225,13 +226,13 @@ async def open_server(
             if credential is not None:
                 try:
                     discovery_provider = await stack.enter_async_context(
-                        LiveEPProvider(
+                        pinned(LiveEPProvider(
                             resolver,
                             None,
                             credential.token,
                             expires_at=credential.expires_at,
                             policy=candidate_policy,
-                        )
+                        ))
                     )
                 except LiveEPError as exc:
                     discovery_state = live_ep_availability(exc)
@@ -249,9 +250,8 @@ async def open_server(
             )
         results = ResultStore()
         stack.callback(results.clear)
-        screening = ScreeningService(FixtureScreeningRepository.bundled())
         operations = Operations(
-            CandidateInvestigationService(ep, resolver, archives, config.archive_mode == "fixture"),
+            CandidateInvestigationService(ep, resolver, archives, False),
             results,
             coverage,
             product_service,
@@ -261,7 +261,6 @@ async def open_server(
             EPSAProvider(config.archive_timeout, config.archive_concurrency),
             candidate_discovery_state=discovery_state,
             alert_lookup=alert_lookup,
-            screening=screening,
         )
         live_access = None
         if live is not None:
@@ -271,7 +270,7 @@ async def open_server(
                 replace(
                     operations,
                     investigation=CandidateInvestigationService(
-                        live, resolver, archives, config.archive_mode == "fixture"
+                        live, resolver, archives, False
                     ),
                     results=protected_results,
                     candidate_discovery=live,
@@ -302,54 +301,54 @@ async def open_server(
             )
             stack.callback(fxt_results.clear)
 
-        claimed = False
-
-        @asynccontextmanager
-        async def connection(
-            _: Server[object, types.ClientRequest],
-        ) -> AsyncIterator[object]:
-            nonlocal claimed
-            if claimed:
-                raise RuntimeError("An EP server is bound to a single stdio connection.")
-            claimed = True
-            try:
-                yield None
-            finally:
-                results.clear()
-                for protected in (
-                    live_access,
-                    fxt_access,
-                    discovery_access if discovery_access is not live_access else None,
-                ):
-                    if protected is not None:
-                        protected.publication.store.clear()
-                        await protected.provider.__aexit__()
-
-        try:
-            server_version = version("ep-mcp-server")
-        except PackageNotFoundError:
-            server_version = "development"
-        server: Server[object, types.ClientRequest] = Server(
-            "ep-mcp",
-            version=server_version,
-            lifespan=connection,
-            instructions=(
-                "Read-only processed Einstein Probe vetting. Preserve synthetic labels, scientific "
-                "assumptions and provider outcomes. Read capability availability at ep://capabilities "
-                "and detailed JSON at the returned result URI."
-            ),
-        )
-        register_tools(
-            server,
+        yield build_tools(
             operations,
-            Publication(config, results, synthetic_ep, local_mode, secret=credential),
+            Publication(config, results, synthetic_ep, local_mode, secret=bound_secret),
             live=live_access,
             fxt=fxt_access,
             discovery=discovery_access,
             unavailable=state,
             local_snapshot=local_snapshot,
-            secret=credential,
+            secret=bound_secret,
         )
+
+
+@asynccontextmanager
+async def open_server(
+    config: ServerConfig,
+    *,
+    credential: EPCredential | None = None,
+    invalid_local_secret: bool = False,
+) -> AsyncIterator[Server[object, types.ClientRequest]]:
+    """Own a runtime for exactly one MCP connection."""
+    try:
+        server_version = version("ep-mcp-server")
+    except PackageNotFoundError:
+        server_version = "development"
+
+    async with SessionRuntime(config, credential, invalid_local_secret, _open_science) as runtime:
+        claimed = False
+
+        @asynccontextmanager
+        async def connection(_: Server[object, types.ClientRequest]) -> AsyncIterator[object]:
+            nonlocal claimed
+            if claimed:
+                raise RuntimeError("Each EP server accepts one connection.")
+            claimed = True
+            try:
+                yield None
+            finally:
+                await runtime.close()
+
+        server: Server[object, types.ClientRequest] = Server(
+            "ep-mcp", version=server_version, lifespan=connection,
+            instructions=(
+                "Use get_runtime_config for session modes and permissions. Before changing modes, "
+                "ask the user whether to clear or keep the current cache. Preserve provenance, "
+                "assumptions and provider outcomes. Read detailed JSON at the returned result URI."
+            ),
+        )
+        runtime.register(server)
         yield server
 
 
@@ -381,12 +380,21 @@ def main(argv: list[str] | None = None) -> int:
     logging.getLogger("mcp").setLevel(logging.WARNING)
     logging.getLogger("httpx").setLevel(logging.WARNING)
     try:
-        config = parse_config(argv)
+        args = sys.argv[1:] if argv is None else argv
+        if args and args[0] in ("login", "logout"):
+            return account_command(args)
+        if args and args[0] in ("cloud-bind", "cloud-unbind", "cloud-key-digest"):
+            from ep_mcp.cloud_login import cloud_command
+
+            return cloud_command(args)
+        config = parse_config(args)
         credential = None
         invalid_local_secret = False
-        if not config.http_public_archives and (config.live_candidate_discovery or config.observation_mode == "live"):
+        if not config.personal_http and not config.http_public_archives and (config.http_allow_live_ep or config.tdic_session or config.live_candidate_discovery or config.observation_mode == "live"):
             try:
-                credential = take_ep_credential()
+                credential = take_ep_credential(discard=config.tdic_session)
+                if config.tdic_session:
+                    credential = load_session()
             except InvalidLocalEPSecret:
                 invalid_local_secret = True
         if config.transport == "streamable-http":

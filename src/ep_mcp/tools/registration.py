@@ -11,7 +11,6 @@ from typing import Generic, Protocol, TypeVar
 from uuid import uuid4
 
 from mcp import McpError, types
-from mcp.server import Server
 from mcp.server.lowlevel.helper_types import ReadResourceContents
 from pydantic import AnyUrl, ValidationError
 from pydantic.json_schema import JsonSchemaMode, JsonSchemaValue
@@ -46,7 +45,7 @@ from ep_mcp.models.measurement_report import (
     EPMeasurementValidationReport,
 )
 from ep_mcp.models.observation import Observation
-from ep_mcp.models.screening import ScreeningReport, ScreeningResult
+from ep_mcp.models.screening import ScreeningResult
 from ep_mcp.repositories.results import PREFIX, ResultStore, page_count, result_page
 from ep_mcp.services.association import AssociationResult
 from ep_mcp.services.history import HistoricalInvestigation
@@ -76,7 +75,6 @@ from ep_mcp.tools.schemas import (
     ReplyStatus,
     ResultReference,
     ResultT,
-    ScreenInput,
     ToolReply,
     VetInput,
     XRayInput,
@@ -239,7 +237,8 @@ class Publication:
         return self.candidate_mode or self.config.ep_mode
 
     def render(
-        self, result_type: type[ToolReply[ResultT]], payload: Payload[ResultT]
+        self, result_type: type[ToolReply[ResultT]], payload: Payload[ResultT],
+        *, source: str | None = None,
     ) -> types.CallToolResult:
         reply = result_type(
             request_id=uuid4().hex,
@@ -280,6 +279,21 @@ class Publication:
                 warnings=["Result withheld because it contained credential material."],
             )
             payload = Payload(None)
+        if reply.synthetic or _marked_synthetic(reply.model_dump()) or (
+            payload.details and _marked_synthetic(payload.details.model_dump())
+        ):
+            reply = result_type(request_id=reply.request_id, ep_mode=self.mode,
+                                archive_mode=self.config.archive_mode, status="error",
+                                synthetic=True, warnings=["Synthetic result withheld."])
+            payload = Payload(None)
+        reply.configured_ep_mode = "live" if self.config.ep_mode == "live" else "offline"
+        sources = {item.outcome.provider for item in reply.provider_outcomes}
+        if source and reply.status not in ("error", "invalid_input"):
+            sources.add(source)
+        for record in (reply.result, payload.details):
+            if record is not None:
+                sources.update(_evidence_sources(record))
+        reply.data_sources = sorted(sources)
         if payload.details:
             self._reference(reply, payload.details)
         if (
@@ -336,6 +350,22 @@ class Publication:
             reply.warnings.append(
                 "Detailed result exceeded the snapshot storage budget."
             )
+
+
+def _evidence_sources(record: Record) -> set[str]:
+    """Index actual providers before large results move to paged resources."""
+    providers: set[str] = set()
+    pending: list[object] = [record]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, Record):
+            provider = getattr(item, "provider", None)
+            if isinstance(provider, str) and len(provider) <= 128:
+                providers.add(provider)
+            pending.extend(vars(item).values())
+        elif isinstance(item, (tuple, list)):
+            pending.extend(item)
+    return providers
 
 
 class RegisteredTool(Protocol):
@@ -415,7 +445,26 @@ class Tool(Generic[A, ResultT]):
                 live.ensure_active()
             if notice is not None:
                 payload.warnings.append(notice)
-            return publication.render(self.output_type, payload)
+            source = None
+            if arguments.get("backend") == "astroquery":
+                source = "ESA EPSA"
+            elif arguments.get("observation") is not None:
+                source = "supplied observation"
+            elif live is not None or publication.mode == "live":
+                source = "EP TDIC"
+            elif self.name == "list_ep_candidates" or arguments.get("candidate_id") is not None:
+                source = "EP offline export"
+            elif self.name == "check_ep_coverage" or (
+                self.name == "search_fxt_observations" and arguments.get("window") is not None
+            ):
+                source = f"EP coverage ({publication.config.coverage_mode})"
+            elif self.name in ("get_data_inventory", "get_data_product_reference"):
+                source = f"EP product metadata ({publication.config.product_mode})"
+            elif self.name in ("get_ep_observation", "search_fxt_observations"):
+                source = f"EP observation metadata ({publication.config.observation_mode})"
+            elif arguments.get("position") is not None:
+                source = "supplied position"
+            return publication.render(self.output_type, payload, source=source)
         except LiveEPError:
             raise
         except InvestigationInputError as exc:
@@ -461,6 +510,19 @@ class LiveToolAccess:
             raise
 
 
+def _marked_synthetic(value: object) -> bool:
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, dict):
+            if item.get("synthetic") is True:
+                return True
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+    return False
+
+
 def _contains_credential(
     arguments: dict[str, object], secret: EPCredential | None
 ) -> bool:
@@ -485,8 +547,17 @@ def _contains_credential(
     return False
 
 
-def register_tools(
-    server: Server[object, types.ClientRequest],
+@dataclass
+class ScienceTools:
+    definitions: list[types.Tool]
+    call: Callable[[str, dict[str, object]], Awaitable[types.CallToolResult]]
+    read: Callable[[AnyUrl], Awaitable[list[ReadResourceContents]]]
+    resources: Callable[[], Awaitable[list[types.Resource]]]
+    templates: Callable[[], Awaitable[list[types.ResourceTemplate]]]
+    live: LiveToolAccess | None
+
+
+def build_tools(
     operations: Operations,
     publication: Publication,
     *,
@@ -496,7 +567,7 @@ def register_tools(
     unavailable: LiveEPAvailability = "disabled",
     local_snapshot: bool = True,
     secret: EPCredential | None = None,
-) -> None:
+) -> ScienceTools:
     def capabilities_snapshot() -> EPCapabilities:
         state = live.state if live else unavailable
         return EPCapabilities(
@@ -704,24 +775,9 @@ def register_tools(
             ToolReply[DossierSummary],
             Operations.vet,
         ),
-        "screen_ep_candidates": Tool(
-            "screen_ep_candidates",
-            "Screen EP Galactic transient candidates for XRB-like / CV-like evidence using "
-            "Bayesian counterpart matching and versioned YAML rules. Returns a ranked table "
-            "with labels, scores, missing evidence and a stored JSON dossier per source. "
-            "Fixture dataset is a synthetic replay, not live EP data.",
-            ScreenInput,
-            ToolReply[ScreeningReport],
-            Operations.screen_candidates,
-        ),
     }
     definitions = [tool.definition() for tool in tools.values()]
 
-    @server.list_tools()  # type: ignore[no-untyped-call, untyped-decorator]
-    async def list_tools() -> list[types.Tool]:
-        return definitions
-
-    @server.call_tool(validate_input=False)  # type: ignore[untyped-decorator]
     async def call_tool(
         name: str, arguments: dict[str, object]
     ) -> types.CallToolResult:
@@ -734,6 +790,14 @@ def register_tools(
                     warnings=["Credentials are not tool inputs."],
                 ),
             )
+        if _marked_synthetic(arguments):
+            return publication.render(ToolReply[Record], Payload(
+                None, status="invalid_input", warnings=["Synthetic input is disabled."]))
+        if publication.config.archive_mode == "offline" and (
+            arguments.get("backend") == "astroquery" or arguments.get("check_availability") is True
+        ):
+            return publication.render(ToolReply[Record], Payload(
+                None, status="unavailable", warnings=["Live archive access is disabled."]))
         tool = tools.get(name)
         if tool is None:
             return publication.render(
@@ -766,6 +830,13 @@ def register_tools(
                 )
             except LiveEPError as exc:
                 live.record_failure(exc)
+        if needs_candidate and not local_snapshot:
+            return publication.render(
+                ToolReply[Record],
+                Payload(None, status="unavailable", warnings=[
+                    "No authorized EP snapshot is available in this mode."
+                ]),
+            )
         notice = (
             "Live EP candidate access is unavailable. This result uses the credential-free source."
             if needs_candidate and publication.config.ep_mode == "live"
@@ -773,7 +844,6 @@ def register_tools(
         )
         return await tool.execute(arguments, operations, publication, notice=notice)
 
-    @server.list_resources()  # type: ignore[no-untyped-call, untyped-decorator]
     async def list_resources() -> list[types.Resource]:
         return [
             types.Resource(
@@ -784,7 +854,6 @@ def register_tools(
             )
         ]
 
-    @server.list_resource_templates()  # type: ignore[no-untyped-call, untyped-decorator]
     async def templates() -> list[types.ResourceTemplate]:
         return [
             types.ResourceTemplate(
@@ -801,7 +870,6 @@ def register_tools(
             ),
         ]
 
-    @server.read_resource()  # type: ignore[no-untyped-call, untyped-decorator]
     async def read_resource(uri: AnyUrl) -> list[ReadResourceContents]:
         if str(uri) == CAPABILITIES_URI:
             if live is not None:
@@ -846,5 +914,7 @@ def register_tools(
             except ValueError as exc:
                 raise McpError(types.ErrorData(code=types.INVALID_PARAMS, message=str(exc))) from exc
         return [ReadResourceContents(content=payload, mime_type="application/json")]
+
+    return ScienceTools(definitions, call_tool, read_resource, list_resources, templates, live)
 
 

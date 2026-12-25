@@ -14,7 +14,7 @@ ROSAT 2RXS 优先读取 NADC 计数率，再由 VizieR 提供能量流量。按�
 
 ## 公开档案快速查询
 
-`--archive-mode live` 下可调用 `search_archive_evidence`。默认先查询 [NADC MCP](https://nadc.china-vo.org/ai/mcp)，会发送公开查询所需的坐标、适用的搜索半径和时间窗。设置 `EP_NADC_FIRST=false` 后重启可直接使用回退路径。档案模式为 fixture 或 offline 时该工具返回 unavailable。
+`--archive-mode live` 下可调用 `search_archive_evidence`。默认先查询 [NADC MCP](https://nadc.china-vo.org/ai/mcp)，会发送公开查询所需的坐标、适用的搜索半径和时间窗。设置 `EP_NADC_FIRST=false` 后重启可直接使用回退路径。档案模式为 offline 时该工具返回 unavailable。
 
 ```json
 {
@@ -35,7 +35,7 @@ ROSAT 2RXS 优先读取 NADC 计数率，再由 VizieR 提供能量流量。按�
 
 路由决策（2026-12-18）采用独立查询入口，保留原有完整查证的流量、置信度和检索范围。可通过 `uv run python benchmarks/compare_nadc.py --live --rounds 3` 显式发起配对测试。每行输出一组 JSON。两条路径独立计时，NADC 失败不会计作直连成功。
 
-使用 `--archive-mode live` 时，SIMBAD 和 NED 锥形搜索默认先把坐标、半径和星表名发送到 [NADC MCP](https://nadc.china-vo.org/ai/mcp)。如坐标不宜发送到 NADC，请在启动环境设置 `EP_NADC_FIRST=false` 并重启，以保留原有直连方式。档案模式为 offline 或 fixture 时不访问 NADC。候选体模式 `--ep-mode offline` 本身不会关闭在线档案查询。
+使用 `--archive-mode live` 时，SIMBAD 和 NED 锥形搜索默认先把坐标、半径和星表名发送到 [NADC MCP](https://nadc.china-vo.org/ai/mcp)。如坐标不宜发送到 NADC，请在启动环境设置 `EP_NADC_FIRST=false` 并重启，以保留原有直连方式。档案模式为 offline 时不访问 NADC。候选体模式 `--ep-mode offline` 本身不会关闭在线档案查询。
 
 设置 `EP_NADC_PUBLIC_DNS=true` 可在服务进程中通过 `dig`（须在 PATH 中可用）查询配置的 DNS 解析器。每个 NADC MCP 会话解析公网 IPv4 地址，保留原 HTTPS 域名、SNI 和证书验证。此选项只对 NADC 请求启用直连 HTTPS，无需修改系统 DNS 或 hosts 文件。默认使用操作系统解析方式。
 
@@ -57,52 +57,34 @@ ROSAT 2RXS 优先读取 NADC 计数率，再由 VizieR 提供能量流量。按�
 
 请求坐标转换为 ICRS 度，半径使用角秒。按项目假设将返回坐标解释为 ICRS，并在结果中标记。保留原始行，不推断红移参考系。Gaia DR3 仍直连以保留参考历元、自行和距离信息。名称解析、历史流量上限、告警及科学评估沿用原有实现。
 
-受信任的本地 MCP 客户端会启动一个专用 stdio 进程。命令行标志优先于对应的环境设置。启动器直接向进程提供环境设置。默认配置无需账户、网络连接或配置文件。
+受信任的本地 MCP 客户端会启动一个专用 stdio 进程。命令行标志优先于对应的环境设置。启动器直接向进程提供环境设置。公开档案查询需要网络连接。
 
-| EP 模式 | 候选体数据源 | 默认存档模式 |
-| --- | --- | --- |
-| `fixture` | 随附的合成案例 | `fixture` |
-| `offline` | 已处理的 JSON 导出数据 | `offline` |
-| `live` | 一个获授权的 TDIC 快照，可选离线回退 | `offline` |
-
-存档 `fixture` 模式会重放合成证据。存档 `offline` 模式会将断开连接的服务商报告为不可用。存档 `live` 模式可在 EP 使用 `offline` 或 `live` 模式时启用真实的公共存档查询。实时存档请求可能会向第三方发送候选体坐标、名称和查询时间窗口。请使用受信任且获准处理相应数据的导出文件和客户端。[数据源](data_sources-cn.md) · [安全和访问](../SECURITY-cn.md)
-
-## 无凭据示例
-
-请在检出目录中运行以下命令。若要使用第二条命令处理真实数据，请将随附的合成示例路径替换为结构相同且获授权的导出文件。
-
-```sh
-uv run --frozen ep-mcp --ep-mode fixture --archive-mode fixture
-uv run --frozen ep-mcp --ep-mode offline --archive-mode offline \
-  --offline-record-path "$PWD/src/ep_mcp/adapters/data/synthetic_export.json"
-```
-
-归档模式 `offline` 禁用归档查询，返回 `unavailable`。本地 EP 导出配合合成归档回放时，请使用 `--ep-mode offline --archive-mode fixture`。只有 `--archive-mode live` 启用真实归档客户端。
+候选体模式默认为 `offline`。Docker 和 HTTP 默认使用 `live` 外部档案，本地 stdio 默认使用 `offline` 档案。未挂载真实导出时不提供本地候选体。公开查询可能将坐标、名称和时间窗发送到外部服务。无网络授权时请使用 `--archive-mode offline`。通过 [会话工具](private-https.md) 查看和切换当前模式。
 
 只有在联合处理并向公共存档传输数据已获授权时，才添加 `--archive-mode live --archive-timeout 30 --archive-concurrency 8`。为确保运行可复现，请记录运行模式、导出文件修订版和检索日期、本地策略版本、参数及结果摘要。
 
 ## EP 公开观测覆盖
 
-使用 `uv run --frozen ep-mcp --ep-coverage-mode live` 启用 `check_ep_coverage` 的 EP 匿名 JSON API 查询。该选项独立于候选体访问模式。覆盖数据源默认沿用归档模式。使用 `--ep-coverage-mode offline --ep-coverage-export-path PATH` 回放本地查询结果。导出文件保存原始查询、结果页、采集时间与合成数据标记。 [合成导出示例](../src/ep_mcp/adapters/data/synthetic_coverage.json) · [工具和结果说明](tools_reference-cn.md)
+使用 `uv run --frozen ep-mcp --ep-coverage-mode live` 启用 `check_ep_coverage` 的 EP 匿名 JSON API 查询。该选项独立于候选体访问模式。覆盖数据源默认沿用归档模式。使用 `--ep-coverage-mode offline --ep-coverage-export-path PATH` 回放本地查询结果。导出文件保存原始查询、结果页、采集时间与合成数据标记。 · [工具和结果说明](tools_reference-cn.md)
 
 ## EP 公开产品清单
 
-使用 `uv run --frozen ep-mcp --ep-product-mode live` 启用匿名清单查询，适用于独立工具和测量验证中的可选 `product_manifest`。产品模式默认沿用归档模式。使用 `--ep-product-mode offline --ep-product-export-path PATH` 回放本地采集的公开清单页。 [合成导出示例](../src/ep_mcp/adapters/data/synthetic_manifests.json)
+使用 `uv run --frozen ep-mcp --ep-product-mode live` 启用匿名清单查询，适用于独立工具和测量验证中的可选 `product_manifest`。产品模式默认沿用归档模式。使用 `--ep-product-mode offline --ep-product-export-path PATH` 回放本地采集的公开清单页。
 
 ## FXT 搜索和 WXT 观测版本
 
-使用 `--ep-observation-mode live` 启用 FXT 搜索和 WXT 版本导航。FXT 按位置或源 ID 查询需要本地注入具备 API 资格的 `EP_TDIC_TOKEN`，且具有 `FXT_ACCESS` 或 `FXT_VIEW` 权限。WXT 版本导航使用匿名访问。按位置和时间查询 FXT 公开覆盖时，使用 `--ep-coverage-mode live`。离线回放使用 `--ep-observation-export-path PATH`。 [合成导出示例](../src/ep_mcp/adapters/data/synthetic_observations.json)
+使用 `--ep-observation-mode live` 启用 FXT 搜索和 WXT 版本导航。FXT 按位置或源 ID 查询需要本地注入具备 API 资格的 TDIC 凭据（stdio 使用 `ep-mcp login` 和 `--tdic-session`），且具有 `FXT_ACCESS` 或 `FXT_VIEW` 权限。WXT 版本导航使用匿名访问。按位置和时间查询 FXT 公开覆盖时，使用 `--ep-coverage-mode live`。离线回放使用 `--ep-observation-export-path PATH`。
 
 ## 获授权的 WXT 候选体查询
 
-使用 `--ep-candidate-discovery-live` 启用 `list_ep_transient_candidates`，并在本地配置具有 API 资格且具备 `WXT_ACCESS` 或 `TA_TOOLS` 权限的 `EP_TDIC_TOKEN`。查询的时间窗口由工具参数提供。使用 `--ep-mode live` 时也可使用该工具。 [凭据配置](../SECURITY-cn.md)
+使用 `--ep-candidate-discovery-live` 启用 `list_ep_transient_candidates`，并在本地配置具有 API 资格且具备 `WXT_ACCESS` 或 `TA_TOOLS` 权限的 TDIC 凭据（stdio 使用 `ep-mcp login` 和 `--tdic-session`）。查询的时间窗口由工具参数提供。使用 `--ep-mode live` 时也可使用该工具。 [凭据配置](../SECURITY-cn.md)
 
 ## 设置项
 
 | 标志 | 环境变量 | 默认值或适用范围 |
 | --- | --- | --- |
-| `--ep-mode` | `EP_PROVIDER_MODE` | `fixture` |
-| `--archive-mode` | `EP_ARCHIVE_MODE` | EP 为 fixture 时使用 `fixture`，其他情况使用 `offline` |
+| `--ep-mode` | `EP_PROVIDER_MODE` | `offline` |
+| `--archive-mode` | `EP_ARCHIVE_MODE` | Docker/HTTP `live`, stdio `offline` |
 | `--ep-coverage-mode` | `EP_COVERAGE_MODE` | 默认沿用归档模式，独立于候选体访问 |
 | `--ep-coverage-export-path` | `EP_COVERAGE_EXPORT_PATH` | 可选的离线覆盖 JSON 导出文件 |
 | `--ep-product-mode` | `EP_PRODUCT_MODE` | 默认沿用归档模式，独立于候选体访问 |
@@ -118,4 +100,4 @@ uv run --frozen ep-mcp --ep-mode offline --archive-mode offline \
 | `--ep-ra`、`--ep-dec`、`--ep-radius-deg` |  | 可选的实时锥形查询，需同时提供，单位为 FK5 J2000 度 |
 | `--ep-timeout` | `EP_LIVE_TIMEOUT` | 每次 TDIC 请求 25 秒，包含允许的重试；上限 120 秒 |
 
-实时查询窗口使用带时区的 ISO 8601 整秒时间戳，跨度最多三天。TDIC 会严格筛选位于边界时间之间的观测，并为每次观测和 CMOS 选择最新版本。受信任的本地启动器可以向专用进程注入 `EP_TDIC_TOKEN`，并在已知时注入 `EP_TDIC_TOKEN_EXPIRES_AT`。使用明确获授权的时间窗口，通过 `ep-mcp --ep-mode live --archive-mode offline` 启动服务。通过 `ep://capabilities` 查看实际生效的访问状态；更改时间窗口或凭据时，请重启专用进程。[安全和访问](../SECURITY-cn.md)
+实时查询窗口使用带时区的 ISO 8601 整秒时间戳，跨度最多三天。TDIC 会严格筛选位于边界时间之间的观测，并为每次观测和 CMOS 选择最新版本。在终端运行 `ep-mcp login`，按提示输入邮箱和 API 密码。使用明确获授权的时间窗口，通过 `ep-mcp --tdic-session --ep-mode live --archive-mode offline` 启动服务。通过 `ep://capabilities` 查看实际生效的访问状态；更改时间窗口或凭据时，请重启专用进程。[安全和访问](../SECURITY-cn.md)

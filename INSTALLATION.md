@@ -10,23 +10,12 @@ uv sync --frozen --python 3.12
 uv run --frozen ep-mcp --help
 ```
 
-## Streamable HTTP testing
+## Streamable HTTP
 
-Start the synthetic fixture service and configure a Streamable HTTP MCP client on the same host with `http://127.0.0.1:8765/mcp`.
-
-```sh
-uv run --frozen ep-mcp --transport streamable-http --http-port 8765 --ep-mode fixture --archive-mode fixture
-```
-
-The default transport remains `stdio`. The HTTP listener binds to loopback and maintains separate result storage for each session, with client termination and idle expiration. Stop the service with Ctrl+C. Public cluster hosting requires verified hosting permissions, an HTTPS gateway and client authentication.
-
-To test public archive integration, use the explicitly synthetic offline EP export and select live archives while retaining fixture EP coverage, products and observations. The public archive results retain their actual provider provenance and status.
+Use [personal HTTPS access and session modes](docs/private-https.md) for cloud access. For loopback-only public archive queries run the following command.
 
 ```sh
-uv run --frozen ep-mcp --transport streamable-http --ep-mode offline \
-  --offline-record-path src/ep_mcp/adapters/data/synthetic_export.json \
-  --archive-mode live --ep-coverage-mode fixture --ep-product-mode fixture \
-  --ep-observation-mode fixture
+uv run --frozen ep-mcp --transport streamable-http --http-bind-host 127.0.0.1 --http-public-archives
 ```
 
 ## Docker deployment
@@ -34,15 +23,14 @@ uv run --frozen ep-mcp --transport streamable-http --ep-mode offline \
 Build a Linux image from the repository root using Python 3.12 and the locked dependencies. The image excludes local EP exports, test artifacts and credentials.
 
 ```sh
-docker build -t ep-mcp:0.1.0b2 .
-docker run --rm -p 127.0.0.1:8765:8765 ep-mcp:0.1.0b2
+docker build -t ep-mcp:runtime-local .
 ```
 
-The default container command serves fixture MCP at `http://127.0.0.1:8765/mcp`. For public archives, run `docker run --rm -p 127.0.0.1:8765:8765 ep-mcp:0.1.0b2 --transport streamable-http --http-public-archives`. For stdio, run `docker run --rm -i ep-mcp:0.1.0b2 --transport stdio --ep-mode fixture`.
+For external service see the [multi-user HTTPS deployment guide](docs/private-https.md). For local-only archive testing on Linux with host networking, run `docker run --rm --network host ep-mcp:runtime-local --transport streamable-http --http-bind-host 127.0.0.1 --http-public-archives`. For stdio, run `docker run --rm -i ep-mcp:runtime-local --transport stdio --ep-mode offline`.
 
-The container listens on all interfaces in its own network namespace; the example restricts the host port to loopback. The native process defaults to loopback. Use `--http-bind-host` or `EP_HTTP_BIND_HOST` to set the listener. Configure the exact trusted proxy origin, supply credentials at runtime, and mount real offline exports read-only.
+The container defaults to personal HTTPS with mandatory TLS and source networks. Binding to `0.0.0.0` requires a TLS certificate, private key and authentication. Never share a TDIC token across users.
 
-Transfer the image with `docker save -o ep-mcp-0.1.0b2.tar ep-mcp:0.1.0b2` and import it with `docker load -i ep-mcp-0.1.0b2.tar`. Cluster OCI runtime and routing availability depend on platform configuration.
+Transfer the image with `docker save -o ep-mcp-runtime.tar ep-mcp:runtime-local` and import it with `docker load -i ep-mcp-runtime.tar`. Cluster OCI runtime and routing availability depend on platform configuration.
 
 ## Prepare a candidate snapshot
 
@@ -104,7 +92,7 @@ codex mcp add ep-mcp -- (Resolve-Path '.venv\Scripts\ep-mcp.exe').Path --ep-mode
 
 Read `ep://capabilities` and confirm that EP mode is `offline` and archive mode is `live`. The snapshot investigation examples use HD 14784 (`3181374`). The results show an example of a completed live investigation. Archive contents and availability can change. [Tools and resources](docs/tools_reference.md)
 
-For the live EP queries in the table, append these arguments to the server command and reconnect. Authorized calls also require an eligible credential in the server process environment variable `EP_TDIC_TOKEN`.
+Append the following options for the live queries below. For restricted queries, run `ep-mcp login` (`uv run ep-mcp login` from source) as the same OS user in the same environment as the stdio server. Enter your TDIC email and API password, add `--tdic-session` to the stdio arguments and reconnect. Public queries need no login. [Credential management](SECURITY.md)
 
 ~~~text
 --ep-product-mode live --ep-coverage-mode live --ep-observation-mode live --ep-candidate-discovery-live
@@ -155,7 +143,7 @@ Check `result.obs_ids` for matched observations, then read `result.tables`. Each
 
 Each call checks up to eight selector combinations. If `result.next_offset` is 8, continue with `{"target_name":"EP241101a","offset":8}`. Use each returned offset until it is null. If an individual selection has `manifest.page.has_more`, call `get_data_product_reference` with that selection and pass `manifest.page.next_cursor` as `cursor` to read the remaining files for it.
 
-The default fixture includes two observation associations for EP241101a and no corresponding product manifests, so it returns two ObsIDs and no tables. For online manifests, start the server with `--ep-product-mode live` and reconnect. Other names depend on aliases in the candidate snapshot. If `obs_ids` is empty, try a known ObsID. Check `result.scope` and `result.selections` for version coverage and lookup status before interpreting an empty table.
+Private snapshot lookups require an authorized data source.
 
 ### Save and read the full dossier
 

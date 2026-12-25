@@ -5,6 +5,7 @@ import os
 import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from ipaddress import ip_address, ip_network
 from urllib.parse import urlsplit
 
 import uvicorn
@@ -23,6 +24,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from ep_mcp.config import ConfigurationError, ServerConfig
 from ep_mcp.adapters.ep_auth import EPCredential
 from ep_mcp.server import open_server
+from ep_mcp.private_http import private_app
 
 
 class SessionServer(Server[object, types.ClientRequest]):
@@ -53,6 +55,28 @@ class SessionServer(Server[object, types.ClientRequest]):
             )
 
 
+class PublicTestGuard:
+    """Constrain the temporary plaintext listener to approved direct peers."""
+
+    def __init__(self, app: ASGIApp, networks: tuple[str, ...]) -> None:
+        self.app = app
+        self.networks = tuple(ip_network(net) for net in networks)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http":
+            client = scope.get("client")
+            try:
+                peer = ip_address(client[0]) if client else None
+            except ValueError:
+                peer = None
+            blocked = {b"authorization", b"x-ep-mcp-access-token", b"tdic-token", b"cookie"}
+            if (peer is None or not any(peer in net for net in self.networks)
+                    or scope["query_string"] or any(k.lower() in blocked for k, _ in scope["headers"])):
+                await PlainTextResponse("Forbidden", status_code=403)(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
 class AccessTokenMiddleware:
     """Authorize every HTTP request before allocating or accessing an MCP session."""
 
@@ -65,7 +89,7 @@ class AccessTokenMiddleware:
             values = [value for name, value in scope["headers"] if name == b"x-ep-mcp-access-token"]
             bearer = [value[7:] for name, value in scope["headers"]
                       if name == b"authorization" and value[:7].lower() == b"bearer "]
-            supplied = values or bearer
+            supplied = values + bearer
             if len(supplied) != 1 or not hmac.compare_digest(supplied[0], self.token):
                 await PlainTextResponse("Unauthorized", status_code=401)(scope, receive, send)
                 return
@@ -76,6 +100,24 @@ def create_http_app(config: ServerConfig, *, access_token: str | None = None,
                     credential: EPCredential | None = None) -> Starlette:
     """Expose the test service on /mcp using bounded stateful sessions."""
     config = ServerConfig.model_validate({**config.model_dump(), "transport": "streamable-http"})
+    if config.http_public_test and (access_token is not None or credential is not None):
+        raise ConfigurationError("Plain HTTP testing forbids credentials.")
+    if config.personal_http:
+        if access_token is not None or credential is not None:
+            raise ConfigurationError("Personal HTTP sessions cannot use shared credentials.")
+        origins = list(config.http_trusted_proxy_origins)
+        hosts = [urlsplit(origin).netloc for origin in origins]
+        hosts += [host + ":443" for host in hosts if ":" not in host]
+
+        def factory(bound: EPCredential) -> StreamableHTTPSessionManager:
+            return StreamableHTTPSessionManager(
+                app=SessionServer(config, bound),
+                security_settings=TransportSecuritySettings(allowed_hosts=hosts, allowed_origins=origins),
+                json_response=True, max_sessions=4, session_idle_timeout=300,
+                max_request_body_size=1024 * 1024,
+            )
+
+        return private_app(config, factory)
     if (config.http_allow_real_offline_export or config.http_allow_live_ep or access_token is not None) and (
         access_token is None or not re.fullmatch(r"[A-Za-z0-9_-]{32,256}", access_token)
     ):
@@ -94,6 +136,12 @@ def create_http_app(config: ServerConfig, *, access_token: str | None = None,
         allowed_hosts=["127.0.0.1", "127.0.0.1:*", "localhost", "localhost:*", *proxy_hosts],
         allowed_origins=["http://127.0.0.1:*", "http://localhost:*", *config.http_trusted_proxy_origins],
     )
+    if config.http_public_test:
+        security = TransportSecuritySettings(
+            allowed_hosts=["159.226.170.75:30765", "159.226.170.75", "127.0.0.1:*", "localhost:*"],
+            allowed_origins=["http://159.226.170.75:30765", "http://159.226.170.75",
+                             "http://127.0.0.1:*", "http://localhost:*"],
+        )
     manager = StreamableHTTPSessionManager(
         app=SessionServer(config, credential),
         security_settings=security,
@@ -112,6 +160,8 @@ def create_http_app(config: ServerConfig, *, access_token: str | None = None,
         routes=[Route("/mcp", manager.asgi_app, methods=["GET", "POST", "DELETE"])],
         lifespan=lifespan,
     )
+    if config.http_public_test:
+        app.add_middleware(PublicTestGuard, networks=config.http_allowed_network)
     if access_token is not None:
         app.add_middleware(AccessTokenMiddleware, token=access_token)
     return app
@@ -119,14 +169,29 @@ def create_http_app(config: ServerConfig, *, access_token: str | None = None,
 
 async def serve_http(config: ServerConfig, *, credential: EPCredential | None = None) -> None:
     """Run the MCP endpoint on the configured listener with a single process."""
+    cert = os.environ.get("EP_HTTP_TLS_CERT")
+    key = os.environ.get("EP_HTTP_TLS_KEY")
+    token = os.environ.pop("EP_HTTP_ACCESS_TOKEN", None)
+    if config.personal_http and "EP_TDIC_TOKEN" in os.environ:
+        raise ConfigurationError("Personal HTTP sessions cannot use EP_TDIC_TOKEN.")
+    if bool(cert) != bool(key) or (config.personal_http and not cert):
+        raise ConfigurationError("Configure both EP_HTTP_TLS_CERT and EP_HTTP_TLS_KEY for HTTPS.")
+    if config.http_public_test:
+        if cert or key or token is not None or "EP_TDIC_TOKEN" in os.environ or credential is not None:
+            raise ConfigurationError("Do not configure TLS or credentials on the public HTTP test listener.")
+    elif config.http_bind_host == "0.0.0.0" and not (cert and (token or config.personal_http)):
+        raise ConfigurationError("Non-loopback listeners require native TLS and authentication.")
     server = uvicorn.Server(
         uvicorn.Config(
-            create_http_app(config, access_token=os.environ.pop("EP_HTTP_ACCESS_TOKEN", None), credential=credential),
+            create_http_app(config, access_token=token, credential=credential),
+            ssl_certfile=cert or None,
+            ssl_keyfile=key or None,
             host=config.http_bind_host,
             port=config.http_port,
             access_log=False,
             log_config=None,
             proxy_headers=False,
+            ws="none",
         )
     )
     await server.serve()

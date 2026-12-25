@@ -39,13 +39,13 @@ bash tests/wxt_test/start_ep_mcp.sh
 | 配置 | 默认值及含义 |
 | --- | --- |
 | 镜像和容器 | `ep-mcp:wxt-test` 和 `ep-mcp-wxt` |
-| 端口 | 宿主机 `127.0.0.1:8765` 映射到容器 `0.0.0.0:8765` |
+| 端口 | Linux Docker 使用 host 网络，仅监听宿主机 `127.0.0.1:8765`。需平台允许容器共享主机网络，仅适用于受信任主机和 SCOW HTTPS 入口 |
 | 数据文件 | 只读挂载到 `/data/candidates.json` |
 | EP 数据 | `--http-allow-real-offline-export --ep-mode offline --ep-observation-mode offline` 使用真实导出，无需 TDIC 凭据 |
 | 外部档案 | `--archive-mode live --archive-timeout 60 --archive-concurrency 8`，档案缓存设为 0 秒 |
 | 代理来源 | `https://science.china-vo.org`，仅适用于该站点 |
 
-不要省略启动参数直接运行镜像，当前 Dockerfile 默认使用 fixture。脚本不会覆盖同名容器。若要保留旧实例，可同时指定新的容器名和宿主机端口。
+不要省略启动参数直接运行镜像，当前 Dockerfile 默认使用个人 HTTPS 授权，EP 为 offline，档案为 live。脚本不会覆盖同名容器。若要保留旧实例，可同时指定新的容器名和宿主机端口。
 
 ```bash
 EP_CONTAINER_NAME=ep-mcp-wxt-2 EP_HOST_PORT=8766 bash tests/wxt_test/start_ep_mcp.sh

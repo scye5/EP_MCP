@@ -13,3 +13,5 @@
 !xray_archive/ep_survey_contract/**
 **/__pycache__
 **/*.py[cod]
+src/ep_mcp/adapters/data/synthetic*.json
+src/ep_mcp/services/data/demo_c_cases.json

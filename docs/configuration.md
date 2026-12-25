@@ -22,39 +22,21 @@ For a private owner-authorized live EP endpoint, launch `ep-mcp --transport stre
 
 The server calls `query_counterpart_candidates` separately for each catalogue. Empty, incomplete, invalid or failed responses trigger direct lookup. The NADC timeout is one third of the archive deadline, capped at 15 seconds. Check endpoint, evidence and warnings for routing. Returned coordinates are assumed to be ICRS and marked accordingly.
 
-A trusted local MCP client starts one dedicated stdio process. Command-line flags take precedence over their matching environment settings. The launcher supplies environment settings directly to the process. The default requires no account, network connection or configuration file.
+A trusted local MCP client starts one dedicated stdio process. Command-line flags take precedence over their matching environment settings. The launcher supplies environment settings directly to the process. Live archives require network access.
 
-| EP mode | Candidate source | Default archive mode |
-| --- | --- | --- |
-| `fixture` | Bundled synthetic cases | `fixture` |
-| `offline` | Processed JSON export | `offline` |
-| `live` | One authorized TDIC snapshot with optional offline fallback | `offline` |
-
-Archive `fixture` replays synthetic evidence. Archive `offline` reports disconnected providers as unavailable. Archive `live` enables real public archive queries with `offline` or `live` EP mode. A live archive request can send candidate coordinates, names and query windows to third parties. Use a trusted export and client approved for that data. [Data sources](data_sources.md) · [Security and access](../SECURITY.md)
-
-## Credential-free examples
-
-Run these from the checkout. To use the second command with real data, replace the bundled synthetic example path with an authorized export of the same structure.
-
-```sh
-uv run --frozen ep-mcp --ep-mode fixture --archive-mode fixture
-uv run --frozen ep-mcp --ep-mode offline --archive-mode offline \
-  --offline-record-path "$PWD/src/ep_mcp/adapters/data/synthetic_export.json"
-```
-
-Archive mode `offline` disables archive queries and returns `unavailable`. Use `--ep-mode offline --archive-mode fixture` to combine a local EP export with synthetic archive replay. Only archive mode `live` opens real archive clients.
+EP defaults to `offline`. Docker and HTTP default to `live` archives. Local stdio defaults to `offline` archives. Without a real export there is no local snapshot. Live queries may send names, coordinates and times to external providers. Select `--archive-mode offline` when archive queries are not authorized. See [session controls](private-https.md).
 
 Add `--archive-mode live --archive-timeout 30 --archive-concurrency 8` when joint processing and transmission to public archives are authorized. For reproducible runs, record the mode, export revision and retrieval date, local policy version, arguments and result digest.
 
 ## Public EP coverage
 
-`check_ep_coverage` has its own data-source switch. To use the documented anonymous JSON API while keeping the candidate and other archives in fixture mode, configure the MCP launcher with:
+`check_ep_coverage` has its own data-source switch. To use the documented anonymous JSON API, configure the MCP launcher with:
 
 ```sh
 uv run --frozen ep-mcp --ep-coverage-mode live
 ```
 
-Coverage mode defaults to the configured archive mode. Use `--ep-coverage-mode offline --ep-coverage-export-path PATH` to replay captured pages. The [bundled synthetic export](../src/ep_mcp/adapters/data/synthetic_coverage.json) shows the format. Set the export's `synthetic` flag according to its data, retain its capture timestamp, and record each original query and response page. An uncaptured query or cursor returns `not_captured`. The credential-free fixture is enabled by default. [Tool arguments and result fields](tools_reference.md#public-ep-coverage)
+Coverage mode defaults to the configured archive mode. Use `--ep-coverage-mode offline --ep-coverage-export-path PATH` to replay captured pages. Set the export's `synthetic` flag according to its data, retain its capture timestamp, and record each original query and response page. An uncaptured query or cursor returns `not_captured`. [Tool arguments and result fields](tools_reference.md#public-ep-coverage)
 
 Opt in to live integration checks with `EP_COVERAGE_LIVE=1 uv run pytest -s tests/integration/test_ep_coverage_mcp.py -k live_anonymous`. The tests print the operation, instrument, reported access scope and coverage status.
 
@@ -66,7 +48,7 @@ Opt in to a live check with `EP_PRODUCT_LIVE=1 uv run pytest -s tests/integratio
 
 ## FXT search and WXT observation navigation
 
-Launch with `--ep-observation-mode live` for FXT notebook searches and WXT version navigation. FXT notebook searches require an API-eligible local `EP_TDIC_TOKEN` with `FXT_ACCESS` or `FXT_VIEW`. They work independently of the WXT candidate snapshot. WXT version navigation uses anonymous access. Use `--ep-coverage-mode live` to enable anonymous time-filtered FXT coverage.
+Launch with `--ep-observation-mode live` for FXT notebook searches and WXT version navigation. FXT notebook searches require an API-eligible local TDIC credential (use `ep-mcp login` and `--tdic-session` for stdio) with `FXT_ACCESS` or `FXT_VIEW`. They work independently of the WXT candidate snapshot. WXT version navigation uses anonymous access. Use `--ep-coverage-mode live` to enable anonymous time-filtered FXT coverage.
 
 Observation mode defaults to EP mode. In offline mode, use `--ep-observation-export-path PATH` for exact captured FXT selectors and WXT ObsID/detector pairs. Use only captures you are authorized to access. [Synthetic capture format](../src/ep_mcp/adapters/data/synthetic_observations.json)
 
@@ -76,7 +58,7 @@ For authorized checks, use `EP_FXT_LIVE=1 uv run pytest -s tests/integration/tes
 
 ## Authorized WXT candidate discovery
 
-Launch with `--ep-candidate-discovery-live` to use `list_ep_transient_candidates` with a local API-eligible `EP_TDIC_TOKEN` that has `WXT_ACCESS` or `TA_TOOLS`. The request supplies the query window. This option supports discovery without a startup snapshot. With `--ep-mode live`, discovery is also enabled and uses the existing authorized connection when available. [Security and local token injection](../SECURITY.md)
+Launch with `--ep-candidate-discovery-live` to use `list_ep_transient_candidates` with a local API-eligible TDIC credential (use `ep-mcp login` and `--tdic-session` for stdio) that has `WXT_ACCESS` or `TA_TOOLS`. The request supplies the query window. This option supports discovery without a startup snapshot. With `--ep-mode live`, discovery is also enabled and uses the existing authorized connection when available. [Security and local token injection](../SECURITY.md)
 
 Opt in to checks for the published WXT transient EP250802a with `EP_CANDIDATE_DISCOVERY_VERIFY_LIVE=1 uv run pytest -s tests/integration/test_ep_candidate_discovery_live.py`. The anonymous check verifies the live access boundary. An authorized token is required for the check that reads candidate rows.
 
@@ -84,8 +66,8 @@ Opt in to checks for the published WXT transient EP250802a with `EP_CANDIDATE_DI
 
 | Flag | Environment | Default or scope |
 | --- | --- | --- |
-| `--ep-mode` | `EP_PROVIDER_MODE` | `fixture` |
-| `--archive-mode` | `EP_ARCHIVE_MODE` | `fixture` for fixture EP, `offline` otherwise |
+| `--ep-mode` | `EP_PROVIDER_MODE` | `offline` |
+| `--archive-mode` | `EP_ARCHIVE_MODE` | Docker/HTTP `live`, stdio `offline` |
 | `--ep-coverage-mode` | `EP_COVERAGE_MODE` | Defaults to archive mode, independent of candidate access |
 | `--ep-coverage-export-path` | `EP_COVERAGE_EXPORT_PATH` | Optional JSON capture for offline coverage |
 | `--ep-product-mode` | `EP_PRODUCT_MODE` | Defaults to archive mode, independent of candidate access |
@@ -101,4 +83,4 @@ Opt in to checks for the published WXT transient EP250802a with `EP_CANDIDATE_DI
 | `--ep-ra`, `--ep-dec`, `--ep-radius-deg` | | Optional live cone, supplied together in FK5 J2000 degrees |
 | `--ep-timeout` | `EP_LIVE_TIMEOUT` | 25 seconds per TDIC request including permitted retry, up to 120 |
 
-Live windows use timezone-aware ISO 8601 whole seconds and span at most three days. TDIC selects observations strictly between the bounds and the latest version per observation and CMOS. A trusted local launcher can inject `EP_TDIC_TOKEN` and, when known, `EP_TDIC_TOKEN_EXPIRES_AT` into the dedicated process. Keep both out of shared client configuration and use the local injection flow in the security guide. Launch `ep-mcp --ep-mode live --archive-mode offline` with the explicit authorized window. Read `ep://capabilities` for effective access and restart the dedicated process to change the window or credential. [Security and access](../SECURITY.md)
+Live windows use timezone-aware ISO 8601 whole seconds and span at most three days. TDIC selects observations strictly between the bounds and the latest version per observation and CMOS. Run `ep-mcp login` in a terminal and enter your TDIC email and API password. Launch `ep-mcp --tdic-session --ep-mode live --archive-mode offline` with the explicit authorized window. Read `ep://capabilities` for effective access and restart the dedicated process to change the window or credential. [Security and access](../SECURITY.md)

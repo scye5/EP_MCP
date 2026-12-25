@@ -10,23 +10,12 @@ uv sync --frozen --python 3.12
 uv run --frozen ep-mcp --help
 ```
 
-## Streamable HTTP 测试模式
+## Streamable HTTP
 
-启动合成数据服务，在同一主机的 Streamable HTTP MCP 客户端中填写 `http://127.0.0.1:8765/mcp`。
-
-```sh
-uv run --frozen ep-mcp --transport streamable-http --http-port 8765 --ep-mode fixture --archive-mode fixture
-```
-
-`stdio` 仍是默认传输方式。HTTP 服务绑定回环地址，保存会话独立的结果，支持客户端关闭会话及空闲超时。停止服务使用 Ctrl+C。集群公网部署需先确认平台的服务托管权限、HTTPS 网关和客户端认证机制。
-
-测试公开科学档案时，可使用明确标记为合成数据的离线 EP 快照，将档案模式切换为 live，同时使用 fixture EP 覆盖、产品清单和观测数据。公开档案结果保留实际来源和查询状态。
+云端用户通过[个人授权与会话模式](docs/private-https.md)连接 HTTPS 服务。仅在本机回环地址查询公开档案时，可运行以下命令。
 
 ```sh
-uv run --frozen ep-mcp --transport streamable-http --ep-mode offline \
-  --offline-record-path src/ep_mcp/adapters/data/synthetic_export.json \
-  --archive-mode live --ep-coverage-mode fixture --ep-product-mode fixture \
-  --ep-observation-mode fixture
+uv run --frozen ep-mcp --transport streamable-http --http-bind-host 127.0.0.1 --http-public-archives
 ```
 
 ## Docker 部署
@@ -34,23 +23,22 @@ uv run --frozen ep-mcp --transport streamable-http --ep-mode offline \
 在仓库根目录构建 Linux 容器镜像。镜像使用 Python 3.12 和 `uv.lock` 安装锁定依赖，不包含本地 EP 导出、测试结果和凭据。
 
 ```sh
-docker build -t ep-mcp:0.1.0b2 .
-docker run --rm -p 127.0.0.1:8765:8765 ep-mcp:0.1.0b2
+docker build -t ep-mcp:runtime-local .
 ```
 
-默认以 fixture Streamable HTTP 模式启动，客户端使用 `http://127.0.0.1:8765/mcp`。公开科学档案模式通过以下命令启用。
+对外服务请使用[多用户 HTTPS 部署指南](docs/private-https.md)。容器默认使用个人 HTTPS 服务，须配置证书和客户端网段。Linux 下仅供本机测试时可共享主机网络，以下命令在宿主机 `127.0.0.1:8765` 提供公开档案查询。
 
 ```sh
-docker run --rm -p 127.0.0.1:8765:8765 \
-  ep-mcp:0.1.0b2 --transport streamable-http --http-public-archives
+docker run --rm --network host \
+  ep-mcp:runtime-local --transport streamable-http --http-bind-host 127.0.0.1 --http-public-archives
 ```
 
-容器内部默认监听 `0.0.0.0`，宿主机端口映射限定为回环地址。直接运行 Python 安装包时默认仍为 `127.0.0.1`。可使用 `--http-bind-host` 或 `EP_HTTP_BIND_HOST` 配置监听地址。在经授权的 HTTPS 网关后部署时，配置实际代理 Origin，将私有服务访问令牌和 TDIC Token 通过运行时环境注入，真实导出通过只读挂载提供。
+监听 `0.0.0.0` 时必须提供 TLS 证书、私钥和认证配置。多用户服务禁止共享 TDIC Token。
 
 ```sh
-docker run --rm -i ep-mcp:0.1.0b2 --transport stdio --ep-mode fixture
-docker save -o ep-mcp-0.1.0b2.tar ep-mcp:0.1.0b2
-docker load -i ep-mcp-0.1.0b2.tar
+docker run --rm -i ep-mcp:runtime-local --transport stdio --ep-mode offline
+docker save -o ep-mcp-runtime.tar ep-mcp:runtime-local
+docker load -i ep-mcp-runtime.tar
 ```
 
 Altair 的 OCI 容器运行时和公网接入方式需按平台配置确认。
@@ -97,7 +85,7 @@ uv run --frozen python examples/convert_candidates.py /path/to/wxt_so.csv --outp
 | Name      | `ep-mcp`                                                                                                               |
 | Transport | `stdio`                                                                                                                |
 | Command   | 安装目录下可执行文件的完整路径，如 `\Projects\EP_MCP\.venv\Scripts\ep-mcp.exe` 或 `/home/user/EP_MCP/.venv/bin/ep-mcp` |
-| Args      | `--ep-mode`, `fixture`, `--archive-mode`, `fixture` （依次输入四个独立参数）                                           |
+| Args      | `--ep-mode`, `offline`, `--archive-mode`, `live` （依次输入四个独立参数）                                           |
 
 [DeepSeek Harness MCP 配置](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-manager/README.md)
 
@@ -108,13 +96,13 @@ uv run --frozen python examples/convert_candidates.py /path/to/wxt_so.csv --outp
 **Windows PowerShell**
 
 ```powershell
-codex mcp add ep-mcp -- (Resolve-Path '.venv\Scripts\ep-mcp.exe').Path --ep-mode fixture --archive-mode fixture
+codex mcp add ep-mcp -- (Resolve-Path '.venv\Scripts\ep-mcp.exe').Path --ep-mode offline --archive-mode live
 ```
 
 **macOS / Linux**
 
 ```sh
-codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode fixture --archive-mode fixture
+codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode offline --archive-mode live
 ```
 
 打开新的 Codex 会话，输入 `/mcp` 查看连接状态。 [Codex MCP](https://developers.openai.com/codex/mcp)
@@ -131,7 +119,7 @@ codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode fixture --archive-mode
 
 先读取 `ep://capabilities`，确认 EP 模式为 `offline`、档案模式为 `live`。快照查证示例使用 HD 14784（`3181374`）。结果列记录了一次完整联网查证的示例，档案内容和服务状态会随时间变化。[工具和资源参考](docs/tools_reference-cn.md)
 
-运行表中的 EP 在线查询时，将以下参数追加到服务器启动命令并重新连接。授权查询还需在服务器进程的环境变量 `EP_TDIC_TOKEN` 中配置有相应权限的凭据。
+运行下表中的在线查询时，将以下参数追加到服务器启动命令。需要 TDIC 授权时，先在与 stdio 服务相同的系统账号和环境中运行 `ep-mcp login`（源码安装使用 `uv run ep-mcp login`），按提示输入邮箱和 API 密码。将 `--tdic-session` 追加到 stdio 参数并重新连接。公开查询可跳过登录。[凭据管理](SECURITY-cn.md)
 
 ~~~text
 --ep-product-mode live --ep-coverage-mode live --ep-observation-mode live --ep-candidate-discovery-live
@@ -182,7 +170,7 @@ codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode fixture --archive-mode
 
 每次最多查八组选择器。若 `result.next_offset` 为 8，用 `{"target_name":"EP241101a","offset":8}` 继续；以后使用每次实际返回的值，直到它为 `null`。若单个选择器的 `manifest.page.has_more` 为真，用该项的选择器和 `manifest.page.next_cursor` 作为 `cursor` 调用 `get_data_product_reference`，读取该选择器的后续文件。
 
-默认 fixture 模式只展示内置样本。EP241101a 有两条预置观测关联，样本中没有对应的产品清单，因此会返回两个 ObsID 和空表。要查询在线清单，使用 `--ep-product-mode live` 启动并重新连接。其他名称依赖当前候选快照的别名；若 `obs_ids` 为空，可改用已知 ObsID。用 `result.scope` 和 `result.selections` 核对版本范围和查询状态，不能从空表推断档案没有产品。
+未挂载授权候选体快照时，按名称查找不会自动获得私有观测。
 
 ### 保存并阅读完整查证档案
 

@@ -130,7 +130,8 @@ async def read_detail(session: ClientSession, body: Json, path: Path) -> Json:
     return detail
 
 
-async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path) -> int:
+async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path,
+              *, live_ep: bool = False) -> int:
     failed = incomplete = False
     async with (
         httpx.AsyncClient(
@@ -143,6 +144,22 @@ async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path)
         tools = {tool.name: tool for tool in (await session.list_tools()).tools}
         if not set(TOOLS).issubset(tools):
             raise CheckError("Required EP tools unavailable")
+        if live_ep:
+            if "set_runtime_config" not in tools:
+                raise CheckError("Session mode switching unavailable")
+            # This is a new connection with no science calls. Never discard results.
+            settings: Json = {"ep_mode": "live", "archive_mode": "live", "clear_cache": False}
+            start_time, end_time = os.getenv("EP_LIVE_START_TIME"), os.getenv("EP_LIVE_END_TIME")
+            if start_time or end_time:
+                if not (start_time and end_time):
+                    raise CheckError("Supply both EP_LIVE_START_TIME and EP_LIVE_END_TIME")
+                settings["window"] = {"start": start_time, "end": end_time}
+            switch = await session.call_tool("set_runtime_config", settings)
+            state = switch.structuredContent or {}
+            if (switch.isError or state.get("status") not in ("ok", "unchanged")
+                    or state.get("ep_mode") != "live" or state.get("archive_mode") != "live"
+                    or state.get("live_snapshot") is not True):
+                raise CheckError("Live EP unavailable. Check TDIC permissions and authorized UTC window")
         with (output / "results.jsonl").open("x", encoding="utf-8") as report:
             for row in rows:
                 for name in TOOLS:
@@ -161,6 +178,7 @@ async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path)
                             if (
                                 body["synthetic"] is not False
                                 or body["ep_mode"] not in ("offline", "live")
+                                or (live_ep and body["ep_mode"] != "live")
                                 or body["archive_mode"] != "live"
                             ):
                                 raise CheckError(
@@ -201,6 +219,8 @@ async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path)
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default=os.getenv("EP_MCP_URL"))
+    parser.add_argument("--live-ep", action="store_true",
+                        help="Require live EP in this new session. Preserve its initial cache.")
     parser.add_argument(
         "--scow",
         action="store_true",
@@ -234,7 +254,7 @@ def main() -> int:
     rows = first_five(args.export)
     args.output.mkdir(parents=True, mode=0o700, exist_ok=False)
     try:
-        return asyncio.run(run(str(url), headers, rows, args.output))
+        return asyncio.run(run(str(url), headers, rows, args.output, live_ep=args.live_ep))
     except Exception as exc:
         while isinstance(exc, BaseExceptionGroup):
             exc = exc.exceptions[0]
