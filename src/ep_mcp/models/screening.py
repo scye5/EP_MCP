@@ -175,7 +175,13 @@ class CounterpartEntry(Record):
 class FieldContext(Record):
     """Local background density and extinction context for one candidate."""
 
-    local_density_per_deg2: Nonnegative
+    local_density_per_deg2: Nonnegative | None = Field(
+        default=None,
+        description=(
+            "Measured local source density n(<= m_lim) in deg^-2; null when the dataset "
+            "does not supply one. A value is required once localization confidence is set."
+        ),
+    )
     density_magnitude_limit: float = 20.0
     density_area_deg2: Positive = 0.25
     extinction_ebv: Nonnegative | None = None
@@ -278,7 +284,7 @@ class CrossmatchSummary(Record):
     base_source: Literal["WXT"]
     base_localization: ScreeningLocalization
     sigma_sys_arcsec: Nonnegative
-    local_density_per_deg2: Nonnegative
+    local_density_per_deg2: Nonnegative | None = None
     n_within_radius: Annotated[int, Field(ge=0)]
     decision: CrossmatchDecision
     sigma_ep_arcsec: Positive | None = None

@@ -1,0 +1,539 @@
+{
+  "task_set_id": "ep-mcp-taskset-v1",
+  "version": "1.0",
+  "synthetic": true,
+  "description": "24 task-level checks for the read-only EP MCP server in bundled fixture mode. Covers core tools, Demo B (source context package) and Demo C (XRB/CV candidate screening). All results are local fixture replays, not live EP or archive data.",
+  "groups": {
+    "core": "Core read-only EP MCP tools",
+    "demo_b": "Demo B: source context and coordination information package",
+    "demo_c": "Demo C: Galactic transient XRB/CV candidate screening"
+  },
+  "tasks": [
+    {
+      "id": "CORE-01",
+      "group": "core",
+      "prompt": "列出本地快照中最前面的 2 条 EP 候选体记录。",
+      "steps": [
+        {
+          "tool": "list_ep_candidates",
+          "arguments": {"limit": 2},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.items", "length": 2},
+              {"path": "result.items.0.identity.id", "equals": "SIM-001"},
+              {"path": "result.items.1.identity.id", "equals": "SIM-002"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CORE-02",
+      "group": "core",
+      "prompt": "获取候选体 SIM-001 的定位、时间与通量信息。",
+      "steps": [
+        {
+          "tool": "get_ep_candidate",
+          "arguments": {"candidate_id": "SIM-001"},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.identity.id", "equals": "SIM-001"},
+              {"path": "result.localization.ra", "equals": 2.0},
+              {"path": "result.localization.dec", "equals": -4.0},
+              {"path": "result.localization.pos_err", "equals": 1.5},
+              {"path": "result.timing.obs_time", "equals": "2000-01-01T00:00:00Z"},
+              {"path": "result.provenance.evidence_id", "exists": true}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CORE-03",
+      "group": "core",
+      "prompt": "校验候选体 SIM-001 的测量记录并保存详细报告。",
+      "steps": [
+        {
+          "tool": "validate_ep_measurements",
+          "arguments": {"candidate_id": "SIM-001"},
+          "expect": {
+            "status": ["partial"],
+            "checks": [
+              {"path": "result.candidate_id", "equals": "SIM-001"},
+              {"path": "result.outcome", "equals": "partial"},
+              {"path": "details.uri", "exists": true}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CORE-04",
+      "group": "core",
+      "prompt": "检索候选体 SIM-001 误差圆内的 SIMBAD/NED/Gaia 对应体。",
+      "steps": [
+        {
+          "tool": "search_catalog_counterparts",
+          "arguments": {"candidate_id": "SIM-001"},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "synthetic", "equals": true},
+              {"path": "result.alternatives", "min_length": 1},
+              {"path": "result.alternatives.0.identifiers.0", "equals": "SIMBAD/synthetic-v1/synthetic-star-a"},
+              {"path": "result.queries.0.outcome.provider", "equals": "SIMBAD"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CORE-05",
+      "group": "core",
+      "prompt": "以 RA=2 deg, Dec=-4 deg 为中心、90 角秒为半径检索 X 射线巡天对应体。",
+      "steps": [
+        {
+          "tool": "search_xray_counterparts",
+          "arguments": {
+            "position": {"ra_deg": 2, "dec_deg": -4, "frame": "FK5_J2000"},
+            "radius_arcsec": 90
+          },
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.queries", "min_length": 1},
+              {"path": "result.queries.0.outcome.status", "equals": "ok"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CORE-06",
+      "group": "core",
+      "prompt": "获取同一位置的历史高能观测约束。",
+      "steps": [
+        {
+          "tool": "get_historical_xray_constraints",
+          "arguments": {
+            "position": {"ra_deg": 2, "dec_deg": -4, "frame": "FK5_J2000"},
+            "radius_arcsec": 90
+          },
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.measurements", "min_length": 1},
+              {"path": "result.groups", "min_length": 1},
+              {"path": "result.groups.0.measurements", "min_length": 1}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CORE-07",
+      "group": "core",
+      "prompt": "按名称 SIM-001 检索公开 GCN Circular。",
+      "steps": [
+        {
+          "tool": "search_gcn_context",
+          "arguments": {"name": "SIM-001"},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.queries", "min_length": 1},
+              {"path": "result.queries.0.items", "min_length": 1},
+              {"path": "result.queries.0.items.0.name", "equals": "SIM-001 synthetic circular"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CORE-08",
+      "group": "core",
+      "prompt": "检查 RA=2 deg, Dec=-4 deg 在 2026-01-01 00:00–00:10 UTC 的公开 FXT 覆盖。",
+      "steps": [
+        {
+          "tool": "check_ep_coverage",
+          "arguments": {
+            "instrument": "FXT",
+            "ra_deg": 2,
+            "dec_deg": -4,
+            "start_time": "2026-01-01T00:00:00Z",
+            "end_time": "2026-01-01T00:10:00Z"
+          },
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.coverage.coverage_status", "equals": "covered"},
+              {"path": "result.coverage.matched_observations", "equals": 1},
+              {"path": "result.coverage.covered_wall_time_s", "equals": 180.0},
+              {"path": "result.coverage.items", "length": 2}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "CORE-09",
+      "group": "core",
+      "prompt": "只给出 ObsID 00000000001 查询产品引用，缺少筛选条件时返回缺参提示。",
+      "steps": [
+        {
+          "tool": "get_data_product_reference",
+          "arguments": {"obs_id": "00000000001"},
+          "expect": {
+            "status": ["partial"],
+            "checks": [
+              {"path": "result.status", "equals": "missing_selectors"},
+              {"path": "result.missing_selectors", "length": 5},
+              {"path": "warnings", "min_length": 1}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-B-01",
+      "group": "demo_b",
+      "prompt": "输入一个 EP 新候选源，先获取其结构化事件信息。",
+      "steps": [
+        {
+          "tool": "list_ep_candidates",
+          "arguments": {"limit": 2},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.items", "min_length": 1},
+              {"path": "result.items.0.identity.id", "equals": "SIM-001"}
+            ]
+          }
+        },
+        {
+          "tool": "get_ep_candidate",
+          "arguments": {"candidate_id": "SIM-001"},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.identity.obs_id", "equals": "00001"},
+              {"path": "result.localization.reported_radius_arcsec.value", "equals": 90.0},
+              {"path": "result.localization.radius_arcsec.value", "equals": 210.0}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-B-02",
+      "group": "demo_b",
+      "prompt": "为候选体生成多波段对应体上下文。",
+      "steps": [
+        {
+          "tool": "search_catalog_counterparts",
+          "arguments": {"candidate_id": "SIM-001"},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.alternatives", "min_length": 1},
+              {"path": "result.alternatives.0.identifiers.0", "equals": "SIMBAD/synthetic-v1/synthetic-star-a"}
+            ]
+          }
+        },
+        {
+          "tool": "search_xray_counterparts",
+          "arguments": {
+            "position": {"ra_deg": 2, "dec_deg": -4, "frame": "FK5_J2000"},
+            "radius_arcsec": 90
+          },
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.queries", "min_length": 1},
+              {"path": "result.queries.0.outcome.status", "equals": "ok"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-B-03",
+      "group": "demo_b",
+      "prompt": "补充历史高能观测约束用于协同观测信息包。",
+      "steps": [
+        {
+          "tool": "get_historical_xray_constraints",
+          "arguments": {
+            "position": {"ra_deg": 2, "dec_deg": -4, "frame": "FK5_J2000"},
+            "radius_arcsec": 90
+          },
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.methodology", "equals": "history-v1"},
+              {"path": "result.measurements", "min_length": 1},
+              {"path": "result.measurements.0.outcome.status", "exists": true}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-B-04",
+      "group": "demo_b",
+      "prompt": "获取该候选源的公开 GCN 公告上下文。",
+      "steps": [
+        {
+          "tool": "search_gcn_context",
+          "arguments": {"name": "SIM-001"},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.queries.0.outcome.provider", "equals": "GCN Circulars"},
+              {"path": "result.queries.0.items.0.name", "equals": "SIM-001 synthetic circular"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-B-05",
+      "group": "demo_b",
+      "prompt": "读取 FXT 后随观测记录与 EP 公开覆盖窗口，形成协同观测包的观测计划部分。",
+      "steps": [
+        {
+          "tool": "search_fxt_observations",
+          "arguments": {"source_id": 1},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.observations.pointings", "min_length": 1},
+              {"path": "result.observations.source_measurements", "length": 1},
+              {"path": "result.provenance.response_sha256", "exists": true}
+            ]
+          }
+        },
+        {
+          "tool": "check_ep_coverage",
+          "arguments": {
+            "instrument": "FXT",
+            "ra_deg": 2,
+            "dec_deg": -4,
+            "start_time": "2026-01-01T00:00:00Z",
+            "end_time": "2026-01-01T00:10:00Z"
+          },
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.coverage.coverage_status", "equals": "covered"},
+              {"path": "result.coverage.items", "length": 2}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-B-06",
+      "group": "demo_b",
+      "prompt": "缺少观测标识时应返回结构化错误，而不是编造结果。",
+      "steps": [
+        {
+          "tool": "get_ep_observation",
+          "arguments": {},
+          "expect": {
+            "status": ["invalid_input"],
+            "is_error": true,
+            "schema_valid": true,
+            "checks": [
+              {"path": "warnings", "min_length": 1}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-01",
+      "group": "demo_c",
+      "prompt": "筛选 EP 暂现源中值得进一步关注的 XRB 与 CV 候选体，返回完整排名表。",
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "synthetic", "equals": true},
+              {"path": "result.dataset_id", "equals": "demo-c-evaluation-v1"},
+              {"path": "result.rules_version", "equals": "0.2"},
+              {"path": "result.total_candidates", "equals": 30},
+              {"path": "result.returned", "equals": 30},
+              {"path": "result.label_counts.XRB-like", "equals": 8},
+              {"path": "result.label_counts.CV-like", "equals": 8},
+              {"path": "result.label_counts.insufficient", "equals": 10},
+              {"path": "result.label_counts.excluded-AGN", "equals": 2},
+              {"path": "result.label_counts.excluded-flare", "equals": 2},
+              {"path": "warnings", "min_length": 1}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-02",
+      "group": "demo_c",
+      "prompt": "只看 XRB-like 标签且得分不低于 50 的候选，最多 10 条。",
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {"labels": ["XRB-like"], "minimum_score": 50, "limit": 10},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.returned", "equals": 8},
+              {"path": "result.rows", "min_length": 1},
+              {"path": "result.rows.0.label", "equals": "XRB-like"},
+              {"path": "result.rows.0.candidate_id", "equals": "EP-DEMO-002"},
+              {"path": "result.rows.0.score", "min_value": 50}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-03",
+      "group": "demo_c",
+      "prompt": "给出激变变星候选 EP-DEMO-007 的标签与建议动作。",
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {"candidate_ids": ["EP-DEMO-007"]},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.rows", "length": 1},
+              {"path": "result.rows.0.label", "equals": "CV-like"},
+              {"path": "result.rows.0.tier", "equals": "high_priority"},
+              {"path": "result.rows.0.recommended_action", "equals": "follow_up_now"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-04",
+      "group": "demo_c",
+      "prompt": "EP-DEMO-013 的匹配判定为 p_chance_too_high；按规则 0.2 的匹配质量门槛，它应得到什么标签与建议动作？",
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {"candidate_ids": ["EP-DEMO-013"]},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.rows.0.label", "equals": "insufficient"},
+              {"path": "result.rows.0.recommended_action", "equals": "obtain_missing_data"},
+              {"path": "result.rows.0.matched_entry_id", "equals": "c1"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-05",
+      "group": "demo_c",
+      "prompt": "EP-DEMO-016 的匹配判定为 ambiguous；按规则 0.2 的匹配质量门槛，它应得到什么标签与建议动作？",
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {"candidate_ids": ["EP-DEMO-016"]},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.rows.0.label", "equals": "insufficient"},
+              {"path": "result.rows.0.recommended_action", "equals": "obtain_missing_data"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-06",
+      "group": "demo_c",
+      "prompt": "证据不足的 EP-DEMO-019 应被拒判并给出建议动作与依据。",
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {"candidate_ids": ["EP-DEMO-019"]},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.rows.0.label", "equals": "insufficient"},
+              {"path": "result.rows.0.recommended_action", "equals": "obtain_missing_data"},
+              {"path": "result.rows.0.key_evidence", "min_length": 1}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-07",
+      "group": "demo_c",
+      "prompt": "返回 XRB-like 候选 EP-DEMO-001 的判决、证据摘要与可追溯档案地址。",
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {"candidate_ids": ["EP-DEMO-001"]},
+          "expect": {
+            "status": ["ok"],
+            "checks": [
+              {"path": "result.rows.0.label", "equals": "XRB-like"},
+              {"path": "result.rows.0.tier", "equals": "high_priority"},
+              {"path": "result.rows.0.recommended_action", "equals": "follow_up_now"},
+              {"path": "details.uri", "exists": true}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-08",
+      "group": "demo_c",
+      "prompt": "limit=0 是非法参数，应返回 invalid_input。",
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {"limit": 0},
+          "expect": {
+            "status": ["invalid_input"],
+            "is_error": true,
+            "schema_valid": false,
+            "checks": [
+              {"path": "warnings", "min_length": 1}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-09",
+      "group": "demo_c",
+      "prompt": "查询不存在的候选 EP-DEMO-999 应返回 invalid_input。",
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {"candidate_ids": ["EP-DEMO-999"]},
+          "expect": {
+            "status": ["invalid_input"],
+            "is_error": true,
+            "schema_valid": true,
+            "checks": [
+              {"path": "warnings", "min_length": 1}
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

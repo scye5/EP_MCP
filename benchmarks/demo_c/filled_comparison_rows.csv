@@ -1,0 +1,1007 @@
+candidate_id,obs_id,ra,dec,pos_err_arcmin,imputed_confidence,assumed_density_per_deg2,flux_erg_cm2_s,significance,simbad_name,category,classification,tags,expected_label,as_reported_label,blind_label,as_reported_crossmatch,blind_crossmatch,as_reported_hard_rule,blind_hard_rule
+ep06800001937wxt33s3,06800001937,77.663,16.517,2.819,0.9,100,2.66e-11,7.34,Z 469-3,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt10s1,06800001937,83.624,22.008,1.806,0.9,100,1.57e-08,259.748,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001937wxt36s1,06800001937,68.303,5.364,2.327,0.9,100,5.02e-11,12.215,Mrk 1506,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt28s1,06800001937,68.362,-13.255,2.685,0.9,100,3.07e-11,8.062,ACO 496,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt28s3,06800001937,66.46,-8.575,3.257,0.9,100,1.53e-11,5.461,ClG 0422-09,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt27s1,06800001937,62.404,-7.889,2.42,0.9,100,1.6e-11,5.335,EI Eri,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt32s2,06800001937,63.363,10.429,2.843,0.9,100,1.81e-11,5.601,ACO 478,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt6s1,06800001937,54.291,26.0,2.606,0.9,100,1.85e-11,5.989,HD 22403,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt5s1,06800001937,51.626,28.737,2.768,0.9,100,2.65e-11,7.527,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt7s1,06800001937,58.837,31.037,2.57,0.9,100,4.94e-11,12.231,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt42s1,06800001937,44.714,13.559,2.712,0.9,100,2.61e-11,7.544,ACO 401,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt30s1,06800001937,54.677,9.909,2.78,0.9,100,2.51e-11,6.864,WXT J033850+095703,Unverified,Unverified,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt48s1,06800001937,37.518,-9.013,2.442,0.9,100,3.12e-11,9.244,Mrk 1044,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt2s4,06800001937,44.428,44.517,2.573,0.9,100,1.96e-11,7.113,HD 18282,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt2s3,06800001937,43.629,41.569,2.514,0.9,100,4.59e-11,10.284,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt2s2,06800001937,47.031,40.963,2.286,0.9,100,9.29e-11,17.933,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt2s1,06800001937,49.953,41.505,1.945,0.9,100,2.8e-10,28.909,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001937wxt17s1,06800001937,35.879,22.452,2.528,0.9,100,2.15e-11,6.694,HD 14784,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt43s1,06800001937,33.656,-0.76,2.881,0.9,100,1.81e-11,6.603,NGC 863,AGN,Seyfert 2,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt18s1,06800001937,42.17,31.098,2.55,0.9,100,3.31e-11,9.291,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt22s1,06800001937,32.4,52.447,2.817,0.9,100,1.31e-11,5.076,ATO J032.4058+52.4443,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt23s3,06800001937,28.157,36.167,3.058,0.9,100,1.42e-11,5.013,ACO 262,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt23s2,06800001937,20.791,34.343,2.659,0.9,100,2.27e-11,8.175,2MASS J01230864+3420485,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt23s1,06800001937,24.142,39.076,2.56,0.9,100,3.17e-11,10.053,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt14s1,06800001937,20.722,7.461,2.853,0.9,100,1.74e-11,6.232,HD 8357,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt16s1,06800001937,18.941,25.327,2.86,0.9,100,1.26e-11,5.257,2MASS J01154616+2519534,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt40s1,06800001937,14.823,-1.836,2.963,0.9,100,1.33e-11,5.988,RX J0059.2-0150,AGN,Blazar,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt13s1,06800001937,13.379,12.707,2.879,0.9,100,1.67e-11,6.672,Mrk 1502,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt38s1,06800001937,13.387,12.665,2.979,0.9,100,1.34e-11,5.88,Mrk 1502,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt38s2,06800001937,11.432,12.29,3.395,0.9,100,1.3e-11,5.437,2MASS J00454334+1217119,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001937wxt15s1,06800001937,11.349,21.458,3.107,0.9,100,1.52e-11,6.031,RX J0045.3+2127,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657083wxt11s1,11916657083,94.284,9.126,2.379,0.9,100,7.01e-10,12.118,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657083wxt10s1,11916657083,83.647,22.008,1.877,0.9,100,1.37e-08,49.412,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601007489wxt20s1,13601007489,68.274,5.368,2.891,0.9,100,5.21e-11,7.4,Mrk 1506,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt27s1,13601007489,24.145,39.116,2.546,0.9,100,2.52e-11,5.26,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt25s1,13601007489,43.629,41.581,3.061,0.9,100,3.93e-11,5.478,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt24s1,13601007489,68.415,-13.248,3.068,0.9,100,3.45e-11,5.19,ACO 496,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt30s1,13601007489,42.188,31.108,2.434,0.9,100,3.48e-11,6.811,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt18s1,13601007489,54.2,0.606,2.611,0.9,100,4.67e-11,7.876,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt17s1,13601007489,54.689,9.99,2.758,0.9,100,3.55e-11,6.401,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt13s1,13601007489,83.622,22.029,1.812,0.9,100,1.37e-08,157.249,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601007489wxt12s1,13601007489,19.163,-2.491,3.048,0.9,100,3.61e-11,6.741,39 Cet,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt10s1,13601007489,20.741,7.421,2.891,0.9,100,3.63e-11,6.385,HD 8357,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt4s1,13601007489,37.537,-8.996,2.465,0.9,100,4.32e-11,7.752,Mrk 1044,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt43s1,13601007489,58.867,31.042,2.82,0.9,100,2.52e-11,5.899,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt34s1,13601007489,25.15,16.351,2.571,0.9,100,1.56e-11,6.162,WXT J014036+162104,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep13601007489wxt47s1,13601007489,68.835,55.381,2.13,0.9,100,1.65e-10,15.216,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt46s3,13601007489,44.414,44.525,2.693,0.9,100,2.53e-11,5.324,HD 18282,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt37s1,13601007489,77.679,16.491,2.723,0.9,100,1.36e-11,5.42,Z 469-3,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt46s2,13601007489,47.041,40.964,2.629,0.9,100,6.48e-11,8.439,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt46s1,13601007489,49.962,41.516,2.154,0.9,100,3.05e-10,19.149,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt41s1,13601007489,51.674,28.71,2.628,0.9,100,4.05e-11,7.045,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007489wxt38s1,13601007489,83.618,22.022,1.812,0.9,100,1.48e-08,164.974,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601006852wxt2s1,13601006852,68.826,55.388,1.997,0.9,100,4.06e-10,21.004,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601006852wxt3s1,13601006852,79.156,46.022,2.351,0.9,100,1.03e-10,9.367,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006852wxt12s1,13601006852,58.845,31.045,2.649,0.9,100,2.72e-11,6.044,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006852wxt7s1,13601006852,49.924,41.513,2.271,0.9,100,2.09e-10,12.758,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006852wxt8s2,13601006852,43.638,41.573,2.948,0.9,100,4.22e-11,5.396,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006852wxt8s1,13601006852,47.018,40.959,2.581,0.9,100,7.37e-11,9.059,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006852wxt29s1,13601006852,24.132,39.104,2.226,0.9,100,3.51e-11,6.575,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006852wxt19s1,13601006852,6.309,64.137,2.167,0.9,100,2.12e-10,17.527,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006852wxt19s3,13601006852,7.126,59.232,2.855,0.9,100,1.9e-11,6.112,V709 Cas,CV,CV,known_source,known-CV,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep13601006852wxt19s2,13601006852,14.183,60.706,2.348,0.9,100,6.1e-11,9.284,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006852wxt19s4,13601006852,8.944,59.792,2.901,0.9,100,1.88e-11,5.838,QSO B0033+595,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006852wxt46s1,13601006852,358.779,28.62,2.786,0.9,100,3.64e-11,6.88,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006852wxt43s1,13601006852,352.875,40.54,2.735,0.9,100,2.62e-11,6.731,Gaia EDR3 1923619855068623872,Star,Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep13601006852wxt43s2,13601006852,354.376,46.456,3.116,0.9,100,2.33e-11,6.283,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006852wxt37s1,13601006852,350.862,58.81,1.908,0.9,100,1.06e-09,47.369,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601006852wxt14s2,13601006852,345.257,58.856,2.89,0.9,100,3.85e-11,5.907,SNR G109.1-01.0,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006852wxt14s1,13601006852,350.868,58.821,1.912,0.9,100,9.43e-10,45.473,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601006852wxt47s1,13601006852,352.977,19.948,2.895,0.9,100,2.24e-11,5.618,BD+19 5116,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657082wxt26s1,11916657082,113.691,31.896,3.035,0.9,100,7.74e-11,5.891,YY Gem,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657082wxt38s1,11916657082,139.539,-12.068,3.309,0.9,100,3.17e-11,5.422,Hya A,AGN,LINER,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657082wxt31s1,11916657082,94.289,9.152,2.097,0.9,100,6.04e-10,15.779,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657082wxt35s1,11916657082,83.652,21.999,1.849,0.9,100,1.08e-08,68.342,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601007361wxt15s1,13601007361,102.697,25.053,2.249,0.9,100,9.57e-11,12.3,QSO B0647+250,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt3s1,13601007361,69.595,-8.288,2.951,0.9,100,2.12e-11,6.041,HD 29501,Star,Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep13601007361wxt11s1,13601007361,54.201,0.581,2.306,0.9,100,7.5e-11,10.568,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt16s1,13601007361,94.298,22.7,2.512,0.9,100,5.71e-11,5.149,IC 443,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt8s1,13601007361,54.688,9.974,2.825,0.9,100,3.32e-11,5.508,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt27s1,13601007361,43.667,41.592,2.96,0.9,100,4.5e-11,6.686,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt31s1,13601007361,51.656,28.724,2.591,0.9,100,3.42e-11,6.326,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt19s1,13601007361,83.633,22.023,1.812,0.9,100,1.26e-08,156.347,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601007361wxt48s1,13601007361,68.85,55.377,2.122,0.9,100,2.76e-10,20.594,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt25s1,13601007361,49.98,41.523,2.152,0.9,100,2.6e-10,16.735,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt43s2,13601007361,70.237,44.524,2.401,0.9,100,5.93e-11,8.761,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt25s2,13601007361,47.046,40.962,2.276,0.9,100,1.01e-10,12.578,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt25s3,13601007361,44.461,44.534,2.815,0.9,100,2.52e-11,5.139,HD 18282,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt43s1,13601007361,79.175,45.995,2.183,0.9,100,1.36e-10,15.029,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt29s1,13601007361,58.845,31.062,2.755,0.9,100,4.68e-11,7.188,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt32s1,13601007361,42.181,31.122,2.633,0.9,100,2.91e-11,5.841,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601007361wxt31s2,13601007361,54.289,25.99,2.738,0.9,100,2.12e-11,5.293,HD 22403,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt9s1,13601006851,51.643,28.735,2.706,0.9,100,3.51e-11,5.812,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt12s1,13601006851,58.842,31.029,3.037,0.9,100,3.54e-11,5.951,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt2s1,13601006851,68.852,55.376,2.068,0.9,100,3.49e-10,16.233,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt3s1,13601006851,79.182,46.006,2.584,0.9,100,4.58e-11,6.292,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt7s1,13601006851,49.94,41.509,2.435,0.9,100,2.37e-10,11.252,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt8s1,13601006851,47.021,40.944,2.547,0.9,100,8.35e-11,8.127,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt19s2,13601006851,14.201,60.713,2.888,0.9,100,2.13e-11,5.746,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt19s1,13601006851,6.316,64.144,2.29,0.9,100,1.65e-10,13.446,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt44s1,13601006851,356.788,51.703,2.717,0.9,100,2.4e-11,6.416,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt43s1,13601006851,354.393,46.442,2.855,0.9,100,2.37e-11,6.263,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt37s1,13601006851,350.856,58.813,1.922,0.9,100,1.05e-09,43.744,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601006851wxt14s1,13601006851,350.86,58.821,1.918,0.9,100,1.06e-09,44.469,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601006851wxt47s1,13601006851,352.963,19.935,2.342,0.9,100,5.01e-11,8.429,BD+19 5116,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt47s2,13601006851,349.252,25.705,2.932,0.9,100,1.97e-11,6.35,EZ Peg,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601006851wxt40s1,13601006851,331.224,47.236,3.053,0.9,100,1.73e-11,5.239,HK Lac,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004803wxt18s1,11901004803,26.526,61.705,3.04,0.9,100,6.37e-11,6.243,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004803wxt20s1,11901004803,6.278,64.143,2.36,0.9,100,2.43e-10,12.435,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004803wxt19s1,11901004803,350.85,58.803,1.945,0.9,100,9.19e-10,29.306,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901004803wxt47s1,11901004803,343.246,16.807,2.584,0.9,100,4.16e-11,7.216,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004803wxt40s1,11901004803,325.669,43.574,2.478,0.9,100,8.26e-11,9.603,SS Cyg,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004547wxt7s1,11901004547,94.294,9.147,2.035,0.9,100,7.23e-10,20.721,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004547wxt9s1,11901004547,83.629,22.012,1.833,0.9,100,1.08e-08,82.857,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901004547wxt29s1,11901004547,102.695,25.047,2.828,0.9,100,5.21e-11,6.654,QSO B0647+250,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004547wxt42s1,11901004547,115.84,28.88,2.638,0.9,100,1.09e-10,8.973,sig Gem,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt4s1,11901005057,33.63,-0.778,2.506,0.9,100,3.59e-11,7.004,NGC 863,AGN,Seyfert 2,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt45s1,11901005057,79.171,45.995,2.105,0.9,100,1.55e-10,15.255,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt40s1,11901005057,94.272,9.138,1.914,0.9,100,8.07e-10,39.66,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901005057wxt32s1,11901005057,47.032,40.951,2.703,0.9,100,3.13e-11,6.585,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt30s1,11901005057,58.878,31.023,2.547,0.9,100,4.27e-11,7.784,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt15s1,11901005057,83.802,-5.413,2.561,0.9,100,5.54e-11,7.351,M 42,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt17s1,11901005057,54.692,9.964,2.713,0.9,100,5.26e-11,8.146,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt18s1,11901005057,54.192,0.594,2.181,0.9,100,1.19e-10,13.52,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt19s1,11901005057,68.29,5.345,2.441,0.9,100,6.98e-11,10.001,Mrk 1506,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt26s1,11901005057,70.274,44.525,2.182,0.9,100,1.13e-10,13.254,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt26s2,11901005057,79.172,45.987,2.275,0.9,100,8.74e-11,10.744,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt27s1,11901005057,49.985,41.513,2.181,0.9,100,2.8e-10,18.791,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt35s1,11901005057,24.159,39.09,2.811,0.9,100,4.21e-11,6.547,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt29s1,11901005057,51.696,28.712,2.711,0.9,100,1.62e-11,5.325,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901005057wxt31s1,11901005057,42.171,31.123,3.005,0.9,100,2.27e-11,6.262,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt10s1,11901004802,51.646,28.701,2.726,0.9,100,4.82e-11,7.324,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt11s1,11901004802,49.965,41.512,2.268,0.9,100,2.56e-10,13.564,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt11s2,11901004802,47.062,40.978,2.807,0.9,100,5.64e-11,7.178,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt3s1,11901004802,68.839,55.388,2.043,0.9,100,3.09e-10,18.55,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt12s1,11901004802,58.86,31.063,2.396,0.9,100,7.21e-11,8.699,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt31s2,11901004802,24.143,39.101,2.869,0.9,100,2.18e-11,5.773,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt18s2,11901004802,14.179,60.709,2.304,0.9,100,7.22e-11,10.026,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt18s1,11901004802,26.572,61.743,2.191,0.9,100,1e-10,11.758,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt20s1,11901004802,6.298,64.135,2.067,0.9,100,3.24e-10,22.828,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt19s1,11901004802,350.845,58.804,1.909,0.9,100,1.02e-09,45.739,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901004802wxt25s1,11901004802,10.97,24.393,2.968,0.9,100,1.37e-11,5.046,ZwCl 0040+2404,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt44s1,11901004802,354.409,46.483,2.994,0.9,100,2.27e-11,5.187,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt46s1,11901004802,358.766,28.637,2.493,0.9,100,5.11e-11,8.385,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt45s1,11901004802,352.987,19.958,2.72,0.9,100,2.91e-11,6.962,BD+19 5116,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt47s1,11901004802,343.24,16.846,2.698,0.9,100,3.58e-11,7.273,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt40s1,11901004802,325.666,43.573,2.394,0.9,100,6.6e-11,11.112,SS Cyg,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004802wxt40s2,11901004802,332.148,45.737,2.612,0.9,100,2.99e-11,6.875,AR Lac,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657079wxt27s1,11916657079,68.869,55.377,2.432,0.9,100,2.15e-10,9.004,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657079wxt33s1,11916657079,58.873,31.072,2.778,0.9,100,6.78e-11,6.7,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657079wxt4s1,11916657079,94.287,9.133,2.044,0.9,100,7.06e-10,18.496,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657079wxt5s1,11916657079,94.287,22.772,2.875,0.9,100,1.31e-10,5.563,IC 443,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657079wxt7s1,11916657079,83.632,22.034,1.832,0.9,100,1.34e-08,80.546,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657079wxt32s1,11916657079,79.158,45.994,2.931,0.9,100,1.04e-10,6.876,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt30s1,13601004929,58.863,31.05,2.396,0.9,100,5.23e-11,7.496,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt32s1,13601004929,51.67,28.72,2.856,0.9,100,2.54e-11,5.634,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt27s1,13601004929,49.974,41.528,2.167,0.9,100,2.91e-10,18.099,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt38s1,13601004929,94.273,9.134,1.982,0.9,100,7.24e-10,34.345,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601004929wxt35s1,13601004929,24.141,39.088,2.635,0.9,100,1.92e-11,6.024,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt36s1,13601004929,42.192,31.087,2.893,0.9,100,2.32e-11,5.181,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt45s1,13601004929,79.164,45.997,2.185,0.9,100,1.45e-10,13.475,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt41s1,13601004929,69.214,27.126,2.63,0.9,100,1.82e-11,5.351,HD 283750,Star,BY Dra Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt26s1,13601004929,70.234,44.53,2.393,0.9,100,9.02e-11,10.947,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt23s1,13601004929,68.433,-13.235,2.798,0.9,100,2.68e-11,5.168,ACO 496,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt16s1,13601004929,79.021,-0.156,2.87,0.9,100,2.13e-11,5.48,Mrk 1095,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt21s1,13601004929,62.417,-7.885,2.695,0.9,100,2.67e-11,5.15,EI Eri,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt5s1,13601004929,54.216,0.58,2.256,0.9,100,1.21e-10,14.099,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt17s1,13601004929,63.357,10.484,3.08,0.9,100,2.48e-11,5.35,ACO 478,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt6s1,13601004929,54.666,9.961,3.136,0.9,100,4.04e-11,6.721,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004929wxt43s1,13601004929,83.64,22.02,1.812,0.9,100,1.42e-08,158.109,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601004929wxt13s1,13601004929,94.271,9.155,1.922,0.9,100,1e-09,44.652,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901004801wxt10s2,11901004801,54.324,25.971,3.486,0.9,100,1.92e-11,5.064,HD 22403,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt10s1,11901004801,51.658,28.709,2.81,0.9,100,4.41e-11,6.482,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt11s1,11901004801,49.997,41.508,2.381,0.9,100,1.98e-10,10.696,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt3s1,11901004801,68.817,55.373,2.049,0.9,100,3.25e-10,19.234,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt31s1,11901004801,24.149,39.095,2.895,0.9,100,2.18e-11,5.724,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt18s2,11901004801,14.197,60.712,2.456,0.9,100,6.28e-11,9.019,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt18s1,11901004801,26.584,61.734,2.272,0.9,100,8e-11,10.141,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt20s1,11901004801,6.297,64.13,2.072,0.9,100,2.79e-10,20.726,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt19s1,11901004801,350.843,58.796,1.93,0.9,100,9.4e-10,43.239,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901004801wxt44s1,11901004801,354.368,46.455,2.688,0.9,100,3.88e-11,7.775,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt46s1,11901004801,358.773,28.63,2.49,0.9,100,5.66e-11,10.226,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt39s1,11901004801,341.714,44.323,2.445,0.9,100,5.64e-11,9.32,EV Lac,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt47s1,11901004801,343.255,16.831,2.616,0.9,100,3.18e-11,6.989,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt40s1,11901004801,325.681,43.584,2.329,0.9,100,7.47e-11,11.905,SS Cyg,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004801wxt40s2,11901004801,332.143,45.742,2.449,0.9,100,3.11e-11,6.639,AR Lac,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004546wxt9s1,11901004546,83.627,22.012,1.827,0.9,100,1.11e-08,92.306,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901004546wxt7s1,11901004546,94.288,9.143,1.981,0.9,100,8.32e-10,25.392,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901004546wxt29s1,11901004546,102.714,25.057,2.436,0.9,100,1.15e-10,9.673,QSO B0647+250,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004546wxt42s1,11901004546,115.811,28.886,2.455,0.9,100,1.15e-10,9.789,sig Gem,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt25s1,13601004673,49.981,41.499,2.17,0.9,100,2.71e-10,17.711,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt5s2,13601004673,63.38,10.461,3.322,0.9,100,2.31e-11,5.081,ACO 478,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt19s1,13601004673,83.631,22.021,1.813,0.9,100,1.11e-08,140.255,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601004673wxt16s1,13601004673,94.306,22.702,2.542,0.9,100,6.85e-11,6.437,IC 443,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt15s1,13601004673,102.693,25.008,2.477,0.9,100,6.34e-11,7.964,QSO B0647+250,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt25s2,13601004673,53.323,46.273,2.601,0.9,100,3.35e-11,6.717,HD 21845,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt11s1,13601004673,54.216,0.572,2.454,0.9,100,7.77e-11,10.287,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt21s1,13601004673,79.025,-0.125,2.555,0.9,100,2.75e-11,5.193,Mrk 1095,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt8s1,13601004673,54.678,9.994,3.034,0.9,100,3.33e-11,5.961,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt48s1,13601004673,79.177,45.994,2.15,0.9,100,1.12e-10,12.413,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt22s1,13601004673,83.788,-5.366,2.886,0.9,100,5.1e-11,6.682,M 42,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt47s1,13601004673,68.836,55.372,2.214,0.9,100,2.56e-10,20.113,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt27s1,13601004673,47.062,40.971,2.408,0.9,100,5.96e-11,8.749,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt36s1,13601004673,42.181,31.121,2.83,0.9,100,2.87e-11,6.046,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt38s1,13601004673,102.702,25.057,2.202,0.9,100,1.19e-10,13.506,QSO B0647+250,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt42s1,13601004673,69.227,27.11,3.116,0.9,100,1.95e-11,5.066,HD 283750,Star,BY Dra Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt46s1,13601004673,70.259,44.531,2.342,0.9,100,6.47e-11,9.203,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt3s1,13601004673,62.426,-7.884,2.996,0.9,100,3.88e-11,6.818,EI Eri,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601004673wxt5s1,13601004673,68.309,5.345,2.568,0.9,100,4.51e-11,7.015,Mrk 1506,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt3s1,11916657078,14.151,60.706,2.613,0.9,100,6.44e-11,7.98,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt28s2,11916657078,10.478,-9.3,2.8,0.9,100,3.98e-11,5.973,MCG-02-02-086,Galaxy,Brightest Galaxy in a Cluster,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt1s2,11916657078,356.78,51.719,3.087,0.9,100,1.93e-11,5.116,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt1s1,11916657078,350.87,58.821,1.953,0.9,100,7.87e-10,36.28,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657078wxt2s1,11916657078,354.38,46.419,2.993,0.9,100,1.96e-11,5.513,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt6s1,11916657078,358.786,28.642,2.831,0.9,100,4.3e-11,7.49,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt22s2,11916657078,345.463,58.895,3.157,0.9,100,3.63e-11,5.288,SNR G109.1-01.0,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt22s1,11916657078,350.854,58.815,1.915,0.9,100,8.8e-10,40.719,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657078wxt42s1,11916657078,352.95,19.933,2.493,0.9,100,3.68e-11,7.185,BD+19 5116,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt23s1,11916657078,332.18,45.745,2.532,0.9,100,4.4e-11,8.105,AR Lac,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt19s1,11916657078,340.634,29.655,3.121,0.9,100,1.92e-11,5.135,Z 495-18,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt44s1,11916657078,343.28,16.861,3.034,0.9,100,2.67e-11,5.62,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt43s1,11916657078,345.812,8.88,2.333,0.9,100,6.55e-11,10.506,NGC 7469,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt48s1,11916657078,349.732,0.253,2.839,0.9,100,1.9e-11,5.467,NGC 7603,AGN,AGN,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt16s1,11916657078,330.326,28.325,2.754,0.9,100,1.74e-11,5.049,V374 Peg,Star,Eruptive Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt38s1,11916657078,322.507,12.165,2.148,0.9,100,1.03e-10,14.89,4U 2129+12,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt13s1,11916657078,322.496,12.16,2.142,0.9,100,1.06e-10,15.698,4U 2129+12,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657078wxt40s1,11916657078,327.968,8.564,2.671,0.9,100,1.26e-11,5.078,WXT J215152+083352,Unverified,Unverified,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt22s1,06800001933,110.237,55.811,3.071,0.9,100,1.62e-11,5.416,ACO 576,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001933wxt24s2,06800001933,122.954,62.639,3.436,0.9,100,1.28e-11,5.065,SU UMa,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt24s1,06800001933,115.64,61.159,3.559,0.9,100,1.45e-11,5.412,FG Cam,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt4s1,06800001933,79.182,46.001,2.124,0.9,100,1.42e-10,24.695,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt2s1,06800001933,88.033,59.44,2.932,0.9,100,1.24e-11,5.149,ATO J088.1173+59.4769,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt5s1,06800001933,68.863,55.379,1.992,0.9,100,2.56e-10,31.353,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001933wxt7s1,06800001933,70.276,44.539,2.216,0.9,100,1.11e-10,20.662,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt12s1,06800001933,69.217,27.1,3.225,0.9,100,1.51e-11,5.564,HD 283750,Star,BY Dra Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt33s1,06800001933,42.217,31.121,2.585,0.9,100,5.35e-11,12.953,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt33s2,06800001933,51.666,28.691,2.75,0.9,100,4.01e-11,11.227,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt34s1,06800001933,49.983,41.529,1.989,0.9,100,2e-10,25.05,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001933wxt34s2,06800001933,47.059,40.97,2.49,0.9,100,5.77e-11,14.062,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt34s3,06800001933,43.666,41.567,2.665,0.9,100,2.31e-11,5.947,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt10s1,06800001933,51.634,28.718,2.581,0.9,100,5.42e-11,14.083,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt10s2,06800001933,58.848,31.062,2.87,0.9,100,3.06e-11,8.755,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt36s1,06800001933,28.193,36.161,2.883,0.9,100,2.39e-11,7.011,ACO 262,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt42s1,06800001933,26.664,61.766,2.561,0.9,100,5.58e-11,12.94,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt14s1,06800001933,329.903,82.865,3.145,0.9,100,1.77e-11,6.053,V376 Cep,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt41s1,06800001933,14.207,60.706,2.579,0.9,100,4.33e-11,10.879,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt41s2,06800001933,9.772,58.322,3.129,0.9,100,1.44e-11,5.549,WXT J003905+581919,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001933wxt13s1,06800001933,280.566,79.772,2.191,0.9,100,5.36e-11,13.954,ICRF J184208.9+794617,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt13s2,06800001933,251.719,82.04,2.678,0.9,100,1.48e-11,5.683,eps UMi,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt39s2,06800001933,318.62,82.09,2.828,0.9,100,1.33e-11,5.514,ICRF J211401.1+820448,AGN,Seyfert 1 Galaxy,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt46s1,06800001933,8.565,54.233,3.162,0.9,100,1.19e-11,5.079,WXT J003416+541400,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001933wxt40s2,06800001933,309.199,75.608,3.065,0.9,100,1.36e-11,5.534,VW Cep,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt40s1,06800001933,280.865,79.76,2.579,0.9,100,3.01e-11,8.317,ICRF J184208.9+794617,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001933wxt48s1,06800001933,350.872,58.818,1.858,0.9,100,8.43e-10,64.058,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001933wxt48s2,06800001933,345.441,58.877,2.347,0.9,100,3.35e-11,7.088,SNR G109.1-01.0,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt45s2,06800001933,347.512,47.961,2.807,0.9,100,1.85e-11,6.814,KZ And,Star,BY Dra Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001933wxt45s3,06800001933,356.549,51.483,3.118,0.9,100,1.26e-11,5.078,WXT J234612+512901,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001933wxt45s1,06800001933,354.366,46.43,2.755,0.9,100,3.26e-11,8.504,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004289wxt35s1,11901004289,74.582,0.426,2.974,0.9,100,1.93e-11,5.28,V1198 Ori,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004289wxt2s1,11901004289,62.295,-40.141,2.619,0.9,100,7.64e-11,9.455,1RXS J040914.4-400802,Star,Low-mass Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004289wxt40s1,11901004289,125.799,-42.871,1.833,0.9,100,7.71e-10,23.707,Pup A,SNR,SNR,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,,
+ep11901004289wxt9s1,11901004289,68.402,-13.268,2.55,0.9,100,5.35e-11,7.172,ACO 496,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004289wxt40s2,11901004289,123.775,-47.23,2.675,0.9,100,3.13e-11,5.649,WXT J081506-471349,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901004289wxt17s2,11901004289,78.546,-40.042,3.028,0.9,100,3.33e-11,6.493,4U 0513-40,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004289wxt18s1,11901004289,72.344,-43.836,2.642,0.9,100,4.47e-11,7.45,6dFGS gJ044924.7-435009,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004289wxt19s1,11901004289,91.176,-48.463,2.331,0.9,100,7.89e-11,11.713,HD 41824,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004289wxt46s1,11901004289,105.393,-22.34,2.54,0.9,100,1.12e-11,5.221,WXT J070134-222023,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901004289wxt42s1,11901004289,87.67,-32.291,2.664,0.9,100,3.41e-11,7.105,QSO B0548-322,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004289wxt42s2,11901004289,90.31,-36.777,2.386,0.9,100,8.27e-12,5.179,WXT J060114-364637,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901004289wxt19s2,11901004289,89.95,-50.444,2.581,0.9,100,2.47e-11,5.065,2MASS J05594739-5026519,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt11s2,11901004161,51.659,28.737,2.583,0.9,100,4.22e-11,7.655,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt47s2,11901004161,14.096,-9.575,2.395,0.9,100,1.88e-11,5.642,2MASX J00562008-0936298,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt47s1,11901004161,10.455,-9.308,3.023,0.9,100,3.48e-11,5.805,ACO 85,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt28s1,11901004161,37.532,-9.005,2.424,0.9,100,5.61e-11,8.775,Mrk 1044,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt11s1,11901004161,58.838,31.047,2.323,0.9,100,4.79e-11,7.747,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt22s1,11901004161,28.99,50.675,2.479,0.9,100,5.19e-11,8.823,UCAC4 704-013687,Star,Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901004161wxt16s1,11901004161,358.779,28.627,2.573,0.9,100,4.78e-11,8.172,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt35s1,11901004161,54.199,0.601,2.299,0.9,100,6.35e-11,9.471,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt33s1,11901004161,63.376,10.451,2.697,0.9,100,3.98e-11,7.164,ACO 478,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt34s1,11901004161,54.642,9.986,2.739,0.9,100,2.33e-11,6.184,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt18s1,11901004161,24.137,39.114,2.721,0.9,100,3.09e-11,6.105,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt25s1,11901004161,33.642,-0.753,2.617,0.9,100,2.24e-11,5.695,NGC 863,AGN,Seyfert 2,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt7s1,11901004161,42.188,31.147,3.031,0.9,100,3.49e-11,6.427,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt4s3,11901004161,43.593,41.596,3.16,0.9,100,3.78e-11,5.511,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt4s2,11901004161,47.026,40.969,2.585,0.9,100,4.03e-11,6.926,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt4s1,11901004161,49.95,41.536,2.114,0.9,100,2.92e-10,19.274,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004161wxt1s1,11901004161,28.968,50.681,2.522,0.9,100,4.92e-11,8.616,UCAC4 704-013687,Star,Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901004033wxt48s1,11901004033,39.655,-31.298,2.407,0.9,100,2.55e-11,5.971,RBS 337,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt27s1,11901004033,53.227,-9.457,2.654,0.9,100,2.83e-11,6.661,eps Eri,Star,BY Dra Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt36s1,11901004033,54.192,0.573,2.399,0.9,100,1.05e-10,10.193,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt33s2,11901004033,54.627,9.966,3.206,0.9,100,2.81e-11,5.468,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt29s1,11901004033,37.521,-8.988,2.582,0.9,100,5.91e-11,7.823,Mrk 1044,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt6s2,11901004033,25.853,-1.33,2.586,0.9,100,1.33e-11,5.124,WXT J014325-011948,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901004033wxt44s1,11901004033,24.781,-17.953,2.52,0.9,100,5.36e-11,8.548,G 272-61B,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt44s2,11901004033,19.565,-23.433,2.714,0.9,100,1.37e-11,5.187,CD-24 564,Star,Star,stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt5s1,11901004033,20.761,7.403,2.691,0.9,100,2.31e-11,5.392,HD 8357,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt39s1,11901004033,23.752,-29.899,2.628,0.9,100,2.13e-11,5.389,HD 9770,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt18s1,11901004033,19.163,-2.524,2.459,0.9,100,4.2e-11,7.244,39 Cet,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt1s1,11901004033,10.034,18.207,2.724,0.9,100,1.05e-11,5.525,WXT J004008+181225,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901004033wxt20s1,11901004033,10.453,-9.314,2.593,0.9,100,5.21e-11,8.746,ACO 85,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt14s1,11901004033,16.71,-22.869,2.93,0.9,100,2.24e-11,5.769,CS Cet,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt16s1,11901004033,10.906,-17.986,2.388,0.9,100,3.05e-11,7.028,bet Cet,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt13s1,11901004033,359.792,-30.63,3.005,0.9,100,2.66e-11,6.792,QSO B2356-309,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901004033wxt38s1,11901004033,1.423,-31.517,2.396,0.9,100,1.14e-11,5.151,WXT J000542-313101,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901004033wxt15s1,11901004033,356.948,-28.155,2.796,0.9,100,3.11e-11,6.468,IC 5358,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt3s2,11916657076,85.185,-20.287,2.624,0.9,100,1.03e-11,5.08,TW Lep,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt11s1,11916657076,79.062,-0.151,2.933,0.9,100,3.79e-11,6.251,Mrk 1095,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt16s1,11916657076,129.952,-12.26,2.727,0.9,100,2.73e-11,6.834,3C 206,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt14s1,11916657076,127.889,4.133,2.687,0.9,100,1.01e-11,5.219,WXT J083133+040757,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11916657076wxt15s1,11916657076,139.531,-12.065,2.605,0.9,100,2.79e-11,6.656,Hya A,AGN,LINER,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt8s1,11916657076,94.295,9.141,1.943,0.9,100,8.48e-10,39.209,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657076wxt32s1,11916657076,102.706,25.052,2.242,0.9,100,9.9e-11,12.864,QSO B0647+250,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt16s2,11916657076,124.356,-7.49,3.054,0.9,100,2.38e-11,5.37,ACO 644,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt23s1,11916657076,116.868,-19.263,2.951,0.9,100,2.02e-11,5.431,2MASX J07473129-1917403,Galaxy,Brightest Galaxy in a Cluster,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt46s1,11916657076,115.826,28.892,2.146,0.9,100,8.36e-11,12.336,sig Gem,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt39s1,11916657076,131.806,11.551,3.254,0.9,100,1.91e-11,5.173,2MASS J08471293+1133501,AGN,AGN,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt46s3,11916657076,122.966,29.711,2.914,0.9,100,1.16e-11,5.027,WXT J081152+294241,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11916657076wxt34s1,11916657076,83.636,22.024,1.814,0.9,100,1.06e-08,136.788,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657076wxt32s2,11916657076,94.323,22.685,2.594,0.9,100,5.18e-11,5.001,IC 443,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt29s1,11916657076,102.223,15.269,2.617,0.9,100,4.51e-11,7.643,87GB 064555.8+152016,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt25s2,11916657076,108.977,29.252,2.488,0.9,100,1.16e-11,5.031,WXT J071554+291507,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11916657076wxt25s1,11916657076,115.826,28.874,2.311,0.9,100,8.48e-11,11.345,sig Gem,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657076wxt23s2,11916657076,117.742,-21.84,2.941,0.9,100,1.32e-11,5.323,WXT J075058-215024,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11916657076wxt21s1,11916657076,101.341,-16.837,2.825,0.9,100,1.78e-11,5.721,HL CMa,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt42s1,13601003905,51.645,28.72,2.417,0.9,100,7.24e-11,10.605,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt23s1,13601003905,83.624,22.019,1.809,0.9,100,1.63e-08,172.636,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601003905wxt45s1,13601003905,24.162,39.099,2.924,0.9,100,3.09e-11,6.466,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt33s2,13601003905,33.667,-0.761,2.295,0.9,100,1.79e-11,5.721,NGC 863,AGN,Seyfert 2,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt1s1,13601003905,83.24,-0.576,2.366,0.9,100,1.02e-11,5.188,WXT J053258-003433,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep13601003905wxt43s3,13601003905,43.643,41.564,3.075,0.9,100,4.49e-11,6.119,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt34s1,13601003905,40.673,-0.005,2.708,0.9,100,2.3e-11,6.814,M 77,AGN,Seyfert 2,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt43s2,13601003905,47.049,40.964,2.589,0.9,100,4.34e-11,7.23,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt37s1,13601003905,70.25,44.526,2.144,0.9,100,1.09e-10,12.994,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt41s1,13601003905,42.155,31.119,2.934,0.9,100,4.71e-11,7.716,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt14s1,13601003905,70.259,44.529,2.288,0.9,100,1.02e-10,12.113,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt38s1,13601003905,79.174,45.992,2.205,0.9,100,1.25e-10,14.333,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt43s1,13601003905,49.946,41.51,2.147,0.9,100,3.38e-10,20.565,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt18s1,13601003905,70.321,20.922,2.759,0.9,100,3.21e-11,6.482,HD 29697,Star,BY Dra Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt15s1,13601003905,79.16,45.992,2.172,0.9,100,1.21e-10,12.827,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt33s1,13601003905,37.533,-8.993,2.605,0.9,100,4.56e-11,7.507,Mrk 1044,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt11s1,13601003905,54.208,0.578,2.274,0.9,100,7.95e-11,10.299,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt40s1,13601003905,68.824,55.36,2.1,0.9,100,2.23e-10,18.289,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003905wxt8s1,13601003905,54.674,9.96,3.024,0.9,100,2.27e-11,5.487,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt11s1,11916657075,24.145,39.091,2.677,0.9,100,5.04e-11,7.431,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt36s1,11916657075,20.729,7.445,2.532,0.9,100,4.43e-11,7.451,HD 8357,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt3s2,11916657075,8.991,59.801,2.76,0.9,100,1.93e-11,5.425,QSO B0033+595,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt3s1,11916657075,14.159,60.711,2.625,0.9,100,4.03e-11,7.46,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt28s1,11916657075,10.459,-9.29,3.048,0.9,100,4.02e-11,6.418,MCG-02-02-086,Galaxy,Brightest Galaxy in a Cluster,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt1s2,11916657075,356.763,51.695,2.632,0.9,100,4.8e-11,8.504,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt1s1,11916657075,350.862,58.823,1.937,0.9,100,8.38e-10,41.018,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657075wxt6s1,11916657075,358.768,28.643,2.883,0.9,100,3.74e-11,6.647,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt22s1,11916657075,350.842,58.823,1.936,0.9,100,8.2e-10,41.285,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657075wxt21s1,11916657075,354.417,46.447,2.806,0.9,100,3.83e-11,7.622,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt42s1,11916657075,352.975,19.935,2.842,0.9,100,2.2e-11,5.78,BD+19 5116,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt42s2,11916657075,350.556,21.063,2.732,0.9,100,9.91e-12,5.214,WXT J232214+210346,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11916657075wxt23s1,11916657075,332.164,45.733,2.526,0.9,100,4.23e-11,8.666,AR Lac,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt20s1,11916657075,335.875,32.472,2.372,0.9,100,2.98e-11,7.287,Wolf 1225,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt19s1,11916657075,340.667,29.65,2.639,0.9,100,4.11e-11,7.484,Z 495-18,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt44s1,11916657075,343.278,16.84,2.497,0.9,100,3.31e-11,6.986,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt43s1,11916657075,345.821,8.879,2.318,0.9,100,5.52e-11,10.032,NGC 7469,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt48s1,11916657075,349.723,0.276,2.972,0.9,100,2.57e-11,6.017,NGC 7603,AGN,AGN,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt47s1,11916657075,346.193,-8.687,2.724,0.9,100,2.92e-11,6.553,Mrk 926,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt38s1,11916657075,322.509,12.16,2.605,0.9,100,1.88e-11,5.822,4U 2129+12,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt13s1,11916657075,322.516,12.164,2.543,0.9,100,3.19e-11,6.958,4U 2129+12,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657075wxt40s1,11916657075,323.121,10.139,2.81,0.9,100,2.04e-11,5.56,Mrk 1513,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt16s1,06800001932,113.658,31.837,2.917,0.9,100,1.89e-11,6.445,YY Gem,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt1s1,06800001932,94.297,9.143,1.851,0.9,100,9.84e-10,69.549,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001932wxt21s1,06800001932,102.196,15.293,2.713,0.9,100,3.58e-11,10.786,87GB 064555.8+152016,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt3s1,06800001932,85.22,-1.901,2.957,0.9,100,1.39e-11,5.638,zet Ori A,Star,Spectroscopic Binary,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt40s2,06800001932,129.617,48.642,3.341,0.9,100,1.61e-11,5.921,EI UMa,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt18s2,06800001932,94.356,22.729,2.267,0.9,100,3.59e-11,6.765,IC 443,SNR,SNR,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001932wxt18s1,06800001932,102.69,25.063,2.391,0.9,100,7.1e-11,15.713,QSO B0647+250,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt5s2,06800001932,94.307,22.683,2.253,0.9,100,3.45e-11,6.52,IC 443,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt39s1,06800001932,115.621,49.849,3.111,0.9,100,2.06e-11,6.697,Mrk 79,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt44s3,06800001932,100.081,42.463,3.1,0.9,100,1.11e-11,5.007,WXT J064019+422747,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001932wxt44s1,06800001932,109.457,44.087,3.043,0.9,100,1.57e-11,5.969,ATO J109.5025+44.0908,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt7s1,06800001932,83.637,22.033,1.808,0.9,100,9.8e-09,215.956,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001932wxt6s1,06800001932,87.798,30.109,3.226,0.9,100,1.03e-11,5.257,WXT J055111+300631,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001932wxt42s1,06800001932,88.702,46.43,2.905,0.9,100,1.71e-11,5.899,UGC 3374,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt11s1,06800001932,67.493,17.089,3.031,0.9,100,1.12e-11,5.199,WXT J042958+170520,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001932wxt8s1,06800001932,76.646,30.794,2.863,0.9,100,1.02e-11,5.103,WXT J050635+304739,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001932wxt8s2,06800001932,70.489,26.896,3.275,0.9,100,1.09e-11,5.08,WXT J044157+265344,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001932wxt43s1,06800001932,107.574,59.149,3.039,0.9,100,2.36e-11,7.341,6C 070609+591309,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt33s1,06800001932,51.655,28.709,2.302,0.9,100,6.38e-11,15.817,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt33s2,06800001932,54.308,25.987,2.397,0.9,100,3.74e-11,11.588,HD 22403,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt25s1,06800001932,68.829,55.372,1.998,0.9,100,2.41e-10,30.507,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001932wxt12s1,06800001932,63.375,10.477,2.774,0.9,100,3.67e-11,10.598,ACO 478,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt9s1,06800001932,70.34,20.896,2.958,0.9,100,1.55e-11,5.8,HD 29697,Star,BY Dra Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt36s1,06800001932,49.983,41.492,2.006,0.9,100,1.96e-10,23.356,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001932wxt34s1,06800001932,58.852,31.048,2.8,0.9,100,1.66e-11,6.146,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt35s1,06800001932,42.177,31.122,2.81,0.9,100,3.38e-11,9.885,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt30s1,06800001932,70.222,44.544,2.326,0.9,100,8.23e-11,17.018,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001932wxt10s1,06800001932,60.205,16.139,3.121,0.9,100,1.23e-11,5.258,WXT J040049+160819,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001932wxt26s1,06800001932,41.226,62.474,2.798,0.9,100,2.09e-11,7.328,ICRF J024457.6+622806,AGN,Seyfert 1 Galaxy,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt48s6,08500000693,77.526,-64.286,2.539,0.9,100,1.75e-11,6.383,4FGL J0509.9-6417,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt48s5,08500000693,81.486,-66.07,2.376,0.9,100,3.42e-11,9.657,SNR J052559-660453,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt48s4,08500000693,83.935,-66.846,2.227,0.9,100,3.89e-11,10.503,RX J0535.6-6651,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt48s3,08500000693,82.207,-65.436,2.121,0.9,100,4.59e-11,11.994,AB Dor,Star,T Tauri Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt48s2,08500000693,83.936,-66.029,2.022,0.9,100,6.73e-11,14.875,SNR B0535-66.0,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt48s7,08500000693,77.237,-68.734,2.396,0.9,100,1.58e-11,5.526,SNR J050854-684447,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt48s1,08500000693,84.73,-64.076,1.87,0.9,100,4.49e-10,48.274,LMC X-3,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep08500000693wxt45s2,08500000693,89.925,-50.447,2.726,0.9,100,3.31e-11,9.766,2MASS J05594739-5026519,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt45s1,08500000693,91.21,-48.447,2.575,0.9,100,5.33e-11,13.868,HD 41824,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt26s1,08500000693,91.225,-48.454,2.98,0.9,100,2.79e-11,8.58,HD 41824,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt46s1,08500000693,73.371,-55.856,3.149,0.9,100,1.27e-11,5.064,CD-56 1032B,Star,Eruptive Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt28s2,08500000693,80.775,-36.458,2.638,0.9,100,2.43e-11,8.278,ESO 362-21,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt28s1,08500000693,78.539,-40.022,2.694,0.9,100,4.17e-11,11.86,4U 0513-40,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt43s1,08500000693,58.215,-68.523,2.662,0.9,100,9.06e-12,5.299,2MASX J03525755-6831167,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt41s1,08500000693,55.733,-53.605,2.946,0.9,100,1.83e-11,6.904,ACO 3158,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt42s1,08500000693,41.118,-58.326,3.091,0.9,100,2.34e-11,7.92,[OKM2018] SWIFT J0244.8-5829,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt32s2,08500000693,53.416,-37.127,2.837,0.9,100,1.2e-11,5.191,LEDA 13176,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt32s1,08500000693,61.232,-37.198,3.051,0.9,100,2.19e-11,7.615,ESO 359-19,AGN,Seyfert 2,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt29s2,08500000693,49.452,-44.239,3.089,0.9,100,2.47e-11,8.327,ACO 3112,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt29s3,08500000693,38.563,-43.8,2.996,0.9,100,1.49e-11,5.849,CC Eri,Star,BY Dra Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt31s1,08500000693,40.86,-37.919,2.937,0.9,100,1.97e-11,7.179,UX For,Star,RS CVn Variable,stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt9s1,08500000693,39.63,-31.28,2.455,0.9,100,2.88e-11,9.363,RBS 337,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt9s2,08500000693,35.619,-23.766,3.273,0.9,100,1.3e-11,5.211,kap For,Star,High Proper Motion Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt33s1,08500000693,48.546,-22.598,2.425,0.9,100,1.77e-11,6.33,EF Eri,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt8s1,08500000693,39.386,-33.137,2.983,0.9,100,7.75e-12,5.091,WXT J023733-330814,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep08500000693wxt11s1,08500000693,24.773,-17.997,2.104,0.9,100,1.57e-10,23.507,G 272-61B,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep08500000693wxt7s2,08500000693,24.553,-34.54,3.263,0.9,100,1.07e-11,5.113,WXT J013813-343222,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep08500000693wxt7s1,08500000693,23.729,-29.913,3.021,0.9,100,1.88e-11,7.077,HD 9770,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt18s1,08500000693,7.614,-48.236,3.007,0.9,100,1.99e-11,7.313,HD 2726,Star,High Proper Motion Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt1s4,08500000693,356.97,-28.136,2.941,0.9,100,1.62e-11,5.249,IC 5358,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt1s1,08500000693,359.798,-30.629,2.539,0.9,100,2.55e-11,7.506,QSO B2356-309,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt1s2,08500000693,359.22,-34.73,3.036,0.9,100,1.92e-11,6.403,ACO 4059,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt1s3,08500000693,2.808,-28.833,3.353,0.9,100,1.37e-11,5.59,ACO 2734,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt37s2,08500000693,12.704,-71.671,2.356,0.9,100,1.59e-11,6.968,ASASSN-26dt,Nova,Nova,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt14s3,08500000693,12.633,-71.634,2.571,0.9,100,1.19e-11,5.731,ASASSN-26dt,Nova,Nova,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt37s1,08500000693,15.995,-72.029,2.233,0.9,100,4.04e-11,12.896,SNR B0102-72.3,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt14s2,08500000693,17.821,-73.27,2.771,0.9,100,1.23e-11,5.953,RX J0111.2-7317,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt19s1,08500000693,20.963,-58.798,2.168,0.9,100,3.72e-11,12.933,ESO 113-45,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt19s2,08500000693,16.833,-61.763,2.416,0.9,100,1.44e-11,6.972,iot Tuc,Star,High Proper Motion Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt22s1,08500000693,359.255,-34.784,3.152,0.9,100,1.46e-11,5.373,ACO 4059,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt24s1,08500000693,348.47,-42.737,2.755,0.9,100,1.87e-11,6.366,ACO S 1101,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt13s1,08500000693,8.6,-79.108,2.56,0.9,100,1.29e-11,6.37,LEDA 3095437,AGN,Seyfert 1 Galaxy,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep08500000693wxt14s1,08500000693,16.011,-72.044,2.353,0.9,100,3.13e-11,10.682,SNR B0102-72.3,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt26s2,11916657068,115.837,28.86,2.599,0.9,100,5.4e-11,8.685,sig Gem,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt16s1,11916657068,116.892,-19.262,2.635,0.9,100,1.94e-11,5.69,2MASX J07473129-1917403,Galaxy,Brightest Galaxy in a Cluster,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt7s1,11916657068,83.813,-5.423,3.018,0.9,100,3.98e-11,5.799,M 42,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt6s2,11916657068,92.432,-3.384,2.526,0.9,100,1.14e-11,5.33,HD 42258,Star,Double or Multiple Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt45s1,11916657068,115.844,28.885,2.353,0.9,100,7.87e-11,11.656,sig Gem,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt30s1,11916657068,102.207,15.276,3.044,0.9,100,2.53e-11,5.596,87GB 064555.8+152016,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt4s1,11916657068,81.79,-11.896,2.755,0.9,100,2.99e-11,6.588,AF Lep,Star,RS CVn Variable,stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt38s2,11916657068,129.95,-12.247,2.976,0.9,100,1.95e-11,5.463,3C 206,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt38s1,11916657068,137.23,-9.669,3.042,0.9,100,2.52e-11,5.511,ACO 754,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt22s1,11916657068,87.689,-32.272,2.671,0.9,100,1.93e-11,5.123,QSO B0548-322,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt36s1,11916657068,83.648,22.024,1.811,0.9,100,1.58e-08,168.143,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657068wxt11s1,11916657068,79.041,-0.153,2.398,0.9,100,3.96e-11,7.539,Mrk 1095,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt24s1,11916657068,99.126,-32.306,2.786,0.9,100,1.14e-11,5.024,WXT J063630-321821,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11916657068wxt31s1,11916657068,94.288,9.133,1.92,0.9,100,1.12e-09,45.064,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657068wxt26s1,11916657068,113.656,31.87,2.35,0.9,100,7.61e-11,11.168,YY Gem,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657068wxt27s1,11916657068,102.688,25.062,2.42,0.9,100,5.08e-11,8.414,QSO B0647+250,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt2s1,13601003780,68.861,55.377,2.074,0.9,100,1.9e-10,18.522,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt19s1,13601003780,6.352,64.142,2.082,0.9,100,2.18e-10,19.088,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt19s2,13601003780,14.188,60.711,2.355,0.9,100,7.64e-11,10.908,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt14s2,13601003780,345.412,58.893,2.912,0.9,100,5.36e-11,6.588,SNR G109.1-01.0,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt46s1,13601003780,358.777,28.626,2.44,0.9,100,4.82e-11,8.383,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt8s1,13601003780,47.017,40.958,2.532,0.9,100,3.88e-11,7.274,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt9s1,13601003780,51.655,28.676,2.992,0.9,100,3.62e-11,7.145,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt44s1,13601003780,356.769,51.712,2.776,0.9,100,3.95e-11,7.168,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt43s1,13601003780,354.376,46.446,2.926,0.9,100,3.82e-11,7.476,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt37s1,13601003780,350.851,58.807,1.922,0.9,100,9.94e-10,43.616,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601003780wxt29s1,13601003780,24.148,39.102,2.657,0.9,100,3.52e-11,6.271,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt3s1,13601003780,79.163,45.984,2.125,0.9,100,1.12e-10,13.975,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt8s2,13601003780,43.628,41.556,3.119,0.9,100,3.53e-11,5.371,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt20s1,13601003780,26.574,61.766,2.435,0.9,100,4.75e-11,8.016,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt14s1,13601003780,350.853,58.817,1.918,0.9,100,9.89e-10,43.957,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601003780wxt7s1,13601003780,49.938,41.518,2.102,0.9,100,3.22e-10,20.653,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003780wxt4s1,13601003780,70.239,44.536,2.311,0.9,100,7.73e-11,10.966,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657067wxt28s1,11916657067,10.455,-9.329,2.886,0.9,100,4.59e-11,6.665,ACO 85,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657067wxt6s1,11916657067,358.759,28.624,2.628,0.9,100,5.98e-11,8.517,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657067wxt17s1,11916657067,340.664,29.715,2.419,0.9,100,4.56e-11,7.477,Z 495-18,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657067wxt2s1,11916657067,354.386,46.465,2.526,0.9,100,4.06e-11,8.193,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657067wxt1s1,11916657067,350.871,58.823,1.905,0.9,100,1.11e-09,41.886,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657067wxt42s1,11916657067,343.246,16.837,2.942,0.9,100,2.65e-11,6.016,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657067wxt23s1,11916657067,326.188,38.331,1.862,0.9,100,2.27e-09,61.479,Cyg X-2,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657067wxt23s2,11916657067,332.194,45.742,2.503,0.9,100,3.3e-11,6.812,AR Lac,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657067wxt38s1,11916657067,322.499,12.203,2.539,0.9,100,3.29e-11,6.248,4U 2129+12,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657067wxt16s1,11916657067,322.219,23.322,2.802,0.9,100,1.72e-11,5.081,StKM 1-1900,Star,BY Dra Variable,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11916657067wxt13s1,11916657067,322.5,12.148,2.467,0.9,100,5.05e-11,7.92,4U 2129+12,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657067wxt47s1,11916657067,346.176,-8.684,2.402,0.9,100,2.1e-11,5.265,Mrk 926,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657066wxt8s1,11916657066,68.404,-13.257,3.105,0.9,100,3.34e-11,5.843,ACO 496,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657066wxt16s1,11916657066,89.937,-50.45,2.295,0.9,100,4.31e-11,8.601,2MASS J05594739-5026519,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657066wxt10s1,11916657066,54.196,0.574,2.462,0.9,100,1.08e-10,9.232,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657066wxt13s1,11916657066,104.109,-46.757,2.928,0.9,100,1.79e-11,5.825,HD 51797,Star,Eruptive Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657066wxt16s2,11916657066,91.197,-48.439,2.462,0.9,100,3e-11,6.975,HD 41824,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657066wxt17s1,11916657066,79.328,-35.355,2.84,0.9,100,3.23e-11,6.147,CD-35 2213,Star,Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657066wxt20s1,11916657066,78.512,-40.026,2.799,0.9,100,3.57e-11,7.131,4U 0513-40,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657066wxt20s2,11916657066,72.346,-43.845,2.716,0.9,100,2.59e-11,6.125,6dFGS gJ044924.7-435009,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657066wxt33s1,11916657066,68.288,5.348,2.826,0.9,100,5.58e-11,7.28,Mrk 1506,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt2s1,13601003779,68.856,55.379,1.996,0.9,100,2.18e-10,19.899,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601003779wxt3s1,13601003779,79.163,45.991,2.129,0.9,100,1.18e-10,14.46,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt9s1,13601003779,51.644,28.716,2.552,0.9,100,4.49e-11,8.36,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt7s1,13601003779,49.96,41.516,2.121,0.9,100,2.97e-10,19.416,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt8s1,13601003779,47.044,40.96,2.45,0.9,100,4.76e-11,9.116,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt8s2,13601003779,43.634,41.603,2.92,0.9,100,4.1e-11,6.258,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt4s1,13601003779,70.258,44.537,2.391,0.9,100,5.87e-11,8.319,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt43s1,13601003779,354.37,46.468,2.949,0.9,100,2.72e-11,6.863,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt19s2,13601003779,14.161,60.725,2.334,0.9,100,5.15e-11,8.134,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt14s1,13601003779,350.857,58.818,1.919,0.9,100,1.07e-09,45.209,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601003779wxt29s1,13601003779,24.14,39.101,2.508,0.9,100,5.88e-11,8.696,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt37s1,13601003779,350.846,58.811,1.915,0.9,100,1.12e-09,45.737,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601003779wxt44s1,13601003779,356.769,51.732,2.643,0.9,100,3.87e-11,7.72,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt45s1,13601003779,352.998,19.926,2.893,0.9,100,3.25e-11,7.003,BD+19 5116,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt46s1,13601003779,358.784,28.627,2.827,0.9,100,3.16e-11,6.551,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt20s1,13601003779,26.584,61.739,2.598,0.9,100,5e-11,7.956,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt11s1,13601003779,58.832,31.065,2.511,0.9,100,5.81e-11,8.741,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003779wxt19s1,13601003779,6.334,64.137,2.101,0.9,100,2.41e-10,19.562,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657065wxt23s1,11916657065,345.813,8.845,2.912,0.9,100,2.56e-11,5.725,NGC 7469,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657065wxt29s1,11916657065,14.089,-9.605,2.771,0.9,100,1.7e-11,6.283,2MASX J00562008-0936298,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657065wxt1s1,11916657065,352.958,19.933,2.907,0.9,100,2.93e-11,5.943,BD+19 5116,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657065wxt20s1,11916657065,349.737,0.237,2.996,0.9,100,2.03e-11,5.647,NGC 7603,AGN,AGN,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657065wxt22s1,11916657065,352.932,19.939,2.503,0.9,100,2.53e-11,5.588,BD+19 5116,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt1s1,06800001926,93.336,47.755,3.122,0.9,100,1.26e-11,5.351,SS Aur,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt24s1,06800001926,123.134,62.612,2.765,0.9,100,1.91e-11,7.703,SU UMa,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt22s2,06800001926,107.73,50.712,2.644,0.9,100,1.2e-11,5.517,WXT J071055+504241,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001926wxt22s1,06800001926,110.391,55.752,3.139,0.9,100,1.52e-11,5.829,ACO 576,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt4s2,06800001926,88.674,46.446,2.72,0.9,100,2.61e-11,8.031,UGC 3374,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt4s1,06800001926,79.176,45.999,2.134,0.9,100,1.24e-10,23.276,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt21s2,06800001926,97.884,61.567,3.19,0.9,100,1.08e-11,5.137,WXT J063132+613401,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001926wxt21s1,06800001926,88.114,59.439,3.059,0.9,100,1.72e-11,6.742,ATO J088.1173+59.4769,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt9s1,06800001926,49.986,41.513,2.014,0.9,100,1.88e-10,24.377,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001926wxt12s2,06800001926,65.477,28.288,2.846,0.9,100,1.53e-11,6.142,HD 283572,Star,Orion Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt12s1,06800001926,69.21,27.112,3.145,0.9,100,1.87e-11,6.718,HD 283750,Star,BY Dra Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt7s1,06800001926,70.258,44.539,2.176,0.9,100,1.31e-10,23.581,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt5s1,06800001926,68.839,55.386,1.979,0.9,100,2.67e-10,33.005,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001926wxt33s1,06800001926,42.2,31.128,2.659,0.9,100,4.04e-11,11.512,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt33s2,06800001926,51.654,28.71,2.292,0.9,100,3.82e-11,10.577,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt18s1,06800001926,85.675,60.893,2.797,0.9,100,1.45e-11,5.586,BY Cam,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt18s2,06800001926,85.403,64.656,3.03,0.9,100,1.08e-11,5.462,WXT J054137+643922,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001926wxt18s3,06800001926,76.962,67.579,2.773,0.9,100,1.12e-11,5.213,QSO B0502+675,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt34s1,06800001926,49.877,41.517,2.032,0.9,100,1.56e-10,20.342,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001926wxt34s2,06800001926,47.063,40.961,2.524,0.9,100,5.2e-11,12.683,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt34s3,06800001926,43.66,41.598,2.619,0.9,100,2.87e-11,7.394,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt15s1,06800001926,167.278,83.13,3.287,0.9,100,9.59e-12,5.013,BD+83 319A,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt10s1,06800001926,51.645,28.708,2.525,0.9,100,6.18e-11,14.912,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt10s2,06800001926,58.848,31.055,2.492,0.9,100,5.22e-11,13.636,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt35s1,06800001926,33.076,30.309,2.7,0.9,100,1.99e-11,7.051,iot Tri,Star,Double or Multiple Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt36s1,06800001926,28.211,36.16,2.974,0.9,100,1.83e-11,5.921,ACO 262,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt42s1,06800001926,26.584,61.757,2.104,0.9,100,7.36e-11,18.094,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt37s1,06800001926,329.858,82.887,2.841,0.9,100,2.38e-11,8.111,V376 Cep,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt37s2,06800001926,58.213,82.969,2.95,0.9,100,1.22e-11,5.274,2MASS J03530849+8256313,AGN,Blazar,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt37s3,06800001926,29.0,80.898,3.176,0.9,100,1.02e-11,5.046,V403 Cep,Star,Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt14s1,06800001926,329.38,82.901,3.076,0.9,100,1.9e-11,6.56,V376 Cep,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt44s1,06800001926,31.214,77.256,3.087,0.9,100,1.39e-11,5.713,47 Cas,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt38s1,06800001926,251.46,82.047,2.928,0.9,100,1.68e-11,6.009,eps UMi,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt41s2,06800001926,8.968,59.828,2.63,0.9,100,1.52e-11,6.192,QSO B0033+595,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt41s1,06800001926,14.181,60.696,2.556,0.9,100,5e-11,12.518,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt13s2,06800001926,251.477,82.036,3.3,0.9,100,1.34e-11,5.075,eps UMi,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt13s1,06800001926,280.621,79.787,2.518,0.9,100,5.26e-11,14.225,ICRF J184208.9+794617,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt39s1,06800001926,318.458,82.053,2.803,0.9,100,1.11e-11,5.137,ICRF J211401.1+820448,AGN,Seyfert 1 Galaxy,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt48s1,06800001926,350.856,58.815,1.86,0.9,100,8.5e-10,61.435,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001926wxt48s2,06800001926,345.479,58.894,2.426,0.9,100,3.66e-11,7.988,SNR G109.1-01.0,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt45s3,06800001926,353.187,47.978,2.813,0.9,100,7.72e-12,5.207,WXT J233245+475842,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001926wxt45s2,06800001926,347.497,47.951,2.82,0.9,100,1.9e-11,6.313,KZ And,Star,BY Dra Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt45s1,06800001926,354.389,46.451,2.4,0.9,100,3.69e-11,11.177,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt46s1,06800001926,356.791,51.703,2.392,0.9,100,3.87e-11,11.071,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt40s1,06800001926,280.466,79.762,2.44,0.9,100,2.76e-11,8.799,ICRF J184208.9+794617,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001926wxt26s1,06800001926,354.416,46.45,2.593,0.9,100,2.37e-11,8.075,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt39s1,06800001928,94.293,9.143,1.849,0.9,100,1.05e-09,72.447,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001928wxt14s1,06800001928,85.367,3.796,2.857,0.9,100,1.17e-11,5.41,V1149 Ori,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt37s1,06800001928,84.655,-2.587,3.164,0.9,100,1.46e-11,5.256,sig Ori,Star,Young Stellar Object,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt16s2,06800001928,83.794,-5.378,2.696,0.9,100,2.52e-11,6.927,M 42,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt16s4,06800001928,83.847,-5.939,3.201,0.9,100,1.48e-11,5.345,iot Ori,Star,Spectroscopic Binary,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt16s3,06800001928,79.18,-10.574,3.424,0.9,100,1.38e-11,5.525,MCG-02-14-009,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001928wxt16s1,06800001928,81.756,-11.911,2.873,0.9,100,2.43e-11,7.981,AF Lep,Star,RS CVn Variable,stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt48s1,06800001928,94.302,22.682,2.138,0.9,100,5.03e-11,8.277,IC 443,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt19s1,06800001928,79.072,-0.173,2.915,0.9,100,2.34e-11,7.692,Mrk 1095,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt45s1,06800001928,91.694,39.991,3.321,0.9,100,1.19e-11,5.302,WXT J060647+395928,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001928wxt41s2,06800001928,77.687,16.527,2.631,0.9,100,1.01e-11,5.458,Z 469-3,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt23s1,06800001928,68.409,-13.216,2.768,0.9,100,2.95e-11,8.639,ACO 496,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt17s2,06800001928,70.334,1.379,3.099,0.9,100,1.34e-11,5.561,WXT J044120+012243,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001928wxt17s1,06800001928,68.302,5.353,2.693,0.9,100,4.12e-11,11.272,Mrk 1506,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt17s3,06800001928,64.931,2.45,3.098,0.9,100,1.62e-11,5.507,NGC 1550,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt18s1,06800001928,65.393,-6.487,2.98,0.9,100,2.22e-11,7.645,2E 991,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt30s1,06800001928,69.214,27.129,2.594,0.9,100,2.03e-11,7.801,HD 283750,Star,BY Dra Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt7s1,06800001928,49.873,3.388,3.119,0.9,100,1.31e-11,5.198,kap01 Cet,Star,BY Dra Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt4s1,06800001928,40.688,-0.03,2.601,0.9,100,1.43e-11,5.802,M 77,AGN,Seyfert 2,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt6s1,06800001928,63.358,10.437,3.051,0.9,100,2.46e-11,7.838,ACO 478,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt28s1,06800001928,79.169,45.999,2.206,0.9,100,1.1e-10,20.954,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt28s2,06800001928,70.255,44.527,2.23,0.9,100,1.04e-10,20.589,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt34s1,06800001928,51.649,28.703,2.521,0.9,100,3.53e-11,10.04,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt27s1,06800001928,61.477,38.052,2.91,0.9,100,1.36e-11,5.089,ICRF J040549.2+380332,AGN,AGN,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt9s1,06800001928,44.705,13.596,3.145,0.9,100,1.45e-11,5.079,ACO 401,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt5s1,06800001928,54.217,0.575,2.232,0.9,100,1.09e-10,21.269,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt2s2,06800001928,53.226,-9.491,3.077,0.9,100,1.46e-11,5.41,eps Eri,Star,BY Dra Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt3s2,06800001928,43.142,-12.785,3.349,0.9,100,1.1e-11,5.072,HD 17925,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt3s1,06800001928,37.497,-8.995,2.735,0.9,100,3.26e-11,10.367,Mrk 1044,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt32s1,06800001928,58.854,31.066,2.736,0.9,100,3.76e-11,10.782,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt31s1,06800001928,54.297,25.965,2.395,0.9,100,3.05e-11,9.861,HD 22403,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt8s1,06800001928,54.674,9.98,2.76,0.9,100,3.06e-11,9.31,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt8s2,06800001928,55.334,15.4,3.208,0.9,100,1.45e-11,5.479,BAX 055.3242+15.3961,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt35s1,06800001928,43.621,41.532,2.751,0.9,100,2.82e-11,7.376,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt35s2,06800001928,44.259,33.498,3.347,0.9,100,1.02e-11,5.047,WXT J025702+332954,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001928wxt33s1,06800001928,42.195,31.106,2.585,0.9,100,4.58e-11,11.883,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001928wxt12s1,06800001928,32.052,15.158,2.868,0.9,100,1.59e-11,5.882,LP 469-118 A,Star,High Proper Motion Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003394wxt16s1,11901003394,141.522,12.752,2.818,0.9,100,1.51e-11,5.271,Mrk 705,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003394wxt13s2,11901003394,154.899,19.887,2.787,0.9,100,2.57e-11,6.138,AD Leo,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003394wxt10s1,11901003394,83.635,22.032,1.812,0.9,100,1.45e-08,154.692,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901003394wxt8s1,11901003394,102.701,25.058,2.561,0.9,100,4.93e-11,8.113,QSO B0647+250,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003394wxt7s1,11901003394,102.209,15.28,2.608,0.9,100,5.45e-11,9.955,87GB 064555.8+152016,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003394wxt37s1,11901003394,140.94,22.914,2.687,0.9,100,1.81e-11,5.554,Z 121-75,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003394wxt14s1,11901003394,140.889,22.892,3.217,0.9,100,2.27e-11,5.814,Z 121-75,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003394wxt24s1,11901003394,123.493,-7.629,2.382,0.9,100,3.99e-11,8.566,BD-07 2388,Star,Rotating Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003394wxt43s1,11901003394,140.609,40.202,2.52,0.9,100,2.94e-11,7.648,BF Lyn,Star,BY Dra Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003394wxt13s1,11901003394,150.013,24.553,2.737,0.9,100,3.36e-11,7.178,DH Leo,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003394wxt1s1,11901003394,105.842,-5.739,3.036,0.9,100,1.93e-11,5.226,VV Mon,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003394wxt38s1,11901003394,154.884,19.884,2.974,0.9,100,2.63e-11,6.467,AD Leo,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt40s3,11901003649,83.131,-66.341,2.747,0.9,100,3.13e-11,5.486,LMC X-4,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt40s4,11901003649,82.206,-65.46,2.785,0.9,100,1.98e-11,5.175,AB Dor,Star,T Tauri Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt40s2,11901003649,83.901,-66.036,2.348,0.9,100,7.56e-11,9.605,SNR B0535-66.0,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt40s1,11901003649,84.725,-64.066,1.997,0.9,100,4.95e-10,24.794,LMC X-3,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901003649wxt13s2,11901003649,82.218,-65.44,2.575,0.9,100,3.53e-11,5.647,AB Dor,Star,T Tauri Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt38s1,11901003649,81.396,-66.081,2.9,0.9,100,2.33e-11,5.471,SNR J052559-660453,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt43s1,11901003649,78.55,-40.065,2.854,0.9,100,3.63e-11,6.93,4U 0513-40,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt46s1,11901003649,87.663,-32.254,2.684,0.9,100,2.44e-11,6.062,QSO B0548-322,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt44s1,11901003649,72.376,-43.848,2.705,0.9,100,3.49e-11,7.205,6dFGS gJ044924.7-435009,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt34s2,11901003649,63.116,-6.015,2.774,0.9,100,1.23e-11,5.038,WXT J041228-060053,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901003649wxt10s1,11901003649,54.205,0.585,2.316,0.9,100,7.45e-11,12.224,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt34s1,11901003649,62.417,-7.886,2.871,0.9,100,2.37e-11,6.51,EI Eri,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt33s1,11901003649,54.196,0.588,2.133,0.9,100,1.1e-10,14.601,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt32s1,11901003649,68.416,-13.268,2.724,0.9,100,4.68e-11,8.321,ACO 496,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt31s1,11901003649,57.76,-18.233,2.344,0.9,100,1.26e-11,5.279,WXT J035102-181359,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901003649wxt6s1,11901003649,52.369,-24.1,2.74,0.9,100,1.97e-11,6.152,AK For,Star,Eclipsing Binary,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt8s1,11901003649,48.568,-22.581,2.957,0.9,100,1.26e-11,5.424,EF Eri,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt16s1,11901003649,55.73,-53.648,3.123,0.9,100,1.64e-11,5.172,ACO 3158,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt35s1,11901003649,68.295,5.341,2.547,0.9,100,4.35e-11,8.137,Mrk 1506,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt37s1,11901003649,66.474,-57.194,2.561,0.9,100,2.03e-11,5.896,LB 1727,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt5s1,11901003649,39.635,-31.299,2.774,0.9,100,2.82e-11,6.234,RBS 337,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003649wxt11s1,11901003649,37.501,-9.007,2.5,0.9,100,1.92e-11,5.877,Mrk 1044,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003521wxt41s1,11901003521,10.453,-9.298,3.238,0.9,100,2.55e-11,5.377,ACO 85,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003521wxt1s1,11901003521,355.876,34.681,2.652,0.9,100,2.29e-11,7.075,1RXS J234332.5+343957,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003521wxt1s2,11901003521,358.748,28.635,3.04,0.9,100,2.29e-11,5.129,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003521wxt17s1,11901003521,357.747,4.609,2.781,0.9,100,1.39e-11,5.25,WXT J235059+043633,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901003521wxt21s1,11901003521,352.975,19.941,3.028,0.9,100,2e-11,5.25,BD+19 5116,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003521wxt19s1,11901003521,349.751,0.238,3.135,0.9,100,2.59e-11,5.417,NGC 7603,AGN,AGN,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003521wxt20s1,11901003521,345.821,8.881,3.019,0.9,100,2.83e-11,5.385,NGC 7469,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003521wxt40s1,11901003521,339.706,-20.625,2.521,0.9,100,7.18e-11,10.074,FK Aqr,Star,Spectroscopic Binary,stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003521wxt24s1,11901003521,340.693,29.727,2.802,0.9,100,3.37e-11,6.243,Z 495-18,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003521wxt23s2,11901003521,343.256,16.803,2.784,0.9,100,3.1e-11,6.028,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003393wxt24s1,11901003393,123.481,-7.633,2.312,0.9,100,9.74e-11,12.254,BD-07 2388,Star,Rotating Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003393wxt10s1,11901003393,83.634,22.032,1.813,0.9,100,1.43e-08,151.404,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901003393wxt8s1,11901003393,102.706,25.047,2.368,0.9,100,7.46e-11,9.356,QSO B0647+250,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003393wxt7s1,11901003393,102.195,15.299,2.762,0.9,100,2.84e-11,6.331,87GB 064555.8+152016,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003393wxt13s2,11901003393,149.952,24.563,2.722,0.9,100,3.46e-11,7.424,DH Leo,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003393wxt14s1,11901003393,140.933,22.927,2.703,0.9,100,1.39e-11,5.013,Z 121-75,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003393wxt38s1,11901003393,154.91,19.871,2.524,0.9,100,4.3e-11,7.452,AD Leo,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003393wxt26s1,11901003393,107.679,59.157,2.631,0.9,100,3.42e-11,7.042,6C 070609+591309,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003393wxt43s1,11901003393,140.573,40.194,2.888,0.9,100,2.8e-11,6.806,BF Lyn,Star,BY Dra Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003393wxt20s1,11901003393,131.776,11.586,3.032,0.9,100,1.69e-11,5.105,2MASS J08471293+1133501,AGN,AGN,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003393wxt13s1,11901003393,154.904,19.87,2.392,0.9,100,6.63e-11,9.44,AD Leo,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt23s1,11916657060,141.306,52.32,2.89,0.9,100,2.37e-11,5.114,Mrk 110,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt37s1,11916657060,166.738,72.577,2.749,0.9,100,1.94e-11,5.561,NGC 3516,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt14s2,11916657060,166.683,72.556,2.804,0.9,100,1.94e-11,5.609,NGC 3516,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt13s1,11916657060,208.262,69.309,2.35,0.9,100,6.05e-11,10.137,Mrk 279,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt48s2,11916657060,318.472,82.065,2.383,0.9,100,1.43e-11,5.171,ICRF J211401.1+820448,AGN,Seyfert 1 Galaxy,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt11s2,11916657060,88.734,46.441,2.876,0.9,100,1.95e-11,5.652,UGC 3374,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt48s1,11916657060,280.575,79.775,2.397,0.9,100,3.73e-11,7.536,ICRF J184208.9+794617,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt11s1,11916657060,79.186,46.002,2.275,0.9,100,1.03e-10,12.895,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt10s1,11916657060,70.261,44.542,2.144,0.9,100,1.37e-10,15.686,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt20s1,11916657060,143.41,62.84,2.545,0.9,100,2.32e-11,6.704,FF UMa,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt28s2,11916657060,8.942,59.875,2.635,0.9,100,2.24e-11,6.099,QSO B0033+595,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt28s1,11916657060,350.885,58.807,1.971,0.9,100,5.99e-10,32.82,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657060wxt9s1,11916657060,68.859,55.395,2.111,0.9,100,2.44e-10,20.469,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt27s4,11916657060,19.426,65.275,2.746,0.9,100,2.02e-11,6.232,V662 Cas,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt5s1,11916657060,107.626,59.145,3.009,0.9,100,3.42e-11,6.478,6C 070609+591309,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt27s3,11916657060,14.191,60.739,2.372,0.9,100,5.96e-11,9.744,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt2s1,11916657060,115.62,49.835,2.656,0.9,100,1.84e-11,5.692,Mrk 79,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt27s2,11916657060,26.59,61.748,2.37,0.9,100,6.85e-11,10.111,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657060wxt27s1,11916657060,6.26,64.137,2.093,0.9,100,2.43e-10,19.575,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt8s1,11916657059,26.596,61.744,2.351,0.9,100,9.32e-11,10.773,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt31s1,11916657059,14.136,60.701,2.568,0.9,100,3.03e-11,6.368,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt20s1,11916657059,280.59,79.769,2.244,0.9,100,6.84e-11,10.329,ICRF J184208.9+794617,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt29s1,11916657059,350.856,58.809,1.913,0.9,100,1.06e-09,43.263,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657059wxt29s2,11916657059,6.291,64.146,2.065,0.9,100,2.38e-10,18.489,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt30s1,11916657059,356.748,51.703,2.536,0.9,100,4.33e-11,7.904,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt25s1,11916657059,354.358,46.422,2.455,0.9,100,1.85e-11,6.002,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt44s1,11916657059,323.272,61.998,2.368,0.9,100,5.82e-11,10.38,HD 205434,Star,High Proper Motion Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt37s1,11916657059,300.016,65.175,2.038,0.9,100,3.15e-10,28.354,QSO B1959+650,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt14s1,11916657059,300.004,65.152,2.021,0.9,100,2.53e-10,25.951,QSO B1959+650,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt14s2,11916657059,291.857,65.547,2.372,0.9,100,5.57e-11,10.435,RX J1927.3+6533,AGN,Seyfert 2,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt48s2,11916657059,325.711,43.614,3.008,0.9,100,2.53e-11,5.418,SS Cyg,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt47s1,11916657059,326.178,38.329,1.829,0.9,100,3.13e-09,92.659,Cyg X-2,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657059wxt40s1,11916657059,287.123,52.438,3.041,0.9,100,2.62e-11,6.141,HD 179094,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt38s1,11916657059,275.447,64.341,2.698,0.9,100,2.86e-11,6.667,7C 1821+6419,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657059wxt15s1,11916657059,275.504,64.351,3.129,0.9,100,1.4e-11,5.084,7C 1821+6419,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657058wxt25s1,11916657058,115.817,28.898,2.427,0.9,100,8.69e-11,8.446,sig Gem,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657058wxt36s1,11916657058,94.339,22.693,2.949,0.9,100,8.11e-11,5.679,IC 443,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657058wxt31s1,11916657058,94.294,9.135,1.9,0.9,100,1.29e-09,37.199,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657058wxt35s1,11916657058,83.654,22.005,1.819,0.9,100,1.31e-08,115.394,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901003265wxt43s1,11901003265,49.953,41.532,2.171,0.9,100,2.27e-10,16.221,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt42s1,11901003265,58.852,31.054,2.792,0.9,100,3.14e-11,5.648,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt17s1,11901003265,69.227,27.146,2.857,0.9,100,1.74e-11,5.79,HD 283750,Star,BY Dra Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt39s1,11901003265,68.849,55.372,2.054,0.9,100,1.7e-10,15.338,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt40s1,11901003265,69.032,55.518,2.516,0.9,100,3.08e-11,6.337,ATLAS 19bcxp,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901003265wxt7s1,11901003265,63.366,10.467,2.887,0.9,100,2.33e-11,6.275,ACO 478,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt37s2,11901003265,70.257,44.536,2.338,0.9,100,1.04e-10,12.545,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt37s1,11901003265,79.163,45.977,2.109,0.9,100,1.34e-10,14.257,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt3s1,11901003265,79.037,-0.126,2.886,0.9,100,2.63e-11,6.459,Mrk 1095,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt23s1,11901003265,83.615,22.023,1.811,0.9,100,1.28e-08,156.752,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901003265wxt8s1,11901003265,54.694,9.992,2.815,0.9,100,4.6e-11,7.584,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt11s1,11901003265,54.203,0.605,2.218,0.9,100,1.22e-10,14.488,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt14s1,11901003265,79.157,45.991,2.122,0.9,100,1.66e-10,16.692,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt26s1,11901003265,24.127,39.088,2.538,0.9,100,3.8e-11,6.893,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt14s2,11901003265,70.232,44.535,2.197,0.9,100,1.31e-10,14.586,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt29s1,11901003265,51.654,28.732,2.207,0.9,100,7.43e-11,10.924,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt15s1,11901003265,88.75,46.439,2.868,0.9,100,1.89e-11,5.872,UGC 3374,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt30s1,11901003265,42.207,31.088,2.921,0.9,100,3.37e-11,6.497,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901003265wxt4s1,11901003265,68.298,5.378,2.572,0.9,100,5.58e-11,8.271,Mrk 1506,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657057wxt5s1,11916657057,358.78,28.611,2.503,0.9,100,2.7e-11,6.725,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657057wxt1s1,11916657057,354.398,46.446,2.614,0.9,100,3.89e-11,6.923,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657057wxt26s1,11916657057,10.906,-17.983,2.814,0.9,100,3.24e-11,6.426,bet Cet,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657057wxt18s1,11916657057,358.775,28.618,2.646,0.9,100,2.32e-11,5.545,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657057wxt17s1,11916657057,352.976,19.905,2.405,0.9,100,2.97e-11,7.009,BD+19 5116,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657057wxt45s1,11916657057,10.903,-18.006,2.373,0.9,100,3.31e-11,7.073,bet Cet,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657057wxt23s1,11916657057,340.694,29.739,2.413,0.9,100,4.49e-11,8.335,Z 495-18,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657057wxt19s1,11916657057,343.257,16.842,2.534,0.9,100,3.11e-11,6.418,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657057wxt44s1,11916657057,345.813,8.877,2.618,0.9,100,4.54e-11,8.949,NGC 7469,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657057wxt16s1,11916657057,333.484,12.676,2.919,0.9,100,2.29e-11,6.353,RU Peg,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657056wxt15s2,11916657056,84.88,-69.741,2.361,0.9,100,1.85e-10,9.815,LMC X-1,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657056wxt16s1,11916657056,84.731,-64.082,2.107,0.9,100,4.4e-10,17.294,LMC X-3,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657056wxt15s3,11916657056,83.946,-66.029,2.739,0.9,100,4.92e-11,5.891,SNR B0535-66.0,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657056wxt15s1,11916657056,81.267,-69.655,2.261,0.9,100,2.2e-10,11.864,SNR J052501-693842,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657056wxt42s1,11916657056,78.524,-40.05,2.933,0.9,100,5.97e-11,7.152,4U 0513-40,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003137wxt3s1,13601003137,37.54,-8.998,2.579,0.9,100,3.72e-11,6.894,Mrk 1044,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003137wxt6s1,13601003137,54.698,9.988,2.856,0.9,100,2.43e-11,5.473,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003137wxt15s1,13601003137,83.813,-5.387,2.793,0.9,100,5.07e-11,7.493,M 42,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003137wxt44s1,13601003137,71.463,15.919,2.338,0.9,100,1.65e-11,5.423,HD 30171,Star,T Tauri Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003137wxt18s1,13601003137,54.216,0.592,2.218,0.9,100,1.03e-10,12.531,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003137wxt19s1,13601003137,68.307,5.335,2.379,0.9,100,6.85e-11,10.124,Mrk 1506,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003137wxt43s1,13601003137,83.636,22.016,1.811,0.9,100,1.39e-08,163.693,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601003137wxt26s1,13601003137,79.175,45.997,2.215,0.9,100,1.37e-10,14.206,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003137wxt26s2,13601003137,70.259,44.497,2.588,0.9,100,7.95e-11,9.339,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003137wxt30s1,13601003137,58.849,31.033,2.465,0.9,100,4.64e-11,8.12,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003137wxt40s1,13601003137,94.279,9.138,1.902,0.9,100,1.29e-09,49.603,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601003137wxt34s1,13601003137,42.191,31.105,2.38,0.9,100,4.92e-11,8.285,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003137wxt37s1,13601003137,79.037,-0.158,2.862,0.9,100,3.05e-11,6.149,Mrk 1095,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt10s1,11901002882,24.137,39.107,2.719,0.9,100,3.67e-11,6.092,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt4s2,11901002882,19.487,65.288,2.399,0.9,100,2.24e-11,6.461,V662 Cas,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt4s1,11901002882,6.333,64.143,2.05,0.9,100,2.75e-10,20.622,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt7s1,11901002882,14.161,60.702,2.612,0.9,100,3.39e-11,7.153,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt22s1,11901002882,329.709,82.85,2.476,0.9,100,2.08e-11,6.076,V376 Cep,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt5s1,11901002882,350.868,58.813,1.938,0.9,100,8.47e-10,39.343,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901002882wxt6s2,11901002882,356.73,51.699,2.396,0.9,100,3.93e-11,7.041,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt6s1,11901002882,354.388,46.46,2.744,0.9,100,3.87e-11,7.132,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt32s1,11901002882,358.774,28.628,2.591,0.9,100,3.57e-11,7.023,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt27s1,11901002882,352.998,19.933,2.83,0.9,100,3.88e-11,7.488,BD+19 5116,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt23s1,11901002882,300.011,65.142,2.137,0.9,100,1.38e-10,17.063,QSO B1959+650,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt42s1,11901002882,341.694,44.334,2.515,0.9,100,1.85e-11,5.798,EV Lac,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt26s1,11901002882,343.263,16.836,2.384,0.9,100,3.58e-11,7.89,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt41s1,11901002882,340.671,29.706,2.682,0.9,100,4.98e-11,9.137,Z 495-18,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt44s2,11901002882,325.667,43.589,2.491,0.9,100,4.47e-11,9.083,SS Cyg,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt44s1,11901002882,326.17,38.316,1.825,0.9,100,3.67e-09,103.197,Cyg X-2,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901002882wxt45s1,11901002882,343.257,16.824,2.334,0.9,100,4.35e-11,9.652,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt37s1,11901002882,308.128,40.951,1.977,0.9,100,4.5e-10,35.248,Cyg X-3,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901002882wxt40s2,11901002882,308.771,28.714,3.295,0.9,100,2.18e-11,5.376,WXT J203505+284251,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901002882wxt15s1,11901002882,290.284,43.964,2.864,0.9,100,3.78e-11,7.302,ACO 2319,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt15s2,11901002882,294.194,44.704,2.74,0.9,100,1.1e-11,5.338,HD 185351,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901002882wxt38s1,11901002882,299.582,35.197,1.847,0.9,100,1.9e-09,75.666,Cyg X-1,XRB,XRB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901002882wxt14s1,11901002882,308.131,40.964,1.991,0.9,100,4.38e-10,34.091,Cyg X-3,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901002882wxt37s3,11901002882,313.552,44.382,2.91,0.9,100,2.39e-11,5.533,HD 199178,Star,Young Stellar Object,stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt47s1,11901002882,333.526,12.698,2.554,0.9,100,2.72e-11,7.043,RU Peg,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt16s1,11901002882,299.304,50.91,2.749,0.9,100,8.23e-12,5.003,WXT J195713+505436,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11901002882wxt14s2,11901002882,313.476,44.363,2.82,0.9,100,2.26e-11,5.514,HD 199178,Star,Young Stellar Object,stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt37s2,11901002882,308.044,37.645,2.505,0.9,100,3.06e-11,7.312,V2246 Cyg,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002882wxt13s1,11901002882,299.587,35.2,1.848,0.9,100,1.82e-09,75.566,Cyg X-1,XRB,XRB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601002754wxt40s1,13601002754,94.275,9.146,1.915,0.9,100,1.47e-09,31.363,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601002754wxt26s1,13601002754,70.294,44.556,2.704,0.9,100,1.21e-10,8.915,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002754wxt6s1,13601002754,54.667,9.958,2.79,0.9,100,4.86e-11,6.267,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002754wxt43s1,13601002754,83.638,22.025,1.829,0.9,100,1.25e-08,89.333,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601002754wxt26s2,13601002754,79.203,45.998,2.754,0.9,100,8.73e-11,8.047,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt16s1,13601003009,54.197,0.601,2.347,0.9,100,7.22e-11,9.765,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt27s1,13601003009,70.257,44.526,2.242,0.9,100,8.21e-11,10.483,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt14s1,13601003009,58.845,-1.732,2.535,0.9,100,6.28e-11,8.693,HD 24681,Star,Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt19s1,13601003009,54.676,9.972,2.799,0.9,100,4.33e-11,6.588,ZwCl 0335+0956,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt13s1,13601003009,62.41,-7.876,2.773,0.9,100,5.49e-11,8.412,EI Eri,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt23s1,13601003009,33.661,-0.764,2.597,0.9,100,2.71e-11,5.73,NGC 863,AGN,Seyfert 2,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt28s1,13601003009,79.173,45.995,2.224,0.9,100,1.23e-10,13.973,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt8s1,13601003009,42.192,31.112,3.073,0.9,100,3.91e-11,6.28,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt3s1,13601003009,11.415,12.309,3.139,0.9,100,1.85e-11,5.018,2MASS J00454334+1217119,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt29s1,13601003009,51.641,28.709,2.769,0.9,100,5.12e-11,7.589,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt31s1,13601003009,49.963,41.521,2.291,0.9,100,1.77e-10,13.783,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt31s2,13601003009,47.064,40.945,2.705,0.9,100,4.12e-11,6.626,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt37s1,13601003009,58.821,-1.731,2.333,0.9,100,7.66e-11,10.768,HD 24681,Star,Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt39s1,13601003009,68.303,5.343,2.517,0.9,100,5.44e-11,8.197,Mrk 1506,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt44s1,13601003009,63.347,10.469,2.907,0.9,100,3.75e-11,6.558,ACO 478,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601003009wxt47s1,13601003009,83.633,22.019,1.812,0.9,100,1.33e-08,160.156,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601003009wxt1s1,13601003009,20.734,7.411,2.538,0.9,100,3.26e-11,6.02,HD 8357,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt10s1,11901002881,24.158,39.126,2.837,0.9,100,3.26e-11,6.173,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt4s1,11901002881,6.323,64.146,2.054,0.9,100,2.89e-10,20.82,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt7s1,11901002881,14.142,60.702,2.353,0.9,100,6.46e-11,9.107,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt22s1,11901002881,329.65,82.863,3.13,0.9,100,1.43e-11,5.027,V376 Cep,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt2s1,11901002881,359.549,67.542,2.662,0.9,100,1.28e-11,5.068,BD+66 1664,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt5s1,11901002881,350.874,58.818,1.937,0.9,100,8.42e-10,39.606,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901002881wxt6s1,11901002881,356.758,51.713,2.613,0.9,100,4.41e-11,8.08,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt6s2,11901002881,354.395,46.469,2.82,0.9,100,3.85e-11,7.889,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt6s3,11901002881,347.488,47.932,2.691,0.9,100,2.87e-11,6.224,KZ And,Star,BY Dra Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt23s1,11901002881,299.998,65.139,2.179,0.9,100,1.38e-10,15.72,QSO B1959+650,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt32s1,11901002881,358.764,28.637,2.505,0.9,100,5.2e-11,8.862,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt27s1,11901002881,352.993,19.945,2.699,0.9,100,2.86e-11,6.69,BD+19 5116,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt17s1,11901002881,332.189,45.773,3.007,0.9,100,2.12e-11,5.916,AR Lac,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt25s1,11901002881,349.228,25.731,2.913,0.9,100,1.96e-11,5.885,EZ Peg,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt25s2,11901002881,344.889,24.913,2.736,0.9,100,1.42e-11,5.145,LEDA 70195,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt26s2,11901002881,345.822,8.857,2.575,0.9,100,2.34e-11,5.722,NGC 7469,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt26s1,11901002881,343.274,16.827,2.514,0.9,100,4.35e-11,8.666,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt41s1,11901002881,340.658,29.704,2.463,0.9,100,6.64e-11,10.826,Z 495-18,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt44s2,11901002881,325.662,43.605,2.729,0.9,100,3.5e-11,7.48,SS Cyg,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt44s1,11901002881,326.169,38.314,1.826,0.9,100,3.58e-09,101.729,Cyg X-2,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901002881wxt45s1,11901002881,343.258,16.822,2.877,0.9,100,2.81e-11,6.947,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt37s1,11901002881,308.138,40.967,2.153,0.9,100,2.2e-10,23.747,Cyg X-3,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt37s2,11901002881,313.546,44.402,2.508,0.9,100,2.39e-11,5.425,HD 199178,Star,Young Stellar Object,stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt14s1,11901002881,308.113,40.972,2.15,0.9,100,2.05e-10,22.508,Cyg X-3,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt14s2,11901002881,313.482,44.384,2.685,0.9,100,2.79e-11,6.278,HD 199178,Star,Young Stellar Object,stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt47s1,11901002881,333.495,12.687,2.603,0.9,100,1.99e-11,6.285,RU Peg,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt13s1,11901002881,299.585,35.205,1.841,0.9,100,2.1e-09,81.394,Cyg X-1,XRB,XRB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11901002881wxt15s1,11901002881,290.288,43.978,2.931,0.9,100,3.22e-11,6.442,ACO 2319,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002881wxt38s1,11901002881,299.586,35.192,1.842,0.9,100,1.88e-09,79.455,Cyg X-1,XRB,XRB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep06800001930wxt33s1,06800001930,44.734,13.578,2.908,0.9,100,2.26e-11,6.693,ACO 401,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt10s1,06800001930,38.201,20.291,2.878,0.9,100,1.66e-11,5.779,QSO B0229+200,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt12s1,06800001930,42.2,31.11,2.553,0.9,100,4.21e-11,10.283,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt12s2,06800001930,42.181,33.868,2.891,0.9,100,1.27e-11,5.157,WXT J024844+335205,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001930wxt36s1,06800001930,33.63,-0.788,2.791,0.9,100,2.44e-11,7.434,NGC 863,AGN,Seyfert 2,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt31s1,06800001930,20.698,7.409,2.712,0.9,100,2.4e-11,7.5,HD 8357,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt7s1,06800001930,15.054,30.093,2.612,0.9,100,1.15e-11,5.234,WXT J010013+300535,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001930wxt4s1,06800001930,20.778,34.343,2.983,0.9,100,1.78e-11,6.011,2MASS J01230864+3420485,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt26s1,06800001930,16.706,-22.834,2.933,0.9,100,1.69e-11,6.294,CS Cet,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt25s1,06800001930,14.09,-9.615,2.991,0.9,100,1.31e-11,5.305,2MASX J00562008-0936298,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt30s1,06800001930,19.164,-2.518,2.971,0.9,100,2.24e-11,7.235,39 Cet,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt29s1,06800001930,11.447,12.275,2.701,0.9,100,1.53e-11,5.643,2MASS J00454334+1217119,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt6s1,06800001930,13.026,17.399,3.085,0.9,100,1.87e-11,6.463,Mrk 1148,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt5s1,06800001930,11.849,24.266,2.884,0.9,100,1.62e-11,5.597,zet And,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt2s1,06800001930,10.723,35.547,3.021,0.9,100,1.34e-11,5.289,FF And,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt1s1,06800001930,354.416,46.463,2.653,0.9,100,2.51e-11,8.362,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt45s2,06800001930,15.664,-21.898,3.21,0.9,100,1.7e-11,5.714,ACO 133,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt45s1,06800001930,10.912,-17.988,2.55,0.9,100,4.86e-11,12.454,bet Cet,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt46s1,06800001930,10.435,-9.304,2.696,0.9,100,3.2e-11,8.692,ACO 85,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt42s1,06800001930,5.883,9.787,2.797,0.9,100,2.15e-11,7.045,LP 525-10,Star,High Proper Motion Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt18s1,06800001930,358.792,28.608,2.545,0.9,100,2.86e-11,8.299,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt20s1,06800001930,350.186,17.719,2.858,0.9,100,1.44e-11,5.789,WXT J232045+174308,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep06800001930wxt43s1,06800001930,357.992,-1.163,3.021,0.9,100,1.34e-11,5.442,ICRF J235156.1-010913,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt37s1,06800001930,345.819,8.866,2.698,0.9,100,3.54e-11,9.774,NGC 7469,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt37s2,06800001930,348.349,2.684,2.889,0.9,100,1.89e-11,6.878,SZ Psc,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt16s1,06800001930,343.254,16.847,2.529,0.9,100,5.78e-11,13.829,IM Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt14s1,06800001930,345.814,8.879,2.673,0.9,100,4.62e-11,12.406,NGC 7469,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt14s2,06800001930,346.784,4.579,3.251,0.9,100,1.77e-11,6.06,LEDA 70504,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt39s1,06800001930,349.729,0.242,2.479,0.9,100,3.17e-11,10.084,NGC 7603,AGN,AGN,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt39s2,06800001930,346.193,-8.698,2.945,0.9,100,1.58e-11,6.076,Mrk 926,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep06800001930wxt13s1,06800001930,336.652,2.183,3.155,0.9,100,1.53e-11,5.029,4FGL J2226.6+0210,AGN,Blazar,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt16s1,11916657053,84.734,-64.091,2.046,0.9,100,3.91e-10,29.931,LMC X-3,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt17s2,11916657053,72.336,-43.841,2.844,0.9,100,3.8e-11,7.114,6dFGS gJ044924.7-435009,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt15s4,11916657053,81.52,-66.093,2.804,0.9,100,2e-11,5.054,SNR J052559-660453,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt42s2,11916657053,85.66,-34.245,2.716,0.9,100,2.98e-11,6.361,CD-34 2406,Star,Double or Multiple Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt34s1,11916657053,68.408,-13.246,3.193,0.9,100,4.43e-11,6.123,ACO 496,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt23s1,11916657053,51.363,-56.626,2.998,0.9,100,1.46e-11,5.082,2MASS J03252353-5635446,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt44s1,11916657053,91.195,-48.469,2.592,0.9,100,3.13e-11,6.643,HD 41824,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt19s4,11916657053,79.959,-45.757,2.853,0.9,100,1.96e-11,5.3,Pic A,AGN,Seyfert 1 Galaxy,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt19s2,11916657053,84.248,-47.976,3.157,0.9,100,1.73e-11,5.338,UY Pic,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt19s1,11916657053,89.927,-50.447,2.749,0.9,100,2.05e-11,5.835,2MASS J05594739-5026519,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt17s1,11916657053,78.522,-40.063,2.872,0.9,100,4.18e-11,7.184,4U 0513-40,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt42s1,11916657053,87.68,-32.264,2.468,0.9,100,4.66e-11,8.946,QSO B0548-322,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt15s3,11916657053,86.334,-68.798,2.672,0.9,100,1.56e-11,5.216,WXT J054520-684752,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11916657053wxt15s1,11916657053,83.943,-66.034,2.307,0.9,100,1.07e-10,14.07,SNR B0535-66.0,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt47s1,11916657053,116.844,-19.279,2.553,0.9,100,3.08e-11,7.034,2MASX J07473129-1917403,Galaxy,Brightest Galaxy in a Cluster,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657053wxt15s2,11916657053,83.202,-66.338,2.637,0.9,100,5.4e-11,9.134,LMC X-4,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt8s2,13601002627,43.597,41.562,2.882,0.9,100,5.73e-11,7.239,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt4s1,13601002627,70.228,44.526,2.188,0.9,100,1.21e-10,13.702,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt19s1,13601002627,6.354,64.13,2.071,0.9,100,2.25e-10,17.882,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt7s1,13601002627,49.968,41.518,2.148,0.9,100,2.88e-10,17.802,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt8s1,13601002627,47.024,40.948,2.378,0.9,100,6.57e-11,9.144,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt17s1,13601002627,29.129,53.943,2.86,0.9,100,1.65e-11,5.138,WXT J015631+535634,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep13601002627wxt11s1,13601002627,58.852,31.076,2.887,0.9,100,3.78e-11,5.56,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt9s2,13601002627,42.159,31.121,3.037,0.9,100,3.14e-11,6.473,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt13s1,13601002627,330.591,55.628,2.83,0.9,100,1.66e-11,5.147,1RXS J220218.3+553823,Unclassified,Unclassified,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt14s1,13601002627,350.861,58.82,1.929,0.9,100,9.93e-10,42.366,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601002627wxt14s2,13601002627,345.468,58.873,3.022,0.9,100,4.14e-11,5.101,SNR G109.1-01.0,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt19s2,13601002627,14.219,60.698,2.459,0.9,100,6.39e-11,9.292,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt9s1,13601002627,51.643,28.718,2.509,0.9,100,5.74e-11,8.348,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt28s1,13601002627,11.438,12.274,2.881,0.9,100,2.54e-11,6.131,2MASS J00454334+1217119,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt20s1,13601002627,26.601,61.771,2.856,0.9,100,3.28e-11,5.291,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt47s1,13601002627,349.223,25.72,2.697,0.9,100,2.57e-11,5.726,EZ Peg,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt46s1,13601002627,358.791,28.641,2.52,0.9,100,5.79e-11,8.429,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt44s1,13601002627,356.745,51.718,2.571,0.9,100,5.45e-11,8.408,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt43s1,13601002627,354.409,46.444,3.029,0.9,100,2.14e-11,5.255,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt37s1,13601002627,350.845,58.806,1.923,0.9,100,1.02e-09,43.196,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601002627wxt29s1,13601002627,24.146,39.107,2.696,0.9,100,4.38e-11,6.505,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt2s1,13601002627,68.835,55.378,2.133,0.9,100,1.64e-10,14.538,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt25s1,13601002627,11.806,24.267,2.449,0.9,100,1.41e-11,5.349,zet And,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002627wxt3s1,13601002627,79.161,45.986,2.126,0.9,100,1.38e-10,14.727,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657052wxt33s1,11916657052,37.525,-8.979,2.419,0.9,100,5.13e-11,8.016,Mrk 1044,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657052wxt31s1,11916657052,24.768,-17.96,2.428,0.9,100,3.74e-11,6.851,G 272-61B,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657052wxt48s1,11916657052,29.198,-53.03,2.984,0.9,100,1.52e-11,5.335,WISEA J015658.00-530200.0,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657052wxt6s1,11916657052,10.896,-17.965,2.664,0.9,100,4.39e-11,7.675,bet Cet,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657052wxt2s1,11916657052,359.802,-4.145,2.898,0.9,100,3.51e-11,7.54,IC 1524,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657052wxt14s1,11916657052,348.515,-42.737,2.64,0.9,100,3.18e-11,6.162,ACO S 1101,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657052wxt17s1,11916657052,6.176,-27.132,2.571,0.9,100,4.9e-11,8.148,LP 881-64,Star,Double or Multiple Star,stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657052wxt19s1,11916657052,359.78,-30.638,2.55,0.9,100,4.09e-11,8.045,QSO B2356-309,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657052wxt43s1,11916657052,13.256,-45.835,2.871,0.9,100,1.69e-11,5.441,WXT J005301-455006,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep13601002753wxt15s1,13601002753,83.823,-5.357,3.026,0.9,100,4.46e-11,6.275,M 42,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002753wxt26s2,13601002753,70.27,44.54,2.579,0.9,100,7.89e-11,7.609,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002753wxt26s1,13601002753,79.205,46.008,2.476,0.9,100,1.39e-10,10.182,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002753wxt37s1,13601002753,79.045,-0.155,2.647,0.9,100,2.31e-11,5.246,Mrk 1095,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002753wxt40s1,13601002753,94.269,9.141,1.905,0.9,100,1.18e-09,44.934,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601002753wxt43s1,13601002753,83.64,22.023,1.818,0.9,100,1.24e-08,122.481,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601002626wxt46s1,13601002626,358.78,28.643,2.664,0.9,100,4.22e-11,7.069,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt43s1,13601002626,354.406,46.428,2.643,0.9,100,4.36e-11,7.669,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt37s1,13601002626,350.853,58.815,1.919,0.9,100,9.56e-10,43.375,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601002626wxt33s1,13601002626,44.78,13.583,3.177,0.9,100,2.07e-11,5.626,ACO 401,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt29s1,13601002626,24.128,39.091,2.608,0.9,100,4.87e-11,7.86,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt28s1,13601002626,11.41,12.276,2.945,0.9,100,2.2e-11,5.726,2MASS J00454334+1217119,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt20s1,13601002626,26.59,61.751,2.412,0.9,100,6.32e-11,9.66,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt19s2,13601002626,9.04,59.805,3.026,0.9,100,3.15e-11,6.674,QSO B0033+595,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt19s1,13601002626,14.182,60.721,2.349,0.9,100,6.32e-11,9.73,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt14s1,13601002626,350.866,58.816,1.913,0.9,100,1.04e-09,45.218,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601002626wxt44s2,13601002626,356.753,51.743,2.841,0.9,100,1.89e-11,5.151,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt10s1,13601002626,54.275,25.981,2.85,0.9,100,2.51e-11,5.592,HD 22403,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt9s3,13601002626,42.18,31.116,2.899,0.9,100,1.69e-11,5.281,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt2s1,13601002626,68.829,55.376,2.064,0.9,100,1.7e-10,15.805,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt3s1,13601002626,79.161,46.0,2.089,0.9,100,1.37e-10,15.422,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt4s1,13601002626,70.228,44.526,2.296,0.9,100,8.15e-11,11.442,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt7s1,13601002626,49.974,41.527,2.131,0.9,100,2.55e-10,18.768,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt11s1,13601002626,63.141,35.496,2.899,0.9,100,1.3e-11,5.033,LSPM J0412+3529,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep13601002626wxt7s3,13601002626,45.11,44.485,3.002,0.9,100,1.67e-11,5.136,CIZA J0300.7+4427,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt8s1,13601002626,43.609,41.573,2.937,0.9,100,4.17e-11,6.162,2A 0251+413,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt8s2,13601002626,47.027,40.96,3.366,0.9,100,2.81e-11,5.991,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002626wxt9s1,13601002626,51.643,28.705,2.901,0.9,100,3.24e-11,6.174,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt7s1,11916657051,26.579,61.753,2.298,0.9,100,5.49e-11,7.7,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt21s1,11916657051,329.565,82.865,2.757,0.9,100,2.99e-11,7.186,V376 Cep,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt9s1,11916657051,32.411,52.425,2.86,0.9,100,1.54e-11,5.011,ATO J032.4058+52.4443,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt33s1,11916657051,24.151,39.116,2.687,0.9,100,4.76e-11,7.054,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt8s1,11916657051,14.18,60.716,2.24,0.9,100,7.4e-11,10.125,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt23s1,11916657051,280.537,79.785,3.05,0.9,100,4.01e-11,7.433,ICRF J184208.9+794617,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt6s1,11916657051,6.304,64.139,1.985,0.9,100,3.9e-10,27.211,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657051wxt29s2,11916657051,356.757,51.701,2.512,0.9,100,3.85e-11,7.215,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt29s1,11916657051,350.88,58.817,1.915,0.9,100,9.22e-10,44.737,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657051wxt30s1,11916657051,354.367,46.46,2.536,0.9,100,4.17e-11,8.411,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt28s1,11916657051,358.73,28.628,2.785,0.9,100,2e-11,5.78,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt28s2,11916657051,349.214,25.709,2.794,0.9,100,1.48e-11,5.126,EZ Peg,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt26s1,11916657051,340.668,29.711,2.493,0.9,100,5.74e-11,10.001,Z 495-18,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt16s2,11916657051,291.827,65.571,2.598,0.9,100,4.8e-11,9.109,RX J1927.3+6533,AGN,Seyfert 2,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt16s1,11916657051,300.013,65.14,2.012,0.9,100,2.75e-10,26.878,QSO B1959+650,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657051wxt43s2,11916657051,316.034,49.208,2.795,0.9,100,3.07e-11,7.35,ATO J316.0447+49.2132,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt43s1,11916657051,325.674,43.602,2.472,0.9,100,3.76e-11,8.276,SS Cyg,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt45s2,11916657051,330.32,28.311,2.662,0.9,100,1.62e-11,5.71,V374 Peg,Star,Eruptive Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt45s4,11916657051,335.649,30.352,3.031,0.9,100,2.09e-11,5.393,KX Peg,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt45s1,11916657051,340.659,29.711,2.389,0.9,100,5.72e-11,10.169,Z 495-18,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt48s1,11916657051,326.185,38.317,1.82,0.9,100,4.44e-09,120.643,Cyg X-2,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657051wxt40s1,11916657051,290.303,43.929,2.985,0.9,100,2.6e-11,5.36,ACO 2319,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt38s1,11916657051,287.106,52.41,2.716,0.9,100,3.61e-11,8.057,HD 179094,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657051wxt13s1,11916657051,287.148,52.416,2.273,0.9,100,5.17e-11,10.381,HD 179094,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657050wxt32s1,11916657050,102.687,25.059,2.468,0.9,100,5.68e-11,8.811,QSO B0647+250,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657050wxt47s1,11916657050,140.624,40.211,3.081,0.9,100,2.1e-11,5.066,BF Lyn,Star,BY Dra Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657050wxt39s1,11916657050,139.489,14.907,2.946,0.9,100,9.83e-12,5.266,WXT J091757+145424,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep11916657050wxt33s1,11916657050,83.635,22.022,1.815,0.9,100,1.26e-08,139.886,Crab,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657050wxt30s1,11916657050,115.826,28.87,2.277,0.9,100,8.13e-11,12.84,sig Gem,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657050wxt31s1,11916657050,102.206,15.277,3.098,0.9,100,2.42e-11,5.738,87GB 064555.8+152016,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657050wxt2s1,11916657050,105.809,-5.718,2.662,0.9,100,1.21e-11,5.448,VV Mon,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657050wxt8s1,11916657050,94.278,9.133,1.894,0.9,100,1.13e-09,49.685,V1055 Ori,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,ambiguous,no_counterpart,,
+ep11916657050wxt28s1,11916657050,107.878,44.087,2.925,0.9,100,1.46e-11,5.033,V808 Aur,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11916657050wxt14s2,11916657050,133.939,2.829,2.722,0.9,100,9.69e-12,5.251,WXT J085545+024944,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep13601002625wxt33s1,13601002625,44.747,13.557,3.063,0.9,100,2.08e-11,5.522,ACO 401,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt29s1,13601002625,24.149,39.102,2.579,0.9,100,3.63e-11,7.679,87GB 013336.4+385101,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt28s1,13601002625,15.979,12.064,2.846,0.9,100,1.03e-11,5.38,WXT J010355+120351,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep13601002625wxt20s1,13601002625,26.579,61.744,2.228,0.9,100,6.93e-11,11.855,PSR J0146+6145,Pulsar,Pulsar,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt19s5,13601002625,7.213,59.295,2.645,0.9,100,1.45e-11,5.112,V709 Cas,CV,CV,known_source,known-CV,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt19s3,13601002625,9.01,59.814,2.828,0.9,100,3.08e-11,7.023,QSO B0033+595,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt19s2,13601002625,14.182,60.722,2.293,0.9,100,5.77e-11,10.597,gam Cas,XRB,XRB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt19s1,13601002625,6.36,64.117,2.093,0.9,100,1.82e-10,18.268,Tycho SNR,SNR,SNR,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt14s1,13601002625,350.864,58.818,1.886,0.9,100,1.08e-09,53.204,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601002625wxt33s2,13601002625,49.946,18.767,2.847,0.9,100,2.08e-11,5.516,QSO B0317+18,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt11s1,13601002625,58.831,31.07,2.399,0.9,100,4.48e-11,8.823,X Per,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt10s1,13601002625,54.334,26.013,2.828,0.9,100,2.22e-11,5.864,HD 22403,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt9s2,13601002625,42.139,31.111,2.524,0.9,100,3.04e-11,7.013,VY Ari,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt9s1,13601002625,51.645,28.708,2.299,0.9,100,7.44e-11,12.935,UX Ari,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt8s1,13601002625,47.018,40.952,2.38,0.9,100,4.64e-11,8.953,bet Per,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt7s1,13601002625,49.966,41.507,2.072,0.9,100,2.56e-10,19.275,ACO 426,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt4s1,13601002625,70.234,44.525,2.057,0.9,100,1.3e-10,17.304,LS V +44 17,XRB,HMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt3s1,13601002625,79.171,45.993,2.083,0.9,100,1.37e-10,18.278,alf Aur,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt2s1,13601002625,68.832,55.377,2.074,0.9,100,1.83e-10,18.672,AT 2019wey,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt39s1,13601002625,347.515,47.954,2.826,0.9,100,1.54e-11,5.139,KZ And,Star,BY Dra Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt37s1,13601002625,350.86,58.811,1.886,0.9,100,1.03e-09,51.42,Cas A,SNR,SNR,known_source,,insufficient,insufficient,ambiguous,no_counterpart,,
+ep13601002625wxt43s1,13601002625,354.405,46.444,2.742,0.9,100,3.18e-11,6.793,lam And,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt44s1,13601002625,356.76,51.719,2.482,0.9,100,4.36e-11,8.409,QSO B2344+514,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt45s1,13601002625,1.641,21.645,2.952,0.9,100,9.17e-12,5.125,WXT J000634+213841,Unverified,Unverified,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,S4,S4
+ep13601002625wxt46s1,13601002625,358.777,28.621,2.624,0.9,100,4.04e-11,7.824,HD 224085,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt47s1,13601002625,349.206,25.689,2.726,0.9,100,2.3e-11,6.349,EZ Peg,Star,Spectroscopic Binary,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep13601002625wxt47s2,13601002625,344.892,24.934,2.823,0.9,100,1.63e-11,5.226,LEDA 70195,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002370wxt36s1,11901002370,54.197,0.596,2.817,0.9,100,7.06e-11,6.617,HD 22468,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002370wxt39s1,11901002370,10.888,-17.983,2.838,0.9,100,4.61e-11,7.978,bet Cet,Star,High Proper Motion Star,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002370wxt40s1,11901002370,359.803,-30.626,2.632,0.9,100,1.95e-11,5.473,QSO B2356-309,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt47s1,11901002497,116.884,-19.292,2.753,0.9,100,2.99e-11,7.293,2MASX J07473129-1917403,Galaxy,Brightest Galaxy in a Cluster,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt40s1,11901002497,125.802,-42.874,1.83,0.9,100,9.29e-10,28.608,Pup A,SNR,SNR,known_source,,insufficient,insufficient,no_counterpart,no_counterpart,,
+ep11901002497wxt2s1,11901002497,59.895,-39.887,2.937,0.9,100,1.82e-11,5.335,HD 25300,Star,Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt9s1,11901002497,68.411,-13.294,3.071,0.9,100,2.67e-11,5.021,ACO 496,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt10s1,11901002497,62.406,-7.881,2.8,0.9,100,2.52e-11,5.478,EI Eri,Star,RS CVn Variable,known_source|stellar_flare,excluded-flare,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt42s2,11901002497,87.664,-32.27,2.581,0.9,100,1.73e-11,5.07,QSO B0548-322,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt42s1,11901002497,91.414,-35.312,3.053,0.9,100,2.02e-11,5.79,ACO 3378,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt17s1,11901002497,78.536,-40.069,2.466,0.9,100,4.65e-11,9.244,4U 0513-40,XRB,LMXB,known_source,known-XRB,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt17s2,11901002497,85.875,-35.591,2.755,0.9,100,1.69e-11,6.016,2MASS J05433079-3536138,Star,High Proper Motion Star,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt36s1,11901002497,83.809,-5.394,2.464,0.9,100,6.7e-11,9.547,M 42,Galaxy,Galaxy,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt35s1,11901002497,79.048,-0.169,2.845,0.9,100,1.79e-11,5.367,Mrk 1095,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt26s1,11901002497,105.83,-5.737,3.228,0.9,100,1.63e-11,5.363,VV Mon,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt13s1,11901002497,123.132,-57.249,2.822,0.9,100,1.65e-11,5.574,CIZA J0812.5-5714,Cluster of Galaxies,Cluster of Galaxies,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt19s1,11901002497,89.961,-50.469,2.666,0.9,100,2.55e-11,6.125,2MASS J05594739-5026519,AGN,Seyfert 1,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt18s1,11901002497,72.335,-43.83,2.406,0.9,100,4.28e-11,8.1,6dFGS gJ044924.7-435009,AGN,BL Lac,known_source,excluded-AGN,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4
+ep11901002497wxt19s2,11901002497,91.224,-48.438,2.827,0.9,100,2.5e-11,5.964,HD 41824,Star,RS CVn Variable,known_source,,insufficient,insufficient,p_chance_too_high,no_counterpart,S4,S4

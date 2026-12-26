@@ -19,6 +19,7 @@ from ep_mcp.adapters.tdic_login import account_command, load_session
 from ep_mcp.adapters.ep import (
     EmptyEPProvider,
     EPProvider,
+    FixtureEPProvider,
     OfflineEPProvider,
 )
 from ep_mcp.adapters.ep_auth import (
@@ -56,6 +57,11 @@ from ep_mcp.services.product_manifest import (
     ProductManifestProvider,
     ProductManifestService,
 )
+from ep_mcp.services.screening import (
+    FixtureScreeningRepository,
+    ScreeningRepository,
+    ScreeningService,
+)
 from ep_mcp.tools.operations import Operations
 from ep_mcp.tools.registration import LiveToolAccess, Publication, ScienceTools, build_tools
 from ep_mcp.tools.runtime import SessionRuntime
@@ -92,6 +98,7 @@ async def _open_science(
     *,
     credential: EPCredential | None = None,
     invalid_local_secret: bool = False,
+    screening_repository: ScreeningRepository | None = None,
 ) -> AsyncIterator[ScienceTools]:
     """Each mode pair owns fresh providers, caches and protected result stores."""
     bound_secret = credential
@@ -119,7 +126,8 @@ async def _open_science(
         else:
             try:
                 coverage = OfflineEPCoverageProvider(
-                    config.ep_coverage_export_path
+                    config.ep_coverage_export_path,
+                    fixture=config.coverage_mode == "fixture" and config.fixture_allowed,
                 )
             except (OSError, ValueError) as exc:
                 raise ConfigurationError("Could not load the EP coverage export.") from exc
@@ -131,7 +139,8 @@ async def _open_science(
         else:
             try:
                 manifests = OfflineEPManifestProvider(
-                    config.ep_product_export_path
+                    config.ep_product_export_path,
+                    fixture=config.product_mode == "fixture" and config.fixture_allowed,
                 )
             except (OSError, ValueError, ProductManifestError) as exc:
                 raise ConfigurationError("Could not load the EP product manifest export.") from exc
@@ -166,6 +175,7 @@ async def _open_science(
             try:
                 observations = OfflineEPObservationProvider(
                     config.ep_observation_export_path,
+                    fixture=config.observation_mode == "fixture" and config.fixture_allowed,
                 )
             except (OSError, ValueError) as exc:
                 raise ConfigurationError("Could not load the EP observation export.") from exc
@@ -176,7 +186,9 @@ async def _open_science(
         local_mode: EPMode = "offline" if config.ep_mode == "live" else config.ep_mode
         try:
             local: OfflineEPProvider | None = None
-            if config.offline_record_path is not None:
+            if config.ep_mode == "fixture" and config.fixture_allowed:
+                local = FixtureEPProvider(resolver)
+            elif config.offline_record_path is not None:
                 local = OfflineEPProvider(config.offline_record_path, resolver)
             if local is not None:
                 ep, local_snapshot, synthetic_ep = local, True, local.context.synthetic
@@ -186,7 +198,8 @@ async def _open_science(
                     "Could not load the configured EP JSON export."
                 ) from exc
 
-        if synthetic_ep or manifests.synthetic or navigation.synthetic or coverage.synthetic:
+        synthetic_fixture = config.ep_mode == "fixture" and config.fixture_allowed
+        if (synthetic_ep or manifests.synthetic or navigation.synthetic or coverage.synthetic) and not synthetic_fixture:
             raise ConfigurationError("Synthetic sources are disabled.")
 
         live: LiveEPProvider | None = None
@@ -250,6 +263,9 @@ async def _open_science(
             )
         results = ResultStore()
         stack.callback(results.clear)
+        screening = ScreeningService(
+            screening_repository or FixtureScreeningRepository.bundled()
+        )
         operations = Operations(
             CandidateInvestigationService(ep, resolver, archives, False),
             results,
@@ -261,6 +277,7 @@ async def _open_science(
             EPSAProvider(config.archive_timeout, config.archive_concurrency),
             candidate_discovery_state=discovery_state,
             alert_lookup=alert_lookup,
+            screening=screening,
         )
         live_access = None
         if live is not None:
@@ -319,22 +336,40 @@ async def open_server(
     *,
     credential: EPCredential | None = None,
     invalid_local_secret: bool = False,
+    screening_repository: ScreeningRepository | None = None,
+    single_connection: bool = True,
 ) -> AsyncIterator[Server[object, types.ClientRequest]]:
-    """Own a runtime for exactly one MCP connection."""
+    """Own a runtime for one MCP connection or a shared web application."""
     try:
         server_version = version("ep-mcp-server")
     except PackageNotFoundError:
         server_version = "development"
 
-    async with SessionRuntime(config, credential, invalid_local_secret, _open_science) as runtime:
+    @asynccontextmanager
+    async def factory(
+        mode_config: ServerConfig,
+        *,
+        credential: EPCredential | None = None,
+        invalid_local_secret: bool = False,
+    ) -> AsyncIterator[ScienceTools]:
+        async with _open_science(
+            mode_config,
+            credential=credential,
+            invalid_local_secret=invalid_local_secret,
+            screening_repository=screening_repository,
+        ) as tools:
+            yield tools
+
+    async with SessionRuntime(config, credential, invalid_local_secret, factory) as runtime:
         claimed = False
 
         @asynccontextmanager
         async def connection(_: Server[object, types.ClientRequest]) -> AsyncIterator[object]:
             nonlocal claimed
-            if claimed:
-                raise RuntimeError("Each EP server accepts one connection.")
-            claimed = True
+            if single_connection:
+                if claimed:
+                    raise RuntimeError("Each EP server accepts one connection.")
+                claimed = True
             try:
                 yield None
             finally:

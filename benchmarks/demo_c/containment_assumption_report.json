@@ -1,0 +1,495 @@
+{
+  "demo": "demo-c-containment-assumption",
+  "synthetic": false,
+  "rules_version": "0.2",
+  "source_table": {
+    "file_name": "wxt_so_2026-11-16_2026-11-19(2).csv",
+    "total_rows": 1236,
+    "type_counts": {
+      "source": 1006,
+      "no_match": 9,
+      "cosmic_ray": 194,
+      "arm": 27
+    },
+    "source_rows": 1006,
+    "obs_id_count": 60,
+    "unique_src_name": 1006,
+    "category_counts": {
+      "Star": 344,
+      "AGN": 222,
+      "XRB": 140,
+      "Cluster of Galaxies": 106,
+      "SNR": 92,
+      "Unverified": 49,
+      "Galaxy": 23,
+      "CV": 14,
+      "Pulsar": 13,
+      "Nova": 2,
+      "Unclassified": 1
+    },
+    "tag_counts": [
+      {
+        "tags": [
+          "known_source"
+        ],
+        "n": 819
+      },
+      {
+        "tags": [
+          "known_source",
+          "stellar_flare"
+        ],
+        "n": 177
+      },
+      {
+        "tags": [
+          "stellar_flare"
+        ],
+        "n": 10
+      }
+    ],
+    "known_source_rows": 996,
+    "stellar_flare_rows": 187,
+    "pos_err_arcmin": {
+      "min": 1.806,
+      "median": 2.624,
+      "max": 3.559
+    },
+    "xrb": {
+      "rows": 140,
+      "unique_simbad_names": 19,
+      "with_reference_position": 139,
+      "with_stellar_flare_tag": 0
+    },
+    "cv": {
+      "rows": 14,
+      "unique_simbad_names": 9,
+      "with_reference_position": 13,
+      "with_stellar_flare_tag": 0
+    },
+    "agn": {
+      "rows": 222,
+      "unique_simbad_names": 72,
+      "with_reference_position": 220,
+      "with_stellar_flare_tag": 0
+    }
+  },
+  "assumptions": {
+    "confidences": [
+      0.68,
+      0.9,
+      0.95
+    ],
+    "densities_per_deg2": [
+      10.0,
+      100.0,
+      1000.0
+    ],
+    "notice": "敏感性网格：confidence=0.90 为已确认口径（pos_err 为角分、90% 包含半径），其余包含概率与全部局地密度为脚本代入的对照值；不是实测密度、不是准确率。"
+  },
+  "baseline_null_confidence": {
+    "as_reported": {
+      "dataset_id": "ep-wxt-assumption-as_reported-baseline-null",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "confidence_undetermined": 1006
+      },
+      "hard_rule_counts": {
+        "none": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    "blind": {
+      "dataset_id": "ep-wxt-assumption-blind-baseline-null",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "confidence_undetermined": 1006
+      },
+      "hard_rule_counts": {
+        "none": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    }
+  },
+  "scenarios": [
+    {
+      "view": "as_reported",
+      "confidence": 0.68,
+      "density_per_deg2": 10.0,
+      "dataset_id": "ep-wxt-assumption-as_reported-c0.68-n10",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "ambiguous": 947,
+        "no_counterpart": 59
+      },
+      "hard_rule_counts": {
+        "none": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "as_reported",
+      "confidence": 0.68,
+      "density_per_deg2": 100.0,
+      "dataset_id": "ep-wxt-assumption-as_reported-c0.68-n100",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 59,
+        "p_chance_too_high": 947
+      },
+      "hard_rule_counts": {
+        "S4": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "as_reported",
+      "confidence": 0.68,
+      "density_per_deg2": 1000.0,
+      "dataset_id": "ep-wxt-assumption-as_reported-c0.68-n1000",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 59,
+        "p_chance_too_high": 947
+      },
+      "hard_rule_counts": {
+        "S4": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "as_reported",
+      "confidence": 0.9,
+      "density_per_deg2": 10.0,
+      "dataset_id": "ep-wxt-assumption-as_reported-c0.90-n10",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "ambiguous": 942,
+        "no_counterpart": 64
+      },
+      "hard_rule_counts": {
+        "none": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "as_reported",
+      "confidence": 0.9,
+      "density_per_deg2": 100.0,
+      "dataset_id": "ep-wxt-assumption-as_reported-c0.90-n100",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "ambiguous": 90,
+        "no_counterpart": 64,
+        "p_chance_too_high": 852
+      },
+      "hard_rule_counts": {
+        "S4": 914,
+        "none": 92
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "as_reported",
+      "confidence": 0.9,
+      "density_per_deg2": 1000.0,
+      "dataset_id": "ep-wxt-assumption-as_reported-c0.90-n1000",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 64,
+        "p_chance_too_high": 942
+      },
+      "hard_rule_counts": {
+        "S4": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "as_reported",
+      "confidence": 0.95,
+      "density_per_deg2": 10.0,
+      "dataset_id": "ep-wxt-assumption-as_reported-c0.95-n10",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "ambiguous": 939,
+        "no_counterpart": 67
+      },
+      "hard_rule_counts": {
+        "none": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "as_reported",
+      "confidence": 0.95,
+      "density_per_deg2": 100.0,
+      "dataset_id": "ep-wxt-assumption-as_reported-c0.95-n100",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "ambiguous": 215,
+        "no_counterpart": 67,
+        "p_chance_too_high": 724
+      },
+      "hard_rule_counts": {
+        "S4": 786,
+        "none": 220
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "as_reported",
+      "confidence": 0.95,
+      "density_per_deg2": 1000.0,
+      "dataset_id": "ep-wxt-assumption-as_reported-c0.95-n1000",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 67,
+        "p_chance_too_high": 939
+      },
+      "hard_rule_counts": {
+        "S4": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "blind",
+      "confidence": 0.68,
+      "density_per_deg2": 10.0,
+      "dataset_id": "ep-wxt-assumption-blind-c0.68-n10",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 1006
+      },
+      "hard_rule_counts": {
+        "none": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "blind",
+      "confidence": 0.68,
+      "density_per_deg2": 100.0,
+      "dataset_id": "ep-wxt-assumption-blind-c0.68-n100",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 1006
+      },
+      "hard_rule_counts": {
+        "S4": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "blind",
+      "confidence": 0.68,
+      "density_per_deg2": 1000.0,
+      "dataset_id": "ep-wxt-assumption-blind-c0.68-n1000",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 1006
+      },
+      "hard_rule_counts": {
+        "S4": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "blind",
+      "confidence": 0.9,
+      "density_per_deg2": 10.0,
+      "dataset_id": "ep-wxt-assumption-blind-c0.90-n10",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 1006
+      },
+      "hard_rule_counts": {
+        "none": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "blind",
+      "confidence": 0.9,
+      "density_per_deg2": 100.0,
+      "dataset_id": "ep-wxt-assumption-blind-c0.90-n100",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 1006
+      },
+      "hard_rule_counts": {
+        "S4": 914,
+        "none": 92
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "blind",
+      "confidence": 0.9,
+      "density_per_deg2": 1000.0,
+      "dataset_id": "ep-wxt-assumption-blind-c0.90-n1000",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 1006
+      },
+      "hard_rule_counts": {
+        "S4": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "blind",
+      "confidence": 0.95,
+      "density_per_deg2": 10.0,
+      "dataset_id": "ep-wxt-assumption-blind-c0.95-n10",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 1006
+      },
+      "hard_rule_counts": {
+        "none": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "blind",
+      "confidence": 0.95,
+      "density_per_deg2": 100.0,
+      "dataset_id": "ep-wxt-assumption-blind-c0.95-n100",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 1006
+      },
+      "hard_rule_counts": {
+        "S4": 786,
+        "none": 220
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    },
+    {
+      "view": "blind",
+      "confidence": 0.95,
+      "density_per_deg2": 1000.0,
+      "dataset_id": "ep-wxt-assumption-blind-c0.95-n1000",
+      "label_counts": {
+        "insufficient": 1006
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 1006
+      },
+      "hard_rule_counts": {
+        "S4": 1006
+      },
+      "typed_label_count": 0,
+      "typed_label_counts": {},
+      "table_expectation_checked": 563,
+      "table_expectation_matched": 0
+    }
+  ],
+  "findings": [
+    "规则 0.2 的匹配质量门槛下，硬规则 S1-S3 仅在匹配判定为 reliable_unique 时触发、非 reliable_unique 不进入计分；as_reported 在 9 个假设情景中出现 1 种标签分布，与原 confidence=null 基线（{'insufficient': 1006}）一致。",
+    "blind 视图在全部假设情景下仍为 1006 条 insufficient、匹配判定全部为 no_counterpart：盲筛剥去了参考对应体，源表本身没有 Gaia/AllWISE/LAMOST 对应体可匹配。",
+    "as_reported 的匹配判定随密度与包含概率假设显著变化：同一份参考对应体位置，在稀疏密度下多为 ambiguous，在密集场下大量转为 p_chance_too_high；说明 P_chance 门槛与局地源密度是真实数据能否可靠匹配的关键输入。"
+  ],
+  "limitations": [
+    "confidence=0.90 为已确认口径；0.68/0.95 与局地密度 10/100/1000 deg^-2 为敏感性对照值，真实密度需逐场实测。",
+    "参考对应体仅由 r_ra/r_dec 与 simbad 分类构成，没有 Gaia 星等；似然比 LR 与 P_id 无法计算，匹配判定只在 no_counterpart、ambiguous、p_chance_too_high 之间变化。",
+    "结果直接调用 ScreeningService，未经过 MCP；MCP 通路在 real_comparison 与预注册评测脚本中验证。",
+    "源表仅有 flux，无硬度、数值光变与光谱，因此即使补上 confidence 与密度，盲筛也不可能进入 XRB-like/CV-like 计分。",
+    "as_reported 的精确率对照基于源表自身 category/classification/tags 反推，不是独立真值。"
+  ]
+}

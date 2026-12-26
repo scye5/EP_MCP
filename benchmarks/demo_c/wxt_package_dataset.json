@@ -1,0 +1,254 @@
+{
+  "dataset_id": "ep-wxt-package-null",
+  "version": "1.0",
+  "synthetic": false,
+  "description": "EP WXT product-package detections (5 rows across 7 packages) converted to Demo C input and screened.",
+  "provenance": "EP WXT data-product packages parsed for Demo C: ep00109323222wxtCMOS10l23v2_20261218_221754.zip (sha256 f5571ddf2e8157af…, 1 detector catalogue(s), 1 source row(s)); ep00109323222wxtCMOS20l23v2_20261218_221809.zip (sha256 0fdf3df998c36f1c…, 1 detector catalogue(s), 0 source row(s)); ep00109323222wxtCMOS43l23v2_20261218_221834.zip (sha256 ede24e14f51cc279…, 1 detector catalogue(s), 1 source row(s)); ep01709323224wxtCMOS11l23v1_20261218_221840.zip (sha256 0601ea6481ff9676…, 1 detector catalogue(s), 1 source row(s)); ep01709323224wxtCMOS19l23v1_20261218_221854.zip (sha256 b1ed2ea39cda21e0…, 1 detector catalogue(s), 0 source row(s)); ep01709323224wxtCMOS27l23v1_20261218_221907.zip (sha256 a6d5eac212d835c2…, 1 detector catalogue(s), 0 source row(s)); ep01709323224wxtCMOS35l23v1_20261218_221922.zip (sha256 a66362340ed50ec5…, 1 detector catalogue(s), 2 source row(s)). OBJECTS table columns RA, DEC, POS_ERR (deg; radius_arcsec = POS_ERR * 3600) with no stated containment probability, so confidence is null unless imputed; NET_RATE (count/s), EXPTIME (s), SRC_SIGNIFICANCE, ELONGATION, CLASS_STAR. hardness_ratio = (2-4 keV counts) / (0.5-2 keV counts) from sN.pha folded through the RMF EBOUNDS channel-energy table; rows without PHA/RMF keep hardness_ratio null. trigger_time is the observation DATE-OBS (UTC literal), not a transient trigger time. flux_erg_cm2_s, duration_ks, flickering, local_density_per_deg2, flare_hit and counterparts are null/empty: the package has no energy flux calibration, transient duration, counterpart catalogue or alert tag. No type truth exists in the package; evaluation is boundary/insufficient for chain validation only.",
+  "cases": [
+    {
+      "candidate": {
+        "candidate_id": "EP-WXT-00109323222-10-1",
+        "name": null,
+        "aliases": [
+          "00109323222",
+          "wxt10",
+          "ep00109323222wxt10.cat#1"
+        ],
+        "trigger_time": "2026-12-16T03:52:06.984000Z",
+        "localization": {
+          "ra_deg": 83.63925265871002,
+          "dec_deg": 22.022739695741024,
+          "frame": "ICRS",
+          "radius_arcsec": 108.4965,
+          "confidence": null,
+          "error_kind": "unknown"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": null,
+          "flux_error_erg_cm2_s": null,
+          "hardness_ratio": 0.19722347122302158,
+          "duration_ks": null,
+          "flickering": null,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": null,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": null,
+          "optical_limit_mag": null
+        },
+        "flare_hit": null,
+        "counterparts": []
+      },
+      "evaluation": {
+        "category": "boundary",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": null,
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "WXT product-package detection used for screening-chain validation; the package carries no type truth, flare tag or reference counterpart."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-WXT-00109323222-43-1",
+        "name": null,
+        "aliases": [
+          "00109323222",
+          "wxt43",
+          "ep00109323222wxt43.cat#1"
+        ],
+        "trigger_time": "2026-12-16T03:52:06.984000Z",
+        "localization": {
+          "ra_deg": 106.68020744558085,
+          "dec_deg": 66.14513057064873,
+          "frame": "ICRS",
+          "radius_arcsec": 183.0336,
+          "confidence": null,
+          "error_kind": "unknown"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": null,
+          "flux_error_erg_cm2_s": null,
+          "hardness_ratio": 0.37037037037037035,
+          "duration_ks": null,
+          "flickering": null,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": null,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": null,
+          "optical_limit_mag": null
+        },
+        "flare_hit": null,
+        "counterparts": []
+      },
+      "evaluation": {
+        "category": "boundary",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": null,
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "WXT product-package detection used for screening-chain validation; the package carries no type truth, flare tag or reference counterpart."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-WXT-01709323224-11-1",
+        "name": null,
+        "aliases": [
+          "01709323224",
+          "wxt11",
+          "ep01709323224wxt11.cat#1"
+        ],
+        "trigger_time": "2026-12-16T12:14:23.984000Z",
+        "localization": {
+          "ra_deg": 100.26671992256283,
+          "dec_deg": 53.39971025100177,
+          "frame": "ICRS",
+          "radius_arcsec": 150.6689,
+          "confidence": null,
+          "error_kind": "unknown"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": null,
+          "flux_error_erg_cm2_s": null,
+          "hardness_ratio": 0.5942028985507246,
+          "duration_ks": null,
+          "flickering": null,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": null,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": null,
+          "optical_limit_mag": null
+        },
+        "flare_hit": null,
+        "counterparts": []
+      },
+      "evaluation": {
+        "category": "boundary",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": null,
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "WXT product-package detection used for screening-chain validation; the package carries no type truth, flare tag or reference counterpart."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-WXT-01709323224-35-1",
+        "name": null,
+        "aliases": [
+          "01709323224",
+          "wxt35",
+          "ep01709323224wxt35.cat#1"
+        ],
+        "trigger_time": "2026-12-16T12:14:23.984000Z",
+        "localization": {
+          "ra_deg": 61.878822896308286,
+          "dec_deg": 38.07535765784401,
+          "frame": "ICRS",
+          "radius_arcsec": 143.4774,
+          "confidence": null,
+          "error_kind": "unknown"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": null,
+          "flux_error_erg_cm2_s": null,
+          "hardness_ratio": 0.4945054945054945,
+          "duration_ks": null,
+          "flickering": null,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": null,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": null,
+          "optical_limit_mag": null
+        },
+        "flare_hit": null,
+        "counterparts": []
+      },
+      "evaluation": {
+        "category": "boundary",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": null,
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "WXT product-package detection used for screening-chain validation; the package carries no type truth, flare tag or reference counterpart."
+      }
+    },
+    {
+      "candidate": {
+        "candidate_id": "EP-WXT-01709323224-35-2",
+        "name": null,
+        "aliases": [
+          "01709323224",
+          "wxt35",
+          "ep01709323224wxt35.cat#2"
+        ],
+        "trigger_time": "2026-12-16T12:14:23.984000Z",
+        "localization": {
+          "ra_deg": 67.99405682154334,
+          "dec_deg": 36.757715452930306,
+          "frame": "ICRS",
+          "radius_arcsec": 146.6306,
+          "confidence": null,
+          "error_kind": "unknown"
+        },
+        "xray": {
+          "instrument": "WXT",
+          "flux_erg_cm2_s": null,
+          "flux_error_erg_cm2_s": null,
+          "hardness_ratio": 0.8541666666666666,
+          "duration_ks": null,
+          "flickering": null,
+          "period_days": null,
+          "band_low_kev": 0.5,
+          "band_high_kev": 4.0
+        },
+        "field": {
+          "local_density_per_deg2": null,
+          "density_magnitude_limit": 20.0,
+          "density_area_deg2": 0.25,
+          "extinction_ebv": null,
+          "optical_limit_mag": null
+        },
+        "flare_hit": null,
+        "counterparts": []
+      },
+      "evaluation": {
+        "category": "boundary",
+        "expected_label": "insufficient",
+        "expected_tier": null,
+        "expected_counterpart_entry_id": null,
+        "robustness_group": null,
+        "should_be_type_label": false,
+        "note": "WXT product-package detection used for screening-chain validation; the package carries no type truth, flare tag or reference counterpart."
+      }
+    }
+  ]
+}

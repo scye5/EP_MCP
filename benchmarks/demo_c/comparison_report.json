@@ -1,0 +1,1044 @@
+{
+  "demo": "demo-c-comparison",
+  "via": "MCP screen_ep_candidates (fixture mode, in-memory session)",
+  "dataset_id": "demo-c-evaluation-v1",
+  "rules_version": "0.2",
+  "synthetic": true,
+  "total": 30,
+  "label_correct": 28,
+  "counterpart_checked": 28,
+  "counterpart_correct": 27,
+  "label_counts": {
+    "CV-like": 8,
+    "XRB-like": 8,
+    "insufficient": 10,
+    "excluded-AGN": 2,
+    "excluded-flare": 2
+  },
+  "top_ranked": [
+    {
+      "rank": 1,
+      "candidate_id": "EP-DEMO-007",
+      "label": "CV-like",
+      "tier": "high_priority",
+      "score": 100.0,
+      "rank_score": 84.82
+    },
+    {
+      "rank": 2,
+      "candidate_id": "EP-DEMO-008",
+      "label": "CV-like",
+      "tier": "high_priority",
+      "score": 100.0,
+      "rank_score": 84.72
+    },
+    {
+      "rank": 3,
+      "candidate_id": "EP-DEMO-009",
+      "label": "CV-like",
+      "tier": "high_priority",
+      "score": 100.0,
+      "rank_score": 84.61
+    },
+    {
+      "rank": 4,
+      "candidate_id": "EP-DEMO-012",
+      "label": "CV-like",
+      "tier": "high_priority",
+      "score": 100.0,
+      "rank_score": 84.42
+    },
+    {
+      "rank": 5,
+      "candidate_id": "EP-DEMO-029",
+      "label": "CV-like",
+      "tier": "high_priority",
+      "score": 100.0,
+      "rank_score": 84.31
+    }
+  ],
+  "category_summary": [
+    {
+      "category": "known_xrb",
+      "n": 6,
+      "expected": {
+        "XRB-like": 6
+      },
+      "predicted": {
+        "XRB-like": 6
+      },
+      "correct": 6
+    },
+    {
+      "category": "known_cv",
+      "n": 6,
+      "expected": {
+        "CV-like": 6
+      },
+      "predicted": {
+        "CV-like": 6
+      },
+      "correct": 6
+    },
+    {
+      "category": "negative_agn",
+      "n": 3,
+      "expected": {
+        "excluded-AGN": 3
+      },
+      "predicted": {
+        "insufficient": 1,
+        "excluded-AGN": 2
+      },
+      "correct": 2
+    },
+    {
+      "category": "negative_flare",
+      "n": 3,
+      "expected": {
+        "excluded-flare": 3
+      },
+      "predicted": {
+        "insufficient": 1,
+        "excluded-flare": 2
+      },
+      "correct": 2
+    },
+    {
+      "category": "negative_grb",
+      "n": 2,
+      "expected": {
+        "insufficient": 2
+      },
+      "predicted": {
+        "insufficient": 2
+      },
+      "correct": 2
+    },
+    {
+      "category": "boundary",
+      "n": 6,
+      "expected": {
+        "insufficient": 6
+      },
+      "predicted": {
+        "insufficient": 6
+      },
+      "correct": 6
+    },
+    {
+      "category": "robustness",
+      "n": 4,
+      "expected": {
+        "XRB-like": 2,
+        "CV-like": 2
+      },
+      "predicted": {
+        "XRB-like": 2,
+        "CV-like": 2
+      },
+      "correct": 4
+    }
+  ],
+  "robustness_pairs": [
+    {
+      "group": "xrb_radius",
+      "candidate_ids": [
+        "EP-DEMO-027",
+        "EP-DEMO-028"
+      ],
+      "labels": [
+        "XRB-like",
+        "XRB-like"
+      ],
+      "p_chance": [
+        0.14229341411331903,
+        0.3102419780023216
+      ],
+      "p_id_best": [
+        0.9576463625691249,
+        0.9104545488624601
+      ],
+      "score": [
+        72.6,
+        72.6
+      ],
+      "label_stable": true,
+      "p_chance_non_decreasing": true,
+      "p_id_non_increasing": true,
+      "score_non_increasing": true
+    },
+    {
+      "group": "cv_radius",
+      "candidate_ids": [
+        "EP-DEMO-029",
+        "EP-DEMO-030"
+      ],
+      "labels": [
+        "CV-like",
+        "CV-like"
+      ],
+      "p_chance": [
+        0.14229341411331903,
+        0.3102419780023216
+      ],
+      "p_id_best": [
+        0.9698339875732874,
+        0.9353051570810004
+      ],
+      "score": [
+        100.0,
+        100.0
+      ],
+      "label_stable": true,
+      "p_chance_non_decreasing": true,
+      "p_id_non_increasing": true,
+      "score_non_increasing": true
+    }
+  ],
+  "cases": [
+    {
+      "candidate_id": "EP-DEMO-001",
+      "name": "DEMO-XRB-1",
+      "category": "known_xrb",
+      "expected_label": "XRB-like",
+      "predicted_label": "XRB-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.2535968450622801,
+      "p_id_best": 0.9380990713428271,
+      "score": 72.6,
+      "completeness": 1.0,
+      "rank_score": 80.68,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 10,
+      "missing_count": 1,
+      "key_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [+15]",
+        "X03 Historical high-energy source match; threshold: F09.matched == true AND F09.flux_ratio >= 0.3 AND F09.flux_ratio <= 3.0 [+15]"
+      ],
+      "reverse_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [-18]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-002",
+      "name": "DEMO-XRB-2",
+      "category": "known_xrb",
+      "expected_label": "XRB-like",
+      "predicted_label": "XRB-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.22174823535937183,
+      "p_id_best": 0.9565769700600376,
+      "score": 72.6,
+      "completeness": 1.0,
+      "rank_score": 80.9,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 9,
+      "missing_count": 1,
+      "key_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [+15]",
+        "X03 Historical high-energy source match; threshold: F09.matched == true AND F09.flux_ratio >= 0.3 AND F09.flux_ratio <= 3.0 [+15]"
+      ],
+      "reverse_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [-18]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-003",
+      "name": "DEMO-XRB-3",
+      "category": "known_xrb",
+      "expected_label": "XRB-like",
+      "predicted_label": "XRB-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.2841421054043598,
+      "p_id_best": 0.9402907321375686,
+      "score": 72.6,
+      "completeness": 1.0,
+      "rank_score": 80.6,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 11,
+      "missing_count": 1,
+      "key_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [+15]",
+        "X03 Historical high-energy source match; threshold: F09.matched == true AND F09.flux_ratio >= 0.3 AND F09.flux_ratio <= 3.0 [+15]"
+      ],
+      "reverse_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [-18]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-004",
+      "name": "DEMO-XRB-4",
+      "category": "known_xrb",
+      "expected_label": "XRB-like",
+      "predicted_label": "XRB-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.15391614210195442,
+      "p_id_best": 0.9320006004856978,
+      "score": 67.21,
+      "completeness": 0.8356,
+      "rank_score": 73.42,
+      "tier": "candidate",
+      "recommended_action": "wait_for_more_data",
+      "rank": 14,
+      "missing_count": 3,
+      "key_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [+15]",
+        "X03 Historical high-energy source match; threshold: F09.matched == true AND F09.flux_ratio >= 0.3 AND F09.flux_ratio <= 3.0 [+15]"
+      ],
+      "reverse_evidence": [
+        "C02 Historical optical outburst history; threshold: F10.amplitude_mag > 2.0 AND F10.outburst_duration_days >= 3.0 AND F10.outburst_duration_days <= 60.0 [-18]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-005",
+      "name": "DEMO-XRB-5",
+      "category": "known_xrb",
+      "expected_label": "XRB-like",
+      "predicted_label": "XRB-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.18854066309943507,
+      "p_id_best": 0.9316483862545567,
+      "score": 67.21,
+      "completeness": 0.8356,
+      "rank_score": 73.12,
+      "tier": "candidate",
+      "recommended_action": "wait_for_more_data",
+      "rank": 16,
+      "missing_count": 3,
+      "key_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [+15]",
+        "X03 Historical high-energy source match; threshold: F09.matched == true AND F09.flux_ratio >= 0.3 AND F09.flux_ratio <= 3.0 [+15]"
+      ],
+      "reverse_evidence": [
+        "C02 Historical optical outburst history; threshold: F10.amplitude_mag > 2.0 AND F10.outburst_duration_days >= 3.0 AND F10.outburst_duration_days <= 60.0 [-18]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-006",
+      "name": "DEMO-XRB-6",
+      "category": "known_xrb",
+      "expected_label": "XRB-like",
+      "predicted_label": "XRB-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.26902900809043073,
+      "p_id_best": 0.9052725312107304,
+      "score": 67.21,
+      "completeness": 0.8356,
+      "rank_score": 73.27,
+      "tier": "candidate",
+      "recommended_action": "wait_for_more_data",
+      "rank": 15,
+      "missing_count": 3,
+      "key_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [+15]",
+        "X03 Historical high-energy source match; threshold: F09.matched == true AND F09.flux_ratio >= 0.3 AND F09.flux_ratio <= 3.0 [+15]"
+      ],
+      "reverse_evidence": [
+        "C02 Historical optical outburst history; threshold: F10.amplitude_mag > 2.0 AND F10.outburst_duration_days >= 3.0 AND F10.outburst_duration_days <= 60.0 [-18]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-007",
+      "name": "DEMO-CV-1",
+      "category": "known_cv",
+      "expected_label": "CV-like",
+      "predicted_label": "CV-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.22174823535937183,
+      "p_id_best": 0.9522653391090247,
+      "score": 100.0,
+      "completeness": 0.7701,
+      "rank_score": 84.82,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 1,
+      "missing_count": 1,
+      "key_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [+18]",
+        "C02 Historical optical outburst history; threshold: F10.amplitude_mag > 2.0 AND F10.outburst_duration_days >= 3.0 AND F10.outburst_duration_days <= 60.0 [+18]"
+      ],
+      "reverse_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [-15]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-008",
+      "name": "DEMO-CV-2",
+      "category": "known_cv",
+      "expected_label": "CV-like",
+      "predicted_label": "CV-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.26902900809043073,
+      "p_id_best": 0.9461412913226758,
+      "score": 100.0,
+      "completeness": 0.7701,
+      "rank_score": 84.72,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 2,
+      "missing_count": 1,
+      "key_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [+18]",
+        "C02 Historical optical outburst history; threshold: F10.amplitude_mag > 2.0 AND F10.outburst_duration_days >= 3.0 AND F10.outburst_duration_days <= 60.0 [+18]"
+      ],
+      "reverse_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [-15]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-009",
+      "name": "DEMO-CV-3",
+      "category": "known_cv",
+      "expected_label": "CV-like",
+      "predicted_label": "CV-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.18854066309943507,
+      "p_id_best": 0.9563411461081571,
+      "score": 100.0,
+      "completeness": 0.7701,
+      "rank_score": 84.61,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 3,
+      "missing_count": 1,
+      "key_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [+18]",
+        "C02 Historical optical outburst history; threshold: F10.amplitude_mag > 2.0 AND F10.outburst_duration_days >= 3.0 AND F10.outburst_duration_days <= 60.0 [+18]"
+      ],
+      "reverse_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [-15]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-010",
+      "name": "DEMO-CV-4",
+      "category": "known_cv",
+      "expected_label": "CV-like",
+      "predicted_label": "CV-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.15391614210195442,
+      "p_id_best": 0.9711011509828287,
+      "score": 100.0,
+      "completeness": 0.7701,
+      "rank_score": 83.32,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 7,
+      "missing_count": 1,
+      "key_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [+18]",
+        "C02 Historical optical outburst history; threshold: F10.amplitude_mag > 2.0 AND F10.outburst_duration_days >= 3.0 AND F10.outburst_duration_days <= 60.0 [+18]"
+      ],
+      "reverse_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [-15]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-011",
+      "name": "DEMO-CV-5",
+      "category": "known_cv",
+      "expected_label": "CV-like",
+      "predicted_label": "CV-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.2535968450622801,
+      "p_id_best": 0.9528186710184803,
+      "score": 100.0,
+      "completeness": 0.7701,
+      "rank_score": 83.12,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 8,
+      "missing_count": 1,
+      "key_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [+18]",
+        "C02 Historical optical outburst history; threshold: F10.amplitude_mag > 2.0 AND F10.outburst_duration_days >= 3.0 AND F10.outburst_duration_days <= 60.0 [+18]"
+      ],
+      "reverse_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [-15]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-012",
+      "name": "DEMO-CV-6",
+      "category": "known_cv",
+      "expected_label": "CV-like",
+      "predicted_label": "CV-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.2053178869025812,
+      "p_id_best": 0.9581695700208351,
+      "score": 100.0,
+      "completeness": 0.7701,
+      "rank_score": 84.42,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 4,
+      "missing_count": 1,
+      "key_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [+18]",
+        "C02 Historical optical outburst history; threshold: F10.amplitude_mag > 2.0 AND F10.outburst_duration_days >= 3.0 AND F10.outburst_duration_days <= 60.0 [+18]"
+      ],
+      "reverse_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [-15]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-013",
+      "name": "DEMO-AGN-1",
+      "category": "negative_agn",
+      "expected_label": "excluded-AGN",
+      "predicted_label": "insufficient",
+      "label_match": false,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "p_chance_too_high",
+      "p_chance": 0.9999999931764786,
+      "p_id_best": 0.12570228339957687,
+      "score": null,
+      "completeness": null,
+      "rank_score": null,
+      "tier": "insufficient",
+      "recommended_action": "obtain_missing_data",
+      "rank": 20,
+      "missing_count": 0,
+      "key_evidence": [
+        "S4 Crossmatch position and chance-alignment context; threshold: F00.p_chance > 0.5 OR (F00.has_optical_or_ir == false AND F00.deep_optical_limit == false) [+ hard rule]"
+      ],
+      "reverse_evidence": []
+    },
+    {
+      "candidate_id": "EP-DEMO-014",
+      "name": "DEMO-AGN-2",
+      "category": "negative_agn",
+      "expected_label": "excluded-AGN",
+      "predicted_label": "excluded-AGN",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.13605373145216962,
+      "p_id_best": 0.9640209868976933,
+      "score": null,
+      "completeness": null,
+      "rank_score": null,
+      "tier": "excluded",
+      "recommended_action": "exclude",
+      "rank": 21,
+      "missing_count": 0,
+      "key_evidence": [
+        "S2 Known classification (SIMBAD / VSX) + AllWISE W1-W2 colour and morphology; threshold: F11.agn == true OR (F06.w1_w2 > 0.8 AND F06.point_source == true) [+ hard rule]"
+      ],
+      "reverse_evidence": []
+    },
+    {
+      "candidate_id": "EP-DEMO-015",
+      "name": "DEMO-AGN-3",
+      "category": "negative_agn",
+      "expected_label": "excluded-AGN",
+      "predicted_label": "excluded-AGN",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.09918962211763738,
+      "p_id_best": 0.9538870844412047,
+      "score": null,
+      "completeness": null,
+      "rank_score": null,
+      "tier": "excluded",
+      "recommended_action": "exclude",
+      "rank": 22,
+      "missing_count": 0,
+      "key_evidence": [
+        "S2 Known classification (SIMBAD / VSX) + AllWISE W1-W2 colour and morphology; threshold: F11.agn == true OR (F06.w1_w2 > 0.8 AND F06.point_source == true) [+ hard rule]"
+      ],
+      "reverse_evidence": []
+    },
+    {
+      "candidate_id": "EP-DEMO-016",
+      "name": "DEMO-FLARE-1",
+      "category": "negative_flare",
+      "expected_label": "excluded-flare",
+      "predicted_label": "insufficient",
+      "label_match": false,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "ambiguous",
+      "p_chance": 0.17140924076343944,
+      "p_id_best": 0.8908474833897952,
+      "score": null,
+      "completeness": null,
+      "rank_score": null,
+      "tier": "insufficient",
+      "recommended_action": "obtain_missing_data",
+      "rank": 23,
+      "missing_count": 1,
+      "key_evidence": [
+        "X04 LAMOST spectral type and continuum + LAMOST emission-line equivalent widths; threshold: F08.continuum == late AND F07.ew_ha > 5.0 [+12]",
+        "C04 X-ray hardness ratio (2-4 keV / 0.5-2 keV); threshold: F02.hardness_ratio < 1.0 [+8]"
+      ],
+      "reverse_evidence": [
+        "E02 EP stellar flare list and M-dwarf activity; threshold: F12.ep_flare_hit == true [--30]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-017",
+      "name": "DEMO-FLARE-2",
+      "category": "negative_flare",
+      "expected_label": "excluded-flare",
+      "predicted_label": "excluded-flare",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.17140924076343944,
+      "p_id_best": 0.9229715735792545,
+      "score": null,
+      "completeness": null,
+      "rank_score": null,
+      "tier": "excluded",
+      "recommended_action": "exclude",
+      "rank": 24,
+      "missing_count": 0,
+      "key_evidence": [
+        "S3 EP stellar flare list and M-dwarf activity; threshold: F12.ep_flare_hit == true OR (F12.m_dwarf == true AND F12.n_flares >= 2) [+ hard rule]"
+      ],
+      "reverse_evidence": []
+    },
+    {
+      "candidate_id": "EP-DEMO-018",
+      "name": "DEMO-FLARE-3",
+      "category": "negative_flare",
+      "expected_label": "excluded-flare",
+      "predicted_label": "excluded-flare",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.17140924076343944,
+      "p_id_best": 0.9374637622183973,
+      "score": null,
+      "completeness": null,
+      "rank_score": null,
+      "tier": "excluded",
+      "recommended_action": "exclude",
+      "rank": 25,
+      "missing_count": 0,
+      "key_evidence": [
+        "S3 EP stellar flare list and M-dwarf activity; threshold: F12.ep_flare_hit == true OR (F12.m_dwarf == true AND F12.n_flares >= 2) [+ hard rule]"
+      ],
+      "reverse_evidence": []
+    },
+    {
+      "candidate_id": "EP-DEMO-019",
+      "name": "DEMO-GRB-1",
+      "category": "negative_grb",
+      "expected_label": "insufficient",
+      "predicted_label": "insufficient",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": null,
+      "counterpart_match": false,
+      "crossmatch_decision": "no_counterpart",
+      "p_chance": 0.9999999931764786,
+      "p_id_best": null,
+      "score": null,
+      "completeness": null,
+      "rank_score": null,
+      "tier": "insufficient",
+      "recommended_action": "obtain_missing_data",
+      "rank": 26,
+      "missing_count": 0,
+      "key_evidence": [
+        "S4 Crossmatch position and chance-alignment context; threshold: F00.p_chance > 0.5 OR (F00.has_optical_or_ir == false AND F00.deep_optical_limit == false) [+ hard rule]"
+      ],
+      "reverse_evidence": []
+    },
+    {
+      "candidate_id": "EP-DEMO-020",
+      "name": "DEMO-GRB-2",
+      "category": "negative_grb",
+      "expected_label": "insufficient",
+      "predicted_label": "insufficient",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.09918962211763738,
+      "p_id_best": 0.9597363793519335,
+      "score": -23.08,
+      "completeness": 0.2989,
+      "rank_score": 7.44,
+      "tier": "insufficient",
+      "recommended_action": "obtain_missing_data",
+      "rank": 19,
+      "missing_count": 7,
+      "key_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [+15]",
+        "C03 Gaia BP-RP (dereddened); threshold: F04.bp_rp_dereddened < 0.8 [+10]"
+      ],
+      "reverse_evidence": [
+        "X03 Historical high-energy source match; threshold: F09.matched == true AND F09.flux_ratio >= 0.3 AND F09.flux_ratio <= 3.0 [-15]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-021",
+      "name": "DEMO-BND-WXT-PLANE",
+      "category": "boundary",
+      "expected_label": "insufficient",
+      "predicted_label": "insufficient",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "p_chance_too_high",
+      "p_chance": 1.0,
+      "p_id_best": 0.0014548370769452046,
+      "score": null,
+      "completeness": null,
+      "rank_score": null,
+      "tier": "insufficient",
+      "recommended_action": "obtain_missing_data",
+      "rank": 27,
+      "missing_count": 0,
+      "key_evidence": [
+        "S4 Crossmatch position and chance-alignment context; threshold: F00.p_chance > 0.5 OR (F00.has_optical_or_ir == false AND F00.deep_optical_limit == false) [+ hard rule]"
+      ],
+      "reverse_evidence": []
+    },
+    {
+      "candidate_id": "EP-DEMO-022",
+      "name": "DEMO-BND-WXT-FIELD",
+      "category": "boundary",
+      "expected_label": "insufficient",
+      "predicted_label": "insufficient",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "p_chance_too_high",
+      "p_chance": 1.0,
+      "p_id_best": 0.007337817094449003,
+      "score": null,
+      "completeness": null,
+      "rank_score": null,
+      "tier": "insufficient",
+      "recommended_action": "obtain_missing_data",
+      "rank": 28,
+      "missing_count": 0,
+      "key_evidence": [
+        "S4 Crossmatch position and chance-alignment context; threshold: F00.p_chance > 0.5 OR (F00.has_optical_or_ir == false AND F00.deep_optical_limit == false) [+ hard rule]"
+      ],
+      "reverse_evidence": []
+    },
+    {
+      "candidate_id": "EP-DEMO-023",
+      "name": "DEMO-BND-EXTINCTION",
+      "category": "boundary",
+      "expected_label": "insufficient",
+      "predicted_label": "insufficient",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.0801718324067013,
+      "p_id_best": 0.9864801447055848,
+      "score": -25.0,
+      "completeness": 0.5479,
+      "rank_score": 11.54,
+      "tier": "insufficient",
+      "recommended_action": "obtain_missing_data",
+      "rank": 18,
+      "missing_count": 8,
+      "key_evidence": [
+        "X02 X-ray hardness ratio (2-4 keV / 0.5-2 keV) + X-ray variability and duration; threshold: F02.hardness_ratio > 1.0 AND F03.duration_ks > 1.0 [+10]",
+        "X07 AllWISE W1-W2 colour and morphology; threshold: F06.w1_w2 < 0.8 [+5]"
+      ],
+      "reverse_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [-15]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-024",
+      "name": "DEMO-BND-MULTI",
+      "category": "boundary",
+      "expected_label": "insufficient",
+      "predicted_label": "insufficient",
+      "label_match": true,
+      "expected_counterpart": null,
+      "matched_entry": "c1",
+      "counterpart_match": null,
+      "crossmatch_decision": "ambiguous",
+      "p_chance": 0.06075254163142398,
+      "p_id_best": 0.49243059294732766,
+      "score": null,
+      "completeness": null,
+      "rank_score": null,
+      "tier": "insufficient",
+      "recommended_action": "obtain_missing_data",
+      "rank": 29,
+      "missing_count": 8,
+      "key_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [+15]",
+        "C03 Gaia BP-RP (dereddened); threshold: F04.bp_rp_dereddened < 0.8 [+10]"
+      ],
+      "reverse_evidence": [
+        "X02 X-ray hardness ratio (2-4 keV / 0.5-2 keV) + X-ray variability and duration; threshold: F02.hardness_ratio > 1.0 AND F03.duration_ks > 1.0 [-10]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-025",
+      "name": "DEMO-BND-WEAK",
+      "category": "boundary",
+      "expected_label": "insufficient",
+      "predicted_label": "insufficient",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.06075254163142398,
+      "p_id_best": 0.9903918533414672,
+      "score": 20.0,
+      "completeness": 0.3425,
+      "rank_score": 23.88,
+      "tier": "insufficient",
+      "recommended_action": "obtain_missing_data",
+      "rank": 17,
+      "missing_count": 10,
+      "key_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [+15]"
+      ],
+      "reverse_evidence": [
+        "C03 Gaia BP-RP (dereddened); threshold: F04.bp_rp_dereddened < 0.8 [-10]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-026",
+      "name": "DEMO-BND-DEEP-LIMIT",
+      "category": "boundary",
+      "expected_label": "insufficient",
+      "predicted_label": "insufficient",
+      "label_match": true,
+      "expected_counterpart": null,
+      "matched_entry": null,
+      "counterpart_match": null,
+      "crossmatch_decision": "no_counterpart",
+      "p_chance": 0.010391679594735711,
+      "p_id_best": null,
+      "score": null,
+      "completeness": null,
+      "rank_score": null,
+      "tier": "insufficient",
+      "recommended_action": "obtain_missing_data",
+      "rank": 30,
+      "missing_count": 10,
+      "key_evidence": [
+        "X02 X-ray hardness ratio (2-4 keV / 0.5-2 keV) + X-ray variability and duration; threshold: F02.hardness_ratio > 1.0 AND F03.duration_ks > 1.0 [+10]",
+        "X06 Crossmatch position and chance-alignment context; threshold: F00.has_optical_or_ir == false AND F00.deep_optical_limit == true [+10]"
+      ],
+      "reverse_evidence": [
+        "C04 X-ray hardness ratio (2-4 keV / 0.5-2 keV); threshold: F02.hardness_ratio < 1.0 [-8]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-027",
+      "name": "DEMO-ROB-XRB-180",
+      "category": "robustness",
+      "expected_label": "XRB-like",
+      "predicted_label": "XRB-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.14229341411331903,
+      "p_id_best": 0.9576463625691249,
+      "score": 72.6,
+      "completeness": 1.0,
+      "rank_score": 80.6,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 12,
+      "missing_count": 1,
+      "key_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [+15]",
+        "X03 Historical high-energy source match; threshold: F09.matched == true AND F09.flux_ratio >= 0.3 AND F09.flux_ratio <= 3.0 [+15]"
+      ],
+      "reverse_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [-18]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-028",
+      "name": "DEMO-ROB-XRB-280",
+      "category": "robustness",
+      "expected_label": "XRB-like",
+      "predicted_label": "XRB-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.3102419780023216,
+      "p_id_best": 0.9104545488624601,
+      "score": 72.6,
+      "completeness": 1.0,
+      "rank_score": 80.6,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 13,
+      "missing_count": 1,
+      "key_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [+15]",
+        "X03 Historical high-energy source match; threshold: F09.matched == true AND F09.flux_ratio >= 0.3 AND F09.flux_ratio <= 3.0 [+15]"
+      ],
+      "reverse_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [-18]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-029",
+      "name": "DEMO-ROB-CV-180",
+      "category": "robustness",
+      "expected_label": "CV-like",
+      "predicted_label": "CV-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.14229341411331903,
+      "p_id_best": 0.9698339875732874,
+      "score": 100.0,
+      "completeness": 0.7701,
+      "rank_score": 84.31,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 5,
+      "missing_count": 1,
+      "key_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [+18]",
+        "C02 Historical optical outburst history; threshold: F10.amplitude_mag > 2.0 AND F10.outburst_duration_days >= 3.0 AND F10.outburst_duration_days <= 60.0 [+18]"
+      ],
+      "reverse_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [-15]"
+      ]
+    },
+    {
+      "candidate_id": "EP-DEMO-030",
+      "name": "DEMO-ROB-CV-280",
+      "category": "robustness",
+      "expected_label": "CV-like",
+      "predicted_label": "CV-like",
+      "label_match": true,
+      "expected_counterpart": "c1",
+      "matched_entry": "c1",
+      "counterpart_match": true,
+      "crossmatch_decision": "reliable_unique",
+      "p_chance": 0.3102419780023216,
+      "p_id_best": 0.9353051570810004,
+      "score": 100.0,
+      "completeness": 0.7701,
+      "rank_score": 84.31,
+      "tier": "high_priority",
+      "recommended_action": "follow_up_now",
+      "rank": 6,
+      "missing_count": 1,
+      "key_evidence": [
+        "C01 LAMOST emission-line equivalent widths; threshold: F07.ew_he2 > 1.0 OR F07.ew_he1 > 1.0 [+18]",
+        "C02 Historical optical outburst history; threshold: F10.amplitude_mag > 2.0 AND F10.outburst_duration_days >= 3.0 AND F10.outburst_duration_days <= 60.0 [+18]"
+      ],
+      "reverse_evidence": [
+        "X01 X-ray to optical flux ratio F_X / F_opt (dereddened); threshold: F01.ratio > 10.0 [-15]"
+      ]
+    }
+  ],
+  "real_source_comparisons": [
+    {
+      "source": "AT 2019wey",
+      "kind": "XRB 正样本（LMXB，黑洞候选）",
+      "literature": "Yao et al. 2021, ApJ 920, 120/121：银河系 LMXB，硬态 Γ≈1.8，伴星 P≲16 h、<1 M☉",
+      "ep_table": "本地 WXT 源表 19 条检测（19 个 obs_id）；pos_err 1.98–2.43′；flux 1.64e-10–4.06e-10 erg/cm²/s；significance 9–33；tags=known_source；category/classification=XRB/LMXB",
+      "demo_c": "规则 0.2 下须匹配判定 reliable_unique 才触发 S1 known-XRB；示意密度 100 deg⁻² 时 19 行均为 p_chance_too_high 或 ambiguous → insufficient；盲筛缺硬度/光变/光谱 → insufficient；confidence=null → insufficient"
+    },
+    {
+      "source": "X Persei / X Per",
+      "kind": "XRB 正样本（HMXB，Be/中子星持续脉冲星）",
+      "literature": "La Palombara & Mereghetti 2007, A&A 474, 137；Reig 2011, Ap&SS 332, 1：Be/X 双星，脉冲周期约 837–839 s，轨道约 250 d，L_X≈10^35 erg/s",
+      "ep_table": "本地 WXT 源表 19 条检测（19 个 obs_id）；pos_err 2.32–3.04′；flux 1.66e-11–7.21e-11 erg/cm²/s；significance 5.6–13.6；in_outburst 仅 1/19 为 True；tags=known_source；category/classification=XRB/HMXB",
+      "demo_c": "规则 0.2 下须匹配判定 reliable_unique 才触发 S1 known-XRB；示意密度 100 deg⁻² 时 19 行均为 p_chance_too_high → insufficient；盲筛同 AT 2019wey；confidence=null → insufficient"
+    },
+    {
+      "source": "EP240309a / EP J115415.8−501810",
+      "kind": "CV 正样本（中极激变变星）",
+      "literature": "Xiao et al. 2025, A&A 701, A19；Potter et al. 2024, MNRAS 532, L21：EP/WXT 发现，白矮星自转 238.2 s（光学）/231 s（FXT），轨道约 3.76 h，Gaia 距离 309.5 pc，0.3–10 keV 光度约 2e32 erg/s",
+      "ep_table": "不在本地 2026-11-16 至 11-18 WXT 源表内（事件发生于 2024-03-09）；原始 WXT/FXT 产品仍在保护期",
+      "demo_c": "对应体 SIMBAD 为中极激变变星；规则 0.2 下示意密度 100 deg⁻² 时 p_chance_too_high → insufficient；若得到 reliable_unique 则 S1 known-CV；无本地行可入库，当前只能作文献级对照"
+    }
+  ],
+  "notes": [
+    "30 条案例均为 WXT-only 合成夹具，标签与得分只验证实现与规则自洽，不代表真实 EP 数据上的准确率。",
+    "三个真实源对照来自 docs/demo_c-real-validation-cn.md 的文档级核对；真实 WXT 源表的逐条重算另见 real_comparison_report.md（examples/demo_c_real_comparison.py 生成，confidence 仍为未定）。",
+    "原始 WXT 源表行在 confidence=null 时会给出 confidence_undetermined 并判 insufficient，这是 EPSC 确认包含概率前的预期行为。"
+  ]
+}

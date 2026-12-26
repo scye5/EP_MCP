@@ -1,0 +1,245 @@
+{
+  "demo": "demo-b-source-context",
+  "title": "EP source context and coordination information package",
+  "synthetic": true,
+  "candidate_id": "SIM-001",
+  "context": {
+    "candidate": {
+      "candidate_id": "SIM-001",
+      "source_id": "00023",
+      "obs_id": "00001",
+      "ra_deg": 2.0,
+      "dec_deg": -4.0,
+      "pos_err_arcmin": 1.5,
+      "reported_radius_arcsec": 90.0,
+      "adopted_radius_arcsec": 210.0,
+      "obs_time": "2000-01-01T00:00:00Z",
+      "exp_time_s": 0.0,
+      "flux": 1e+20,
+      "provenance": {
+        "evidence_id": "sha256:2f2590c3d3950146d7157d99ef15da3008f96b46779287d596f590d6631a87c8",
+        "release": "synthetic-v1",
+        "synthetic": true
+      }
+    },
+    "counterparts": {
+      "methodology": "M3.0-v1",
+      "ep_sigma_arcsec": 97.85802637477778,
+      "counterpart_count": 1,
+      "counterparts": [
+        {
+          "identifiers": [
+            "SIMBAD/synthetic-v1/synthetic-star-a"
+          ],
+          "measurement_count": 1
+        }
+      ],
+      "providers": [
+        {
+          "provider": "SIMBAD",
+          "status": "ok",
+          "items": 1
+        },
+        {
+          "provider": "NED",
+          "status": "empty",
+          "items": 0
+        },
+        {
+          "provider": "Gaia",
+          "status": "empty",
+          "items": 0
+        }
+      ]
+    },
+    "xray_surveys": {
+      "radius_arcsec": 90,
+      "providers": [
+        {
+          "provider": "ROSAT",
+          "status": "ok",
+          "items": 1
+        },
+        {
+          "provider": "eROSITA",
+          "status": "empty",
+          "items": 0
+        }
+      ]
+    },
+    "historical_xray": {
+      "methodology": "history-v1",
+      "measurement_count": 5,
+      "groups": [
+        {
+          "basis": "overlapping_dataset",
+          "key": [
+            "ROSAT",
+            "RASS"
+          ],
+          "measurements": 1
+        },
+        {
+          "basis": "overlapping_dataset",
+          "key": [
+            "eROSITA",
+            "eRASS surveys including eRASS1"
+          ],
+          "measurements": 2
+        },
+        {
+          "basis": "observation_id",
+          "key": [
+            "ROSAT",
+            "synthetic-survey-detection"
+          ],
+          "measurements": 1
+        }
+      ]
+    },
+    "gcn": {
+      "providers": [
+        {
+          "provider": "GCN Circulars",
+          "status": "ok",
+          "items": 1
+        }
+      ],
+      "circulars": [
+        {
+          "name": "SIM-001 synthetic circular",
+          "event_type": "GCN Circular"
+        }
+      ]
+    },
+    "fxt_followup": {
+      "query_source_id": 1,
+      "match_type": "source_or_target",
+      "pointings": [
+        {
+          "obs_id": "00000000001",
+          "detnam": "FXTB",
+          "version": "01",
+          "record_type": "target_observation",
+          "record_id": 13,
+          "source_id": 1,
+          "spatial_match": null,
+          "obs_start": null,
+          "obs_end": null,
+          "exp_time": null,
+          "pnt_ra": null,
+          "pnt_dec": null
+        }
+      ],
+      "source_measurements": [
+        {
+          "obs_id": "00000000001",
+          "detnam": "FXTA",
+          "version": "01",
+          "record_type": "source_observation",
+          "record_id": 12,
+          "source_id": 1,
+          "spatial_match": null,
+          "obs_start": null,
+          "obs_end": null,
+          "exp_time": null,
+          "pnt_ra": null,
+          "pnt_dec": null,
+          "flux": {
+            "native_value": "1.23e-12",
+            "native_unit": "erg cm^-2 s^-1",
+            "metadata_status": "unverified"
+          }
+        }
+      ],
+      "provenance": {
+        "evidence_id": "sha256:7e5a11c0990d827e4966009f289e028b4846a9ab4bfe6d3ba182499f3a5bfb04",
+        "response_sha256": "7e5a11c0990d827e4966009f289e028b4846a9ab4bfe6d3ba182499f3a5bfb04"
+      }
+    },
+    "ep_public_coverage": {
+      "instrument": "FXT",
+      "mode": "observed",
+      "query_window": {
+        "start_time": "2026-01-01T00:00:00Z",
+        "end_time": "2026-01-01T00:10:00Z"
+      },
+      "coverage_status": "covered",
+      "matched_observations": 1,
+      "covered_wall_time_s": 180.0,
+      "windows": [
+        {
+          "obs_id": "00000000001",
+          "detnam": "FXTA",
+          "start_time": "2026-01-01T00:01:00Z",
+          "end_time": "2026-01-01T00:03:00Z"
+        },
+        {
+          "obs_id": "00000000001",
+          "detnam": "FXTB",
+          "start_time": "2026-01-01T00:02:00Z",
+          "end_time": "2026-01-01T00:04:00Z"
+        }
+      ],
+      "provenance": "ep-coverage:a0b4310e9911f3f2615757adbd04f272de348d7ff260d360e92dd93b009be3d4"
+    }
+  },
+  "handoff": {
+    "position": {
+      "ra_deg": 2.0,
+      "dec_deg": -4.0,
+      "frame": "FK5_J2000"
+    },
+    "reported_radius_arcsec": 90.0,
+    "adopted_radius_arcsec": 210.0,
+    "epoch": "2000-01-01T00:00:00Z"
+  },
+  "tool_calls": [
+    {
+      "tool": "list_ep_candidates",
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "tool": "get_ep_candidate",
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "tool": "search_catalog_counterparts",
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "tool": "search_xray_counterparts",
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "tool": "get_historical_xray_constraints",
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "tool": "search_gcn_context",
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "tool": "search_fxt_observations",
+      "status": "ok",
+      "synthetic": true
+    },
+    {
+      "tool": "check_ep_coverage",
+      "status": "ok",
+      "synthetic": true
+    }
+  ],
+  "limitations": [
+    "All records are synthetic fixture replays from the bundled EP MCP snapshot.",
+    "Coverage uses observed public archive geometry; future planned windows are not provided by this fixture.",
+    "The FXT follow-up query uses fixture capture source_id=1 and is not tied to this candidate's source_id.",
+    "Counterpart and history context are synthetic placeholders, not NADC live MCP results."
+  ]
+}

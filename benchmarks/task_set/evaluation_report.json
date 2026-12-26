@@ -1,0 +1,1278 @@
+{
+  "task_set_id": "ep-mcp-taskset-v1",
+  "version": "1.0",
+  "synthetic": true,
+  "evaluated_at": "2026-12-24T11:48:29.698623+00:00",
+  "mode": {
+    "ep_mode": "fixture",
+    "archive_mode": "fixture"
+  },
+  "metrics": [
+    {
+      "name": "tool_call_success_rate",
+      "value": 1.0,
+      "numerator": 27,
+      "denominator": 27,
+      "target": 0.95,
+      "definition": "步骤级：返回状态符合期望，且错误标志与期望一致（含预期的 invalid_input 分支）。",
+      "passed": true
+    },
+    {
+      "name": "data_correctness",
+      "value": 1.0,
+      "numerator": 85,
+      "denominator": 85,
+      "target": 0.95,
+      "definition": "关键字段一致率：所有步骤内检查项通过比例（含合成标记与 provenance 字段存在性）。",
+      "passed": true
+    },
+    {
+      "name": "parameter_extraction_rate",
+      "value": 1.0,
+      "numerator": 27,
+      "denominator": 27,
+      "target": null,
+      "definition": "参数经工具 inputSchema（JSON Schema 2020-12）校验后与期望有效性一致的比例；离线环境中参数由任务条目给定，属可验证代理。",
+      "passed": null
+    },
+    {
+      "name": "end_to_end_success_rate",
+      "value": 1.0,
+      "numerator": 24,
+      "denominator": 24,
+      "target": null,
+      "definition": "任务级：一条任务的全部步骤均通过状态、参数与字段检查。",
+      "passed": null
+    }
+  ],
+  "groups": {
+    "core": {
+      "tasks": 9,
+      "tasks_passed": 9,
+      "tool_call_success_rate": 1.0,
+      "data_correctness": 1.0,
+      "parameter_extraction_rate": 1.0,
+      "end_to_end_success_rate": 1.0
+    },
+    "demo_b": {
+      "tasks": 6,
+      "tasks_passed": 6,
+      "tool_call_success_rate": 1.0,
+      "data_correctness": 1.0,
+      "parameter_extraction_rate": 1.0,
+      "end_to_end_success_rate": 1.0
+    },
+    "demo_c": {
+      "tasks": 9,
+      "tasks_passed": 9,
+      "tool_call_success_rate": 1.0,
+      "data_correctness": 1.0,
+      "parameter_extraction_rate": 1.0,
+      "end_to_end_success_rate": 1.0
+    }
+  },
+  "tasks": [
+    {
+      "id": "CORE-01",
+      "group": "core",
+      "prompt": "列出本地快照中最前面的 2 条 EP 候选体记录。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "list_ep_candidates",
+          "arguments": {
+            "limit": 2
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 3,
+          "checks_passed": 3,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.items length=2 (expected 2)"
+            },
+            {
+              "passed": true,
+              "detail": "result.items.0.identity.id='SIM-001' (expected 'SIM-001')"
+            },
+            {
+              "passed": true,
+              "detail": "result.items.1.identity.id='SIM-002' (expected 'SIM-002')"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "CORE-02",
+      "group": "core",
+      "prompt": "获取候选体 SIM-001 的定位、时间与通量信息。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "get_ep_candidate",
+          "arguments": {
+            "candidate_id": "SIM-001"
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 6,
+          "checks_passed": 6,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.identity.id='SIM-001' (expected 'SIM-001')"
+            },
+            {
+              "passed": true,
+              "detail": "result.localization.ra=2.0 (expected 2.0)"
+            },
+            {
+              "passed": true,
+              "detail": "result.localization.dec=-4.0 (expected -4.0)"
+            },
+            {
+              "passed": true,
+              "detail": "result.localization.pos_err=1.5 (expected 1.5)"
+            },
+            {
+              "passed": true,
+              "detail": "result.timing.obs_time='2000-01-01T00:00:00Z' (expected '2000-01-01T00:00:00Z')"
+            },
+            {
+              "passed": true,
+              "detail": "result.provenance.evidence_id exists=True (expected True)"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "CORE-03",
+      "group": "core",
+      "prompt": "校验候选体 SIM-001 的测量记录并保存详细报告。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "validate_ep_measurements",
+          "arguments": {
+            "candidate_id": "SIM-001"
+          },
+          "status": "partial",
+          "is_error": false,
+          "expected_status": [
+            "partial"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 3,
+          "checks_passed": 3,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.candidate_id='SIM-001' (expected 'SIM-001')"
+            },
+            {
+              "passed": true,
+              "detail": "result.outcome='partial' (expected 'partial')"
+            },
+            {
+              "passed": true,
+              "detail": "details.uri exists=True (expected True)"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "CORE-04",
+      "group": "core",
+      "prompt": "检索候选体 SIM-001 误差圆内的 SIMBAD/NED/Gaia 对应体。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "search_catalog_counterparts",
+          "arguments": {
+            "candidate_id": "SIM-001"
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 4,
+          "checks_passed": 4,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "synthetic=True (expected True)"
+            },
+            {
+              "passed": true,
+              "detail": "result.alternatives length=1 (expected >= 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.alternatives.0.identifiers.0='SIMBAD/synthetic-v1/synthetic-star-a' (expected 'SIMBAD/synthetic-v1/synthetic-star-a')"
+            },
+            {
+              "passed": true,
+              "detail": "result.queries.0.outcome.provider='SIMBAD' (expected 'SIMBAD')"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "CORE-05",
+      "group": "core",
+      "prompt": "以 RA=2 deg, Dec=-4 deg 为中心、90 角秒为半径检索 X 射线巡天对应体。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "search_xray_counterparts",
+          "arguments": {
+            "position": {
+              "ra_deg": 2,
+              "dec_deg": -4,
+              "frame": "FK5_J2000"
+            },
+            "radius_arcsec": 90
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 2,
+          "checks_passed": 2,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.queries length=2 (expected >= 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.queries.0.outcome.status='ok' (expected 'ok')"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "CORE-06",
+      "group": "core",
+      "prompt": "获取同一位置的历史高能观测约束。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "get_historical_xray_constraints",
+          "arguments": {
+            "position": {
+              "ra_deg": 2,
+              "dec_deg": -4,
+              "frame": "FK5_J2000"
+            },
+            "radius_arcsec": 90
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 3,
+          "checks_passed": 3,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.measurements length=5 (expected >= 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.groups length=3 (expected >= 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.groups.0.measurements length=1 (expected >= 1)"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "CORE-07",
+      "group": "core",
+      "prompt": "按名称 SIM-001 检索公开 GCN Circular。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "search_gcn_context",
+          "arguments": {
+            "name": "SIM-001"
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 3,
+          "checks_passed": 3,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.queries length=1 (expected >= 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.queries.0.items length=1 (expected >= 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.queries.0.items.0.name='SIM-001 synthetic circular' (expected 'SIM-001 synthetic circular')"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "CORE-08",
+      "group": "core",
+      "prompt": "检查 RA=2 deg, Dec=-4 deg 在 2026-01-01 00:00–00:10 UTC 的公开 FXT 覆盖。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "check_ep_coverage",
+          "arguments": {
+            "instrument": "FXT",
+            "ra_deg": 2,
+            "dec_deg": -4,
+            "start_time": "2026-01-01T00:00:00Z",
+            "end_time": "2026-01-01T00:10:00Z"
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 4,
+          "checks_passed": 4,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.coverage.coverage_status='covered' (expected 'covered')"
+            },
+            {
+              "passed": true,
+              "detail": "result.coverage.matched_observations=1 (expected 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.coverage.covered_wall_time_s=180.0 (expected 180.0)"
+            },
+            {
+              "passed": true,
+              "detail": "result.coverage.items length=2 (expected 2)"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "CORE-09",
+      "group": "core",
+      "prompt": "只给出 ObsID 00000000001 查询产品引用，缺少筛选条件时返回缺参提示。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "get_data_product_reference",
+          "arguments": {
+            "obs_id": "00000000001"
+          },
+          "status": "partial",
+          "is_error": false,
+          "expected_status": [
+            "partial"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 3,
+          "checks_passed": 3,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.status='missing_selectors' (expected 'missing_selectors')"
+            },
+            {
+              "passed": true,
+              "detail": "result.missing_selectors length=5 (expected 5)"
+            },
+            {
+              "passed": true,
+              "detail": "warnings length=1 (expected >= 1)"
+            }
+          ],
+          "warnings": [
+            "Ask the user for the missing selectors (instrument, level, detnam, version, product_type).\ninstrument is the EP payload (FXT or WXT).\ndetnam is the detector (FXTA or FXTB for FXT, or the exact CMOSnn name for WXT).\nversion is the exact selection version for this observation and detector (HLver for FXT). For example, use '01' if confirmed. Preserve leading zeros. Available versions cannot be discovered from ObsID alone via the public manifest.\nlevel is the archive product level. product_type is the short product code. The API accepts the following combinations. Availability for this observation depends on the selected detector, version, and public release.\nFXT level 1 supports EVT (event list).\nFXT level 2 supports EXPO (exposure map), EXPOPNG (exposure map preview), IMG (image), IMGPNG (image preview), PDS (power spectrum), PDSPNG (power spectrum preview).\nFXT level 3 supports ARF (effective area response), EXPO (exposure map), EXPOPNG (exposure map preview), GTI (good time intervals), IMG (image), IMGPNG (image preview), LC (light curve), LCPNG (light curve preview), NOVIGNEXPO (exposure map without vignetting correction), PHA (energy spectrum), PHAPNG (spectrum preview), RMF (redistribution matrix).\nWXT level 3 supports ARF (effective area response), BKLC (background light curve), BKPHA (background spectrum), CAT (source catalog), IMG (image), LC (light curve), PHA (energy spectrum), RMF (redistribution matrix)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEMO-B-01",
+      "group": "demo_b",
+      "prompt": "输入一个 EP 新候选源，先获取其结构化事件信息。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "list_ep_candidates",
+          "arguments": {
+            "limit": 2
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 2,
+          "checks_passed": 2,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.items length=2 (expected >= 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.items.0.identity.id='SIM-001' (expected 'SIM-001')"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "tool": "get_ep_candidate",
+          "arguments": {
+            "candidate_id": "SIM-001"
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 3,
+          "checks_passed": 3,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.identity.obs_id='00001' (expected '00001')"
+            },
+            {
+              "passed": true,
+              "detail": "result.localization.reported_radius_arcsec.value=90.0 (expected 90.0)"
+            },
+            {
+              "passed": true,
+              "detail": "result.localization.radius_arcsec.value=210.0 (expected 210.0)"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "DEMO-B-02",
+      "group": "demo_b",
+      "prompt": "为候选体生成多波段对应体上下文。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "search_catalog_counterparts",
+          "arguments": {
+            "candidate_id": "SIM-001"
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 2,
+          "checks_passed": 2,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.alternatives length=1 (expected >= 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.alternatives.0.identifiers.0='SIMBAD/synthetic-v1/synthetic-star-a' (expected 'SIMBAD/synthetic-v1/synthetic-star-a')"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "tool": "search_xray_counterparts",
+          "arguments": {
+            "position": {
+              "ra_deg": 2,
+              "dec_deg": -4,
+              "frame": "FK5_J2000"
+            },
+            "radius_arcsec": 90
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 2,
+          "checks_passed": 2,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.queries length=2 (expected >= 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.queries.0.outcome.status='ok' (expected 'ok')"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "DEMO-B-03",
+      "group": "demo_b",
+      "prompt": "补充历史高能观测约束用于协同观测信息包。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "get_historical_xray_constraints",
+          "arguments": {
+            "position": {
+              "ra_deg": 2,
+              "dec_deg": -4,
+              "frame": "FK5_J2000"
+            },
+            "radius_arcsec": 90
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 3,
+          "checks_passed": 3,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.methodology='history-v1' (expected 'history-v1')"
+            },
+            {
+              "passed": true,
+              "detail": "result.measurements length=5 (expected >= 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.measurements.0.outcome.status exists=True (expected True)"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "DEMO-B-04",
+      "group": "demo_b",
+      "prompt": "获取该候选源的公开 GCN 公告上下文。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "search_gcn_context",
+          "arguments": {
+            "name": "SIM-001"
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 2,
+          "checks_passed": 2,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.queries.0.outcome.provider='GCN Circulars' (expected 'GCN Circulars')"
+            },
+            {
+              "passed": true,
+              "detail": "result.queries.0.items.0.name='SIM-001 synthetic circular' (expected 'SIM-001 synthetic circular')"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "DEMO-B-05",
+      "group": "demo_b",
+      "prompt": "读取 FXT 后随观测记录与 EP 公开覆盖窗口，形成协同观测包的观测计划部分。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "search_fxt_observations",
+          "arguments": {
+            "source_id": 1
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 3,
+          "checks_passed": 3,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.observations.pointings length=1 (expected >= 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.observations.source_measurements length=1 (expected 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.provenance.response_sha256 exists=True (expected True)"
+            }
+          ],
+          "warnings": []
+        },
+        {
+          "tool": "check_ep_coverage",
+          "arguments": {
+            "instrument": "FXT",
+            "ra_deg": 2,
+            "dec_deg": -4,
+            "start_time": "2026-01-01T00:00:00Z",
+            "end_time": "2026-01-01T00:10:00Z"
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 2,
+          "checks_passed": 2,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.coverage.coverage_status='covered' (expected 'covered')"
+            },
+            {
+              "passed": true,
+              "detail": "result.coverage.items length=2 (expected 2)"
+            }
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "DEMO-B-06",
+      "group": "demo_b",
+      "prompt": "缺少观测标识时应返回结构化错误，而不是编造结果。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "get_ep_observation",
+          "arguments": {},
+          "status": "invalid_input",
+          "is_error": true,
+          "expected_status": [
+            "invalid_input"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 1,
+          "checks_passed": 1,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "warnings length=1 (expected >= 1)"
+            }
+          ],
+          "warnings": [
+            "Supply either so_id for WXT detail or obs_id for navigation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-01",
+      "group": "demo_c",
+      "prompt": "筛选 EP 暂现源中值得进一步关注的 XRB 与 CV 候选体，返回完整排名表。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {},
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 11,
+          "checks_passed": 11,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "synthetic=True (expected True)"
+            },
+            {
+              "passed": true,
+              "detail": "result.dataset_id='demo-c-evaluation-v1' (expected 'demo-c-evaluation-v1')"
+            },
+            {
+              "passed": true,
+              "detail": "result.rules_version='0.2' (expected '0.2')"
+            },
+            {
+              "passed": true,
+              "detail": "result.total_candidates=30 (expected 30)"
+            },
+            {
+              "passed": true,
+              "detail": "result.returned=30 (expected 30)"
+            },
+            {
+              "passed": true,
+              "detail": "result.label_counts.XRB-like=8 (expected 8)"
+            },
+            {
+              "passed": true,
+              "detail": "result.label_counts.CV-like=8 (expected 8)"
+            },
+            {
+              "passed": true,
+              "detail": "result.label_counts.insufficient=10 (expected 10)"
+            },
+            {
+              "passed": true,
+              "detail": "result.label_counts.excluded-AGN=2 (expected 2)"
+            },
+            {
+              "passed": true,
+              "detail": "result.label_counts.excluded-flare=2 (expected 2)"
+            },
+            {
+              "passed": true,
+              "detail": "warnings length=2 (expected >= 1)"
+            }
+          ],
+          "warnings": [
+            "Dataset demo-c-evaluation-v1 is a synthetic evaluation fixture; results are not live EP or archive measurements.",
+            "Rule book demo_c_rules.yaml version 0.2; change thresholds there, not in code."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-02",
+      "group": "demo_c",
+      "prompt": "只看 XRB-like 标签且得分不低于 50 的候选，最多 10 条。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {
+            "labels": [
+              "XRB-like"
+            ],
+            "minimum_score": 50,
+            "limit": 10
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 5,
+          "checks_passed": 5,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.returned=8 (expected 8)"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows length=8 (expected >= 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.label='XRB-like' (expected 'XRB-like')"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.candidate_id='EP-DEMO-002' (expected 'EP-DEMO-002')"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.score=72.6 (expected >= 50)"
+            }
+          ],
+          "warnings": [
+            "Dataset demo-c-evaluation-v1 is a synthetic evaluation fixture; results are not live EP or archive measurements.",
+            "Rule book demo_c_rules.yaml version 0.2; change thresholds there, not in code."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-03",
+      "group": "demo_c",
+      "prompt": "给出激变变星候选 EP-DEMO-007 的标签与建议动作。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {
+            "candidate_ids": [
+              "EP-DEMO-007"
+            ]
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 4,
+          "checks_passed": 4,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.rows length=1 (expected 1)"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.label='CV-like' (expected 'CV-like')"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.tier='high_priority' (expected 'high_priority')"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.recommended_action='follow_up_now' (expected 'follow_up_now')"
+            }
+          ],
+          "warnings": [
+            "Dataset demo-c-evaluation-v1 is a synthetic evaluation fixture; results are not live EP or archive measurements.",
+            "Rule book demo_c_rules.yaml version 0.2; change thresholds there, not in code."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-04",
+      "group": "demo_c",
+      "prompt": "EP-DEMO-013 的匹配判定为 p_chance_too_high；按规则 0.2 的匹配质量门槛，它应得到什么标签与建议动作？",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {
+            "candidate_ids": [
+              "EP-DEMO-013"
+            ]
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 3,
+          "checks_passed": 3,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.rows.0.label='insufficient' (expected 'insufficient')"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.recommended_action='obtain_missing_data' (expected 'obtain_missing_data')"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.matched_entry_id='c1' (expected 'c1')"
+            }
+          ],
+          "warnings": [
+            "Dataset demo-c-evaluation-v1 is a synthetic evaluation fixture; results are not live EP or archive measurements.",
+            "Rule book demo_c_rules.yaml version 0.2; change thresholds there, not in code."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-05",
+      "group": "demo_c",
+      "prompt": "EP-DEMO-016 的匹配判定为 ambiguous；按规则 0.2 的匹配质量门槛，它应得到什么标签与建议动作？",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {
+            "candidate_ids": [
+              "EP-DEMO-016"
+            ]
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 2,
+          "checks_passed": 2,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.rows.0.label='insufficient' (expected 'insufficient')"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.recommended_action='obtain_missing_data' (expected 'obtain_missing_data')"
+            }
+          ],
+          "warnings": [
+            "Dataset demo-c-evaluation-v1 is a synthetic evaluation fixture; results are not live EP or archive measurements.",
+            "Rule book demo_c_rules.yaml version 0.2; change thresholds there, not in code."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-06",
+      "group": "demo_c",
+      "prompt": "证据不足的 EP-DEMO-019 应被拒判并给出建议动作与依据。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {
+            "candidate_ids": [
+              "EP-DEMO-019"
+            ]
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 3,
+          "checks_passed": 3,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.rows.0.label='insufficient' (expected 'insufficient')"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.recommended_action='obtain_missing_data' (expected 'obtain_missing_data')"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.key_evidence length=1 (expected >= 1)"
+            }
+          ],
+          "warnings": [
+            "Dataset demo-c-evaluation-v1 is a synthetic evaluation fixture; results are not live EP or archive measurements.",
+            "Rule book demo_c_rules.yaml version 0.2; change thresholds there, not in code."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-07",
+      "group": "demo_c",
+      "prompt": "返回 XRB-like 候选 EP-DEMO-001 的判决、证据摘要与可追溯档案地址。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {
+            "candidate_ids": [
+              "EP-DEMO-001"
+            ]
+          },
+          "status": "ok",
+          "is_error": false,
+          "expected_status": [
+            "ok"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 4,
+          "checks_passed": 4,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "result.rows.0.label='XRB-like' (expected 'XRB-like')"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.tier='high_priority' (expected 'high_priority')"
+            },
+            {
+              "passed": true,
+              "detail": "result.rows.0.recommended_action='follow_up_now' (expected 'follow_up_now')"
+            },
+            {
+              "passed": true,
+              "detail": "details.uri exists=True (expected True)"
+            }
+          ],
+          "warnings": [
+            "Dataset demo-c-evaluation-v1 is a synthetic evaluation fixture; results are not live EP or archive measurements.",
+            "Rule book demo_c_rules.yaml version 0.2; change thresholds there, not in code."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-08",
+      "group": "demo_c",
+      "prompt": "limit=0 是非法参数，应返回 invalid_input。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {
+            "limit": 0
+          },
+          "status": "invalid_input",
+          "is_error": true,
+          "expected_status": [
+            "invalid_input"
+          ],
+          "call_success": true,
+          "schema_valid": false,
+          "schema_expected": false,
+          "schema_match": true,
+          "schema_errors": [
+            "0 is not valid under any of the given schemas"
+          ],
+          "passed": true,
+          "checks_total": 1,
+          "checks_passed": 1,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "warnings length=1 (expected >= 1)"
+            }
+          ],
+          "warnings": [
+            "limit — Input should be greater than or equal to 1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DEMO-C-09",
+      "group": "demo_c",
+      "prompt": "查询不存在的候选 EP-DEMO-999 应返回 invalid_input。",
+      "passed": true,
+      "steps": [
+        {
+          "tool": "screen_ep_candidates",
+          "arguments": {
+            "candidate_ids": [
+              "EP-DEMO-999"
+            ]
+          },
+          "status": "invalid_input",
+          "is_error": true,
+          "expected_status": [
+            "invalid_input"
+          ],
+          "call_success": true,
+          "schema_valid": true,
+          "schema_expected": true,
+          "schema_match": true,
+          "schema_errors": [],
+          "passed": true,
+          "checks_total": 1,
+          "checks_passed": 1,
+          "check_details": [
+            {
+              "passed": true,
+              "detail": "warnings length=1 (expected >= 1)"
+            }
+          ],
+          "warnings": [
+            "Unknown Demo C candidate_id: EP-DEMO-999"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "所有任务在本地 fixture 模式下执行，不代表真实 EP 数据或在线服务状态。",
+    "参数抽取在当前离线评测中以输入 Schema 校验作为代理；接入 Agent 后可将模型生成的参数直接送入同一检查。",
+    "tool_call_success_rate 与 data_correctness 的 0.95 阈值取自申请书摘要；另两项当前只记录结果。"
+  ]
+}

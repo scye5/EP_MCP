@@ -85,12 +85,12 @@ EPSA results carry `items`, native field `units`, truncation and provenance unde
 
 ## Demo C: Galactic transient candidate screening
 
-`screen_ep_candidates` runs the Demo C pipeline: Bayesian counterpart matching (quadrature sigma, local density, P_chance, LR, P_id), evidence features F00-F12, then versioned YAML rules (`src/ep_mcp/services/data/demo_c_rules.yaml`, v0.1) producing labels (`XRB-like`, `CV-like`, `ambiguous-type`, `insufficient`, `known-XRB`, `known-CV`, `excluded-AGN`, `excluded-flare`), tiers, evidence lines and missing-evidence records, ranked by `rank_score`. See the Chinese design note [Demo C](demo_c-cn.md).
+`screen_ep_candidates` runs the Demo C pipeline: Bayesian counterpart matching (quadrature sigma, local density, P_chance, LR, P_id), evidence features F00-F12, then versioned YAML rules (`src/ep_mcp/services/data/demo_c_rules.yaml`, v0.2) producing labels (`XRB-like`, `CV-like`, `ambiguous-type`, `insufficient`, `known-XRB`, `known-CV`, `excluded-AGN`, `excluded-flare`), tiers, evidence lines and missing-evidence records, ranked by `rank_score`. Rule version 0.2 fires S1-S3 only when the crossmatch decision is `reliable_unique`; any other decision forces `insufficient`. See the Chinese design note [Demo C](demo_c-cn.md).
 
 - All arguments are optional: `candidate_ids` (up to 100), `labels`, `minimum_score`, `limit` (1-100). Without `candidate_ids` the tool runs the bundled synthetic evaluation dataset `demo-c-evaluation-v1` (30 cases).
 - `result` is a ranked table (`rows` with `rank`, `candidate_id`, `label`, `tier`, `score`, `completeness`, `rank_score`, `key_evidence`, `reverse_evidence`, `missing_count`, `recommended_action`, `matched_entry_id`) plus `label_counts` and `warnings`.
 - Per-source dossiers (features, matches, evidence records, missing records, verdict reasons, crossmatch assumptions) are stored behind `details.uri` as a `ScreeningResult` JSON (`report` plus one `ScreeningDossier` per source).
-- The bundled dataset is synthetic (`synthetic: true`) and is not live EP data. Real-data use requires replacing `ScreeningRepository` on the server and wiring AllWISE, LAMOST, VSX and optical time-domain queries. Thresholds and weights are a v0.1 starting point awaiting expert calibration.
+- The bundled dataset is synthetic (`synthetic: true`) and is not live EP data. Real-data use requires replacing `ScreeningRepository` on the server and wiring AllWISE, LAMOST, VSX and optical time-domain queries. Thresholds and weights are a v0.1 starting point awaiting expert calibration (rule 0.2 adds only the match-quality gate).
 
 ## Results and resources
 

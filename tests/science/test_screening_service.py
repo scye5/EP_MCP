@@ -1,5 +1,7 @@
 """End-to-end screening behaviour when localization confidence is undetermined."""
 
+import pytest
+
 from ep_mcp.models.screening import (
     CounterpartEntry,
     FieldContext,
@@ -8,7 +10,7 @@ from ep_mcp.models.screening import (
     ScreeningLocalization,
     XRayProperties,
 )
-from ep_mcp.services.screening import ScreeningService
+from ep_mcp.services.screening import ScreeningService, scientific_value
 
 
 def _candidate() -> ScreeningCandidate:
@@ -74,3 +76,52 @@ def test_undetermined_confidence_is_reported_not_assumed():
     row = run.report.rows[0]
     assert row.label == "insufficient"
     assert row.matched_entry_id is None
+
+
+def test_scientific_value_converts_parallax_mas_to_kpc() -> None:
+    candidate = ScreeningCandidate(
+        candidate_id="EP-REAL-002",
+        localization=ScreeningLocalization(
+            ra_deg=10.0, dec_deg=10.0, radius_arcsec=210.0, confidence=None
+        ),
+        field=FieldContext(local_density_per_deg2=1.0),
+    )
+    for parallax_mas, proximity in ((1.0, 1.0), (0.2, 0.6), (0.05, 0.1)):
+        primary = CounterpartEntry(
+            entry_id="c1",
+            catalog="Gaia DR3",
+            catalog_id="1",
+            ra_deg=10.0,
+            dec_deg=10.0,
+            gaia=GaiaMeasurement(parallax_mas=parallax_mas),
+        )
+        # No flux or variability: value is the proximity term alone.
+        assert scientific_value(candidate, primary) == pytest.approx(proximity * 0.2)
+
+
+def test_missing_local_density_is_kept_null_without_confidence():
+    repository = _Repository()
+    repository.candidate = repository.candidate.model_copy(
+        update={"field": FieldContext(local_density_per_deg2=None)}
+    )
+    run = ScreeningService(repository).screen()
+    dossier = run.dossiers[0]
+    assert dossier.candidate.field.local_density_per_deg2 is None
+    assert dossier.crossmatch.local_density_per_deg2 is None
+    assert dossier.crossmatch.decision == "confidence_undetermined"
+    assert dossier.verdict.label == "insufficient"
+
+
+def test_density_is_required_once_confidence_is_set():
+    repository = _Repository()
+    candidate = repository.candidate.model_copy(
+        update={
+            "localization": repository.candidate.localization.model_copy(
+                update={"confidence": 0.9}
+            ),
+            "field": FieldContext(local_density_per_deg2=None),
+        }
+    )
+    repository.candidate = candidate
+    with pytest.raises(ValueError, match="local_density_per_deg2 is required"):
+        ScreeningService(repository).screen()

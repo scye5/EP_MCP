@@ -67,12 +67,12 @@
 
 ## Demo C：EP 银河系暂现源候选筛选
 
-`screen_ep_candidates` 运行 Demo C 流水线：对每条 EP 候选源做贝叶斯对应体匹配（σ 合成、局部密度、P_chance、LR、P_id），提取 F00–F12 证据特征，再用版本化 YAML 规则（`src/ep_mcp/services/data/demo_c_rules.yaml`，v0.1）给出 `XRB-like`、`CV-like`、`ambiguous-type`、`insufficient`、`known-XRB`/`known-CV`、`excluded-AGN`、`excluded-flare` 标签、档位、证据与缺失项，并按 `rank_score` 排序。设计与规则说明见 [Demo C](demo_c-cn.md)。
+`screen_ep_candidates` 运行 Demo C 流水线：对每条 EP 候选源做贝叶斯对应体匹配（σ 合成、局部密度、P_chance、LR、P_id），提取 F00–F12 证据特征，再用版本化 YAML 规则（`src/ep_mcp/services/data/demo_c_rules.yaml`，v0.2）给出 `XRB-like`、`CV-like`、`ambiguous-type`、`insufficient`、`known-XRB`/`known-CV`、`excluded-AGN`、`excluded-flare` 标签、档位、证据与缺失项，并按 `rank_score` 排序。规则 0.2 要求 S1–S3 仅在匹配判定为 `reliable_unique` 时触发，非 `reliable_unique` 一律 `insufficient`。设计与规则说明见 [Demo C](demo_c-cn.md)。
 
 - 参数均可省略：`candidate_ids`（最多 100 条）、`labels`（按标签筛选）、`minimum_score`、`limit`（1–100）。省略 `candidate_ids` 时对内置的 30 条合成评测数据集 `demo-c-evaluation-v1` 运行。
 - `result` 为排名表（`rows` 含 `rank`、`candidate_id`、`label`、`tier`、`score`、`completeness`、`rank_score`、`key_evidence`、`reverse_evidence`、`missing_count`、`recommended_action`、`matched_entry_id`），并附 `label_counts` 与 `warnings`（含 `synthetic` 提示与规则版本）。
 - 逐源完整档案（特征、匹配候选、证据记录、缺失记录、判决理由、匹配假设）保存在 `details.uri` 指向的 JSON 中，结构为 `ScreeningResult`（`report` 加每源一份 `ScreeningDossier`）。
-- 当前数据为合成 fixture（`synthetic: true`），不代表真实 EP 观测；接入真实数据需在服务端替换 `ScreeningRepository` 并补齐 AllWISE、LAMOST、VSX 与光学时域等外部查询。阈值与权重为 v0.1 初始标定，尚待专家复核。
+- 当前数据为合成 fixture（`synthetic: true`），不代表真实 EP 观测；接入真实数据需在服务端替换 `ScreeningRepository` 并补齐 AllWISE、LAMOST、VSX 与光学时域等外部查询。阈值与权重为 v0.1 初始标定（规则 0.2 未改阈值，仅增加匹配质量门槛），尚待专家复核。
 
 ## 结果和资源
 

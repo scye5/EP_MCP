@@ -55,6 +55,11 @@ uv run --frozen ep-mcp --help
 - [安装与使用](INSTALLATION-cn.md)
 - [工具和资源参考](docs/tools_reference-cn.md)
 - [数据源和溯源](docs/data_sources-cn.md)
+- [Demo B：协同观测信息包](docs/demo_b-cn.md)
+- [Demo C：XRB/CV 候选筛选](docs/demo_c-cn.md)
+- [Demo C 预注册评测协议](docs/demo_c-preregistration-cn.md)
+- [网页与 HTTP MCP 入口](docs/web-entry-cn.md)
+- [任务级测试集与四项指标](docs/task_set-cn.md)
 - [故障排查](docs/troubleshooting-cn.md)
 
 ---
@@ -114,4 +119,7 @@ Quick-look references support visual review. Numerical conclusions depend on com
 - [Install and connect a client](INSTALLATION.md)
 - [Tool and resource reference](docs/tools_reference.md)
 - [Data sources and provenance](docs/data_sources.md)
+- [Demo B source context package (Chinese)](docs/demo_b-cn.md)
+- [Demo C XRB/CV screening (Chinese)](docs/demo_c-cn.md)
+- [Task set and metrics (Chinese)](docs/task_set-cn.md)
 - [Troubleshooting](docs/troubleshooting.md)

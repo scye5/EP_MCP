@@ -45,7 +45,7 @@ from ep_mcp.models.measurement_report import (
     EPMeasurementValidationReport,
 )
 from ep_mcp.models.observation import Observation
-from ep_mcp.models.screening import ScreeningResult
+from ep_mcp.models.screening import ScreeningReport, ScreeningResult
 from ep_mcp.repositories.results import PREFIX, ResultStore, page_count, result_page
 from ep_mcp.services.association import AssociationResult
 from ep_mcp.services.history import HistoricalInvestigation
@@ -75,6 +75,7 @@ from ep_mcp.tools.schemas import (
     ReplyStatus,
     ResultReference,
     ResultT,
+    ScreenInput,
     ToolReply,
     VetInput,
     XRayInput,
@@ -279,8 +280,17 @@ class Publication:
                 warnings=["Result withheld because it contained credential material."],
             )
             payload = Payload(None)
-        if reply.synthetic or _marked_synthetic(reply.model_dump()) or (
-            payload.details and _marked_synthetic(payload.details.model_dump())
+        # Demo C screening runs on the bundled, explicitly synthetic evaluation
+        # set; its synthetic flag is reported in the reply and must not hide
+        # the screening table itself. Local stdio fixture replays keep their
+        # synthetic flag and warnings; all other synthetic results stay withheld.
+        fixture_replay = (
+            self.config.ep_mode == "fixture" and self.config.fixture_allowed
+        )
+        if not isinstance(payload.result, ScreeningReport) and not fixture_replay and (
+            reply.synthetic
+            or _marked_synthetic(reply.model_dump())
+            or (payload.details and _marked_synthetic(payload.details.model_dump()))
         ):
             reply = result_type(request_id=reply.request_id, ep_mode=self.mode,
                                 archive_mode=self.config.archive_mode, status="error",
@@ -775,7 +785,21 @@ def build_tools(
             ToolReply[DossierSummary],
             Operations.vet,
         ),
+        "screen_ep_candidates": Tool(
+            "screen_ep_candidates",
+            "Screen EP Galactic transient candidates for XRB-like / CV-like evidence using "
+            "Bayesian counterpart matching and versioned YAML rules. Returns a ranked table "
+            "with labels, scores, missing evidence and a stored JSON dossier per source. "
+            "Fixture dataset is a synthetic replay, not live EP data.",
+            ScreenInput,
+            ToolReply[ScreeningReport],
+            Operations.screen_candidates,
+        ),
     }
+    if publication.config.http_public_archives:
+        # Credential-free public HTTP exposure serves archive lookups only;
+        # bundled synthetic Demo C screening stays on local and web entries.
+        tools.pop("screen_ep_candidates", None)
     definitions = [tool.definition() for tool in tools.values()]
 
     async def call_tool(

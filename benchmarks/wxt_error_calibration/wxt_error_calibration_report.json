@@ -1,0 +1,190 @@
+{
+  "demo": "wxt-error-calibration",
+  "synthetic": false,
+  "parameters": {
+    "search_radius_factor": 3.0,
+    "max_time_gap_hours": 24.0,
+    "anchor": "highest-SNR FXTA source per selected FXT observation",
+    "matching": "nearest angular separation among WXT detections satisfying radius and time-gap constraints",
+    "pos_err_convention": "WXT table pos_err in arcmin x 60; WXT package POS_ERR in degrees x 3600; both 90% radius",
+    "expected_if_90pct_radius": {
+      "containment_within_pos_err": 0.9,
+      "median_q": 0.5486,
+      "q90": 1.0
+    }
+  },
+  "inputs": {
+    "fxt_source_file": "fxt_src_list.csv",
+    "fxt_rows": 1006,
+    "fxt_obs": 65,
+    "fxt_rows_time_min": "2026-12-20T02:31:16Z",
+    "fxt_rows_time_max": "2026-12-21T23:34:59Z",
+    "selected_obs_ids": [
+      "06800001993",
+      "08500000710",
+      "11916657371"
+    ],
+    "wxt_table_files": [
+      "wxt_so_2026-11-16_2026-11-19(2).csv"
+    ],
+    "wxt_table_rows": 1236,
+    "wxt_table_obs": 60,
+    "wxt_table_time_min": "2026-11-16 00:16:27",
+    "wxt_table_time_max": "2026-11-18 09:10:43",
+    "wxt_table_pos_err_arcsec_range": [
+      108.36,
+      213.54
+    ],
+    "wxt_package_files": [
+      "ep00109323222wxtCMOS10l23v2_20261218_221754.zip",
+      "ep00109323222wxtCMOS20l23v2_20261218_221809.zip",
+      "ep00109323222wxtCMOS43l23v2_20261218_221834.zip",
+      "ep01709323224wxtCMOS11l23v1_20261218_221840.zip",
+      "ep01709323224wxtCMOS19l23v1_20261218_221854.zip",
+      "ep01709323224wxtCMOS27l23v1_20261218_221907.zip",
+      "ep01709323224wxtCMOS35l23v1_20261218_221922.zip"
+    ],
+    "wxt_package_detections": 5,
+    "wxt_package_time_min": "2026-12-16 03:52:06",
+    "wxt_package_time_max": "2026-12-16 12:14:23",
+    "wxt_rows_total": 1241,
+    "wxt_time_min": "2026-11-16 00:16:27",
+    "wxt_time_max": "2026-12-16 12:14:23"
+  },
+  "anchors": [
+    {
+      "obs_id": "06800001993",
+      "target_name": "EP J0547+4627",
+      "name": "EPF_J054707.2+462808",
+      "time_utc": "2026-12-20T23:39:04Z",
+      "ra": 86.7825,
+      "dec": 46.4683,
+      "ra_err": 1.6146,
+      "dec_err": 1.1327,
+      "snr": 30.907,
+      "fxtb_name": "EPF_J054707.2+462808",
+      "fxtb_snr": 30.6843,
+      "ab_sep_arcsec": 6.45
+    },
+    {
+      "obs_id": "08500000710",
+      "target_name": "EP261221a",
+      "name": "EPF_J021548.7+174549",
+      "time_utc": "2026-12-21T12:17:55Z",
+      "ra": 33.9527,
+      "dec": 17.7638,
+      "ra_err": 0.6097,
+      "dec_err": 0.5703,
+      "snr": 57.0033,
+      "fxtb_name": "EPF_J021548.7+174549",
+      "fxtb_snr": 60.3438,
+      "ab_sep_arcsec": 0.77
+    },
+    {
+      "obs_id": "11916657371",
+      "target_name": "2RXS J171234.9+710741",
+      "name": "EPF_J171234.5+710740",
+      "time_utc": "2026-12-21T22:21:53Z",
+      "ra": 258.1421,
+      "dec": 71.1274,
+      "ra_err": 3.8664,
+      "dec_err": 1.725,
+      "snr": 15.5093,
+      "fxtb_name": "EPF_J171234.5+710740",
+      "fxtb_snr": 17.6645,
+      "ab_sep_arcsec": 2.26
+    }
+  ],
+  "calibration": {
+    "status": "not_computable_no_overlapping_wxt_detection",
+    "per_anchor": [
+      {
+        "obs_id": "06800001993",
+        "target_name": "EP J0547+4627",
+        "fxt_name": "EPF_J054707.2+462808",
+        "fxt_time_utc": "2026-12-20T23:39:04Z",
+        "fxt_ra_deg": 86.7825,
+        "fxt_dec_deg": 46.4683,
+        "nearest_any": {
+          "wxt_origin": "table",
+          "wxt_file": "wxt_so_2026-11-16_2026-11-19(2).csv",
+          "wxt_obs_id": "06800001926",
+          "wxt_name": "ep06800001926wxt4s2",
+          "wxt_time_utc": "2026-11-16 17:14:09",
+          "wxt_ra_deg": 88.674,
+          "wxt_dec_deg": 46.446,
+          "pos_err_arcsec": 163.2,
+          "significance": 8.031,
+          "sep_arcsec": 4691.55,
+          "q": 28.7472,
+          "time_gap_hours": 822.42
+        },
+        "nearest_within_time": null,
+        "match": null,
+        "n_candidates_in_constraints": 0
+      },
+      {
+        "obs_id": "08500000710",
+        "target_name": "EP261221a",
+        "fxt_name": "EPF_J021548.7+174549",
+        "fxt_time_utc": "2026-12-21T12:17:55Z",
+        "fxt_ra_deg": 33.9527,
+        "fxt_dec_deg": 17.7638,
+        "nearest_any": {
+          "wxt_origin": "table",
+          "wxt_file": "wxt_so_2026-11-16_2026-11-19(2).csv",
+          "wxt_obs_id": "06800001928",
+          "wxt_name": "ep06800001928wxt12s1",
+          "wxt_time_utc": "2026-11-16 15:32:54",
+          "wxt_ra_deg": 32.052,
+          "wxt_dec_deg": 15.158,
+          "pos_err_arcsec": 172.08,
+          "significance": 5.882,
+          "sep_arcsec": 11447.79,
+          "q": 66.526,
+          "time_gap_hours": 836.75
+        },
+        "nearest_within_time": null,
+        "match": null,
+        "n_candidates_in_constraints": 0
+      },
+      {
+        "obs_id": "11916657371",
+        "target_name": "2RXS J171234.9+710741",
+        "fxt_name": "EPF_J171234.5+710740",
+        "fxt_time_utc": "2026-12-21T22:21:53Z",
+        "fxt_ra_deg": 258.1421,
+        "fxt_dec_deg": 71.1274,
+        "nearest_any": {
+          "wxt_origin": "table",
+          "wxt_file": "wxt_so_2026-11-16_2026-11-19(2).csv",
+          "wxt_obs_id": "11916657059",
+          "wxt_name": "ep11916657059wxt38s1",
+          "wxt_time_utc": "2026-11-16 12:07:09",
+          "wxt_ra_deg": 275.447,
+          "wxt_dec_deg": 64.341,
+          "pos_err_arcsec": 161.88,
+          "significance": 6.667,
+          "sep_arcsec": 33737.0,
+          "q": 208.4075,
+          "time_gap_hours": 850.25
+        },
+        "nearest_within_time": null,
+        "match": null,
+        "n_candidates_in_constraints": 0
+      }
+    ],
+    "pairs": [],
+    "stats": null
+  },
+  "outputs": {
+    "pairs_csv": "wxt_error_calibration_pairs.csv"
+  },
+  "notes": [
+    "This is NOT a calibration result unless calibration.status == 'computed'.",
+    "FXT RA Err / Dec Err are per-axis values in arcsec with no stated confidence level; they are <= 4 arcsec and negligible against WXT pos_err of ~110-215 arcsec, so no error convolution is applied.",
+    "Only the three FXT observations present in the FXT source-list export are anchored; 06800001998 is not in the export (rows end at 2026-12-21T23:34:59Z).",
+    "If pos_err is a circular 90% radius, matched pairs should give containment ~0.90, median q ~0.548 and q90 ~1.0; q90 itself is the empirical scale factor to apply to pos_err.",
+    "A time gap bound is applied because a WXT detection in another epoch is only usable for a persistent source; EP261221a is a transient trigger and needs near-simultaneous WXT data."
+  ]
+}

@@ -14,6 +14,8 @@ dependencies = [
     "pydantic>=2.10,<3",
     "pyyaml",
     "scipy>=1.17.1",
+    "starlette>=0.37,<2",
+    "uvicorn>=0.30,<1",
 ]
 
 [build-system]
@@ -22,6 +24,7 @@ build-backend = "setuptools.build_meta"
 
 [project.scripts]
 ep-mcp = "ep_mcp.server:main"
+ep-mcp-web = "ep_mcp.web:main"
 
 [tool.setuptools.package-dir]
 ep_mcp = "src/ep_mcp"

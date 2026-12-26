@@ -100,6 +100,7 @@ class HardRule(Record):
     rationale: Text
     source: Text
     label_prefix: str | None = None
+    requires_match_decision: str | None = None
 
 
 class ScoreRule(Record):
@@ -495,7 +496,13 @@ def decide(rules: DemoCRules, features: FeatureMap) -> RuleDecision:
     """Apply hard rules in order, then score remaining candidates."""
     counter_ambiguous = features.get("F00", {}).get("decision") == "ambiguous"
 
+    crossmatch_decision = features.get("F00", {}).get("decision")
     for hard in rules.hard_rules:
+        if (
+            hard.requires_match_decision is not None
+            and crossmatch_decision != hard.requires_match_decision
+        ):
+            continue
         truth = eval_condition(hard.condition, features)
         if truth != "true":
             continue
@@ -546,7 +553,7 @@ def decide(rules: DemoCRules, features: FeatureMap) -> RuleDecision:
     missing = _missing_records(rules, outcomes, features)
     policy = rules.scoring
 
-    if features.get("F00", {}).get("decision") == "confidence_undetermined":
+    if crossmatch_decision == "confidence_undetermined":
         return RuleDecision(
             label="insufficient",
             tier="insufficient",
@@ -561,6 +568,30 @@ def decide(rules: DemoCRules, features: FeatureMap) -> RuleDecision:
             reasons=[
                 "定位包含概率未定（confidence=null）：无法换算 1σ 与 P_chance，"
                 "未评估对应体匹配，强制标记为信息不足。"
+            ],
+            hard_rule_id=None,
+            evidence=evidence,
+            missing=missing,
+        )
+
+    if crossmatch_decision != "reliable_unique":
+        # Match-quality gate: only reliable_unique can trigger S1-S3 or enter scoring.
+        # S4 already returned above when its condition (p_chance > 0.5 / no counterpart
+        # without a deep limit) holds; this catches ambiguous and deep-limit no-counterpart.
+        return RuleDecision(
+            label="insufficient",
+            tier="insufficient",
+            score=None,
+            completeness=None,
+            score_xrb=None,
+            score_cv=None,
+            completeness_xrb=xrb.completeness,
+            completeness_cv=cv.completeness,
+            counterpart_ambiguous=counter_ambiguous,
+            recommended_action="obtain_missing_data",
+            reasons=[
+                f"对应体匹配判定为 {crossmatch_decision}，未达到 reliable_unique："
+                "不触发硬规则 S1-S3，也不进入计分规则，强制标记为信息不足。"
             ],
             hard_rule_id=None,
             evidence=evidence,

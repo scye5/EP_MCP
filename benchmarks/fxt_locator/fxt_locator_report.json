@@ -1,0 +1,1042 @@
+{
+  "demo": "fxt-event-locator",
+  "synthetic": false,
+  "via": "in-memory zip read; EVENTS table-column WCS (TCTYP7/8, TCRPX7/8, TCRVL7/8, TCDLT7/8)",
+  "source_files": [
+    {
+      "file": "FXT_1224.zip",
+      "sha256": "4ecc08f8b512271ebbbd6bd2923ec20805abfa229de0dc3716edfb8bc95db6b7",
+      "bytes": 333136519
+    }
+  ],
+  "parameters": {
+    "bin_pixels": 1.0,
+    "smoothing": "3x3 bins",
+    "min_peak_counts": 10,
+    "nms_pixels": 2,
+    "max_sources": 8,
+    "match_radius_arcsec": 30.0,
+    "pixel_origin": 1,
+    "event_selection": "all events in po_cl product table (FLAG not filtered)"
+  },
+  "packages": [
+    {
+      "inner_name": "ep_fxt_06800001993_FXTA_03_20261224_093256.zip",
+      "sha256": "0863f336e9d4b457df9082244bb370bed504a561a2362218ccd384f078a2c21e",
+      "event_members": [
+        "fxt/products/fxt_a_06800001993_ff_01_po_cl_2bc.fits",
+        "fxt/products/fxt_b_06800001993_ff_01_po_cl_2bc.fits"
+      ]
+    },
+    {
+      "inner_name": "ep_fxt_06800001998_FXTA_02_20261224_093552.zip",
+      "sha256": "618f7d8575dd556cd519b0bdaceb3bc99609ba89fac5a6d2ea9f269ec164bf24",
+      "event_members": [
+        "fxt/products/fxt_a_06800001998_ff_01_po_cl_3bc.fits",
+        "fxt/products/fxt_b_06800001998_ff_01_po_cl_3bc.fits"
+      ]
+    },
+    {
+      "inner_name": "ep_fxt_08500000710_FXTA_01_20261224_093418.zip",
+      "sha256": "cf6dbf336ff250de6e6338b2c51f4e52be934c0eb319bb6048041f58a0adb6f7",
+      "event_members": [
+        "fxt/products/fxt_a_08500000710_ff_01_po_cl_3bc.fits",
+        "fxt/products/fxt_b_08500000710_pw_01_po_cl_3bc.fits"
+      ]
+    },
+    {
+      "inner_name": "ep_fxt_11916657371_FXTA_04_20261224_093453.zip",
+      "sha256": "d7a980b5c1f04a393fac2e3585399e2fbbab2c533b245f4b1408f7cc643d1bbb",
+      "event_members": [
+        "fxt/products/fxt_a_11916657371_ff_01_po_cl_3dc.fits",
+        "fxt/products/fxt_b_11916657371_ff_01_po_cl_3cc.fits"
+      ]
+    }
+  ],
+  "duplicate_detector_records": [
+    {
+      "obs_id": "06800001993",
+      "detector": "A",
+      "inner_name": "ep_fxt_06800001993_FXTB_03_20261224_093222.zip",
+      "member": "fxt/products/fxt_a_06800001993_ff_01_po_cl_2bc.fits"
+    },
+    {
+      "obs_id": "06800001993",
+      "detector": "B",
+      "inner_name": "ep_fxt_06800001993_FXTB_03_20261224_093222.zip",
+      "member": "fxt/products/fxt_b_06800001993_ff_01_po_cl_2bc.fits"
+    },
+    {
+      "obs_id": "06800001998",
+      "detector": "A",
+      "inner_name": "ep_fxt_06800001998_FXTB_02_20261224_093555.zip",
+      "member": "fxt/products/fxt_a_06800001998_ff_01_po_cl_3bc.fits"
+    },
+    {
+      "obs_id": "06800001998",
+      "detector": "B",
+      "inner_name": "ep_fxt_06800001998_FXTB_02_20261224_093555.zip",
+      "member": "fxt/products/fxt_b_06800001998_ff_01_po_cl_3bc.fits"
+    },
+    {
+      "obs_id": "08500000710",
+      "detector": "A",
+      "inner_name": "ep_fxt_08500000710_FXTB_01_20261224_093400.zip",
+      "member": "fxt/products/fxt_a_08500000710_ff_01_po_cl_3bc.fits"
+    },
+    {
+      "obs_id": "08500000710",
+      "detector": "B",
+      "inner_name": "ep_fxt_08500000710_FXTB_01_20261224_093400.zip",
+      "member": "fxt/products/fxt_b_08500000710_pw_01_po_cl_3bc.fits"
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "A",
+      "inner_name": "ep_fxt_11916657371_FXTB_04_20261224_093516.zip",
+      "member": "fxt/products/fxt_a_11916657371_ff_01_po_cl_3dc.fits"
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "B",
+      "inner_name": "ep_fxt_11916657371_FXTB_04_20261224_093516.zip",
+      "member": "fxt/products/fxt_b_11916657371_ff_01_po_cl_3cc.fits"
+    }
+  ],
+  "observations": [
+    {
+      "obs_id": "06800001993",
+      "detector": "FXTA",
+      "source_package": "ep_fxt_06800001993_FXTA_03_20261224_093256.zip",
+      "member": "fxt/products/fxt_a_06800001993_ff_01_po_cl_2bc.fits",
+      "layer": "products",
+      "target_name": "EP J0547+4627",
+      "ra_obj_deg": 86.75,
+      "dec_obj_deg": 46.458,
+      "ra_pnt_deg": 86.6992890185432,
+      "dec_pnt_deg": 46.47336463201676,
+      "pa_pnt_deg": 4.482870906910818,
+      "date_obs": "2026-12-20T23:39:04.0106",
+      "exposure_s": 2137.003268241882,
+      "n_events_total": 3884,
+      "n_events_used": 3884,
+      "n_flag_one": 729,
+      "wcs": {
+        "ctype": [
+          "RA---TAN",
+          "DEC--TAN"
+        ],
+        "crpix": [
+          300.5,
+          300.5
+        ],
+        "crval": [
+          86.6992890185432,
+          46.4733646320168
+        ],
+        "cdelt_deg_per_pixel": [
+          -0.002685739662709,
+          0.002685739662709
+        ],
+        "pixel_scale_arcsec": 9.6686627857524
+      },
+      "sources": [
+        {
+          "rank": 1,
+          "counts": 114,
+          "peak_counts": 114,
+          "pixel_x": 279.488,
+          "pixel_y": 298.503,
+          "ra_deg": 86.781222,
+          "dec_deg": 46.467972,
+          "sep_to_obj_arcsec": 85.34,
+          "sep_to_pnt_arcsec": 204.07
+        },
+        {
+          "rank": 2,
+          "counts": 18,
+          "peak_counts": 18,
+          "pixel_x": 277.066,
+          "pixel_y": 298.304,
+          "ra_deg": 86.790668,
+          "dec_deg": 46.467431,
+          "sep_to_obj_arcsec": 106.41,
+          "sep_to_pnt_arcsec": 227.57
+        },
+        {
+          "rank": 3,
+          "counts": 17,
+          "peak_counts": 17,
+          "pixel_x": 279.572,
+          "pixel_y": 300.788,
+          "ra_deg": 86.780905,
+          "dec_deg": 46.47411,
+          "sep_to_obj_arcsec": 96.1,
+          "sep_to_pnt_arcsec": 202.37
+        },
+        {
+          "rank": 4,
+          "counts": 12,
+          "peak_counts": 12,
+          "pixel_x": 281.51,
+          "pixel_y": 299.381,
+          "ra_deg": 86.773342,
+          "dec_deg": 46.470335,
+          "sep_to_obj_arcsec": 72.95,
+          "sep_to_pnt_arcsec": 183.93
+        },
+        {
+          "rank": 5,
+          "counts": 10,
+          "peak_counts": 10,
+          "pixel_x": 306.392,
+          "pixel_y": 297.552,
+          "ra_deg": 86.676314,
+          "dec_deg": 46.465444,
+          "sep_to_obj_arcsec": 184.68,
+          "sep_to_pnt_arcsec": 63.7
+        }
+      ]
+    },
+    {
+      "obs_id": "06800001993",
+      "detector": "FXTB",
+      "source_package": "ep_fxt_06800001993_FXTA_03_20261224_093256.zip",
+      "member": "fxt/products/fxt_b_06800001993_ff_01_po_cl_2bc.fits",
+      "layer": "products",
+      "target_name": "EP J0547+4627",
+      "ra_obj_deg": 86.75,
+      "dec_obj_deg": 46.458,
+      "ra_pnt_deg": 86.69929073803222,
+      "dec_pnt_deg": 46.47336328269088,
+      "pa_pnt_deg": 4.482870865355688,
+      "date_obs": "2026-12-20T23:39:05.0003",
+      "exposure_s": 2136.011425942183,
+      "n_events_total": 4256,
+      "n_events_used": 4256,
+      "n_flag_one": 797,
+      "wcs": {
+        "ctype": [
+          "RA---TAN",
+          "DEC--TAN"
+        ],
+        "crpix": [
+          300.5,
+          300.5
+        ],
+        "crval": [
+          86.6992907380322,
+          46.4733632826909
+        ],
+        "cdelt_deg_per_pixel": [
+          -0.002685739662709,
+          0.002685739662709
+        ],
+        "pixel_scale_arcsec": 9.6686627857524
+      },
+      "sources": [
+        {
+          "rank": 1,
+          "counts": 133,
+          "peak_counts": 133,
+          "pixel_x": 279.648,
+          "pixel_y": 298.621,
+          "ra_deg": 86.780603,
+          "dec_deg": 46.468288,
+          "sep_to_obj_arcsec": 84.44,
+          "sep_to_pnt_arcsec": 202.43
+        },
+        {
+          "rank": 2,
+          "counts": 20,
+          "peak_counts": 20,
+          "pixel_x": 306.431,
+          "pixel_y": 297.012,
+          "ra_deg": 86.676164,
+          "dec_deg": 46.463994,
+          "sep_to_obj_arcsec": 184.37,
+          "sep_to_pnt_arcsec": 66.53
+        },
+        {
+          "rank": 3,
+          "counts": 16,
+          "peak_counts": 16,
+          "pixel_x": 281.768,
+          "pixel_y": 299.134,
+          "ra_deg": 86.772336,
+          "dec_deg": 46.469671,
+          "sep_to_obj_arcsec": 69.52,
+          "sep_to_pnt_arcsec": 181.59
+        },
+        {
+          "rank": 4,
+          "counts": 11,
+          "peak_counts": 11,
+          "pixel_x": 275.41,
+          "pixel_y": 265.84,
+          "ra_deg": 86.796968,
+          "dec_deg": 46.380234,
+          "sep_to_obj_arcsec": 303.25,
+          "sep_to_pnt_arcsec": 413.7
+        },
+        {
+          "rank": 5,
+          "counts": 11,
+          "peak_counts": 11,
+          "pixel_x": 280.197,
+          "pixel_y": 300.835,
+          "ra_deg": 86.77847,
+          "dec_deg": 46.474236,
+          "sep_to_obj_arcsec": 91.65,
+          "sep_to_pnt_arcsec": 196.33
+        },
+        {
+          "rank": 6,
+          "counts": 10,
+          "peak_counts": 10,
+          "pixel_x": 95.492,
+          "pixel_y": 132.342,
+          "ra_deg": 87.492145,
+          "dec_deg": 46.019002,
+          "sep_to_obj_arcsec": 2431.53,
+          "sep_to_pnt_arcsec": 2563.53
+        }
+      ]
+    },
+    {
+      "obs_id": "06800001998",
+      "detector": "FXTA",
+      "source_package": "ep_fxt_06800001998_FXTA_02_20261224_093552.zip",
+      "member": "fxt/products/fxt_a_06800001998_ff_01_po_cl_3bc.fits",
+      "layer": "products",
+      "target_name": "EP261220b",
+      "ra_obj_deg": 106.6773,
+      "dec_obj_deg": -0.1269,
+      "ra_pnt_deg": 106.71529577614663,
+      "dec_pnt_deg": -0.1233195500935339,
+      "pa_pnt_deg": 213.75346279677044,
+      "date_obs": "2026-12-22T00:56:24.0985",
+      "exposure_s": 1934.852936178446,
+      "n_events_total": 3236,
+      "n_events_used": 3236,
+      "n_flag_one": 952,
+      "wcs": {
+        "ctype": [
+          "RA---TAN",
+          "DEC--TAN"
+        ],
+        "crpix": [
+          300.5,
+          300.5
+        ],
+        "crval": [
+          106.715295776147,
+          -0.123319550093534
+        ],
+        "cdelt_deg_per_pixel": [
+          -0.002685739662709,
+          0.002685739662709
+        ],
+        "pixel_scale_arcsec": 9.6686627857524
+      },
+      "sources": [
+        {
+          "rank": 1,
+          "counts": 41,
+          "peak_counts": 41,
+          "pixel_x": 319.301,
+          "pixel_y": 302.175,
+          "ra_deg": 106.6648,
+          "dec_deg": -0.118822,
+          "sep_to_obj_arcsec": 53.58,
+          "sep_to_pnt_arcsec": 182.5
+        },
+        {
+          "rank": 2,
+          "counts": 13,
+          "peak_counts": 13,
+          "pixel_x": 252.183,
+          "pixel_y": 351.567,
+          "ra_deg": 106.845062,
+          "dec_deg": 0.013834,
+          "sep_to_obj_arcsec": 788.31,
+          "sep_to_pnt_arcsec": 679.73
+        }
+      ]
+    },
+    {
+      "obs_id": "06800001998",
+      "detector": "FXTB",
+      "source_package": "ep_fxt_06800001998_FXTA_02_20261224_093552.zip",
+      "member": "fxt/products/fxt_b_06800001998_ff_01_po_cl_3bc.fits",
+      "layer": "products",
+      "target_name": "EP261220b",
+      "ra_obj_deg": 106.6773,
+      "dec_obj_deg": -0.1269,
+      "ra_pnt_deg": 106.71529877911954,
+      "dec_pnt_deg": -0.1233199879878751,
+      "pa_pnt_deg": 213.75346098441494,
+      "date_obs": "2026-12-22T00:56:24.0946",
+      "exposure_s": 1934.860437572002,
+      "n_events_total": 3712,
+      "n_events_used": 3712,
+      "n_flag_one": 1176,
+      "wcs": {
+        "ctype": [
+          "RA---TAN",
+          "DEC--TAN"
+        ],
+        "crpix": [
+          300.5,
+          300.5
+        ],
+        "crval": [
+          106.71529877912,
+          -0.123319987987875
+        ],
+        "cdelt_deg_per_pixel": [
+          -0.002685739662709,
+          0.002685739662709
+        ],
+        "pixel_scale_arcsec": 9.6686627857524
+      },
+      "sources": [
+        {
+          "rank": 1,
+          "counts": 67,
+          "peak_counts": 67,
+          "pixel_x": 319.508,
+          "pixel_y": 302.315,
+          "ra_deg": 106.664249,
+          "dec_deg": -0.118445,
+          "sep_to_obj_arcsec": 55.98,
+          "sep_to_pnt_arcsec": 184.61
+        },
+        {
+          "rank": 2,
+          "counts": 16,
+          "peak_counts": 16,
+          "pixel_x": 438.922,
+          "pixel_y": 374.723,
+          "ra_deg": 106.343539,
+          "dec_deg": 0.076023,
+          "sep_to_obj_arcsec": 1406.19,
+          "sep_to_pnt_arcsec": 1518.6
+        },
+        {
+          "rank": 3,
+          "counts": 12,
+          "peak_counts": 12,
+          "pixel_x": 252.342,
+          "pixel_y": 351.567,
+          "ra_deg": 106.844638,
+          "dec_deg": 0.013832,
+          "sep_to_obj_arcsec": 787.14,
+          "sep_to_pnt_arcsec": 678.67
+        },
+        {
+          "rank": 4,
+          "counts": 10,
+          "peak_counts": 10,
+          "pixel_x": 560.526,
+          "pixel_y": 346.098,
+          "ra_deg": 106.016972,
+          "dec_deg": -0.000857,
+          "sep_to_obj_arcsec": 2420.1,
+          "sep_to_pnt_arcsec": 2552.34
+        }
+      ]
+    },
+    {
+      "obs_id": "08500000710",
+      "detector": "FXTA",
+      "source_package": "ep_fxt_08500000710_FXTA_01_20261224_093418.zip",
+      "member": "fxt/products/fxt_a_08500000710_ff_01_po_cl_3bc.fits",
+      "layer": "products",
+      "target_name": "EP261221a",
+      "ra_obj_deg": 33.9389992,
+      "dec_obj_deg": 17.7590008,
+      "ra_pnt_deg": 33.9306395702418,
+      "dec_pnt_deg": 17.721653518830873,
+      "pa_pnt_deg": 106.24869651153239,
+      "date_obs": "2026-12-21T12:17:55.5901",
+      "exposure_s": 4960.707676112652,
+      "n_events_total": 9273,
+      "n_events_used": 9273,
+      "n_flag_one": 0,
+      "wcs": {
+        "ctype": [
+          "RA---TAN",
+          "DEC--TAN"
+        ],
+        "crpix": [
+          300.5,
+          300.5
+        ],
+        "crval": [
+          33.9306395702418,
+          17.7216535188309
+        ],
+        "cdelt_deg_per_pixel": [
+          -0.002685739662709,
+          0.002685739662709
+        ],
+        "pixel_scale_arcsec": 9.6686627857524
+      },
+      "sources": [
+        {
+          "rank": 1,
+          "counts": 389,
+          "peak_counts": 389,
+          "pixel_x": 292.547,
+          "pixel_y": 316.323,
+          "ra_deg": 33.953069,
+          "dec_deg": 17.764148,
+          "sep_to_obj_arcsec": 51.67,
+          "sep_to_pnt_arcsec": 171.22
+        },
+        {
+          "rank": 2,
+          "counts": 62,
+          "peak_counts": 62,
+          "pixel_x": 294.836,
+          "pixel_y": 316.333,
+          "ra_deg": 33.946615,
+          "dec_deg": 17.764175,
+          "sep_to_obj_arcsec": 32.07,
+          "sep_to_pnt_arcsec": 162.58
+        },
+        {
+          "rank": 3,
+          "counts": 61,
+          "peak_counts": 61,
+          "pixel_x": 292.584,
+          "pixel_y": 314.267,
+          "ra_deg": 33.952963,
+          "dec_deg": 17.758628,
+          "sep_to_obj_arcsec": 47.89,
+          "sep_to_pnt_arcsec": 153.55
+        },
+        {
+          "rank": 4,
+          "counts": 51,
+          "peak_counts": 51,
+          "pixel_x": 385.33,
+          "pixel_y": 376.458,
+          "ra_deg": 33.691188,
+          "dec_deg": 17.925509,
+          "sep_to_obj_arcsec": 1039.46,
+          "sep_to_pnt_arcsec": 1100.93
+        },
+        {
+          "rank": 5,
+          "counts": 38,
+          "peak_counts": 38,
+          "pixel_x": 205.504,
+          "pixel_y": 351.861,
+          "ra_deg": 34.198688,
+          "dec_deg": 17.859412,
+          "sep_to_obj_arcsec": 960.68,
+          "sep_to_pnt_arcsec": 1044.12
+        },
+        {
+          "rank": 6,
+          "counts": 34,
+          "peak_counts": 34,
+          "pixel_x": 290.331,
+          "pixel_y": 316.567,
+          "ra_deg": 33.959317,
+          "dec_deg": 17.764803,
+          "sep_to_obj_arcsec": 72.72,
+          "sep_to_pnt_arcsec": 183.84
+        },
+        {
+          "rank": 7,
+          "counts": 34,
+          "peak_counts": 34,
+          "pixel_x": 292.452,
+          "pixel_y": 319.057,
+          "ra_deg": 33.953338,
+          "dec_deg": 17.771492,
+          "sep_to_obj_arcsec": 66.62,
+          "sep_to_pnt_arcsec": 195.57
+        },
+        {
+          "rank": 8,
+          "counts": 21,
+          "peak_counts": 21,
+          "pixel_x": 294.973,
+          "pixel_y": 314.006,
+          "ra_deg": 33.946227,
+          "dec_deg": 17.757927,
+          "sep_to_obj_arcsec": 25.08,
+          "sep_to_pnt_arcsec": 141.1
+        }
+      ]
+    },
+    {
+      "obs_id": "08500000710",
+      "detector": "FXTB",
+      "source_package": "ep_fxt_08500000710_FXTA_01_20261224_093418.zip",
+      "member": "fxt/products/fxt_b_08500000710_pw_01_po_cl_3bc.fits",
+      "layer": "products",
+      "target_name": "EP261221a",
+      "ra_obj_deg": 33.9389992,
+      "dec_obj_deg": 17.7590008,
+      "ra_pnt_deg": 33.93063958399246,
+      "dec_pnt_deg": 17.72165355988625,
+      "pa_pnt_deg": 106.24869650603054,
+      "date_obs": "2026-12-21T12:17:55.6124",
+      "exposure_s": 4960.718657851219,
+      "n_events_total": 19227,
+      "n_events_used": 19227,
+      "n_flag_one": 0,
+      "wcs": {
+        "ctype": [
+          "RA---TAN",
+          "DEC--TAN"
+        ],
+        "crpix": [
+          300.5,
+          300.5
+        ],
+        "crval": [
+          33.9306395839925,
+          17.7216535598862
+        ],
+        "cdelt_deg_per_pixel": [
+          -0.002685739662709,
+          0.002685739662709
+        ],
+        "pixel_scale_arcsec": 9.6686627857524
+      },
+      "sources": [
+        {
+          "rank": 1,
+          "counts": 528,
+          "peak_counts": 528,
+          "pixel_x": 292.506,
+          "pixel_y": 316.236,
+          "ra_deg": 33.953183,
+          "dec_deg": 17.763915,
+          "sep_to_obj_arcsec": 51.75,
+          "sep_to_pnt_arcsec": 170.65
+        },
+        {
+          "rank": 2,
+          "counts": 143,
+          "peak_counts": 143,
+          "pixel_x": 313.501,
+          "pixel_y": 283.634,
+          "ra_deg": 33.893993,
+          "dec_deg": 17.676353,
+          "sep_to_obj_arcsec": 335.18,
+          "sep_to_pnt_arcsec": 205.89
+        },
+        {
+          "rank": 3,
+          "counts": 138,
+          "peak_counts": 138,
+          "pixel_x": 316.527,
+          "pixel_y": 292.484,
+          "ra_deg": 33.885458,
+          "dec_deg": 17.70012,
+          "sep_to_obj_arcsec": 280.43,
+          "sep_to_pnt_arcsec": 173.25
+        },
+        {
+          "rank": 4,
+          "counts": 132,
+          "peak_counts": 132,
+          "pixel_x": 331.531,
+          "pixel_y": 348.854,
+          "ra_deg": 33.843084,
+          "dec_deg": 17.851501,
+          "sep_to_obj_arcsec": 467.94,
+          "sep_to_pnt_arcsec": 555.51
+        },
+        {
+          "rank": 5,
+          "counts": 115,
+          "peak_counts": 115,
+          "pixel_x": 310.717,
+          "pixel_y": 285.083,
+          "ra_deg": 33.90184,
+          "dec_deg": 17.680244,
+          "sep_to_obj_arcsec": 310.84,
+          "sep_to_pnt_arcsec": 178.83
+        },
+        {
+          "rank": 6,
+          "counts": 104,
+          "peak_counts": 104,
+          "pixel_x": 307.509,
+          "pixel_y": 285.693,
+          "ra_deg": 33.910883,
+          "dec_deg": 17.681884,
+          "sep_to_obj_arcsec": 293.89,
+          "sep_to_pnt_arcsec": 158.39
+        },
+        {
+          "rank": 7,
+          "counts": 102,
+          "peak_counts": 102,
+          "pixel_x": 322.476,
+          "pixel_y": 313.369,
+          "ra_deg": 33.868666,
+          "dec_deg": 17.756207,
+          "sep_to_obj_arcsec": 241.35,
+          "sep_to_pnt_arcsec": 246.23
+        },
+        {
+          "rank": 8,
+          "counts": 99,
+          "peak_counts": 99,
+          "pixel_x": 319.565,
+          "pixel_y": 300.591,
+          "ra_deg": 33.876885,
+          "dec_deg": 17.72189,
+          "sep_to_obj_arcsec": 251.41,
+          "sep_to_pnt_arcsec": 184.34
+        }
+      ]
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "FXTA",
+      "source_package": "ep_fxt_11916657371_FXTA_04_20261224_093453.zip",
+      "member": "fxt/products/fxt_a_11916657371_ff_01_po_cl_3dc.fits",
+      "layer": "products",
+      "target_name": "2RXS J171234.9+710741",
+      "ra_obj_deg": 258.1456,
+      "dec_obj_deg": 71.128212,
+      "ra_pnt_deg": 258.25833029199487,
+      "dec_pnt_deg": 71.11641663546179,
+      "pa_pnt_deg": 190.50201341793004,
+      "date_obs": "2026-12-21T22:21:53.0942",
+      "exposure_s": 2095.843793183565,
+      "n_events_total": 3270,
+      "n_events_used": 3270,
+      "n_flag_one": 0,
+      "wcs": {
+        "ctype": [
+          "RA---TAN",
+          "DEC--TAN"
+        ],
+        "crpix": [
+          300.5,
+          300.5
+        ],
+        "crval": [
+          258.258330291995,
+          71.1164166354618
+        ],
+        "cdelt_deg_per_pixel": [
+          -0.002685739662709,
+          0.002685739662709
+        ],
+        "pixel_scale_arcsec": 9.6686627857524
+      },
+      "sources": [
+        {
+          "rank": 1,
+          "counts": 35,
+          "peak_counts": 35,
+          "pixel_x": 314.545,
+          "pixel_y": 304.771,
+          "ra_deg": 258.141708,
+          "dec_deg": 71.12785,
+          "sep_to_obj_arcsec": 4.72,
+          "sep_to_pnt_arcsec": 141.94
+        },
+        {
+          "rank": 2,
+          "counts": 16,
+          "peak_counts": 16,
+          "pixel_x": 345.486,
+          "pixel_y": 325.775,
+          "ra_deg": 257.883724,
+          "dec_deg": 71.183926,
+          "sep_to_obj_arcsec": 364.62,
+          "sep_to_pnt_arcsec": 498.91
+        },
+        {
+          "rank": 3,
+          "counts": 13,
+          "peak_counts": 13,
+          "pixel_x": 411.473,
+          "pixel_y": 235.634,
+          "ra_deg": 257.345623,
+          "dec_deg": 70.939959,
+          "sep_to_obj_arcsec": 1155.57,
+          "sep_to_pnt_arcsec": 1242.8
+        },
+        {
+          "rank": 4,
+          "counts": 11,
+          "peak_counts": 11,
+          "pixel_x": 288.237,
+          "pixel_y": 331.869,
+          "ra_deg": 258.360535,
+          "dec_deg": 71.200639,
+          "sep_to_obj_arcsec": 361.1,
+          "sep_to_pnt_arcsec": 325.65
+        },
+        {
+          "rank": 5,
+          "counts": 11,
+          "peak_counts": 11,
+          "pixel_x": 314.413,
+          "pixel_y": 301.982,
+          "ra_deg": 258.142848,
+          "dec_deg": 71.120361,
+          "sep_to_obj_arcsec": 28.44,
+          "sep_to_pnt_arcsec": 135.29
+        },
+        {
+          "rank": 6,
+          "counts": 11,
+          "peak_counts": 11,
+          "pixel_x": 347.749,
+          "pixel_y": 309.079,
+          "ra_deg": 257.865782,
+          "dec_deg": 71.139045,
+          "sep_to_obj_arcsec": 328.06,
+          "sep_to_pnt_arcsec": 464.31
+        },
+        {
+          "rank": 7,
+          "counts": 11,
+          "peak_counts": 11,
+          "pixel_x": 357.139,
+          "pixel_y": 335.344,
+          "ra_deg": 257.786073,
+          "dec_deg": 71.209406,
+          "sep_to_obj_arcsec": 509.88,
+          "sep_to_pnt_arcsec": 642.95
+        }
+      ]
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "FXTB",
+      "source_package": "ep_fxt_11916657371_FXTA_04_20261224_093453.zip",
+      "member": "fxt/products/fxt_b_11916657371_ff_01_po_cl_3cc.fits",
+      "layer": "products",
+      "target_name": "2RXS J171234.9+710741",
+      "ra_obj_deg": 258.1456,
+      "dec_obj_deg": 71.128212,
+      "ra_pnt_deg": 258.25833038560165,
+      "dec_pnt_deg": 71.11641644731323,
+      "pa_pnt_deg": 190.50201328298627,
+      "date_obs": "2026-12-21T22:21:53.0726",
+      "exposure_s": 2095.865409195423,
+      "n_events_total": 3648,
+      "n_events_used": 3648,
+      "n_flag_one": 0,
+      "wcs": {
+        "ctype": [
+          "RA---TAN",
+          "DEC--TAN"
+        ],
+        "crpix": [
+          300.5,
+          300.5
+        ],
+        "crval": [
+          258.258330385602,
+          71.1164164473132
+        ],
+        "cdelt_deg_per_pixel": [
+          -0.002685739662709,
+          0.002685739662709
+        ],
+        "pixel_scale_arcsec": 9.6686627857524
+      },
+      "sources": [
+        {
+          "rank": 1,
+          "counts": 46,
+          "peak_counts": 46,
+          "pixel_x": 314.333,
+          "pixel_y": 305.15,
+          "ra_deg": 258.143466,
+          "dec_deg": 71.128871,
+          "sep_to_obj_arcsec": 3.44,
+          "sep_to_pnt_arcsec": 141.1
+        },
+        {
+          "rank": 2,
+          "counts": 19,
+          "peak_counts": 19,
+          "pixel_x": 345.371,
+          "pixel_y": 325.698,
+          "ra_deg": 257.884687,
+          "dec_deg": 71.183721,
+          "sep_to_obj_arcsec": 363.28,
+          "sep_to_pnt_arcsec": 497.57
+        },
+        {
+          "rank": 3,
+          "counts": 12,
+          "peak_counts": 12,
+          "pixel_x": 411.777,
+          "pixel_y": 236.103,
+          "ra_deg": 257.343063,
+          "dec_deg": 70.941208,
+          "sep_to_obj_arcsec": 1155.34,
+          "sep_to_pnt_arcsec": 1243.06
+        },
+        {
+          "rank": 4,
+          "counts": 11,
+          "peak_counts": 11,
+          "pixel_x": 348.041,
+          "pixel_y": 308.943,
+          "ra_deg": 257.863365,
+          "dec_deg": 71.138675,
+          "sep_to_obj_arcsec": 330.71,
+          "sep_to_pnt_arcsec": 466.85
+        }
+      ]
+    }
+  ],
+  "detector_pairs": [
+    {
+      "obs_id": "06800001993",
+      "target_name": "EP J0547+4627",
+      "main_source_sep_arcsec": 1.91,
+      "pairs": [
+        {
+          "a_rank": 1,
+          "b_rank": 1,
+          "sep_arcsec": 1.91
+        },
+        {
+          "a_rank": 4,
+          "b_rank": 3,
+          "sep_arcsec": 3.45
+        },
+        {
+          "a_rank": 5,
+          "b_rank": 2,
+          "sep_arcsec": 5.23
+        },
+        {
+          "a_rank": 3,
+          "b_rank": 5,
+          "sep_arcsec": 6.05
+        }
+      ],
+      "unmatched_a_ranks": [
+        2
+      ],
+      "unmatched_b_ranks": [
+        4,
+        6
+      ]
+    },
+    {
+      "obs_id": "06800001998",
+      "target_name": "EP261220b",
+      "main_source_sep_arcsec": 2.4,
+      "pairs": [
+        {
+          "a_rank": 2,
+          "b_rank": 3,
+          "sep_arcsec": 1.53
+        },
+        {
+          "a_rank": 1,
+          "b_rank": 1,
+          "sep_arcsec": 2.4
+        }
+      ],
+      "unmatched_a_ranks": [],
+      "unmatched_b_ranks": [
+        2,
+        4
+      ]
+    },
+    {
+      "obs_id": "08500000710",
+      "target_name": "EP261221a",
+      "main_source_sep_arcsec": 0.93,
+      "pairs": [
+        {
+          "a_rank": 1,
+          "b_rank": 1,
+          "sep_arcsec": 0.93
+        }
+      ],
+      "unmatched_a_ranks": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "unmatched_b_ranks": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "obs_id": "11916657371",
+      "target_name": "2RXS J171234.9+710741",
+      "main_source_sep_arcsec": 4.21,
+      "pairs": [
+        {
+          "a_rank": 2,
+          "b_rank": 2,
+          "sep_arcsec": 1.34
+        },
+        {
+          "a_rank": 6,
+          "b_rank": 4,
+          "sep_arcsec": 3.11
+        },
+        {
+          "a_rank": 1,
+          "b_rank": 1,
+          "sep_arcsec": 4.21
+        },
+        {
+          "a_rank": 3,
+          "b_rank": 3,
+          "sep_arcsec": 5.41
+        }
+      ],
+      "unmatched_a_ranks": [
+        4,
+        5,
+        7
+      ],
+      "unmatched_b_ranks": []
+    }
+  ],
+  "findings": [
+    "读取 4 个观测、8 个探测器事件表；EVENTS 扩展头均带表列 TAN WCS（TCTYP7/8 = RA---TAN/DEC--TAN，TCRPX7/8 = 300.5，TCRVL7/8 = RA_PNT/DEC_PNT，TCDLT7/8 = ∓0.00268574 deg/pixel ≈ 9.67″/pixel），X/Y 列可直接投影到天球。",
+    "4 个观测的最亮主源在 FXTA 与 FXTB 两独立探测器间位置差 0.9–4.2″（中位 2.4″），说明事件表 WCS 可把 FXT 事件放到角秒量级的天球位置。",
+    "06800001993（EP J0547+4627）：FXTA/FXTB 主源差 1.91″；落 30″ 内的配对 4 对，FXTA 未配对 1 源、FXTB 未配对 2 源。",
+    "06800001998（EP261220b）：FXTA/FXTB 主源差 2.4″；落 30″ 内的配对 2 对，FXTA 未配对 0 源、FXTB 未配对 2 源。",
+    "08500000710（EP261221a）：FXTA/FXTB 主源差 0.93″；落 30″ 内的配对 1 对，FXTA 未配对 7 源、FXTB 未配对 7 源。",
+    "11916657371（2RXS J171234.9+710741）：FXTA/FXTB 主源差 4.21″；落 30″ 内的配对 4 对，FXTA 未配对 3 源、FXTB 未配对 0 源。"
+  ],
+  "limitations": [
+    "本脚本自做的源检测是 1 pixel 分箱 + 3x3 平滑 + 邻域质心，不是 EP-FXT 官方软件输出；无 PSF 拟合、背景模型、vignetting 与曝光改正，不给显著性、流量与定位误差。",
+    "像素坐标按 FITS 1-based 处理；若事件 X/Y 实为 0-based，位置整体平移 ≤ 1 pixel（约 9.7 arcsec），不影响同一观测 FXTA 与 FXTB 的互差。",
+    "po_cl 产品表已做 GRADE/STATUS 筛选，但仍含 FLAG=1 事件；本脚本未再按 FLAG 过滤，逐探测器 FLAG=1 计数见 JSON 的 n_flag_one。",
+    "RA_OBJ/DEC_OBJ 是观测目标或触发坐标（EP J 名称为整数分近似），表内“到 RA_OBJ”的分离只作核对，不是定位误差；2RXS 目标名给出星表坐标，可作交叉核对。",
+    "08500000710 的 FXTB 为 pw 模式，事件只落在约 96x141 pixel 的小窗口内，其源列表不能与 FXTA 全视场逐源比较；最亮主源仍可用于互检。",
+    "本批 FXT 观测（2026-12-20 至 12-22）与本地 WXT 源表（2026-11-16 至 11-19）时间与天区都不重合，本脚本不构成 WXT-FXT 同源残差标定。",
+    "原始 FXT 压缩包不入库；脚本通过 --source 读取，逐行明细写入 fxt_locator_rows.csv。"
+  ]
+}

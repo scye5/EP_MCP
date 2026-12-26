@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import time
 from collections import defaultdict
 
@@ -25,6 +26,29 @@ class Metric(Record):
     target: float | None = None
     passed: bool | None = None
     definition: Text
+
+
+def wilson_interval(
+    successes: int, trials: int, z: float = 1.959963984540054
+) -> tuple[float, float] | None:
+    """Wilson score interval for a binomial proportion (95% by default).
+
+    Returns ``None`` when ``trials`` is zero; bounds are clipped to [0, 1].
+    """
+    if trials < 0:
+        raise ValueError("trials must be non-negative")
+    if successes < 0 or successes > trials:
+        raise ValueError("successes must lie in [0, trials]")
+    if trials == 0:
+        return None
+    p = successes / trials
+    z2 = z * z
+    denominator = 1.0 + z2 / trials
+    centre = (p + z2 / (2.0 * trials)) / denominator
+    half = (z / denominator) * math.sqrt(
+        p * (1.0 - p) / trials + z2 / (4.0 * trials * trials)
+    )
+    return (max(0.0, centre - half), min(1.0, centre + half))
 
 
 class CaseOutcome(Record):

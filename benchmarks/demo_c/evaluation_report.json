@@ -1,23 +1,23 @@
 {
   "dataset_id": "demo-c-evaluation-v1",
-  "rules_version": "0.1",
+  "rules_version": "0.2",
   "synthetic": true,
   "total": 30,
-  "label_accuracy": 1.0,
+  "label_accuracy": 0.9333,
   "baseline_label_accuracy": 0.8,
-  "improvement_pp": 20.0,
+  "improvement_pp": 13.33,
   "counterpart_accuracy": 1.0,
   "counterpart_sample": 23,
   "insufficient_recall": 1.0,
   "traceability_rate": 1.0,
   "provenance_rate": 1.0,
   "pipeline_success_rate": 1.0,
-  "mean_latency_seconds": 0.0017,
-  "max_latency_seconds": 0.0027,
+  "mean_latency_seconds": 0.002,
+  "max_latency_seconds": 0.0038,
   "metrics": [
     {
       "name": "label_accuracy",
-      "value": 1.0,
+      "value": 0.9333,
       "target": 0.8,
       "passed": true,
       "definition": "Exact label agreement with expert annotation (XRB-like, CV-like, excluded, insufficient)."
@@ -59,14 +59,14 @@
     },
     {
       "name": "max_latency_seconds",
-      "value": 0.0027,
+      "value": 0.0038,
       "target": 60.0,
       "passed": true,
       "definition": "Maximum single-candidate wall time from input to dossier (fixture mode)."
     },
     {
       "name": "improvement_over_baseline_pp",
-      "value": 20.0,
+      "value": 13.33,
       "target": 10.0,
       "passed": true,
       "definition": "Label-accuracy gain in percentage points over the nearest-neighbour baseline without P_chance or rules."
@@ -80,10 +80,12 @@
       "XRB-like": 8
     },
     "excluded-AGN": {
-      "excluded-AGN": 3
+      "insufficient": 1,
+      "excluded-AGN": 2
     },
     "excluded-flare": {
-      "excluded-flare": 3
+      "insufficient": 1,
+      "excluded-flare": 2
     },
     "insufficient": {
       "insufficient": 8
@@ -130,7 +132,7 @@
       "p_id_best": 0.9380990713428271,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0026
+      "elapsed_seconds": 0.0038
     },
     {
       "candidate_id": "EP-DEMO-002",
@@ -146,7 +148,7 @@
       "p_id_best": 0.9565769700600376,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0025
+      "elapsed_seconds": 0.0026
     },
     {
       "candidate_id": "EP-DEMO-003",
@@ -162,7 +164,7 @@
       "p_id_best": 0.9402907321375686,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.002
+      "elapsed_seconds": 0.0024
     },
     {
       "candidate_id": "EP-DEMO-004",
@@ -178,7 +180,7 @@
       "p_id_best": 0.9320006004856978,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0019
+      "elapsed_seconds": 0.0024
     },
     {
       "candidate_id": "EP-DEMO-005",
@@ -194,7 +196,7 @@
       "p_id_best": 0.9316483862545567,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0019
+      "elapsed_seconds": 0.002
     },
     {
       "candidate_id": "EP-DEMO-006",
@@ -210,7 +212,7 @@
       "p_id_best": 0.9052725312107304,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0019
+      "elapsed_seconds": 0.0029
     },
     {
       "candidate_id": "EP-DEMO-007",
@@ -226,7 +228,7 @@
       "p_id_best": 0.9522653391090247,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0019
+      "elapsed_seconds": 0.0028
     },
     {
       "candidate_id": "EP-DEMO-008",
@@ -242,7 +244,7 @@
       "p_id_best": 0.9461412913226758,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0019
+      "elapsed_seconds": 0.0023
     },
     {
       "candidate_id": "EP-DEMO-009",
@@ -258,7 +260,7 @@
       "p_id_best": 0.9563411461081571,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0027
+      "elapsed_seconds": 0.0022
     },
     {
       "candidate_id": "EP-DEMO-010",
@@ -274,7 +276,7 @@
       "p_id_best": 0.9711011509828287,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0023
+      "elapsed_seconds": 0.0021
     },
     {
       "candidate_id": "EP-DEMO-011",
@@ -290,7 +292,7 @@
       "p_id_best": 0.9528186710184803,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.002
+      "elapsed_seconds": 0.0021
     },
     {
       "candidate_id": "EP-DEMO-012",
@@ -306,15 +308,15 @@
       "p_id_best": 0.9581695700208351,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0021
+      "elapsed_seconds": 0.002
     },
     {
       "candidate_id": "EP-DEMO-013",
       "category": "negative_agn",
       "expected_label": "excluded-AGN",
-      "predicted_label": "excluded-AGN",
-      "correct": true,
-      "predicted_tier": "excluded",
+      "predicted_label": "insufficient",
+      "correct": false,
+      "predicted_tier": "insufficient",
       "score": null,
       "completeness": null,
       "p_chance": 0.9999999931764786,
@@ -322,7 +324,7 @@
       "p_id_best": 0.12570228339957687,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0008
+      "elapsed_seconds": 0.0014
     },
     {
       "candidate_id": "EP-DEMO-014",
@@ -338,7 +340,7 @@
       "p_id_best": 0.9640209868976933,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0007
+      "elapsed_seconds": 0.0012
     },
     {
       "candidate_id": "EP-DEMO-015",
@@ -354,15 +356,15 @@
       "p_id_best": 0.9538870844412047,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0007
+      "elapsed_seconds": 0.0012
     },
     {
       "candidate_id": "EP-DEMO-016",
       "category": "negative_flare",
       "expected_label": "excluded-flare",
-      "predicted_label": "excluded-flare",
-      "correct": true,
-      "predicted_tier": "excluded",
+      "predicted_label": "insufficient",
+      "correct": false,
+      "predicted_tier": "insufficient",
       "score": null,
       "completeness": null,
       "p_chance": 0.17140924076343944,
@@ -370,7 +372,7 @@
       "p_id_best": 0.8908474833897952,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0017
+      "elapsed_seconds": 0.0027
     },
     {
       "candidate_id": "EP-DEMO-017",
@@ -386,7 +388,7 @@
       "p_id_best": 0.9229715735792545,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0017
+      "elapsed_seconds": 0.0019
     },
     {
       "candidate_id": "EP-DEMO-018",
@@ -402,7 +404,7 @@
       "p_id_best": 0.9374637622183973,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0017
+      "elapsed_seconds": 0.0018
     },
     {
       "candidate_id": "EP-DEMO-019",
@@ -450,7 +452,7 @@
       "p_id_best": 0.0014548370769452046,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0023
+      "elapsed_seconds": 0.0018
     },
     {
       "candidate_id": "EP-DEMO-022",
@@ -466,7 +468,7 @@
       "p_id_best": 0.007337817094449003,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.002
+      "elapsed_seconds": 0.0018
     },
     {
       "candidate_id": "EP-DEMO-023",
@@ -482,7 +484,7 @@
       "p_id_best": 0.9864801447055848,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0009
+      "elapsed_seconds": 0.0012
     },
     {
       "candidate_id": "EP-DEMO-024",
@@ -491,14 +493,14 @@
       "predicted_label": "insufficient",
       "correct": true,
       "predicted_tier": "insufficient",
-      "score": 38.46,
-      "completeness": 0.2989,
+      "score": null,
+      "completeness": null,
       "p_chance": 0.06075254163142398,
       "crossmatch_decision": "ambiguous",
       "p_id_best": 0.49243059294732766,
       "matched_entry_id": "c1",
       "expected_entry_id": null,
-      "elapsed_seconds": 0.0018
+      "elapsed_seconds": 0.0024
     },
     {
       "candidate_id": "EP-DEMO-025",
@@ -514,7 +516,7 @@
       "p_id_best": 0.9903918533414672,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0008
+      "elapsed_seconds": 0.0013
     },
     {
       "candidate_id": "EP-DEMO-026",
@@ -523,14 +525,14 @@
       "predicted_label": "insufficient",
       "correct": true,
       "predicted_tier": "insufficient",
-      "score": 100.0,
-      "completeness": 0.274,
+      "score": null,
+      "completeness": null,
       "p_chance": 0.010391679594735711,
       "crossmatch_decision": "no_counterpart",
       "p_id_best": null,
       "matched_entry_id": null,
       "expected_entry_id": null,
-      "elapsed_seconds": 0.0003
+      "elapsed_seconds": 0.0004
     },
     {
       "candidate_id": "EP-DEMO-027",
@@ -546,7 +548,7 @@
       "p_id_best": 0.9576463625691249,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.002
+      "elapsed_seconds": 0.0029
     },
     {
       "candidate_id": "EP-DEMO-028",
@@ -562,7 +564,7 @@
       "p_id_best": 0.9104545488624601,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.002
+      "elapsed_seconds": 0.0025
     },
     {
       "candidate_id": "EP-DEMO-029",
@@ -578,7 +580,7 @@
       "p_id_best": 0.9698339875732874,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.0025
+      "elapsed_seconds": 0.0021
     },
     {
       "candidate_id": "EP-DEMO-030",
@@ -594,7 +596,7 @@
       "p_id_best": 0.9353051570810004,
       "matched_entry_id": "c1",
       "expected_entry_id": "c1",
-      "elapsed_seconds": 0.002
+      "elapsed_seconds": 0.0021
     }
   ],
   "notes": [

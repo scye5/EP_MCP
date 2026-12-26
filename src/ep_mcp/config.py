@@ -116,9 +116,21 @@ class ServerConfig(Record):
     def personal_http(self) -> bool:
         return self.http_self_service or self.http_user_keys is not None
 
+    @property
+    def fixture_allowed(self) -> bool:
+        """Local stdio demos may replay bundled synthetic snapshots; HTTP profiles may not."""
+        return (
+            self.transport == "stdio"
+            and not self.http_public_archives
+            and not self.http_public_test
+            and not self.http_allow_live_ep
+            and not self.http_self_service
+            and self.http_user_keys is None
+        )
+
     @model_validator(mode="after")
     def compatible_modes(self) -> Self:
-        if "fixture" in (self.ep_mode, self.archive_mode, self.observation_mode, self.coverage_mode, self.product_mode):
+        if "fixture" in (self.ep_mode, self.archive_mode, self.observation_mode, self.coverage_mode, self.product_mode) and not self.fixture_allowed:
             raise ValueError("Synthetic modes are disabled.")
         if self.http_self_service and self.http_user_keys is not None:
             raise ValueError("Select self-service or the personal key list, not both.")

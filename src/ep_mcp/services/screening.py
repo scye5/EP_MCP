@@ -114,7 +114,8 @@ def scientific_value(
         and primary.gaia.parallax_mas is not None
         and primary.gaia.parallax_mas > 0
     ):
-        distance_kpc = 1000.0 / primary.gaia.parallax_mas
+        # d(kpc) = 1 / parallax(mas); same convention as feature F05.
+        distance_kpc = 1.0 / primary.gaia.parallax_mas
         proximity_term = (
             1.0
             if distance_kpc < 2.0

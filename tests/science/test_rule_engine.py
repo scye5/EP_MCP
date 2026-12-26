@@ -43,7 +43,7 @@ def xrb_features() -> dict[str, dict[str, object]]:
 
 
 def test_rule_book_structure(rules):
-    assert rules.version == "0.1"
+    assert rules.version == "0.2"
     assert len(rules.hard_rules) == 4
     assert len(rules.score_rules) == 16
     ids = [rule.id for rule in rules.score_rules]
@@ -153,6 +153,57 @@ def test_hard_rules_precede_scoring(rules):
     verdict = decide(rules, too_uncertain)
     assert verdict.label == "insufficient"
     assert verdict.hard_rule_id == "S4"
+
+
+def test_match_quality_gate_blocks_hard_rules(rules):
+    blocked = [
+        ("p_chance_too_high", 0.9),
+        ("ambiguous", 0.1),
+        ("no_counterpart", 0.1),
+        ("confidence_undetermined", None),
+    ]
+    for decision, p_chance in blocked:
+        known = xrb_features()
+        known["F11"]["known_class"] = "CV"
+        known["F00"]["decision"] = decision
+        if p_chance is None:
+            known["F00"].pop("p_chance")
+        else:
+            known["F00"]["p_chance"] = p_chance
+        verdict = decide(rules, known)
+        assert verdict.label == "insufficient", decision
+        assert verdict.hard_rule_id != "S1"
+
+        agn = xrb_features()
+        agn["F06"] = {"w1_w2": 1.1, "point_source": True}
+        agn["F00"]["decision"] = decision
+        if p_chance is None:
+            agn["F00"].pop("p_chance")
+        else:
+            agn["F00"]["p_chance"] = p_chance
+        verdict = decide(rules, agn)
+        assert verdict.label == "insufficient", decision
+        assert verdict.hard_rule_id != "S2"
+
+        flare = xrb_features()
+        flare["F12"] = {"ep_flare_hit": True}
+        flare["F00"]["decision"] = decision
+        if p_chance is None:
+            flare["F00"].pop("p_chance")
+        else:
+            flare["F00"]["p_chance"] = p_chance
+        verdict = decide(rules, flare)
+        assert verdict.label == "insufficient", decision
+        assert verdict.hard_rule_id != "S3"
+
+
+def test_reliable_unique_still_triggers_hard_rules(rules):
+    features = xrb_features()
+    features["F11"]["known_class"] = "XRB"
+    features["F06"] = {"w1_w2": 1.1, "point_source": True}
+    verdict = decide(rules, features)
+    assert verdict.label == "known-XRB"
+    assert verdict.hard_rule_id == "S1"
 
 
 def test_soft_wedge_needs_a_point_source(rules):

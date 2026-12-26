@@ -1,0 +1,454 @@
+{
+  "demo": "demo-c-gap-audit",
+  "generated_at_utc": "2026-12-26T10:48:45.300338+00:00",
+  "synthetic": false,
+  "rules_version": "0.2",
+  "inputs": {
+    "wxt_source_csv": "..\\wxt_so_2026-11-16_2026-11-19(2).csv",
+    "filled_comparison_rows": "D:\\86183\\桌面\\中国科学院大学\\国科大研启计划\\EP_MCP\\benchmarks\\demo_c\\filled_comparison_rows.csv",
+    "rows_matched": 1006,
+    "gaia_density_spot_check": {
+      "centre_ra_deg": 350.858,
+      "centre_dec_deg": 58.811,
+      "cone_radius_deg": 0.282,
+      "cone_area_deg2": 0.249832,
+      "g_mag_max": 21.0,
+      "gaia_edr3_count": 10555,
+      "surface_density_per_deg2": 42248.4,
+      "query_date": "2026-12-26",
+      "catalog": "Gaia EDR3 (gaiaedr3.gaia_source via ESA Gaia TAP)"
+    }
+  },
+  "category_audit": {
+    "total_rows": 1006,
+    "focus_classes": {
+      "XRB": {
+        "rows": 140,
+        "expected_labels": {
+          "known-XRB": 140
+        },
+        "as_reported_labels": {
+          "insufficient": 140
+        },
+        "blind_labels": {
+          "insufficient": 140
+        },
+        "crossmatch_decisions": {
+          "p_chance_too_high": 108,
+          "ambiguous": 31,
+          "no_counterpart": 1
+        },
+        "hard_rules": {
+          "S4": 109,
+          "": 31
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 140,
+        "expected_label_hits": 0
+      },
+      "CV": {
+        "rows": 14,
+        "expected_labels": {
+          "known-CV": 14
+        },
+        "as_reported_labels": {
+          "insufficient": 14
+        },
+        "blind_labels": {
+          "insufficient": 14
+        },
+        "crossmatch_decisions": {
+          "no_counterpart": 1,
+          "p_chance_too_high": 13
+        },
+        "hard_rules": {
+          "S4": 14
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 14,
+        "expected_label_hits": 0
+      }
+    },
+    "all_classes": {
+      "Star": {
+        "rows": 344,
+        "expected_labels": {
+          "excluded-flare": 187,
+          "": 157
+        },
+        "as_reported_labels": {
+          "insufficient": 344
+        },
+        "blind_labels": {
+          "insufficient": 344
+        },
+        "crossmatch_decisions": {
+          "p_chance_too_high": 336,
+          "no_counterpart": 8
+        },
+        "hard_rules": {
+          "S4": 344
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 187,
+        "expected_label_hits": 0
+      },
+      "AGN": {
+        "rows": 222,
+        "expected_labels": {
+          "excluded-AGN": 222
+        },
+        "as_reported_labels": {
+          "insufficient": 222
+        },
+        "blind_labels": {
+          "insufficient": 222
+        },
+        "crossmatch_decisions": {
+          "p_chance_too_high": 219,
+          "no_counterpart": 2,
+          "ambiguous": 1
+        },
+        "hard_rules": {
+          "S4": 221,
+          "": 1
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 222,
+        "expected_label_hits": 0
+      },
+      "XRB": {
+        "rows": 140,
+        "expected_labels": {
+          "known-XRB": 140
+        },
+        "as_reported_labels": {
+          "insufficient": 140
+        },
+        "blind_labels": {
+          "insufficient": 140
+        },
+        "crossmatch_decisions": {
+          "p_chance_too_high": 108,
+          "ambiguous": 31,
+          "no_counterpart": 1
+        },
+        "hard_rules": {
+          "S4": 109,
+          "": 31
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 140,
+        "expected_label_hits": 0
+      },
+      "Cluster of Galaxies": {
+        "rows": 106,
+        "expected_labels": {
+          "": 106
+        },
+        "as_reported_labels": {
+          "insufficient": 106
+        },
+        "blind_labels": {
+          "insufficient": 106
+        },
+        "crossmatch_decisions": {
+          "p_chance_too_high": 100,
+          "ambiguous": 4,
+          "no_counterpart": 2
+        },
+        "hard_rules": {
+          "S4": 102,
+          "": 4
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 0,
+        "expected_label_hits": 0
+      },
+      "SNR": {
+        "rows": 92,
+        "expected_labels": {
+          "": 92
+        },
+        "as_reported_labels": {
+          "insufficient": 92
+        },
+        "blind_labels": {
+          "insufficient": 92
+        },
+        "crossmatch_decisions": {
+          "ambiguous": 54,
+          "p_chance_too_high": 35,
+          "no_counterpart": 3
+        },
+        "hard_rules": {
+          "": 56,
+          "S4": 36
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 0,
+        "expected_label_hits": 0
+      },
+      "Unverified": {
+        "rows": 49,
+        "expected_labels": {
+          "": 49
+        },
+        "as_reported_labels": {
+          "insufficient": 49
+        },
+        "blind_labels": {
+          "insufficient": 49
+        },
+        "crossmatch_decisions": {
+          "p_chance_too_high": 2,
+          "no_counterpart": 47
+        },
+        "hard_rules": {
+          "S4": 49
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 0,
+        "expected_label_hits": 0
+      },
+      "Galaxy": {
+        "rows": 23,
+        "expected_labels": {
+          "": 23
+        },
+        "as_reported_labels": {
+          "insufficient": 23
+        },
+        "blind_labels": {
+          "insufficient": 23
+        },
+        "crossmatch_decisions": {
+          "p_chance_too_high": 23
+        },
+        "hard_rules": {
+          "S4": 23
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 0,
+        "expected_label_hits": 0
+      },
+      "CV": {
+        "rows": 14,
+        "expected_labels": {
+          "known-CV": 14
+        },
+        "as_reported_labels": {
+          "insufficient": 14
+        },
+        "blind_labels": {
+          "insufficient": 14
+        },
+        "crossmatch_decisions": {
+          "no_counterpart": 1,
+          "p_chance_too_high": 13
+        },
+        "hard_rules": {
+          "S4": 14
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 14,
+        "expected_label_hits": 0
+      },
+      "Pulsar": {
+        "rows": 13,
+        "expected_labels": {
+          "": 13
+        },
+        "as_reported_labels": {
+          "insufficient": 13
+        },
+        "blind_labels": {
+          "insufficient": 13
+        },
+        "crossmatch_decisions": {
+          "p_chance_too_high": 13
+        },
+        "hard_rules": {
+          "S4": 13
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 0,
+        "expected_label_hits": 0
+      },
+      "Nova": {
+        "rows": 2,
+        "expected_labels": {
+          "": 2
+        },
+        "as_reported_labels": {
+          "insufficient": 2
+        },
+        "blind_labels": {
+          "insufficient": 2
+        },
+        "crossmatch_decisions": {
+          "p_chance_too_high": 2
+        },
+        "hard_rules": {
+          "S4": 2
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 0,
+        "expected_label_hits": 0
+      },
+      "Unclassified": {
+        "rows": 1,
+        "expected_labels": {
+          "": 1
+        },
+        "as_reported_labels": {
+          "insufficient": 1
+        },
+        "blind_labels": {
+          "insufficient": 1
+        },
+        "crossmatch_decisions": {
+          "p_chance_too_high": 1
+        },
+        "hard_rules": {
+          "S4": 1
+        },
+        "reliable_unique": 0,
+        "expected_typed_rows": 0,
+        "expected_label_hits": 0
+      }
+    }
+  },
+  "radial_audit": {
+    "n": 947,
+    "theta_arcsec": {
+      "median": 56.4,
+      "p90": 126.1,
+      "max": 209.0
+    },
+    "q_theta_over_pos_err": {
+      "median": 0.368,
+      "p90": 0.765,
+      "p95": 0.924,
+      "max": 1.667
+    },
+    "containment": {
+      "theta_le_1.0x_pos_err": 0.9652,
+      "theta_le_2.0x_pos_err": 1.0,
+      "theta_le_3.0x_pos_err": 1.0
+    },
+    "sigma_sys_required_for_90pct_arcsec": 0.0,
+    "strata": [
+      {
+        "stratum": "pos_err Q1 smallest",
+        "n": 236,
+        "pos_err_arcmin_range": [
+          1.81,
+          2.33
+        ],
+        "q_median": 0.298,
+        "q90": 0.638,
+        "frac_q_le_1": 0.9703
+      },
+      {
+        "stratum": "pos_err Q2",
+        "n": 237,
+        "pos_err_arcmin_range": [
+          2.33,
+          2.6
+        ],
+        "q_median": 0.366,
+        "q90": 0.718,
+        "frac_q_le_1": 0.9747
+      },
+      {
+        "stratum": "pos_err Q3",
+        "n": 237,
+        "pos_err_arcmin_range": [
+          2.6,
+          2.85
+        ],
+        "q_median": 0.395,
+        "q90": 0.777,
+        "frac_q_le_1": 0.9747
+      },
+      {
+        "stratum": "pos_err Q4 largest",
+        "n": 237,
+        "pos_err_arcmin_range": [
+          2.85,
+          3.56
+        ],
+        "q_median": 0.428,
+        "q90": 0.833,
+        "frac_q_le_1": 0.9409
+      },
+      {
+        "stratum": "|b| < 15 deg",
+        "n": 380,
+        "q_median": 0.341,
+        "q90": 0.734,
+        "frac_q_le_1": 0.9658
+      },
+      {
+        "stratum": "|b| >= 15 deg",
+        "n": 567,
+        "q_median": 0.381,
+        "q90": 0.775,
+        "frac_q_le_1": 0.9647
+      }
+    ],
+    "caveat": "Internal consistency only: reference counterparts are produced by the same EP source-table pipeline as the WXT positions, and r_sep is bounded (<= ~210 arcsec here), so containment fractions are selection-biased. Not an independent WXT pos_err calibration."
+  },
+  "gaps": [
+    {
+      "id": "G1",
+      "item": "对应体 Gaia G 星等（用于 LR / P_id）",
+      "status": "缺失：参考对应体只有位置与 SIMBAD 分类，crossmatch 在 magnitude=None 时不能算 P_id，永远到不了 reliable_unique",
+      "action": "按 r_ra/r_dec 做 Gaia EDR3 锥检索补 G 星等并留存 source_id/检索时间；240 个唯一对应体坐标，可按缓存批量补齐",
+      "priority": "高"
+    },
+    {
+      "id": "G2",
+      "item": "逐场实测局地源密度（替代 100 deg^-2 示意值）",
+      "status": "缺失：单点 Gaia EDR3 锥检实测 0.25 deg^2 内 G<=21 有 10555 源，约 42220 deg^-2，比示意值高约 420 倍",
+      "action": "确定与星等先验一致的光学对应体密度口径（如 G 15-21）后逐场实测；注意 WXT 误差 1.8-3.6' 在真实密度下 p_chance 必然很高",
+      "priority": "高"
+    },
+    {
+      "id": "G3",
+      "item": "独立真值表（非源表 category 同源）",
+      "status": "缺失：现有 evaluation_cases 由 category/classification/tags 推导，与 as_reported 参考对应体同源，不是独立真值",
+      "action": "用 SIMBAD cone search 生成 truth_table_simbad.csv，再跑 demo_c_preregistered_eval.py --truth-table",
+      "priority": "高"
+    },
+    {
+      "id": "G4",
+      "item": "WXT 误差口径与系统项（sigma_sys、圆对称）",
+      "status": "已确认 confidence=0.90、pos_err 单位角分；sigma_sys=0.2\" 仍为规则默认假设，圆对称只能声明",
+      "action": "用 WXT 表内部重复检测或同期 WXT-FXT 交叉配对做外部标定；本脚本仅给内部径向一致性诊断",
+      "priority": "中"
+    },
+    {
+      "id": "G5",
+      "item": "X 射线硬度、光变、能谱与多波段特征",
+      "status": "缺失：真实源表只有 flux 与 significance，F02/F03/F04-F08 多数为空；7 个 WXT 包仅给出 5 条检测的硬度比",
+      "action": "接入 WXT/FXT 产品包与 AllWISE/LAMOST 等已有 MCP，按特征逐项补；在补齐前不要用计分项宣称分类能力",
+      "priority": "中"
+    },
+    {
+      "id": "G6",
+      "item": "同期 WXT 源表（12-20 至 12-22）",
+      "status": "缺失：现有 4 个 FXT obs 的事件表与 3 个 obs 的官方 FXT 源表已就位，WXT 误差标定脚本已就绪但匹配 0 对",
+      "action": "下载覆盖北京时间 2026-12-21 至 12-22 的 WXT 源表后运行 examples/wxt_error_calibration.py",
+      "priority": "中"
+    },
+    {
+      "id": "G7",
+      "item": "线上部署副本与结题材料",
+      "status": "线上 EP_MCP_web_2026-12-22_v2 仍为规则 0.1；技术报告与课程汇报未动笔",
+      "action": "同步规则 0.2 后重新发布；以本报告口径撰写技术报告与课程汇报",
+      "priority": "高"
+    }
+  ]
+}

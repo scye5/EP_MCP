@@ -1,0 +1,934 @@
+{
+  "demo": "demo-c-wxt-package",
+  "synthetic": false,
+  "via": "MCP screen_ep_candidates (in-memory session, package-derived repository)",
+  "rules_version": "0.2",
+  "packages": [
+    {
+      "file": "ep00109323222wxtCMOS10l23v2_20261218_221754.zip",
+      "sha256": "f5571ddf2e8157af17435d9ac4f4ea3af9c6a6d00ad0a60e2928ec7881f4e65f",
+      "catalog_members": [
+        "ep00109323222wxt10.cat"
+      ],
+      "detectors": [
+        {
+          "catalog_file": "ep00109323222wxt10.cat",
+          "detector": "wxt10",
+          "obs_id": "00109323222",
+          "date_obs": "2026-12-16T03:52:06.984",
+          "date_end": "2026-12-16T05:40:24.184",
+          "ra_pnt_deg": 86.71151,
+          "dec_pnt_deg": 20.94021,
+          "pa_pnt_deg": 33.75054,
+          "instrument": "WXT",
+          "rows": 1,
+          "has_rmf": true
+        }
+      ]
+    },
+    {
+      "file": "ep00109323222wxtCMOS20l23v2_20261218_221809.zip",
+      "sha256": "0fdf3df998c36f1ca06bc9493a0f64f8e4d6866d525e96d83120421ca377e93a",
+      "catalog_members": [
+        "ep00109323222wxt20.cat"
+      ],
+      "detectors": [
+        {
+          "catalog_file": "ep00109323222wxt20.cat",
+          "detector": "wxt20",
+          "obs_id": "00109323222",
+          "date_obs": "2026-12-16T03:52:06.984",
+          "date_end": "2026-12-16T05:40:24.184",
+          "ra_pnt_deg": 136.39804,
+          "dec_pnt_deg": 46.06245,
+          "pa_pnt_deg": 156.30569,
+          "instrument": "WXT",
+          "rows": 0,
+          "has_rmf": false
+        }
+      ]
+    },
+    {
+      "file": "ep00109323222wxtCMOS43l23v2_20261218_221834.zip",
+      "sha256": "ede24e14f51cc27900902074ea18f25194baa75103f564d08c60d881742bdb76",
+      "catalog_members": [
+        "ep00109323222wxt43.cat"
+      ],
+      "detectors": [
+        {
+          "catalog_file": "ep00109323222wxt43.cat",
+          "detector": "wxt43",
+          "obs_id": "00109323222",
+          "date_obs": "2026-12-16T03:52:06.984",
+          "date_end": "2026-12-16T05:40:24.184",
+          "ra_pnt_deg": 104.77601,
+          "dec_pnt_deg": 69.59943,
+          "pa_pnt_deg": 130.94464,
+          "instrument": "WXT",
+          "rows": 1,
+          "has_rmf": true
+        }
+      ]
+    },
+    {
+      "file": "ep01709323224wxtCMOS11l23v1_20261218_221840.zip",
+      "sha256": "0601ea6481ff9676493ba97394f1ae2573df25b86228532a202dfe284c50c5f8",
+      "catalog_members": [
+        "ep01709323224wxt11.cat"
+      ],
+      "detectors": [
+        {
+          "catalog_file": "ep01709323224wxt11.cat",
+          "detector": "wxt11",
+          "obs_id": "01709323224",
+          "date_obs": "2026-12-16T12:14:23.984",
+          "date_end": "2026-12-16T15:17:16.184",
+          "ra_pnt_deg": 101.42518,
+          "dec_pnt_deg": 49.14462,
+          "pa_pnt_deg": 190.57873,
+          "instrument": "WXT",
+          "rows": 1,
+          "has_rmf": true
+        }
+      ]
+    },
+    {
+      "file": "ep01709323224wxtCMOS19l23v1_20261218_221854.zip",
+      "sha256": "b1ed2ea39cda21e039ae606948022df3011a6d294a23318834853fa0c61e2287",
+      "catalog_members": [
+        "ep01709323224wxt19.cat"
+      ],
+      "detectors": [
+        {
+          "catalog_file": "ep01709323224wxt19.cat",
+          "detector": "wxt19",
+          "obs_id": "01709323224",
+          "date_obs": "2026-12-16T12:14:23.984",
+          "date_end": "2026-12-16T15:17:16.184",
+          "ra_pnt_deg": 79.03941,
+          "dec_pnt_deg": 87.21606,
+          "pa_pnt_deg": 82.26953,
+          "instrument": "WXT",
+          "rows": 0,
+          "has_rmf": false
+        }
+      ]
+    },
+    {
+      "file": "ep01709323224wxtCMOS27l23v1_20261218_221907.zip",
+      "sha256": "a6d5eac212d835c2ee53d5caa7170349837994c335efadce4629da541e558863",
+      "catalog_members": [
+        "ep01709323224wxt27.cat"
+      ],
+      "detectors": [
+        {
+          "catalog_file": "ep01709323224wxt27.cat",
+          "detector": "wxt27",
+          "obs_id": "01709323224",
+          "date_obs": "2026-12-16T12:14:23.984",
+          "date_end": "2026-12-16T15:17:16.184",
+          "ra_pnt_deg": 41.94352,
+          "dec_pnt_deg": 48.31224,
+          "pa_pnt_deg": 228.97888,
+          "instrument": "WXT",
+          "rows": 0,
+          "has_rmf": false
+        }
+      ]
+    },
+    {
+      "file": "ep01709323224wxtCMOS35l23v1_20261218_221922.zip",
+      "sha256": "a66362340ed50ec5770ff67fdd19fcea516d41fcf1e051c2496a79a7a5377c1d",
+      "catalog_members": [
+        "ep01709323224wxt35.cat"
+      ],
+      "detectors": [
+        {
+          "catalog_file": "ep01709323224wxt35.cat",
+          "detector": "wxt35",
+          "obs_id": "01709323224",
+          "date_obs": "2026-12-16T12:14:23.984",
+          "date_end": "2026-12-16T15:17:16.184",
+          "ra_pnt_deg": 65.07881,
+          "dec_pnt_deg": 36.87386,
+          "pa_pnt_deg": 339.15507,
+          "instrument": "WXT",
+          "rows": 2,
+          "has_rmf": true
+        }
+      ]
+    }
+  ],
+  "detections": [
+    {
+      "candidate_id": "EP-WXT-00109323222-10-1",
+      "package": "ep00109323222wxtCMOS10l23v2_20261218_221754.zip",
+      "package_sha256": "f5571ddf2e8157af17435d9ac4f4ea3af9c6a6d00ad0a60e2928ec7881f4e65f",
+      "obs_id": "00109323222",
+      "detector": "wxt10",
+      "source_number": 1,
+      "catalog_file": "ep00109323222wxt10.cat",
+      "date_obs": "2026-12-16T03:52:06.984",
+      "ra_deg": 83.63925265871002,
+      "dec_deg": 22.022739695741024,
+      "pos_err_deg": 0.0301379246714453,
+      "pos_err_arcmin": 1.8083,
+      "radius_arcsec": 108.4965,
+      "net_rate_cps": 6.1528472900390625,
+      "net_counts": 13182.650390625,
+      "bkg_counts": 50.252525329589844,
+      "exptime_s": 2142.5283203125,
+      "significance": 203.92355346679688,
+      "elongation": 1.0493077039718628,
+      "class_star": 0.029130904003977776,
+      "hardness": {
+        "soft_counts": 17792.0,
+        "hard_counts": 3509.0,
+        "hardness_ratio": 0.19722347122302158,
+        "pha_file": "ep00109323222wxt10s1.pha",
+        "rmf_file": "ep00109323222wxt10.rmf",
+        "band_low_kev": 0.5,
+        "band_high_kev": 4.0,
+        "soft_band_kev": [
+          0.5,
+          2.0
+        ],
+        "hard_band_kev": [
+          2.0,
+          4.0
+        ]
+      },
+      "lightcurve": {
+        "file": "ep00109323222wxt10s1.lc",
+        "n_bins": 2143,
+        "time_span_s": 3030.0,
+        "mean_rate_cps": 9.94244,
+        "std_rate_cps": 3.126748,
+        "max_rate_cps": 22.0,
+        "min_rate_cps": 0.0,
+        "zero_fraction": 0.0005
+      }
+    },
+    {
+      "candidate_id": "EP-WXT-00109323222-43-1",
+      "package": "ep00109323222wxtCMOS43l23v2_20261218_221834.zip",
+      "package_sha256": "ede24e14f51cc27900902074ea18f25194baa75103f564d08c60d881742bdb76",
+      "obs_id": "00109323222",
+      "detector": "wxt43",
+      "source_number": 1,
+      "catalog_file": "ep00109323222wxt43.cat",
+      "date_obs": "2026-12-16T03:52:06.984",
+      "ra_deg": 106.68020744558085,
+      "dec_deg": 66.14513057064873,
+      "pos_err_deg": 0.05084267006045657,
+      "pos_err_arcmin": 3.0506,
+      "radius_arcsec": 183.0336,
+      "net_rate_cps": 0.005237946752458811,
+      "net_counts": 13.22057819366455,
+      "bkg_counts": 0.3471502661705017,
+      "exptime_s": 2524.0,
+      "significance": 5.21630334854126,
+      "elongation": 1.2288312911987305,
+      "class_star": 0.299431174993515,
+      "hardness": {
+        "soft_counts": 27.0,
+        "hard_counts": 10.0,
+        "hardness_ratio": 0.37037037037037035,
+        "pha_file": "ep00109323222wxt43s1.pha",
+        "rmf_file": "ep00109323222wxt43.rmf",
+        "band_low_kev": 0.5,
+        "band_high_kev": 4.0,
+        "soft_band_kev": [
+          0.5,
+          2.0
+        ],
+        "hard_band_kev": [
+          2.0,
+          4.0
+        ]
+      },
+      "lightcurve": {
+        "file": "ep00109323222wxt43s1.lc",
+        "n_bins": 2526,
+        "time_span_s": 5956.0,
+        "mean_rate_cps": 0.014648,
+        "std_rate_cps": 0.123389,
+        "max_rate_cps": 2.0,
+        "min_rate_cps": 0.0,
+        "zero_fraction": 0.9857
+      }
+    },
+    {
+      "candidate_id": "EP-WXT-01709323224-11-1",
+      "package": "ep01709323224wxtCMOS11l23v1_20261218_221840.zip",
+      "package_sha256": "0601ea6481ff9676493ba97394f1ae2573df25b86228532a202dfe284c50c5f8",
+      "obs_id": "01709323224",
+      "detector": "wxt11",
+      "source_number": 1,
+      "catalog_file": "ep01709323224wxt11.cat",
+      "date_obs": "2026-12-16T12:14:23.984",
+      "ra_deg": 100.26671992256283,
+      "dec_deg": 53.39971025100177,
+      "pos_err_deg": 0.0418524810499444,
+      "pos_err_arcmin": 2.5111,
+      "radius_arcsec": 150.6689,
+      "net_rate_cps": 0.004249212332069874,
+      "net_counts": 25.914752960205078,
+      "bkg_counts": 1.3041237592697144,
+      "exptime_s": 6098.71923828125,
+      "significance": 6.332243919372559,
+      "elongation": 1.6781787872314453,
+      "class_star": 0.9635975360870361,
+      "hardness": {
+        "soft_counts": 69.0,
+        "hard_counts": 41.0,
+        "hardness_ratio": 0.5942028985507246,
+        "pha_file": "ep01709323224wxt11s1.pha",
+        "rmf_file": "ep01709323224wxt11.rmf",
+        "band_low_kev": 0.5,
+        "band_high_kev": 4.0,
+        "soft_band_kev": [
+          0.5,
+          2.0
+        ],
+        "hard_band_kev": [
+          2.0,
+          4.0
+        ]
+      },
+      "lightcurve": {
+        "file": "ep01709323224wxt11s1.lc",
+        "n_bins": 6133,
+        "time_span_s": 8828.0,
+        "mean_rate_cps": 0.018099,
+        "std_rate_cps": 0.136929,
+        "max_rate_cps": 2.0,
+        "min_rate_cps": 0.0,
+        "zero_fraction": 0.9824
+      }
+    },
+    {
+      "candidate_id": "EP-WXT-01709323224-35-1",
+      "package": "ep01709323224wxtCMOS35l23v1_20261218_221922.zip",
+      "package_sha256": "a66362340ed50ec5770ff67fdd19fcea516d41fcf1e051c2496a79a7a5377c1d",
+      "obs_id": "01709323224",
+      "detector": "wxt35",
+      "source_number": 1,
+      "catalog_file": "ep01709323224wxt35.cat",
+      "date_obs": "2026-12-16T12:14:23.984",
+      "ra_deg": 61.878822896308286,
+      "dec_deg": 38.07535765784401,
+      "pos_err_deg": 0.0398548343252338,
+      "pos_err_arcmin": 2.3913,
+      "radius_arcsec": 143.4774,
+      "net_rate_cps": 0.005510365590453148,
+      "net_counts": 33.65180206298828,
+      "bkg_counts": 1.434554934501648,
+      "exptime_s": 6107.0,
+      "significance": 6.69633150100708,
+      "elongation": 1.3702715635299683,
+      "class_star": 0.9443073272705078,
+      "hardness": {
+        "soft_counts": 91.0,
+        "hard_counts": 45.0,
+        "hardness_ratio": 0.4945054945054945,
+        "pha_file": "ep01709323224wxt35s1.pha",
+        "rmf_file": "ep01709323224wxt35.rmf",
+        "band_low_kev": 0.5,
+        "band_high_kev": 4.0,
+        "soft_band_kev": [
+          0.5,
+          2.0
+        ],
+        "hard_band_kev": [
+          2.0,
+          4.0
+        ]
+      },
+      "lightcurve": {
+        "file": "ep01709323224wxt35s1.lc",
+        "n_bins": 6109,
+        "time_span_s": 8819.0,
+        "mean_rate_cps": 0.022262,
+        "std_rate_cps": 0.158242,
+        "max_rate_cps": 5.0,
+        "min_rate_cps": 0.0,
+        "zero_fraction": 0.9784
+      }
+    },
+    {
+      "candidate_id": "EP-WXT-01709323224-35-2",
+      "package": "ep01709323224wxtCMOS35l23v1_20261218_221922.zip",
+      "package_sha256": "a66362340ed50ec5770ff67fdd19fcea516d41fcf1e051c2496a79a7a5377c1d",
+      "obs_id": "01709323224",
+      "detector": "wxt35",
+      "source_number": 2,
+      "catalog_file": "ep01709323224wxt35.cat",
+      "date_obs": "2026-12-16T12:14:23.984",
+      "ra_deg": 67.99405682154334,
+      "dec_deg": 36.757715452930306,
+      "pos_err_deg": 0.04073072014307694,
+      "pos_err_arcmin": 2.4438,
+      "radius_arcsec": 146.6306,
+      "net_rate_cps": 0.0028432963881641626,
+      "net_counts": 17.364011764526367,
+      "bkg_counts": 1.1589744091033936,
+      "exptime_s": 6107.0,
+      "significance": 5.701999664306641,
+      "elongation": 1.5298023223876953,
+      "class_star": 0.9133983850479126,
+      "hardness": {
+        "soft_counts": 48.0,
+        "hard_counts": 41.0,
+        "hardness_ratio": 0.8541666666666666,
+        "pha_file": "ep01709323224wxt35s2.pha",
+        "rmf_file": "ep01709323224wxt35.rmf",
+        "band_low_kev": 0.5,
+        "band_high_kev": 4.0,
+        "soft_band_kev": [
+          0.5,
+          2.0
+        ],
+        "hard_band_kev": [
+          2.0,
+          4.0
+        ]
+      },
+      "lightcurve": {
+        "file": "ep01709323224wxt35s2.lc",
+        "n_bins": 6109,
+        "time_span_s": 8819.0,
+        "mean_rate_cps": 0.014569,
+        "std_rate_cps": 0.12252,
+        "max_rate_cps": 2.0,
+        "min_rate_cps": 0.0,
+        "zero_fraction": 0.9858
+      }
+    }
+  ],
+  "assumptions": {
+    "confidence": 0.9,
+    "density_per_deg2": 100.0,
+    "notice": "假设情景：局地源密度由脚本代入（示意值）；confidence 采用已确认口径 0.90（pos_err 为角分、90% 包含半径）。不是实测密度、不是准确率。"
+  },
+  "modes": {
+    "package_null": {
+      "dataset_id": "ep-wxt-package-null",
+      "rules_version": "0.2",
+      "synthetic": false,
+      "total": 5,
+      "returned": 5,
+      "label_counts": {
+        "insufficient": 5
+      },
+      "crossmatch_decision_counts": {
+        "confidence_undetermined": 5
+      },
+      "hard_rule_counts": {
+        "none": 5
+      },
+      "typed_label_count": 0,
+      "rows": [
+        {
+          "candidate_id": "EP-WXT-00109323222-10-1",
+          "label": "insufficient",
+          "tier": "insufficient",
+          "score_xrb": null,
+          "score_cv": null,
+          "completeness_xrb": 0.137,
+          "completeness_cv": 0.092,
+          "rank_score": null,
+          "recommended_action": "obtain_missing_data",
+          "hard_rule_id": null,
+          "crossmatch_decision": "confidence_undetermined",
+          "n_matches": 0,
+          "features": {
+            "F00": {
+              "decision": "confidence_undetermined",
+              "has_counterpart": false,
+              "has_optical_or_ir": false
+            },
+            "F02": {
+              "hardness_ratio": 0.19722347122302158
+            }
+          },
+          "evidence_rules": [
+            "X02",
+            "C04"
+          ],
+          "missing": [
+            "F00:deep_optical_limit",
+            "F01:ratio",
+            "F03:short_timescale",
+            "F04:bp_rp_dereddened",
+            "F05:distance_kpc,in_disk",
+            "F06:w1_w2,point_source",
+            "F07:ew_ha,ew_he2,ew_he1",
+            "F08:continuum",
+            "F09:matched,flux_ratio",
+            "F10:amplitude_mag,outburst_duration_days",
+            "F11:vsx_known_cv",
+            "F12:ep_flare_hit,m_dwarf,n_flares"
+          ],
+          "reasons": [
+            "定位包含概率未定（confidence=null）：无法换算 1σ 与 P_chance，未评估对应体匹配，强制标记为信息不足。"
+          ],
+          "limitations": [
+            "Provisional rule-based ranking, not a scientific classification; every label requires human review.",
+            "WXT-only localization (1-3 arcmin) cannot identify a unique counterpart; outputs degrade to candidate lists or insufficient.",
+            "Scores depend on the versioned rule weights in demo_c_rules.yaml and on the reported background density.",
+            "Missing features are excluded from the score denominator and reported; no missing value is filled by default.",
+            "Localization confidence is undetermined (null): sigma, P_chance and P_id were not computed; F00 p_chance stays missing and no counterpart was matched."
+          ]
+        },
+        {
+          "candidate_id": "EP-WXT-00109323222-43-1",
+          "label": "insufficient",
+          "tier": "insufficient",
+          "score_xrb": null,
+          "score_cv": null,
+          "completeness_xrb": 0.137,
+          "completeness_cv": 0.092,
+          "rank_score": null,
+          "recommended_action": "obtain_missing_data",
+          "hard_rule_id": null,
+          "crossmatch_decision": "confidence_undetermined",
+          "n_matches": 0,
+          "features": {
+            "F00": {
+              "decision": "confidence_undetermined",
+              "has_counterpart": false,
+              "has_optical_or_ir": false
+            },
+            "F02": {
+              "hardness_ratio": 0.37037037037037035
+            }
+          },
+          "evidence_rules": [
+            "X02",
+            "C04"
+          ],
+          "missing": [
+            "F00:deep_optical_limit",
+            "F01:ratio",
+            "F03:short_timescale",
+            "F04:bp_rp_dereddened",
+            "F05:distance_kpc,in_disk",
+            "F06:w1_w2,point_source",
+            "F07:ew_ha,ew_he2,ew_he1",
+            "F08:continuum",
+            "F09:matched,flux_ratio",
+            "F10:amplitude_mag,outburst_duration_days",
+            "F11:vsx_known_cv",
+            "F12:ep_flare_hit,m_dwarf,n_flares"
+          ],
+          "reasons": [
+            "定位包含概率未定（confidence=null）：无法换算 1σ 与 P_chance，未评估对应体匹配，强制标记为信息不足。"
+          ],
+          "limitations": [
+            "Provisional rule-based ranking, not a scientific classification; every label requires human review.",
+            "WXT-only localization (1-3 arcmin) cannot identify a unique counterpart; outputs degrade to candidate lists or insufficient.",
+            "Scores depend on the versioned rule weights in demo_c_rules.yaml and on the reported background density.",
+            "Missing features are excluded from the score denominator and reported; no missing value is filled by default.",
+            "Localization confidence is undetermined (null): sigma, P_chance and P_id were not computed; F00 p_chance stays missing and no counterpart was matched."
+          ]
+        },
+        {
+          "candidate_id": "EP-WXT-01709323224-11-1",
+          "label": "insufficient",
+          "tier": "insufficient",
+          "score_xrb": null,
+          "score_cv": null,
+          "completeness_xrb": 0.137,
+          "completeness_cv": 0.092,
+          "rank_score": null,
+          "recommended_action": "obtain_missing_data",
+          "hard_rule_id": null,
+          "crossmatch_decision": "confidence_undetermined",
+          "n_matches": 0,
+          "features": {
+            "F00": {
+              "decision": "confidence_undetermined",
+              "has_counterpart": false,
+              "has_optical_or_ir": false
+            },
+            "F02": {
+              "hardness_ratio": 0.5942028985507246
+            }
+          },
+          "evidence_rules": [
+            "X02",
+            "C04"
+          ],
+          "missing": [
+            "F00:deep_optical_limit",
+            "F01:ratio",
+            "F03:short_timescale",
+            "F04:bp_rp_dereddened",
+            "F05:distance_kpc,in_disk",
+            "F06:w1_w2,point_source",
+            "F07:ew_ha,ew_he2,ew_he1",
+            "F08:continuum",
+            "F09:matched,flux_ratio",
+            "F10:amplitude_mag,outburst_duration_days",
+            "F11:vsx_known_cv",
+            "F12:ep_flare_hit,m_dwarf,n_flares"
+          ],
+          "reasons": [
+            "定位包含概率未定（confidence=null）：无法换算 1σ 与 P_chance，未评估对应体匹配，强制标记为信息不足。"
+          ],
+          "limitations": [
+            "Provisional rule-based ranking, not a scientific classification; every label requires human review.",
+            "WXT-only localization (1-3 arcmin) cannot identify a unique counterpart; outputs degrade to candidate lists or insufficient.",
+            "Scores depend on the versioned rule weights in demo_c_rules.yaml and on the reported background density.",
+            "Missing features are excluded from the score denominator and reported; no missing value is filled by default.",
+            "Localization confidence is undetermined (null): sigma, P_chance and P_id were not computed; F00 p_chance stays missing and no counterpart was matched."
+          ]
+        },
+        {
+          "candidate_id": "EP-WXT-01709323224-35-1",
+          "label": "insufficient",
+          "tier": "insufficient",
+          "score_xrb": null,
+          "score_cv": null,
+          "completeness_xrb": 0.137,
+          "completeness_cv": 0.092,
+          "rank_score": null,
+          "recommended_action": "obtain_missing_data",
+          "hard_rule_id": null,
+          "crossmatch_decision": "confidence_undetermined",
+          "n_matches": 0,
+          "features": {
+            "F00": {
+              "decision": "confidence_undetermined",
+              "has_counterpart": false,
+              "has_optical_or_ir": false
+            },
+            "F02": {
+              "hardness_ratio": 0.4945054945054945
+            }
+          },
+          "evidence_rules": [
+            "X02",
+            "C04"
+          ],
+          "missing": [
+            "F00:deep_optical_limit",
+            "F01:ratio",
+            "F03:short_timescale",
+            "F04:bp_rp_dereddened",
+            "F05:distance_kpc,in_disk",
+            "F06:w1_w2,point_source",
+            "F07:ew_ha,ew_he2,ew_he1",
+            "F08:continuum",
+            "F09:matched,flux_ratio",
+            "F10:amplitude_mag,outburst_duration_days",
+            "F11:vsx_known_cv",
+            "F12:ep_flare_hit,m_dwarf,n_flares"
+          ],
+          "reasons": [
+            "定位包含概率未定（confidence=null）：无法换算 1σ 与 P_chance，未评估对应体匹配，强制标记为信息不足。"
+          ],
+          "limitations": [
+            "Provisional rule-based ranking, not a scientific classification; every label requires human review.",
+            "WXT-only localization (1-3 arcmin) cannot identify a unique counterpart; outputs degrade to candidate lists or insufficient.",
+            "Scores depend on the versioned rule weights in demo_c_rules.yaml and on the reported background density.",
+            "Missing features are excluded from the score denominator and reported; no missing value is filled by default.",
+            "Localization confidence is undetermined (null): sigma, P_chance and P_id were not computed; F00 p_chance stays missing and no counterpart was matched."
+          ]
+        },
+        {
+          "candidate_id": "EP-WXT-01709323224-35-2",
+          "label": "insufficient",
+          "tier": "insufficient",
+          "score_xrb": null,
+          "score_cv": null,
+          "completeness_xrb": 0.137,
+          "completeness_cv": 0.092,
+          "rank_score": null,
+          "recommended_action": "obtain_missing_data",
+          "hard_rule_id": null,
+          "crossmatch_decision": "confidence_undetermined",
+          "n_matches": 0,
+          "features": {
+            "F00": {
+              "decision": "confidence_undetermined",
+              "has_counterpart": false,
+              "has_optical_or_ir": false
+            },
+            "F02": {
+              "hardness_ratio": 0.8541666666666666
+            }
+          },
+          "evidence_rules": [
+            "X02",
+            "C04"
+          ],
+          "missing": [
+            "F00:deep_optical_limit",
+            "F01:ratio",
+            "F03:short_timescale",
+            "F04:bp_rp_dereddened",
+            "F05:distance_kpc,in_disk",
+            "F06:w1_w2,point_source",
+            "F07:ew_ha,ew_he2,ew_he1",
+            "F08:continuum",
+            "F09:matched,flux_ratio",
+            "F10:amplitude_mag,outburst_duration_days",
+            "F11:vsx_known_cv",
+            "F12:ep_flare_hit,m_dwarf,n_flares"
+          ],
+          "reasons": [
+            "定位包含概率未定（confidence=null）：无法换算 1σ 与 P_chance，未评估对应体匹配，强制标记为信息不足。"
+          ],
+          "limitations": [
+            "Provisional rule-based ranking, not a scientific classification; every label requires human review.",
+            "WXT-only localization (1-3 arcmin) cannot identify a unique counterpart; outputs degrade to candidate lists or insufficient.",
+            "Scores depend on the versioned rule weights in demo_c_rules.yaml and on the reported background density.",
+            "Missing features are excluded from the score denominator and reported; no missing value is filled by default.",
+            "Localization confidence is undetermined (null): sigma, P_chance and P_id were not computed; F00 p_chance stays missing and no counterpart was matched."
+          ]
+        }
+      ]
+    },
+    "assumed_filled": {
+      "dataset_id": "ep-wxt-package-c0.90-n100",
+      "rules_version": "0.2",
+      "synthetic": false,
+      "total": 5,
+      "returned": 5,
+      "label_counts": {
+        "insufficient": 5
+      },
+      "crossmatch_decision_counts": {
+        "no_counterpart": 5
+      },
+      "hard_rule_counts": {
+        "S4": 4,
+        "none": 1
+      },
+      "typed_label_count": 0,
+      "rows": [
+        {
+          "candidate_id": "EP-WXT-00109323222-10-1",
+          "label": "insufficient",
+          "tier": "insufficient",
+          "score_xrb": null,
+          "score_cv": null,
+          "completeness_xrb": 0.137,
+          "completeness_cv": 0.092,
+          "rank_score": null,
+          "recommended_action": "obtain_missing_data",
+          "hard_rule_id": null,
+          "crossmatch_decision": "no_counterpart",
+          "n_matches": 0,
+          "features": {
+            "F00": {
+              "decision": "no_counterpart",
+              "has_counterpart": false,
+              "has_optical_or_ir": false,
+              "p_chance": 0.4274604280974083
+            },
+            "F02": {
+              "hardness_ratio": 0.19722347122302158
+            }
+          },
+          "evidence_rules": [
+            "X02",
+            "C04"
+          ],
+          "missing": [
+            "F00:deep_optical_limit",
+            "F01:ratio",
+            "F03:short_timescale",
+            "F04:bp_rp_dereddened",
+            "F05:distance_kpc,in_disk",
+            "F06:w1_w2,point_source",
+            "F07:ew_ha,ew_he2,ew_he1",
+            "F08:continuum",
+            "F09:matched,flux_ratio",
+            "F10:amplitude_mag,outburst_duration_days",
+            "F11:vsx_known_cv",
+            "F12:ep_flare_hit,m_dwarf,n_flares"
+          ],
+          "reasons": [
+            "对应体匹配判定为 no_counterpart，未达到 reliable_unique：不触发硬规则 S1-S3，也不进入计分规则，强制标记为信息不足。"
+          ],
+          "limitations": [
+            "Provisional rule-based ranking, not a scientific classification; every label requires human review.",
+            "WXT-only localization (1-3 arcmin) cannot identify a unique counterpart; outputs degrade to candidate lists or insufficient.",
+            "Scores depend on the versioned rule weights in demo_c_rules.yaml and on the reported background density.",
+            "Missing features are excluded from the score denominator and reported; no missing value is filled by default."
+          ]
+        },
+        {
+          "candidate_id": "EP-WXT-00109323222-43-1",
+          "label": "insufficient",
+          "tier": "insufficient",
+          "score_xrb": null,
+          "score_cv": null,
+          "completeness_xrb": null,
+          "completeness_cv": null,
+          "rank_score": null,
+          "recommended_action": "obtain_missing_data",
+          "hard_rule_id": "S4",
+          "crossmatch_decision": "no_counterpart",
+          "n_matches": 0,
+          "features": {
+            "F00": {
+              "decision": "no_counterpart",
+              "has_counterpart": false,
+              "has_optical_or_ir": false,
+              "p_chance": 0.7954832189178694
+            },
+            "F02": {
+              "hardness_ratio": 0.37037037037037035
+            }
+          },
+          "evidence_rules": [
+            "S4"
+          ],
+          "missing": [],
+          "reasons": [
+            "硬规则 S4 insufficient_position_or_no_counterpart: Chance-alignment probability above 0.5, or no optical/IR counterpart without a deep upper limit, cannot support a type label. (F00.p_chance=0.7954832189178694, F00.has_optical_or_ir=false)"
+          ],
+          "limitations": [
+            "Provisional rule-based ranking, not a scientific classification; every label requires human review.",
+            "WXT-only localization (1-3 arcmin) cannot identify a unique counterpart; outputs degrade to candidate lists or insufficient.",
+            "Scores depend on the versioned rule weights in demo_c_rules.yaml and on the reported background density.",
+            "Missing features are excluded from the score denominator and reported; no missing value is filled by default."
+          ]
+        },
+        {
+          "candidate_id": "EP-WXT-01709323224-11-1",
+          "label": "insufficient",
+          "tier": "insufficient",
+          "score_xrb": null,
+          "score_cv": null,
+          "completeness_xrb": null,
+          "completeness_cv": null,
+          "rank_score": null,
+          "recommended_action": "obtain_missing_data",
+          "hard_rule_id": "S4",
+          "crossmatch_decision": "no_counterpart",
+          "n_matches": 0,
+          "features": {
+            "F00": {
+              "decision": "no_counterpart",
+              "has_counterpart": false,
+              "has_optical_or_ir": false,
+              "p_chance": 0.6588576793200418
+            },
+            "F02": {
+              "hardness_ratio": 0.5942028985507246
+            }
+          },
+          "evidence_rules": [
+            "S4"
+          ],
+          "missing": [],
+          "reasons": [
+            "硬规则 S4 insufficient_position_or_no_counterpart: Chance-alignment probability above 0.5, or no optical/IR counterpart without a deep upper limit, cannot support a type label. (F00.p_chance=0.6588576793200418, F00.has_optical_or_ir=false)"
+          ],
+          "limitations": [
+            "Provisional rule-based ranking, not a scientific classification; every label requires human review.",
+            "WXT-only localization (1-3 arcmin) cannot identify a unique counterpart; outputs degrade to candidate lists or insufficient.",
+            "Scores depend on the versioned rule weights in demo_c_rules.yaml and on the reported background density.",
+            "Missing features are excluded from the score denominator and reported; no missing value is filled by default."
+          ]
+        },
+        {
+          "candidate_id": "EP-WXT-01709323224-35-1",
+          "label": "insufficient",
+          "tier": "insufficient",
+          "score_xrb": null,
+          "score_cv": null,
+          "completeness_xrb": null,
+          "completeness_cv": null,
+          "rank_score": null,
+          "recommended_action": "obtain_missing_data",
+          "hard_rule_id": "S4",
+          "crossmatch_decision": "no_counterpart",
+          "n_matches": 0,
+          "features": {
+            "F00": {
+              "decision": "no_counterpart",
+              "has_counterpart": false,
+              "has_optical_or_ir": false,
+              "p_chance": 0.6228990701710906
+            },
+            "F02": {
+              "hardness_ratio": 0.4945054945054945
+            }
+          },
+          "evidence_rules": [
+            "S4"
+          ],
+          "missing": [],
+          "reasons": [
+            "硬规则 S4 insufficient_position_or_no_counterpart: Chance-alignment probability above 0.5, or no optical/IR counterpart without a deep upper limit, cannot support a type label. (F00.p_chance=0.6228990701710906, F00.has_optical_or_ir=false)"
+          ],
+          "limitations": [
+            "Provisional rule-based ranking, not a scientific classification; every label requires human review.",
+            "WXT-only localization (1-3 arcmin) cannot identify a unique counterpart; outputs degrade to candidate lists or insufficient.",
+            "Scores depend on the versioned rule weights in demo_c_rules.yaml and on the reported background density.",
+            "Missing features are excluded from the score denominator and reported; no missing value is filled by default."
+          ]
+        },
+        {
+          "candidate_id": "EP-WXT-01709323224-35-2",
+          "label": "insufficient",
+          "tier": "insufficient",
+          "score_xrb": null,
+          "score_cv": null,
+          "completeness_xrb": null,
+          "completeness_cv": null,
+          "rank_score": null,
+          "recommended_action": "obtain_missing_data",
+          "hard_rule_id": "S4",
+          "crossmatch_decision": "no_counterpart",
+          "n_matches": 0,
+          "features": {
+            "F00": {
+              "decision": "no_counterpart",
+              "has_counterpart": false,
+              "has_optical_or_ir": false,
+              "p_chance": 0.6388922243738842
+            },
+            "F02": {
+              "hardness_ratio": 0.8541666666666666
+            }
+          },
+          "evidence_rules": [
+            "S4"
+          ],
+          "missing": [],
+          "reasons": [
+            "硬规则 S4 insufficient_position_or_no_counterpart: Chance-alignment probability above 0.5, or no optical/IR counterpart without a deep upper limit, cannot support a type label. (F00.p_chance=0.6388922243738842, F00.has_optical_or_ir=false)"
+          ],
+          "limitations": [
+            "Provisional rule-based ranking, not a scientific classification; every label requires human review.",
+            "WXT-only localization (1-3 arcmin) cannot identify a unique counterpart; outputs degrade to candidate lists or insufficient.",
+            "Scores depend on the versioned rule weights in demo_c_rules.yaml and on the reported background density.",
+            "Missing features are excluded from the score denominator and reported; no missing value is filled by default."
+          ]
+        }
+      ]
+    }
+  },
+  "findings": [
+    "解析出 7 个数据包、5 条源检测；5 条有 PHA/RMF 可计算硬度比（范围 0.197–0.854）。",
+    "原样包视图（confidence=null）：标签分布 insufficient×5，匹配判定 confidence_undetermined×5；按既定契约，定位包含概率未定时不做对应体匹配、不给出类型标签。",
+    "补值视图（confidence=0.9、密度=100 deg⁻²）：标签分布 insufficient×5，匹配判定 no_counterpart×5，硬规则 S4×4, none×1，有类型标签 0 行；F00.p_chance 范围 0.427–0.795。包内没有对应体与多波段信息，补 confidence/密度只能走到匹配层；S4（机会对齐概率过高，或无光学/红外对应体且无深空上限）与特征缺失使全部候选体仍为 insufficient。",
+    "链路已实测跑通：WXT zip → FITS 目录/光谱/光变 → Demo C 数据集 JSON → MCP screen_ep_candidates → 筛选结果与逐条档案；生成的 dataset JSON 可直接传给 examples/screen_demo_c.py --dataset。"
+  ],
+  "limitations": [
+    "WXT 产品包只提供源检测与计数率；flux_erg_cm2_s 需要能谱模型/ARF 定标，未换算。",
+    "EXPTIME 是观测曝光而非暂现源持续时间，duration_ks 留空；单源光变统计仅作诊断，未映射 flickering。",
+    "硬度比是 sN.pha 原始计数比 (2–4 keV)/(0.5–2 keV)，未扣除背景谱、未做 ARF/RMF 拟合，仅作为 F02 输入特征。",
+    "trigger_time 取观测 DATE-OBS（UTC），不是警报触发时刻。",
+    "补值视图的 confidence=0.9 为已确认口径（pos_err 为 90% 包含半径，角分；包内 POS_ERR 以度给出，×3600 后为同一尺度）；密度 100 deg⁻² 为示意值，不是实测密度，不是准确率。",
+    "样本仅来自 7 个数据包、5 条源检测，且包内无独立真值标签，不能给出准确率结论。",
+    "原始 WXT 压缩包不入库；脚本通过 --source 读取，逐行明细写入 wxt_package_rows.csv。"
+  ]
+}

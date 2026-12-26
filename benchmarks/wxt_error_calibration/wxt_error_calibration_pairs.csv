@@ -1,0 +1,1 @@
+obs_id,target_name,fxt_name,fxt_ra_deg,fxt_dec_deg,fxt_time_utc,wxt_origin,wxt_obs_id,wxt_name,wxt_ra_deg,wxt_dec_deg,pos_err_arcsec,sep_arcsec,q,contained_90,time_gap_hours

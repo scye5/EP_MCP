@@ -10,7 +10,7 @@
 
 | 编号 | 待确认问题 | 现有依据 / 观察 | 确认后落点 |
 | --- | --- | --- | --- |
-| A1 | `pos_err` 的置信水平与误差定义：是否 90% C.L.、是否含统计+系统、误差分布是否圆对称（是否 r90 半径） | 源表 `pos_err` 范围 1.81–3.56′，中位 2.62′，表内未注置信水平；GCN 告警模板写 3′ in radius (90% C.L. statistical and systematic)；NSSC 指标页写 1′（90%，>200 光子，探测器坐标系） | `ScreeningLocalization.confidence`（现为 `null`）；`error_kind` |
+| A1 | `pos_err` 的置信水平与误差定义：是否 90% C.L.、是否含统计+系统、误差分布是否圆对称（是否 r90 半径） | 源表 `pos_err` 范围 1.81–3.56′，中位 2.62′；**已确认（2026-12-23）：90% 包含半径，单位角分**；是否含系统项与圆对称仍待确认。GCN 告警模板写 3′ in radius (90% C.L. statistical and systematic) | `ScreeningLocalization.confidence`（确认值 0.90）；`error_kind` |
 | A2 | `pos_err` 的单位以哪个接口为准：CSV 源表按角分可自洽（`r_sep` 96.5% 落在 60×`pos_err` 内，中位差 0.00″）；`NotebookQuickToolSO` 契约写角秒且“上游已乘 60 并保留三位小数” | 两种表述并存，导入层无法决定是否 ×60 | `ScreeningLocalization.radius_arcsec` 换算 |
 | A3 | `pos_err` 与信噪比的标定关系：是否有解析公式或查表；GCN 固定 3′ 与逐源 `pos_err` 是什么关系（3′ 是上限、含系统项，还是低信噪比取值） | 实测与 `significance` 相关 −0.56：SNR 5–6 中位 2.88′，SNR>50 约 1.82′，有约 1.8′ 的下限 | 是否在 `crossmatch` 引入系统误差下限 `sigma_sys` |
 | A4 | `flux` 的能段与物理量：0.5–4.0 keV 还是科学默认推断的 0.1–6.0 keV；单位 erg/cm²/s 的量纲约定；是否去吸收、是否经 PSF 孔径与曝光修正；是否与 GCN 通量同口径；`significance` 的 σ 约定、是否含多像素搜索的 trials 惩罚 | `docs/EP_DATA_CONTRACT.md` 记录能段为推断值；`flux` 中位 3.61e-11、最大 1.63e-8，`significance` 中位 7.18、最大 260 | `XRayProperties.flux_erg_cm2_s`、`band_low_kev`、`band_high_kev`、F01 |

@@ -140,7 +140,7 @@ CONFIDENCE_UNDETERMINED_NOTE = (
 def evaluate_counterparts(
     base: ScreeningLocalization,
     entries: Sequence[CounterpartEntry],
-    density_per_deg2: float,
+    density_per_deg2: float | None,
     policy: CrossmatchPolicy,
     *,
     base_source: Literal["WXT"],
@@ -161,6 +161,10 @@ def evaluate_counterparts(
         )
         return CrossmatchOutcome(summary=summary, matches=[], selected=[])
 
+    if density_per_deg2 is None:
+        raise ValueError(
+            "local_density_per_deg2 is required when localization confidence is set"
+        )
     base_position = EquatorialPosition(
         ra_deg=base.ra_deg, dec_deg=base.dec_deg, frame=base.frame
     )

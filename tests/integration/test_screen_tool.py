@@ -51,8 +51,12 @@ def test_screen_tool_end_to_end():
             labels = {row["candidate_id"]: row["label"] for row in rows}
             assert all(labels[source_id] == "XRB-like" for source_id in XRB_IDS)
             assert all(labels[source_id] == "CV-like" for source_id in CV_IDS)
-            assert all(labels[source_id] == "excluded-AGN" for source_id in AGN_IDS)
-            assert all(labels[source_id] == "excluded-flare" for source_id in FLARE_IDS)
+            # EP-DEMO-013 (p_chance_too_high) and EP-DEMO-016 (ambiguous) fail the
+            # match-quality gate; the other AGN/flare cases stay excluded.
+            assert labels["EP-DEMO-013"] == "insufficient"
+            assert labels["EP-DEMO-016"] == "insufficient"
+            assert all(labels[source_id] == "excluded-AGN" for source_id in AGN_IDS[1:])
+            assert all(labels[source_id] == "excluded-flare" for source_id in FLARE_IDS[1:])
             assert labels["EP-DEMO-019"] == "insufficient"
             assert report["label_counts"]["XRB-like"] == 8
             assert report["label_counts"]["CV-like"] == 8

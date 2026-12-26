@@ -1,0 +1,473 @@
+{
+  "demo": "demo-c-filled-comparison",
+  "synthetic": false,
+  "via": "MCP screen_ep_candidates (in-memory session, custom real-data repository)",
+  "rules_version": "0.2",
+  "source_table": {
+    "file_name": "wxt_so_2026-11-16_2026-11-19(2).csv",
+    "total_rows": 1236,
+    "type_counts": {
+      "source": 1006,
+      "no_match": 9,
+      "cosmic_ray": 194,
+      "arm": 27
+    },
+    "source_rows": 1006,
+    "obs_id_count": 60,
+    "unique_src_name": 1006,
+    "category_counts": {
+      "Star": 344,
+      "AGN": 222,
+      "XRB": 140,
+      "Cluster of Galaxies": 106,
+      "SNR": 92,
+      "Unverified": 49,
+      "Galaxy": 23,
+      "CV": 14,
+      "Pulsar": 13,
+      "Nova": 2,
+      "Unclassified": 1
+    },
+    "tag_counts": [
+      {
+        "tags": [
+          "known_source"
+        ],
+        "n": 819
+      },
+      {
+        "tags": [
+          "known_source",
+          "stellar_flare"
+        ],
+        "n": 177
+      },
+      {
+        "tags": [
+          "stellar_flare"
+        ],
+        "n": 10
+      }
+    ],
+    "known_source_rows": 996,
+    "stellar_flare_rows": 187,
+    "pos_err_arcmin": {
+      "min": 1.806,
+      "median": 2.624,
+      "max": 3.559
+    },
+    "xrb": {
+      "rows": 140,
+      "unique_simbad_names": 19,
+      "with_reference_position": 139,
+      "with_stellar_flare_tag": 0
+    },
+    "cv": {
+      "rows": 14,
+      "unique_simbad_names": 9,
+      "with_reference_position": 13,
+      "with_stellar_flare_tag": 0
+    },
+    "agn": {
+      "rows": 222,
+      "unique_simbad_names": 72,
+      "with_reference_position": 220,
+      "with_stellar_flare_tag": 0
+    }
+  },
+  "assumptions": {
+    "confidence": 0.9,
+    "density_per_deg2": 100.0,
+    "notice": "假设情景：局地源密度由脚本代入（示意值）；confidence 采用已确认口径 0.90（pos_err 单位为角分，为 90% 包含半径，由 EP 侧确认）；不是实测密度、不是准确率。"
+  },
+  "modes": {
+    "as_reported": {
+      "baseline_null_confidence": {
+        "dataset_id": "ep-wxt-filled-as_reported-baseline-null",
+        "rules_version": "0.2",
+        "synthetic": false,
+        "total": 1006,
+        "returned": 1006,
+        "label_counts": {
+          "insufficient": 1006
+        },
+        "crossmatch_decision_counts": {
+          "confidence_undetermined": 1006
+        },
+        "hard_rule_counts": {
+          "none": 1006
+        },
+        "confidence_undetermined_rows": 1006,
+        "expected_checked": 563,
+        "expected_matched": 0,
+        "expectation_groups": [
+          {
+            "group": "xrb_table",
+            "description": "源表 category=XRB",
+            "expected_label": "known-XRB",
+            "n": 140,
+            "predicted": {
+              "insufficient": 140
+            },
+            "matched": 0
+          },
+          {
+            "group": "cv_table",
+            "description": "源表 category=CV",
+            "expected_label": "known-CV",
+            "n": 14,
+            "predicted": {
+              "insufficient": 14
+            },
+            "matched": 0
+          },
+          {
+            "group": "agn_table",
+            "description": "源表 category=AGN",
+            "expected_label": "excluded-AGN",
+            "n": 222,
+            "predicted": {
+              "insufficient": 222
+            },
+            "matched": 0
+          },
+          {
+            "group": "flare_tag",
+            "description": "源表 tags 含 stellar_flare",
+            "expected_label": "excluded-flare",
+            "n": 187,
+            "predicted": {
+              "insufficient": 187
+            },
+            "matched": 0
+          },
+          {
+            "group": "no_type_expectation",
+            "description": "源表无类型标签（Star/SNR/Cluster/... 非耀发）",
+            "expected_label": null,
+            "n": 443,
+            "predicted": {
+              "insufficient": 443
+            },
+            "matched": 0
+          }
+        ],
+        "typed_label_count": 0,
+        "typed_label_counts": {}
+      },
+      "filled": {
+        "dataset_id": "ep-wxt-filled-as_reported-c0.90-n100",
+        "rules_version": "0.2",
+        "synthetic": false,
+        "total": 1006,
+        "returned": 1006,
+        "label_counts": {
+          "insufficient": 1006
+        },
+        "crossmatch_decision_counts": {
+          "ambiguous": 90,
+          "no_counterpart": 64,
+          "p_chance_too_high": 852
+        },
+        "hard_rule_counts": {
+          "S4": 914,
+          "none": 92
+        },
+        "confidence_undetermined_rows": 0,
+        "expected_checked": 563,
+        "expected_matched": 0,
+        "expectation_groups": [
+          {
+            "group": "xrb_table",
+            "description": "源表 category=XRB",
+            "expected_label": "known-XRB",
+            "n": 140,
+            "predicted": {
+              "insufficient": 140
+            },
+            "matched": 0
+          },
+          {
+            "group": "cv_table",
+            "description": "源表 category=CV",
+            "expected_label": "known-CV",
+            "n": 14,
+            "predicted": {
+              "insufficient": 14
+            },
+            "matched": 0
+          },
+          {
+            "group": "agn_table",
+            "description": "源表 category=AGN",
+            "expected_label": "excluded-AGN",
+            "n": 222,
+            "predicted": {
+              "insufficient": 222
+            },
+            "matched": 0
+          },
+          {
+            "group": "flare_tag",
+            "description": "源表 tags 含 stellar_flare",
+            "expected_label": "excluded-flare",
+            "n": 187,
+            "predicted": {
+              "insufficient": 187
+            },
+            "matched": 0
+          },
+          {
+            "group": "no_type_expectation",
+            "description": "源表无类型标签（Star/SNR/Cluster/... 非耀发）",
+            "expected_label": null,
+            "n": 443,
+            "predicted": {
+              "insufficient": 443
+            },
+            "matched": 0
+          }
+        ],
+        "typed_label_count": 0,
+        "typed_label_counts": {}
+      }
+    },
+    "blind": {
+      "baseline_null_confidence": {
+        "dataset_id": "ep-wxt-filled-blind-baseline-null",
+        "rules_version": "0.2",
+        "synthetic": false,
+        "total": 1006,
+        "returned": 1006,
+        "label_counts": {
+          "insufficient": 1006
+        },
+        "crossmatch_decision_counts": {
+          "confidence_undetermined": 1006
+        },
+        "hard_rule_counts": {
+          "none": 1006
+        },
+        "confidence_undetermined_rows": 1006,
+        "expected_checked": 563,
+        "expected_matched": 0,
+        "expectation_groups": [
+          {
+            "group": "xrb_table",
+            "description": "源表 category=XRB",
+            "expected_label": "known-XRB",
+            "n": 140,
+            "predicted": {
+              "insufficient": 140
+            },
+            "matched": 0
+          },
+          {
+            "group": "cv_table",
+            "description": "源表 category=CV",
+            "expected_label": "known-CV",
+            "n": 14,
+            "predicted": {
+              "insufficient": 14
+            },
+            "matched": 0
+          },
+          {
+            "group": "agn_table",
+            "description": "源表 category=AGN",
+            "expected_label": "excluded-AGN",
+            "n": 222,
+            "predicted": {
+              "insufficient": 222
+            },
+            "matched": 0
+          },
+          {
+            "group": "flare_tag",
+            "description": "源表 tags 含 stellar_flare",
+            "expected_label": "excluded-flare",
+            "n": 187,
+            "predicted": {
+              "insufficient": 187
+            },
+            "matched": 0
+          },
+          {
+            "group": "no_type_expectation",
+            "description": "源表无类型标签（Star/SNR/Cluster/... 非耀发）",
+            "expected_label": null,
+            "n": 443,
+            "predicted": {
+              "insufficient": 443
+            },
+            "matched": 0
+          }
+        ],
+        "typed_label_count": 0,
+        "typed_label_counts": {}
+      },
+      "filled": {
+        "dataset_id": "ep-wxt-filled-blind-c0.90-n100",
+        "rules_version": "0.2",
+        "synthetic": false,
+        "total": 1006,
+        "returned": 1006,
+        "label_counts": {
+          "insufficient": 1006
+        },
+        "crossmatch_decision_counts": {
+          "no_counterpart": 1006
+        },
+        "hard_rule_counts": {
+          "S4": 914,
+          "none": 92
+        },
+        "confidence_undetermined_rows": 0,
+        "expected_checked": 563,
+        "expected_matched": 0,
+        "expectation_groups": [
+          {
+            "group": "xrb_table",
+            "description": "源表 category=XRB",
+            "expected_label": "known-XRB",
+            "n": 140,
+            "predicted": {
+              "insufficient": 140
+            },
+            "matched": 0
+          },
+          {
+            "group": "cv_table",
+            "description": "源表 category=CV",
+            "expected_label": "known-CV",
+            "n": 14,
+            "predicted": {
+              "insufficient": 14
+            },
+            "matched": 0
+          },
+          {
+            "group": "agn_table",
+            "description": "源表 category=AGN",
+            "expected_label": "excluded-AGN",
+            "n": 222,
+            "predicted": {
+              "insufficient": 222
+            },
+            "matched": 0
+          },
+          {
+            "group": "flare_tag",
+            "description": "源表 tags 含 stellar_flare",
+            "expected_label": "excluded-flare",
+            "n": 187,
+            "predicted": {
+              "insufficient": 187
+            },
+            "matched": 0
+          },
+          {
+            "group": "no_type_expectation",
+            "description": "源表无类型标签（Star/SNR/Cluster/... 非耀发）",
+            "expected_label": null,
+            "n": 443,
+            "predicted": {
+              "insufficient": 443
+            },
+            "matched": 0
+          }
+        ],
+        "typed_label_count": 0,
+        "typed_label_counts": {}
+      }
+    }
+  },
+  "verification_sources": [
+    {
+      "name": "AT 2019wey",
+      "in_table": true,
+      "rows": 19,
+      "obs_ids": 19,
+      "pos_err_arcmin_range": [
+        1.979,
+        2.432
+      ],
+      "flux_erg_cm2_s_range": [
+        1.64e-10,
+        4.06e-10
+      ],
+      "significance_range": [
+        9.004,
+        33.005
+      ],
+      "categories": [
+        "XRB"
+      ],
+      "classifications": [
+        "LMXB"
+      ],
+      "tags": [
+        "known_source"
+      ],
+      "as_reported_label_counts": {
+        "insufficient": 19
+      },
+      "blind_label_counts": {
+        "insufficient": 19
+      }
+    },
+    {
+      "name": "X Per",
+      "in_table": true,
+      "rows": 19,
+      "obs_ids": 19,
+      "pos_err_arcmin_range": [
+        2.323,
+        3.037
+      ],
+      "flux_erg_cm2_s_range": [
+        1.66e-11,
+        7.21e-11
+      ],
+      "significance_range": [
+        5.56,
+        13.636
+      ],
+      "categories": [
+        "XRB"
+      ],
+      "classifications": [
+        "HMXB"
+      ],
+      "tags": [
+        "known_source"
+      ],
+      "as_reported_label_counts": {
+        "insufficient": 19
+      },
+      "blind_label_counts": {
+        "insufficient": 19
+      }
+    },
+    {
+      "name": "EP240309a",
+      "in_table": false,
+      "rows": 0,
+      "note": "不在本地 2026-11-16 至 11-19 WXT 源表内；仅保留文献级对照。"
+    }
+  ],
+  "findings": [
+    "as_reported：confidence=null 时标签分布为 insufficient×1006；补值后变为 insufficient×1006，有类型标签 0 行。",
+    "补值后 as_reported 匹配判定为 ambiguous×90, no_counterpart×64, p_chance_too_high×852，硬规则命中 S4×914, none×92；规则 0.2 要求 S1-S3 仅在匹配判定为 reliable_unique 时触发、非 reliable_unique 不进入计分，因此匹配判定为 ambiguous 或 p_chance_too_high 的行给出非 insufficient 标签的数量为 0 行。",
+    "有表内期望的 563 行中命中 0 行；该期望取自源表 category/classification/tags，与 as_reported 的参考对应体同源，不是独立真值，因此只说明链路自洽，不能当作真实准确率。",
+    "blind：补值后仍为 1006 行全 insufficient、匹配判定 no_counterpart×1006；盲筛剥去参考对应体，源表自身没有 Gaia/AllWISE/LAMOST 对应体可匹配。",
+    "本报告只跑了一组值（confidence=0.9（已确认），密度=100 deg⁻²（示意））；不同包含概率与密度的影响见 containment_assumption_report。"
+  ],
+  "limitations": [
+    "confidence=0.90 为已确认口径（pos_err 为角分、90% 包含半径）；局地源密度由脚本代入的示意值，非实测，需逐场实测；本报告不是准确率。",
+    "源表期望标签由 category/classification/tags 推出，与 as_reported 参考对应体同源，不是独立真值；盲筛已剥离这些字段。",
+    "源表无硬度、数值光变与光谱；即使补上 confidence/密度，blind 视图也缺少 XRB-like/CV-like 计分所需特征。",
+    "本报告 density 只跑一组示意值；不同密度与包含概率的影响见 containment_assumption_report，独立真值评测见 demo_c_preregistered_eval.py。",
+    "原始 CSV 不入库；脚本通过 --csv 读取，逐行明细写入 filled_comparison_rows.csv。"
+  ]
+}

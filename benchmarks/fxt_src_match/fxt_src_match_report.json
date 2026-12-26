@@ -1,0 +1,909 @@
+{
+  "generated_utc": "2026-12-25T07:01:11Z",
+  "source_file": "fxt_src_list.csv",
+  "inputs": {
+    "official_rows": 1006,
+    "official_obs": 65,
+    "official_time_min": "2026-12-20T02:31:16Z",
+    "official_time_max": "2026-12-21T23:34:59Z",
+    "locator_rows": 44,
+    "matched_obs": [
+      "06800001993",
+      "08500000710",
+      "11916657371"
+    ],
+    "missing_official_obs": [
+      "06800001998"
+    ]
+  },
+  "parameters": {
+    "match_radius_arcsec": 10.0,
+    "snr_min": 5.0,
+    "ab_radius_arcsec": 30.0,
+    "matching": "greedy one-to-one by ascending angular separation, per obs_id and detector"
+  },
+  "summary": {
+    "n_obs": 3,
+    "official_total": 54,
+    "locator_total": 38,
+    "matched_total": 18,
+    "sep_arcsec": {
+      "median": 2.19,
+      "max": 8.17,
+      "min": 1.24
+    }
+  },
+  "per_obs": [
+    {
+      "obs_id": "06800001993",
+      "target_name": "EP J0547+4627",
+      "official_time_utc": "2026-12-20T23:39:04Z",
+      "detectors": [
+        {
+          "detector": "FXTA",
+          "n_official": 8,
+          "n_official_snr_min": 5,
+          "n_locator": 5,
+          "n_matched": 2,
+          "n_official_snr_min_matched": 2,
+          "recovery_all": 0.25,
+          "recovery_snr_min": 0.4,
+          "sep_arcsec": {
+            "median": 5.77,
+            "max": 8.17,
+            "min": 3.38
+          },
+          "pairs": [
+            {
+              "official_name": "EPF_J054707.2+462808",
+              "locator_rank": 1,
+              "locator_counts": 114,
+              "snr": 30.907,
+              "ra_err_arcsec": 1.6146,
+              "dec_err_arcsec": 1.1327,
+              "sep_arcsec": 3.38
+            },
+            {
+              "official_name": "EPF_J054642.1+462751",
+              "locator_rank": 5,
+              "locator_counts": 10,
+              "snr": 6.909,
+              "ra_err_arcsec": 5.2684,
+              "dec_err_arcsec": 4.2152,
+              "sep_arcsec": 8.17
+            }
+          ],
+          "unmatched_official": [
+            {
+              "name": "EPF_J054517.5+462253",
+              "snr": 6.869,
+              "nearest_locator_arcsec": 913.42
+            },
+            {
+              "name": "EPF_J054659.2+462149",
+              "snr": 5.762,
+              "nearest_locator_arcsec": 380.84
+            },
+            {
+              "name": "EPF_J054632.0+465324",
+              "snr": 5.312,
+              "nearest_locator_arcsec": 1532.06
+            },
+            {
+              "name": "EPF_J054727.5+463636",
+              "snr": 3.898,
+              "nearest_locator_arcsec": 530.86
+            },
+            {
+              "name": "EPF_J054630.0+455527",
+              "snr": 3.782,
+              "nearest_locator_arcsec": 1953.03
+            },
+            {
+              "name": "EPF_J054440.0+461335",
+              "snr": 3.766,
+              "nearest_locator_arcsec": 1530.94
+            }
+          ]
+        },
+        {
+          "detector": "FXTB",
+          "n_official": 6,
+          "n_official_snr_min": 5,
+          "n_locator": 6,
+          "n_matched": 3,
+          "n_official_snr_min_matched": 3,
+          "recovery_all": 0.5,
+          "recovery_snr_min": 0.6,
+          "sep_arcsec": {
+            "median": 1.81,
+            "max": 2.37,
+            "min": 1.34
+          },
+          "pairs": [
+            {
+              "official_name": "EPF_J054711.4+462249",
+              "locator_rank": 4,
+              "locator_counts": 11,
+              "snr": 7.486,
+              "ra_err_arcsec": 3.0822,
+              "dec_err_arcsec": 4.0657,
+              "sep_arcsec": 1.34
+            },
+            {
+              "official_name": "EPF_J054642.1+462751",
+              "locator_rank": 2,
+              "locator_counts": 20,
+              "snr": 10.892,
+              "ra_err_arcsec": 3.037,
+              "dec_err_arcsec": 1.912,
+              "sep_arcsec": 1.81
+            },
+            {
+              "official_name": "EPF_J054707.2+462808",
+              "locator_rank": 1,
+              "locator_counts": 133,
+              "snr": 30.684,
+              "ra_err_arcsec": 1.4943,
+              "dec_err_arcsec": 1.0663,
+              "sep_arcsec": 2.37
+            }
+          ],
+          "unmatched_official": [
+            {
+              "name": "EPF_J054517.5+462253",
+              "snr": 5.746,
+              "nearest_locator_arcsec": 925.59
+            },
+            {
+              "name": "EPF_J054659.2+462149",
+              "snr": 5.577,
+              "nearest_locator_arcsec": 138.93
+            },
+            {
+              "name": "EPF_J054843.7+463045",
+              "snr": 3.866,
+              "nearest_locator_arcsec": 1007.46
+            }
+          ]
+        }
+      ],
+      "matched_total": 5,
+      "official_total": 14,
+      "locator_total": 11,
+      "sep_arcsec": {
+        "median": 2.37,
+        "max": 8.17,
+        "min": 1.34
+      },
+      "official_ab": {
+        "n_pairs": 4,
+        "separations_arcsec": [
+          4.83,
+          6.34,
+          6.45,
+          14.54
+        ],
+        "brightest_pair_arcsec": 6.45
+      },
+      "locator_ab": {
+        "n_pairs": 4,
+        "separations_arcsec": [
+          1.91,
+          3.45,
+          5.23,
+          6.05
+        ],
+        "brightest_pair_arcsec": 1.91
+      }
+    },
+    {
+      "obs_id": "08500000710",
+      "target_name": "EP261221a",
+      "official_time_utc": "2026-12-21T12:17:55Z",
+      "detectors": [
+        {
+          "detector": "FXTA",
+          "n_official": 21,
+          "n_official_snr_min": 12,
+          "n_locator": 8,
+          "n_matched": 3,
+          "n_official_snr_min_matched": 3,
+          "recovery_all": 0.1429,
+          "recovery_snr_min": 0.25,
+          "sep_arcsec": {
+            "median": 1.81,
+            "max": 1.88,
+            "min": 1.78
+          },
+          "pairs": [
+            {
+              "official_name": "EPF_J021548.7+174549",
+              "locator_rank": 1,
+              "locator_counts": 389,
+              "snr": 57.003,
+              "ra_err_arcsec": 0.6097,
+              "dec_err_arcsec": 0.5703,
+              "sep_arcsec": 1.78
+            },
+            {
+              "official_name": "EPF_J021445.8+175533",
+              "locator_rank": 4,
+              "locator_counts": 51,
+              "snr": 18.465,
+              "ra_err_arcsec": 2.1087,
+              "dec_err_arcsec": 1.7705,
+              "sep_arcsec": 1.81
+            },
+            {
+              "official_name": "EPF_J021647.8+175135",
+              "locator_rank": 5,
+              "locator_counts": 38,
+              "snr": 14.971,
+              "ra_err_arcsec": 1.6771,
+              "dec_err_arcsec": 2.093,
+              "sep_arcsec": 1.88
+            }
+          ],
+          "unmatched_official": [
+            {
+              "name": "EPF_J021444.9+172250",
+              "snr": 12.446,
+              "nearest_locator_arcsec": 1623.61
+            },
+            {
+              "name": "EPF_J021436.1+172258",
+              "snr": 12.305,
+              "nearest_locator_arcsec": 1689.75
+            },
+            {
+              "name": "EPF_J021458.0+174530",
+              "snr": 9.741,
+              "nearest_locator_arcsec": 626.35
+            },
+            {
+              "name": "EPF_J021430.6+174806",
+              "snr": 9.446,
+              "nearest_locator_arcsec": 496.42
+            },
+            {
+              "name": "EPF_J021504.1+172430",
+              "snr": 8.721,
+              "nearest_locator_arcsec": 1400.58
+            },
+            {
+              "name": "EPF_J021632.7+180641",
+              "snr": 7.044,
+              "nearest_locator_arcsec": 932.32
+            },
+            {
+              "name": "EPF_J021606.3+175114",
+              "snr": 7.034,
+              "nearest_locator_arcsec": 387.29
+            },
+            {
+              "name": "EPF_J021646.0+173814",
+              "snr": 5.825,
+              "nearest_locator_arcsec": 799.98
+            },
+            {
+              "name": "EPF_J021541.9+175117",
+              "snr": 5.451,
+              "nearest_locator_arcsec": 315.09
+            },
+            {
+              "name": "EPF_J021601.1+175145",
+              "snr": 4.968,
+              "nearest_locator_arcsec": 371.45
+            },
+            {
+              "name": "EPF_J021738.7+175328",
+              "snr": 4.968,
+              "nearest_locator_arcsec": 736.32
+            },
+            {
+              "name": "EPF_J021455.7+171827",
+              "snr": 4.68,
+              "nearest_locator_arcsec": 1780.17
+            },
+            {
+              "name": "EPF_J021616.3+175544",
+              "snr": 4.57,
+              "nearest_locator_arcsec": 512.86
+            },
+            {
+              "name": "EPF_J021432.9+174127",
+              "snr": 4.402,
+              "nearest_locator_arcsec": 864.55
+            },
+            {
+              "name": "EPF_J021436.5+175707",
+              "snr": 4.393,
+              "nearest_locator_arcsec": 164.72
+            },
+            {
+              "name": "EPF_J021530.3+173706",
+              "snr": 4.366,
+              "nearest_locator_arcsec": 556.62
+            },
+            {
+              "name": "EPF_J021629.3+174039",
+              "snr": 4.229,
+              "nearest_locator_arcsec": 640.01
+            },
+            {
+              "name": "EPF_J021625.3+175334",
+              "snr": 3.106,
+              "nearest_locator_arcsec": 340.84
+            }
+          ]
+        },
+        {
+          "detector": "FXTB",
+          "n_official": 2,
+          "n_official_snr_min": 2,
+          "n_locator": 8,
+          "n_matched": 1,
+          "n_official_snr_min_matched": 1,
+          "recovery_all": 0.5,
+          "recovery_snr_min": 0.5,
+          "sep_arcsec": {
+            "median": 1.24,
+            "max": 1.24,
+            "min": 1.24
+          },
+          "pairs": [
+            {
+              "official_name": "EPF_J021548.7+174549",
+              "locator_rank": 1,
+              "locator_counts": 528,
+              "snr": 60.344,
+              "ra_err_arcsec": 0.4901,
+              "dec_err_arcsec": 0.4343,
+              "sep_arcsec": 1.24
+            }
+          ],
+          "unmatched_official": [
+            {
+              "name": "EPF_J021607.7+174141",
+              "snr": 5.32,
+              "nearest_locator_arcsec": 367.36
+            }
+          ]
+        }
+      ],
+      "matched_total": 4,
+      "official_total": 23,
+      "locator_total": 16,
+      "sep_arcsec": {
+        "median": 1.79,
+        "max": 1.88,
+        "min": 1.24
+      },
+      "official_ab": {
+        "n_pairs": 1,
+        "separations_arcsec": [
+          0.77
+        ],
+        "brightest_pair_arcsec": 0.77
+      },
+      "locator_ab": {
+        "n_pairs": 1,
+        "separations_arcsec": [
+          0.93
+        ],
+        "brightest_pair_arcsec": 0.93
+      }
+    },
+    {
+      "obs_id": "11916657371",
+      "target_name": "2RXS J171234.9+710741",
+      "official_time_utc": "2026-12-21T22:21:53Z",
+      "detectors": [
+        {
+          "detector": "FXTA",
+          "n_official": 7,
+          "n_official_snr_min": 6,
+          "n_locator": 7,
+          "n_matched": 5,
+          "n_official_snr_min_matched": 5,
+          "recovery_all": 0.7143,
+          "recovery_snr_min": 0.8333,
+          "sep_arcsec": {
+            "median": 3.85,
+            "max": 6.91,
+            "min": 1.68
+          },
+          "pairs": [
+            {
+              "official_name": "EPF_J171234.5+710740",
+              "locator_rank": 1,
+              "locator_counts": 35,
+              "snr": 15.509,
+              "ra_err_arcsec": 3.8664,
+              "dec_err_arcsec": 1.725,
+              "sep_arcsec": 1.68
+            },
+            {
+              "official_name": "EPF_J171108.8+711232",
+              "locator_rank": 7,
+              "locator_counts": 11,
+              "snr": 7.413,
+              "ra_err_arcsec": 8.7581,
+              "dec_err_arcsec": 2.9345,
+              "sep_arcsec": 2.01
+            },
+            {
+              "official_name": "EPF_J171132.0+711102",
+              "locator_rank": 2,
+              "locator_counts": 16,
+              "snr": 9.016,
+              "ra_err_arcsec": 8.1991,
+              "dec_err_arcsec": 2.2965,
+              "sep_arcsec": 3.85
+            },
+            {
+              "official_name": "EPF_J171126.7+710818",
+              "locator_rank": 6,
+              "locator_counts": 11,
+              "snr": 6.973,
+              "ra_err_arcsec": 5.8368,
+              "dec_err_arcsec": 2.8904,
+              "sep_arcsec": 4.52
+            },
+            {
+              "official_name": "EPF_J170922.2+705626",
+              "locator_rank": 3,
+              "locator_counts": 13,
+              "snr": 8.429,
+              "ra_err_arcsec": 6.4698,
+              "dec_err_arcsec": 4.4503,
+              "sep_arcsec": 6.91
+            }
+          ],
+          "unmatched_official": [
+            {
+              "name": "EPF_J171101.1+710130",
+              "snr": 6.771,
+              "nearest_locator_arcsec": 431.3
+            },
+            {
+              "name": "EPF_J171136.8+710654",
+              "snr": 4.741,
+              "nearest_locator_arcsec": 96.64
+            }
+          ]
+        },
+        {
+          "detector": "FXTB",
+          "n_official": 10,
+          "n_official_snr_min": 6,
+          "n_locator": 4,
+          "n_matched": 4,
+          "n_official_snr_min_matched": 4,
+          "recovery_all": 0.4,
+          "recovery_snr_min": 0.6667,
+          "sep_arcsec": {
+            "median": 2.86,
+            "max": 3.86,
+            "min": 1.9
+          },
+          "pairs": [
+            {
+              "official_name": "EPF_J171132.0+711102",
+              "locator_rank": 2,
+              "locator_counts": 19,
+              "snr": 8.955,
+              "ra_err_arcsec": 12.1234,
+              "dec_err_arcsec": 3.078,
+              "sep_arcsec": 1.9
+            },
+            {
+              "official_name": "EPF_J170922.2+705626",
+              "locator_rank": 3,
+              "locator_counts": 12,
+              "snr": 8.136,
+              "ra_err_arcsec": 7.9309,
+              "dec_err_arcsec": 2.1135,
+              "sep_arcsec": 2.67
+            },
+            {
+              "official_name": "EPF_J171126.7+710818",
+              "locator_rank": 4,
+              "locator_counts": 11,
+              "snr": 6.545,
+              "ra_err_arcsec": 8.2955,
+              "dec_err_arcsec": 3.6493,
+              "sep_arcsec": 3.05
+            },
+            {
+              "official_name": "EPF_J171234.5+710740",
+              "locator_rank": 1,
+              "locator_counts": 46,
+              "snr": 17.665,
+              "ra_err_arcsec": 4.1347,
+              "dec_err_arcsec": 1.3303,
+              "sep_arcsec": 3.86
+            }
+          ],
+          "unmatched_official": [
+            {
+              "name": "EPF_J171451.3+711052",
+              "snr": 6.538,
+              "nearest_locator_arcsec": 689.34
+            },
+            {
+              "name": "EPF_J171108.8+711232",
+              "snr": 6.124,
+              "nearest_locator_arcsec": 145.41
+            },
+            {
+              "name": "EPF_J171101.1+710130",
+              "snr": 4.467,
+              "nearest_locator_arcsec": 428.16
+            },
+            {
+              "name": "EPF_J171709.0+712923",
+              "snr": 4.309,
+              "nearest_locator_arcsec": 1851.61
+            },
+            {
+              "name": "EPF_J171347.3+704726",
+              "snr": 3.769,
+              "nearest_locator_arcsec": 1269.19
+            },
+            {
+              "name": "EPF_J171149.4+712646",
+              "snr": 3.117,
+              "nearest_locator_arcsec": 948.13
+            }
+          ]
+        }
+      ],
+      "matched_total": 9,
+      "official_total": 17,
+      "locator_total": 11,
+      "sep_arcsec": {
+        "median": 3.05,
+        "max": 6.91,
+        "min": 1.68
+      },
+      "official_ab": {
+        "n_pairs": 6,
+        "separations_arcsec": [
+          2.26,
+          3.77,
+          4.2,
+          7.97,
+          9.13,
+          16.61
+        ],
+        "brightest_pair_arcsec": 2.26
+      },
+      "locator_ab": {
+        "n_pairs": 4,
+        "separations_arcsec": [
+          1.34,
+          3.11,
+          4.21,
+          5.41
+        ],
+        "brightest_pair_arcsec": 4.21
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "obs_id": "06800001993",
+      "detector": "FXTA",
+      "official_name": "EPF_J054707.2+462808",
+      "official_ra_deg": 86.7825,
+      "official_dec_deg": 46.4683,
+      "ra_err_arcsec": 1.6146,
+      "dec_err_arcsec": 1.1327,
+      "snr": 30.907,
+      "flux_erg_cm2_s": 2.0243e-12,
+      "hardness": 0.0061,
+      "locator_rank": 1,
+      "locator_counts": 114,
+      "locator_ra_deg": 86.781222,
+      "locator_dec_deg": 46.467972,
+      "sep_arcsec": 3.38
+    },
+    {
+      "obs_id": "06800001993",
+      "detector": "FXTA",
+      "official_name": "EPF_J054642.1+462751",
+      "official_ra_deg": 86.6768,
+      "official_dec_deg": 46.4632,
+      "ra_err_arcsec": 5.2684,
+      "dec_err_arcsec": 4.2152,
+      "snr": 6.909,
+      "flux_erg_cm2_s": 1.7222e-13,
+      "hardness": 0.0,
+      "locator_rank": 5,
+      "locator_counts": 10,
+      "locator_ra_deg": 86.676314,
+      "locator_dec_deg": 46.465444,
+      "sep_arcsec": 8.17
+    },
+    {
+      "obs_id": "06800001993",
+      "detector": "FXTB",
+      "official_name": "EPF_J054711.4+462249",
+      "official_ra_deg": 86.7975,
+      "official_dec_deg": 46.3803,
+      "ra_err_arcsec": 3.0822,
+      "dec_err_arcsec": 4.0657,
+      "snr": 7.486,
+      "flux_erg_cm2_s": 1.9419e-13,
+      "hardness": -0.0033,
+      "locator_rank": 4,
+      "locator_counts": 11,
+      "locator_ra_deg": 86.796968,
+      "locator_dec_deg": 46.380234,
+      "sep_arcsec": 1.34
+    },
+    {
+      "obs_id": "06800001993",
+      "detector": "FXTB",
+      "official_name": "EPF_J054642.1+462751",
+      "official_ra_deg": 86.6755,
+      "official_dec_deg": 46.4642,
+      "ra_err_arcsec": 3.037,
+      "dec_err_arcsec": 1.912,
+      "snr": 10.892,
+      "flux_erg_cm2_s": 3.0846e-13,
+      "hardness": 0.0,
+      "locator_rank": 2,
+      "locator_counts": 20,
+      "locator_ra_deg": 86.676164,
+      "locator_dec_deg": 46.463994,
+      "sep_arcsec": 1.81
+    },
+    {
+      "obs_id": "06800001993",
+      "detector": "FXTB",
+      "official_name": "EPF_J054707.2+462808",
+      "official_ra_deg": 86.78,
+      "official_dec_deg": 46.4688,
+      "ra_err_arcsec": 1.4943,
+      "dec_err_arcsec": 1.0663,
+      "snr": 30.684,
+      "flux_erg_cm2_s": 1.7671e-12,
+      "hardness": 0.014,
+      "locator_rank": 1,
+      "locator_counts": 133,
+      "locator_ra_deg": 86.780603,
+      "locator_dec_deg": 46.468288,
+      "sep_arcsec": 2.37
+    },
+    {
+      "obs_id": "08500000710",
+      "detector": "FXTA",
+      "official_name": "EPF_J021548.7+174549",
+      "official_ra_deg": 33.9527,
+      "official_dec_deg": 17.7638,
+      "ra_err_arcsec": 0.6097,
+      "dec_err_arcsec": 0.5703,
+      "snr": 57.003,
+      "flux_erg_cm2_s": 2.3887e-12,
+      "hardness": 0.0238,
+      "locator_rank": 1,
+      "locator_counts": 389,
+      "locator_ra_deg": 33.953069,
+      "locator_dec_deg": 17.764148,
+      "sep_arcsec": 1.78
+    },
+    {
+      "obs_id": "08500000710",
+      "detector": "FXTA",
+      "official_name": "EPF_J021445.8+175533",
+      "official_ra_deg": 33.6907,
+      "official_dec_deg": 17.9257,
+      "ra_err_arcsec": 2.1087,
+      "dec_err_arcsec": 1.7705,
+      "snr": 18.465,
+      "flux_erg_cm2_s": 6.9065e-13,
+      "hardness": -0.0007,
+      "locator_rank": 4,
+      "locator_counts": 51,
+      "locator_ra_deg": 33.691188,
+      "locator_dec_deg": 17.925509,
+      "sep_arcsec": 1.81
+    },
+    {
+      "obs_id": "08500000710",
+      "detector": "FXTA",
+      "official_name": "EPF_J021647.8+175135",
+      "official_ra_deg": 34.1992,
+      "official_dec_deg": 17.8596,
+      "ra_err_arcsec": 1.6771,
+      "dec_err_arcsec": 2.093,
+      "snr": 14.971,
+      "flux_erg_cm2_s": 4.6521e-13,
+      "hardness": 0.0,
+      "locator_rank": 5,
+      "locator_counts": 38,
+      "locator_ra_deg": 34.198688,
+      "locator_dec_deg": 17.859412,
+      "sep_arcsec": 1.88
+    },
+    {
+      "obs_id": "08500000710",
+      "detector": "FXTB",
+      "official_name": "EPF_J021548.7+174549",
+      "official_ra_deg": 33.9529,
+      "official_dec_deg": 17.7637,
+      "ra_err_arcsec": 0.4901,
+      "dec_err_arcsec": 0.4343,
+      "snr": 60.344,
+      "flux_erg_cm2_s": 2.7927e-12,
+      "hardness": 0.0149,
+      "locator_rank": 1,
+      "locator_counts": 528,
+      "locator_ra_deg": 33.953183,
+      "locator_dec_deg": 17.763915,
+      "sep_arcsec": 1.24
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "FXTA",
+      "official_name": "EPF_J171234.5+710740",
+      "official_ra_deg": 258.1421,
+      "official_dec_deg": 71.1274,
+      "ra_err_arcsec": 3.8664,
+      "dec_err_arcsec": 1.725,
+      "snr": 15.509,
+      "flux_erg_cm2_s": 6.447e-13,
+      "hardness": 0.0,
+      "locator_rank": 1,
+      "locator_counts": 35,
+      "locator_ra_deg": 258.141708,
+      "locator_dec_deg": 71.12785,
+      "sep_arcsec": 1.68
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "FXTA",
+      "official_name": "EPF_J171108.8+711232",
+      "official_ra_deg": 257.7846,
+      "official_dec_deg": 71.2097,
+      "ra_err_arcsec": 8.7581,
+      "dec_err_arcsec": 2.9345,
+      "snr": 7.413,
+      "flux_erg_cm2_s": 2.022e-13,
+      "hardness": 0.0,
+      "locator_rank": 7,
+      "locator_counts": 11,
+      "locator_ra_deg": 257.786073,
+      "locator_dec_deg": 71.209406,
+      "sep_arcsec": 2.01
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "FXTA",
+      "official_name": "EPF_J171132.0+711102",
+      "official_ra_deg": 257.8867,
+      "official_dec_deg": 71.1844,
+      "ra_err_arcsec": 8.1991,
+      "dec_err_arcsec": 2.2965,
+      "snr": 9.016,
+      "flux_erg_cm2_s": 2.5673e-13,
+      "hardness": 0.0,
+      "locator_rank": 2,
+      "locator_counts": 16,
+      "locator_ra_deg": 257.883724,
+      "locator_dec_deg": 71.183926,
+      "sep_arcsec": 3.85
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "FXTA",
+      "official_name": "EPF_J171126.7+710818",
+      "official_ra_deg": 257.8656,
+      "official_dec_deg": 71.1403,
+      "ra_err_arcsec": 5.8368,
+      "dec_err_arcsec": 2.8904,
+      "snr": 6.973,
+      "flux_erg_cm2_s": 1.3437e-13,
+      "hardness": 0.0,
+      "locator_rank": 6,
+      "locator_counts": 11,
+      "locator_ra_deg": 257.865782,
+      "locator_dec_deg": 71.139045,
+      "sep_arcsec": 4.52
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "FXTA",
+      "official_name": "EPF_J170922.2+705626",
+      "official_ra_deg": 257.3481,
+      "official_dec_deg": 70.9417,
+      "ra_err_arcsec": 6.4698,
+      "dec_err_arcsec": 4.4503,
+      "snr": 8.429,
+      "flux_erg_cm2_s": 3.5329e-13,
+      "hardness": -0.0028,
+      "locator_rank": 3,
+      "locator_counts": 13,
+      "locator_ra_deg": 257.345623,
+      "locator_dec_deg": 70.939959,
+      "sep_arcsec": 6.91
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "FXTB",
+      "official_name": "EPF_J171132.0+711102",
+      "official_ra_deg": 257.8833,
+      "official_dec_deg": 71.184,
+      "ra_err_arcsec": 12.1234,
+      "dec_err_arcsec": 3.078,
+      "snr": 8.955,
+      "flux_erg_cm2_s": 2.7256e-13,
+      "hardness": 0.0,
+      "locator_rank": 2,
+      "locator_counts": 19,
+      "locator_ra_deg": 257.884687,
+      "locator_dec_deg": 71.183721,
+      "sep_arcsec": 1.9
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "FXTB",
+      "official_name": "EPF_J170922.2+705626",
+      "official_ra_deg": 257.3424,
+      "official_dec_deg": 70.9405,
+      "ra_err_arcsec": 7.9309,
+      "dec_err_arcsec": 2.1135,
+      "snr": 8.136,
+      "flux_erg_cm2_s": 3.1583e-13,
+      "hardness": 0.0,
+      "locator_rank": 3,
+      "locator_counts": 12,
+      "locator_ra_deg": 257.343063,
+      "locator_dec_deg": 70.941208,
+      "sep_arcsec": 2.67
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "FXTB",
+      "official_name": "EPF_J171126.7+710818",
+      "official_ra_deg": 257.8612,
+      "official_dec_deg": 71.1382,
+      "ra_err_arcsec": 8.2955,
+      "dec_err_arcsec": 3.6493,
+      "snr": 6.545,
+      "flux_erg_cm2_s": 4.1633e-13,
+      "hardness": 0.0,
+      "locator_rank": 4,
+      "locator_counts": 11,
+      "locator_ra_deg": 257.863365,
+      "locator_dec_deg": 71.138675,
+      "sep_arcsec": 3.05
+    },
+    {
+      "obs_id": "11916657371",
+      "detector": "FXTB",
+      "official_name": "EPF_J171234.5+710740",
+      "official_ra_deg": 258.1436,
+      "official_dec_deg": 71.1278,
+      "ra_err_arcsec": 4.1347,
+      "dec_err_arcsec": 1.3303,
+      "snr": 17.665,
+      "flux_erg_cm2_s": 6.7535e-13,
+      "hardness": 0.0,
+      "locator_rank": 1,
+      "locator_counts": 46,
+      "locator_ra_deg": 258.143466,
+      "locator_dec_deg": 71.128871,
+      "sep_arcsec": 3.86
+    }
+  ],
+  "notes": [
+    "FXT-only internal consistency check; no WXT table for 2026-12-20..22 was available, so this is not a WXT-FXT validation.",
+    "The locator is a simple 1-pixel-binned centroid finder, not the official FXT pipeline; it has no position error and cuts off faint sources.",
+    "RA Err / Dec Err in the official export are quoted in arcsec; their confidence level is not stated in the CSV.",
+    "06800001998 has no official FXT source-list rows in the supplied export; the export ends at 2026-12-21T23:34:59Z."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "demo": "demo-c-reproducibility",
+  "synthetic": true,
+  "dataset_id": "demo-c-evaluation-v1",
+  "rules_version": "0.2",
+  "mcp_tool": "screen_ep_candidates",
+  "normalization": "none: canonical stored text compared byte for byte, no fields removed",
+  "dataset_sha256": "6b399a2c9e86575424ad456db2174339b2e04dc50546e4bdf63256805a1a1aa1",
+  "rules_sha256": "af71b69ed955ab8c6c4d477ddc22f04d9b8c0d6e16fa668dc627edf33e9bcfce",
+  "bytes": 274740,
+  "run1_sha256": "4f6fc6bbb5d7b4b02d53e27a7e929d175072b2cef94a47a2f0757fa80dbb7205",
+  "run2_sha256": "4f6fc6bbb5d7b4b02d53e27a7e929d175072b2cef94a47a2f0757fa80dbb7205",
+  "byte_identical": true,
+  "notes": [
+    "两次运行使用各自新建的内存 MCP 会话与独立仓库实例，均通过 screen_ep_candidates 调用并读取完整结果资源；",
+    "结果资源为 canonical JSON，不含运行时间戳、耗时或随机 ID；不一致时 byte_identical 为 false 并以非零码退出；",
+    "dataset_sha256 与 rules_sha256 对应打包内置的 demo_c_cases.json 与 demo_c_rules.yaml 文本。"
+  ]
+}

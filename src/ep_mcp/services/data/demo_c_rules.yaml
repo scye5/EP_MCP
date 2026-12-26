@@ -1,6 +1,6 @@
 # Demo C rule book: EP Galactic transient screening for XRB-like / CV-like candidates.
 # Rules are data; Python only interprets them. Edit thresholds/weights here, not in code.
-version: "0.1"
+version: "0.2"
 methodology: "demo-c-v1"
 
 features:
@@ -99,8 +99,13 @@ scoring:
   weight_science: 0.2
 
 hard_rules:
+  # Match-quality gate (2026-12-24): label-producing hard rules S1-S3 fire only when the
+  # counterpart crossmatch decision is reliable_unique. Non-reliable matches fall through
+  # to S4 when its condition holds, or are forced insufficient by rule_engine.decide().
+  # S4 itself stays ungated so unreliable matches are still labelled insufficient.
   - id: S1
     name: known_source
+    requires_match_decision: reliable_unique
     condition:
       feature: F11
       field: known_class
@@ -112,6 +117,7 @@ hard_rules:
     source: "Demo C plan section 8.3 S1; SIMBAD object type"
   - id: S2
     name: exclude_agn
+    requires_match_decision: reliable_unique
     condition:
       any:
         - {feature: F11, field: agn, op: "==", value: true}
@@ -123,6 +129,7 @@ hard_rules:
     source: "Demo C plan section 8.3 S2; Stern et al. 2012 AllWISE AGN wedge"
   - id: S3
     name: exclude_flare
+    requires_match_decision: reliable_unique
     condition:
       any:
         - {feature: F12, field: ep_flare_hit, op: "==", value: true}
