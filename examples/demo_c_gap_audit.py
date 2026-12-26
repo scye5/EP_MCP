@@ -291,6 +291,14 @@ def gap_inventory() -> list[dict[str, str]]:
     ]
 
 
+def _portable_path(path: Path) -> str:
+    """Prefer a repo-relative POSIX path; fall back to the bare filename."""
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.name
+
+
 def build_report(
     wxt_path: Path, filled_path: Path, rows: list[dict[str, Any]]
 ) -> dict[str, Any]:
@@ -300,8 +308,8 @@ def build_report(
         "synthetic": False,
         "rules_version": "0.2",
         "inputs": {
-            "wxt_source_csv": str(wxt_path),
-            "filled_comparison_rows": str(filled_path),
+            "wxt_source_csv": _portable_path(wxt_path),
+            "filled_comparison_rows": _portable_path(filled_path),
             "rows_matched": len(rows),
             "gaia_density_spot_check": GAIA_DENSITY_SPOT_CHECK,
         },

@@ -4,8 +4,8 @@
   "synthetic": false,
   "rules_version": "0.2",
   "inputs": {
-    "wxt_source_csv": "..\\wxt_so_2026-11-16_2026-11-19(2).csv",
-    "filled_comparison_rows": "D:\\86183\\桌面\\中国科学院大学\\国科大研启计划\\EP_MCP\\benchmarks\\demo_c\\filled_comparison_rows.csv",
+    "wxt_source_csv": "wxt_so_2026-11-16_2026-11-19(2).csv",
+    "filled_comparison_rows": "benchmarks/demo_c/filled_comparison_rows.csv",
     "rows_matched": 1006,
     "gaia_density_spot_check": {
       "centre_ra_deg": 350.858,
