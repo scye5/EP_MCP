@@ -470,3 +470,58 @@ class RosatCoverageProvider(_History):
                 f"Incomplete coverage response: {exc}",
             )
         return result
+
+
+class RosatHeasarcProvider(_BoundedCatalogue):
+    """Independent HEASARC 2RXS count-rate catalogue access."""
+
+    mission, release = "ROSAT", "2RXS"
+    endpoint = "https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync"
+
+    async def cone_search(self, region: Cone) -> Result:
+        result = self._result(region.center, None)
+        result.outcome.operation = "cone_search"
+        point = transform(region.center, "ICRS")
+        radius = radius_in(region, "deg")
+        if not 0 < radius <= 1:
+            result.outcome.status = "invalid_input"
+            return result
+        query = (
+            f"SELECT TOP {self.limit + 1} name,ra,dec,count_rate,count_rate_error "
+            "FROM rass2rxs WHERE 1=CONTAINS(POINT('ICRS',ra,dec),"
+            f"CIRCLE('ICRS',{point.ra_deg},{point.dec_deg},{radius})) ORDER BY name"
+        )
+        raw = await self._fetch(result, dict(
+            REQUEST="doQuery", LANG="ADQL", FORMAT="votable",
+            MAXREC=str(self.limit + 1), QUERY=query,
+        ))
+        if raw is None:
+            return result
+        try:
+            units, rows, overflow = _table(raw)
+            _schema(units, dict(name="", ra="deg", dec="deg", count_rate="ct/s",
+                                count_rate_error="ct/s"))
+            detections = []
+            for row in rows[:self.limit]:
+                pos, location = _location(row)
+                distance = separation_arcsec(point, pos)
+                name, rate = row["name"], _number(row, "count_rate")
+                error = _number(row, "count_rate_error")
+                if not name or rate is None or distance > radius * 3600 + 1e-4:
+                    raise ValueError("Invalid 2RXS measurement or position")
+                detections.append(XRayMeasurement(
+                    kind="detection", quantity="count_rate", mission="ROSAT", instrument="PSPC",
+                    position=location, band=EnergyBand(low_kev=0.1, high_kev=2.4),
+                    measurement=NativeQuantity(value=rate, unit="ct/s", error_minus=error, error_plus=error),
+                    original={"row":row,"separation_arcsec":distance, "catalogue":"rass2rxs"},
+                    provenance=[result.evidence[0].model_copy(
+                        update={"record_id":name,"field_locator":"count_rate"})],
+                ))
+            result.items = detections
+            result.truncated = overflow or len(rows)>self.limit
+            result.outcome.status = "partial" if rows or result.truncated else "empty"
+            if rows:
+                result.outcome.detail = "HEASARC count rates; fitted-flux supplement unavailable."
+        except (ValueError, ET.ParseError) as exc:
+            result.outcome.detail = f"Invalid HEASARC 2RXS response: {exc}"
+        return result

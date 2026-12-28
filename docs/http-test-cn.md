@@ -4,7 +4,7 @@
 
 ## 管理员
 
-从 GHCR 拉取测试镜像 `ghcr.io/scye5/ep-mcp:http-test`。在宿主机防火墙限制来源，确认 30765 未被占用，并将 `EP_HTTP_ALLOWED_NETWORKS` 设为 Hermes 所在机器的实际出口 IP 或获准网段，多个来源用逗号分隔。
+从 GHCR 拉取测试镜像 `ghcr.io/scye5/ep-mcp:http-test`。在宿主机防火墙限制来源，确认 30765 未被占用，并务必将 `EP_HTTP_ALLOWED_NETWORKS` 设为服务端实际看到的 MCP 客户端出口 IP 或获准网段，多个来源用逗号分隔。留空、未设置或指定 /0 均会导致启动失败。
 
 ```sh
 docker pull ghcr.io/scye5/ep-mcp:http-test
@@ -16,15 +16,14 @@ docker run -d --rm --name ep-mcp-http-test --cap-drop ALL \
 
 来源按 TCP 对端地址校验，忽略 X-Forwarded-For。若网关做地址转换，应在网关处限制真实客户端来源。测试完成后运行 `docker stop ep-mcp-http-test` 并关闭测试端口。
 
-## Hermes
+## 通用 MCP 连接参数
 
-```yaml
-mcp_servers:
-  ep:
-    url: http://159.226.170.75:30765/mcp
-    timeout: 180
-    connect_timeout: 60
-    enabled: true
-```
+| 参数 | 值 |
+| --- | --- |
+| 传输方式 | Streamable HTTP |
+| 服务地址 | `http://159.226.170.75:30765/mcp` |
+| 认证 | 无，禁止发送凭据 |
+
+客户端按自身格式配置连接和超时。`EP_HTTP_ALLOWED_NETWORKS` 仅由服务器管理员设置。
 
 无需设置 Host 或认证请求头。调用 `get_runtime_config` 检查 EP 为 offline、档案为 live。可切换档案模式，无法启用私有实时 EP，未开放登录或绑定接口。此入口不能用于真实私有候选体验收。

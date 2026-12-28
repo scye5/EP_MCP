@@ -135,8 +135,11 @@ def build_features(
             "Localization confidence is undetermined (null): sigma, P_chance and P_id "
             "were not computed; F00 p_chance stays missing and no counterpart was matched."
         )
-    put("F00", "has_counterpart", has_counterpart)
-    put("F00", "has_optical_or_ir", has_optical_or_ir)
+    if summary.decision == "density_unavailable":
+        notes.append("Selection-matched local density is missing; the counterpart decision is unresolved.")
+    else:
+        put("F00", "has_counterpart", has_counterpart)
+        put("F00", "has_optical_or_ir", has_optical_or_ir)
     if candidate.field.optical_limit_mag is not None:
         put("F00", "optical_limit_mag", candidate.field.optical_limit_mag)
         put(

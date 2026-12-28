@@ -112,7 +112,7 @@ def test_missing_local_density_is_kept_null_without_confidence():
     assert dossier.verdict.label == "insufficient"
 
 
-def test_density_is_required_once_confidence_is_set():
+def test_missing_density_keeps_the_confirmed_radius_but_withholds_classification():
     repository = _Repository()
     candidate = repository.candidate.model_copy(
         update={
@@ -123,5 +123,10 @@ def test_density_is_required_once_confidence_is_set():
         }
     )
     repository.candidate = candidate
-    with pytest.raises(ValueError, match="local_density_per_deg2 is required"):
-        ScreeningService(repository).screen()
+    dossier = ScreeningService(repository).screen().dossiers[0]
+    assert dossier.crossmatch.decision == "density_unavailable"
+    assert dossier.crossmatch.base_localization.confidence == 0.9
+    assert dossier.crossmatch.p_chance is None
+    assert dossier.crossmatch.n_within_radius is None
+    assert "has_counterpart" not in dossier.features["F00"]
+    assert dossier.verdict.label == "insufficient"

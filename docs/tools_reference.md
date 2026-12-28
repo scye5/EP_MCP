@@ -10,7 +10,7 @@ Use `tools/list` to retrieve the JSON argument and output schemas of the read-on
 | `get_ep_observation` | Read authorized WXT SO detail with live candidate discovery enabled, or use ObsID and detector for navigation. | `{"so_id":3181276}` |
 | `list_ep_candidates`              | Page processed snapshots and optionally filter by observation time                              | `{"limit":2}`                                                                                                                                                        |
 | `list_ep_transient_candidates`    | Query authorized WXT/SY01 detections within a time window and optional cone                     | `{"start":"2025-08-02T00:00:00Z","end":"2025-08-03T00:00:00Z","cone":{"center":{"ra_deg":303.321,"dec_deg":24.814,"frame":"FK5_J2000"},"radius":0.15,"unit":"deg"}}` |
-| `search_ep_alerts` | Native EP alert search. The current Swagger contract leaves this operation unavailable. | `{"window":{"start":"2025-08-02T10:20:00Z","end":"2025-08-02T11:10:00Z"}}` |
+| `search_ep_alerts` | Search a configured public GCN EP/WXT Notices capture by trigger time, cone and minimum SNR. | `{"window":{"start":"2025-08-02T10:20:00Z","end":"2025-08-02T11:10:00Z"}}` |
 | `get_ep_alerts` | Search public GCN Circulars and ATels by name or labeled EP identifier, with an optional publication window. | `{"name":"EP250802a","window":{"start":"2025-08-02T00:00:00Z","end":"2025-08-09T00:00:00Z"}}` |
 | `get_ep_candidate`                | Retrieve one normalized detection and its provenance                                            | `{"candidate_id":"SIM-001"}`                                                                                                                                         |
 | `validate_ep_measurements`        | Validate metadata, product references, TA records and cross-product consistency                 | `{"candidate_id":"SIM-001"}`                                                                                                                                         |
@@ -36,7 +36,7 @@ The server prefers atelParser for ATel publication downloads when version 1.0.2 
 
 Use `{"atel_publication_id":16584}` to read a known ATel directly. This selector defaults to ATel and accepts an optional publication window or target filter. Include `"sources":["atel","gcn"]` and a target selector or window to also search GCN. Searches without an ATel publication number use the public ATel index to discover matching publication numbers.
 
-Each entry in `result.sources` reports its own status, matching publications and, for GCN, any continuation. To continue a GCN search, pass its `next_cursor` as `gcn_cursor` with the same query and `sources: ["gcn"]`. ATel reads up to five in-window hits per query and can return index metadata with `partial` status when publication details are inaccessible. The tool returns one record per publication with its source, link, and available `position`, `pos_err` and significance. Unreported, ambiguous and unsupported prose fields stay null. The explicit `ep_fxt` source requires a TDIC token and an authorized query contract, and currently reports `unsupported`.
+Each entry in `result.sources` reports its own status, matching publications and, for GCN, any continuation. To continue a GCN search, pass its `next_cursor` as `gcn_cursor` with the same query and `sources: ["gcn"]`. ATel reads up to five in-window hits per query and can return index metadata with `partial` status when publication details are inaccessible. The tool returns one record per publication with its source, link, and available `position`, `pos_err` and significance. Unreported, ambiguous and unsupported prose fields stay null. The explicit `ep_fxt` source reports `unsupported` pending verification of the native endpoint, access scope and response schema.
 
 ## Public EP coverage
 
@@ -97,3 +97,11 @@ EPSA results carry `items`, native field `units`, truncation and provenance unde
 Read `structuredContent.status` for `ok`, `empty`, `partial`, `unavailable`, `invalid_input` or `error`. Inspect individual provider outcomes for coverage, warnings and continuation. A partial result can still contain scientific evidence.
 
 Read `ep://capabilities` for candidate source, local snapshot availability and optional live access status. Read detailed JSON at the returned `details.uri` in the same connection. `result.report_sha256` and `result.dossier_sha256` cover the exact report and dossier resource bytes, respectively. The result store keeps up to 16 results, at most 16 MiB total and 8 MiB per result. Its contents expire on eviction or connection shutdown. [Scientific workflow](scientific_workflow.md)
+
+### Consolidated tools
+
+Tool discovery advertises get_ep_products (inventory, manifest, metadata,
+processed), get_ep_ta_reviews (history, latest), and search_ep_fxt
+(observations, measurements). Supply an action and a query object containing
+the existing operation parameters. Existing tool names remain callable.
+Each action retains its original permissions, pagination and result shape.

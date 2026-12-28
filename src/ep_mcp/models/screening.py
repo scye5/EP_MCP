@@ -9,6 +9,8 @@ from ep_mcp.models import Positive, Probability, Record, Text, canonical_record_
 Fraction = Annotated[float, Field(ge=0, le=1)]
 
 Nonnegative = Annotated[float, Field(ge=0)]
+GAIA_DENSITY_G_LIMIT = 20.0
+GAIA_DENSITY_AREA_DEG2 = 0.25
 
 Label = Literal[
     "XRB-like",
@@ -35,6 +37,7 @@ CrossmatchDecision = Literal[
     "no_counterpart",
     "p_chance_too_high",
     "confidence_undetermined",
+    "density_unavailable",
 ]
 RecommendedAction = Literal[
     "follow_up_now",
@@ -158,7 +161,7 @@ class CounterpartEntry(Record):
     catalog_id: Text
     ra_deg: Annotated[float, Field(ge=0, lt=360)]
     dec_deg: Annotated[float, Field(ge=-90, le=90)]
-    pos_error_arcsec: Nonnegative = 0.0
+    pos_error_arcsec: Nonnegative | None = 0.0
     gaia: GaiaMeasurement | None = None
     wise: WiseMeasurement | None = None
     lamost: LamostMeasurement | None = None
@@ -179,11 +182,11 @@ class FieldContext(Record):
         default=None,
         description=(
             "Measured local source density n(<= m_lim) in deg^-2; null when the dataset "
-            "does not supply one. A value is required once localization confidence is set."
+            "does not supply one. Probabilistic matching requires a measured density."
         ),
     )
-    density_magnitude_limit: float = 20.0
-    density_area_deg2: Positive = 0.25
+    density_magnitude_limit: float = GAIA_DENSITY_G_LIMIT
+    density_area_deg2: Positive = GAIA_DENSITY_AREA_DEG2
     extinction_ebv: Nonnegative | None = None
     optical_limit_mag: float | None = Field(
         default=None,
@@ -285,7 +288,7 @@ class CrossmatchSummary(Record):
     base_localization: ScreeningLocalization
     sigma_sys_arcsec: Nonnegative
     local_density_per_deg2: Nonnegative | None = None
-    n_within_radius: Annotated[int, Field(ge=0)]
+    n_within_radius: Annotated[int, Field(ge=0)] | None
     decision: CrossmatchDecision
     sigma_ep_arcsec: Positive | None = None
     match_radius_arcsec: Positive | None = None

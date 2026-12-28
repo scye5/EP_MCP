@@ -101,3 +101,27 @@ ROSAT 2RXS 优先读取 NADC 计数率，再由 VizieR 提供能量流量。按�
 | `--ep-timeout` | `EP_LIVE_TIMEOUT` | 每次 TDIC 请求 25 秒，包含允许的重试；上限 120 秒 |
 
 实时查询窗口使用带时区的 ISO 8601 整秒时间戳，跨度最多三天。TDIC 会严格筛选位于边界时间之间的观测，并为每次观测和 CMOS 选择最新版本。在终端运行 `ep-mcp login`，按提示输入邮箱和 API 密码。使用明确获授权的时间窗口，通过 `ep-mcp --tdic-session --ep-mode live --archive-mode offline` 启动服务。通过 `ep://capabilities` 查看实际生效的访问状态；更改时间窗口或凭据时，请重启专用进程。[安全和访问](../SECURITY-cn.md)
+
+### 公开 WXT Notices 快照
+
+将 GCN Kafka 的 `gcn.notices.einstein_probe.wxt.alert` 主题消息正文保留为
+JSONL，每行一条原始 Notice。用 `--ep-wxt-notices-path /path/wxt.jsonl`
+或 `EP_WXT_NOTICES_PATH` 指定服务端文件。Docker 部署时可将文件只读挂载，
+并使用容器内路径。工具调用无需 TDIC，`--ep-alerts-live` 仅控制另一个工具的公开通报查询。
+
+`search_ep_alerts` 可以组合 `window`（含端点的触发时刻）、
+`cone`（告警报告位置与锥中心的球面距离）和 `significance`（下限包含等值）。
+显著性指定 `metric: image_snr` 或 `metric: rate_snr`、`minimum`、
+GCN 字段定义 `definition`，以及可选的 `unit: dimensionless`。
+缺少筛选所需位置或 SNR 的记录会报告为部分结果。
+
+每次调用读取一次快照。支持 schema v4.1.0、v7.3.0 和 v7.4.0，上限 1 MiB
+和 1,000 行。保留单条 Notice 的原始字段、事件 ID、修订和来源指纹。
+结果的时间覆盖取决于采集范围。文件缺失或无法读取返回 `unavailable`。
+
+已有触发号时，可用 [Astro-COLIBRI 原始通报接口](https://www.astro-colibri.science/apidoc)
+下载可用的 Notice，并将每个 JSON 对象写成一行。例如
+[WXT 触发 01709251028](https://astro-colibri.science/voevent?trigger_id=01709251028)
+返回 GCN WXT v4.1.0 消息。保留返回的 `$schema`、触发号和原始字段，并随快照记录获取 URL。
+该接口按已知触发号取单条通报，快照覆盖范围由实际取得的记录决定。
+[NASA GCN Einstein Probe](https://gcn.nasa.gov/missions/einstein-probe)

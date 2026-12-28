@@ -86,6 +86,15 @@ def _parse_nested(value: str) -> object:
     return parsed
 
 
+def native_key(context: SourceContext, key: str) -> str:
+    """Map the detail projection without inserting aliases into the native payload."""
+    if context.serializer == "TDICSourceObservation":
+        return {"id": "so_id", "obs_time": "obs_start", "significance": "src_significance"}.get(
+            key, key
+        )
+    return key
+
+
 def normalize(
     raw: SourceObservation,
     context: SourceContext,
@@ -101,11 +110,12 @@ def normalize(
     def project(section: str, model: type[Section]) -> Section:
         result = {}
         for key in model.model_fields:
-            if key in {"radius_arcsec", "reported_radius_arcsec"} or key not in payload:
+            field = native_key(context, key)
+            if key in {"radius_arcsec", "reported_radius_arcsec"} or field not in payload:
                 continue
             target = f"{section}.{key}"
-            locators[target] = key
-            value = payload[key]
+            locators[target] = field
+            value = payload[field]
             if value is None or isinstance(value, str) and not value.strip():
                 continue
             try:

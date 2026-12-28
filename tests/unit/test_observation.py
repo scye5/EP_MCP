@@ -71,6 +71,7 @@ def test_synthetic_snapshots(resolver):
 
 def test_offline_independent_policy_and_serializer(tmp_path):
     config = yaml.safe_load(POLICY.read_text())
+    del config["verified_wxt"]
     config["inferred"]["WXT"]["pos_err_containment_probability"] = 0.8
     path = tmp_path / "policy.yaml"
     path.write_text(yaml.safe_dump(config))
@@ -150,19 +151,19 @@ def test_reported_error_conversion_is_separate_from_wxt_default(
             "metadata.native_pos_err_unit",
         )
     if instrument == "WXT":
-        assert radius.status == "policy_default" and "scientific_defaults.yaml v4" in radius.evidence
+        assert radius.status == "policy_default" and "scientific_defaults.yaml v5" in radius.evidence
         assert radius.inputs == ("metadata.adopted_radius_arcsec",)
         assert not radius.assumptions
-        assert row.metadata["pos_err_containment_probability"].status == "inferred"
+        assert row.metadata["pos_err_containment_probability"].status == "confirmed"
         assert (
-            "scientific_defaults.yaml v4"
+            "maintainer confirmation"
             in row.metadata["pos_err_containment_probability"].evidence
         )
 
 
 def test_wxt_default_supplies_no_containment(tmp_path):
     config = yaml.safe_load(POLICY.read_text())
-    del config["inferred"]["WXT"]["pos_err_containment_probability"]
+    del config["verified_wxt"]
     path = tmp_path / "policy.yaml"
     path.write_text(yaml.safe_dump(config))
     resolver = MetadataResolver(path)
@@ -235,7 +236,7 @@ def test_serialized_candidate_matrix(tmp_path, resolver):
             "policy_default",
         ),
         "native_pos_err_unit": ("arcmin", "policy_default"),
-        "pos_err_containment_probability": (0.9, "inferred"),
+        "pos_err_containment_probability": (0.9, "confirmed"),
         "flux_energy_band_kev": ([0.1, 6.0], "inferred"),
         "flux_absorption": (None, "unknown"),
     }

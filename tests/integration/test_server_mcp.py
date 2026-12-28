@@ -35,9 +35,16 @@ XRAY = {"position": POSITION, "radius_arcsec": 90}
 CANDIDATE = {"candidate_id": "SIM-001"}
 EXPECTED = {
     "check_ep_coverage",
-    "get_data_inventory",
-    "get_data_product_reference",
-    "search_fxt_observations",
+    "get_ep_products",
+    "search_ep_fxt",
+    "list_recent_wxt_detections",
+    "get_ep_ta_reviews",
+    "list_pipeline_no_match_history",
+    "search_wxt_observations",
+    "get_ep_measurement_history",
+    "get_ep_first_observation",
+    "search_wxt_history",
+    "resolve_ep_target",
     "get_ep_observation",
     "list_ep_transient_candidates",
     "search_ep_alerts",
@@ -149,7 +156,7 @@ def test_stdio_workflow(tmp_path):
                 assert candidate["provenance"]["context"]["synthetic"]
                 assert (
                     candidate["metadata"]["pos_err_containment_probability"]["status"]
-                    == "inferred"
+                    == "confirmed"
                 )
                 first_validation = await call(
                     "validate_ep_measurements", CANDIDATE, "partial"

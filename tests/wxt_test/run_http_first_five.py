@@ -17,7 +17,7 @@ from typing import Any
 
 import httpx
 from jsonschema import Draft202012Validator
-from mcp import ClientSession
+from mcp import ClientSession, types
 from mcp.client.streamable_http import streamable_http_client
 from pydantic import AnyUrl
 
@@ -46,12 +46,21 @@ def check_observation(row: Json, obs: Json) -> None:
     for key in ("id", "obs_id", "source_id"):
         if str(obs["identity"][key]) != str(row[key]):
             raise CheckError(f"Identity mismatch: {key}")
-    for key in ("ra", "dec"):
-        if obs["localization"][key] != float(row[key]):
-            raise CheckError(f"Position mismatch: {key}")
-    if obs["photometry"]["flux"] != float(row["flux"]):
-        raise CheckError("Flux mismatch")
     provenance = obs["provenance"]
+    detail = provenance["context"]["serializer"] == "TDICSourceObservation"
+    if detail:
+        native = provenance["payload"]
+        if (str(native["so_id"]) != str(row["id"]) or obs["pipeline"]["detnam"] != row["detnam"]
+                or obs["identity"]["index_in_det"] != int(row["index_in_det"])
+                or native["obs_start"].removesuffix("Z") != row["obs_time"].removesuffix("Z")):
+            raise CheckError("SO detail does not match the exported detection")
+    for key in ("ra", "dec"):
+        value = obs["localization"][key]
+        if (round(value, 3) if detail else value) != float(row[key]):
+            raise CheckError(f"Position mismatch: {key}")
+    flux = obs["photometry"]["flux"]
+    if (float(format(flux, ".2e")) if detail else flux) != float(row["flux"]):
+        raise CheckError("Flux mismatch")
     if (
         provenance["context"]["synthetic"] is not False
         or provenance["quarantined"]
@@ -131,8 +140,9 @@ async def read_detail(session: ClientSession, body: Json, path: Path) -> Json:
 
 
 async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path,
-              *, live_ep: bool = False) -> int:
-    failed = incomplete = False
+              *, live_ep: bool = False, direct: bool = False) -> int:
+    failed = False
+    incomplete = direct
     async with (
         httpx.AsyncClient(
             headers=headers, trust_env=False, follow_redirects=False, timeout=300
@@ -140,12 +150,24 @@ async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path,
         streamable_http_client(url, http_client=http) as streams,
         ClientSession(streams[0], streams[1]) as session,
     ):
-        await session.initialize()
-        tools = {tool.name: tool for tool in (await session.list_tools()).tools}
-        if not set(TOOLS).issubset(tools):
+        async with asyncio.timeout(90):
+            await session.initialize()
+            tools = {} if direct else {
+                tool.name: tool for tool in (await session.list_tools()).tools
+            }
+
+        async def call(name: str, arguments: Json) -> types.CallToolResult:
+            if not direct:
+                return await session.call_tool(name, arguments)
+            params = types.CallToolRequestParams(name=name, arguments=arguments)
+            return await session.send_request(
+                types.ClientRequest(types.CallToolRequest(params=params)), types.CallToolResult
+            )
+
+        if not direct and not set(TOOLS).issubset(tools):
             raise CheckError("Required EP tools unavailable")
         if live_ep:
-            if "set_runtime_config" not in tools:
+            if not direct and "set_runtime_config" not in tools:
                 raise CheckError("Session mode switching unavailable")
             # This is a new connection with no science calls. Never discard results.
             settings: Json = {"ep_mode": "live", "archive_mode": "live", "clear_cache": False}
@@ -154,7 +176,8 @@ async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path,
                 if not (start_time and end_time):
                     raise CheckError("Supply both EP_LIVE_START_TIME and EP_LIVE_END_TIME")
                 settings["window"] = {"start": start_time, "end": end_time}
-            switch = await session.call_tool("set_runtime_config", settings)
+            async with asyncio.timeout(90):
+                switch = await call("set_runtime_config", settings)
             state = switch.structuredContent or {}
             if (switch.isError or state.get("status") not in ("ok", "unchanged")
                     or state.get("ep_mode") != "live" or state.get("archive_mode") != "live"
@@ -164,16 +187,16 @@ async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path,
             for row in rows:
                 for name in TOOLS:
                     start = time.monotonic()
-                    entry: Json = {"id": row["id"], "tool": name}
+                    entry: Json = {"id": row["id"], "tool": name, "discovery_skipped": direct}
                     try:
                         async with asyncio.timeout(360):
-                            reply = await session.call_tool(
+                            reply = await call(
                                 name, {"candidate_id": str(row["id"])}
                             )
                             body = reply.structuredContent
                             if reply.isError or not body:
                                 raise CheckError("MCP tool error")
-                            if schema := tools[name].outputSchema:
+                            if not direct and (schema := tools[name].outputSchema):
                                 Draft202012Validator(schema).validate(body)
                             if (
                                 body["synthetic"] is not False
@@ -188,6 +211,8 @@ async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path,
                             path = output / f"{row['id']}-{name}.json"
                             detail = await read_detail(session, body, path)
                             gaps = check_result(row, name, body, detail)
+                            if direct:
+                                gaps.append("Tool discovery and output schema verification skipped")
                             incomplete |= bool(gaps)
                             entry.update(
                                 check="incomplete" if gaps else "ok", gaps=gaps
@@ -219,6 +244,8 @@ async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path,
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default=os.getenv("EP_MCP_URL"))
+    parser.add_argument("--direct", action="store_true",
+                        help="Diagnose tools/list transfer failures. Skip discovery and schema checks, always report incomplete or failed.")
     parser.add_argument("--live-ep", action="store_true",
                         help="Require live EP in this new session. Preserve its initial cache.")
     parser.add_argument(
@@ -254,7 +281,8 @@ def main() -> int:
     rows = first_five(args.export)
     args.output.mkdir(parents=True, mode=0o700, exist_ok=False)
     try:
-        return asyncio.run(run(str(url), headers, rows, args.output, live_ep=args.live_ep))
+        return asyncio.run(run(str(url), headers, rows, args.output, live_ep=args.live_ep,
+                               direct=args.direct))
     except Exception as exc:
         while isinstance(exc, BaseExceptionGroup):
             exc = exc.exceptions[0]

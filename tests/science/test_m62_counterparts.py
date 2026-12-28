@@ -97,7 +97,8 @@ def test_wxt_and_fxt_radii_remain_scoped(cases):
     wxt = cases["ep260729a"]["localization"]
     assert wxt["reported_radius_arcsec"]["value"] == 180
     assert wxt["search_radius_arcsec"] / 60 == 3.5
-    assert wxt["analysis_confidence"]["status"] == "inferred"
+    assert wxt["analysis_confidence"]["status"] == "confirmed"
+    assert wxt["ep_sigma_arcsec"] == pytest.approx(180 / math.sqrt(2 * math.log(10)))
     fxt = cases["ep241109a"]["localization"]
     assert fxt["search_radius_arcsec"] == fxt["reported_radius_arcsec"]["value"] == 15
     assert fxt["analysis_confidence"]["status"] == "confirmed"

@@ -27,7 +27,8 @@ from ep_mcp.adapters.http import (
     HttpPolicy,
 )
 from ep_mcp.models import Provenance
-from ep_mcp.models.archive import Cone
+from ep_mcp.models.tdic import WXTMeasurement
+from ep_mcp.models.archive import Cone, EquatorialPosition
 from ep_mcp.models.ep_api import (
     CandidateQuery,
     EPMetadataRead,
@@ -49,7 +50,7 @@ from ep_mcp.models.observation import (
     SourceContext,
     SourceObservation,
 )
-from ep_mcp.services.coordinates import radius_in, transform
+from ep_mcp.services.coordinates import radius_in, separation_arcsec, transform
 from ep_mcp.services.ep_products import TDIC_ORIGIN, preview_references
 from ep_mcp.services.metadata import MeasurementMetadata, MetadataResolver
 from ep_mcp.services.normalize import normalize
@@ -383,6 +384,7 @@ class LiveEPProvider(AuthenticatedTDIC):
         self._measurement_metadata = measurement_metadata
         self._query = query.model_copy(deep=True) if query is not None else None
         self._rows: tuple[Observation, ...] | None = None
+        self._details: dict[str, Observation] = {}
         self._context: SourceContext | None = None
 
     async def __aenter__(self) -> Self:
@@ -400,10 +402,12 @@ class LiveEPProvider(AuthenticatedTDIC):
 
     async def __aexit__(self, *args: object) -> None:
         self._rows = self._context = None
+        self._details.clear()
         await super().__aexit__(*args)
 
     def _invalidate(self, kind: Literal["expired", "revoked"]) -> None:
         super()._invalidate(kind)
+        self._details.clear()
         self._rows = self._context = None
 
     @property
@@ -426,7 +430,51 @@ class LiveEPProvider(AuthenticatedTDIC):
         if not DECIMAL_ID.fullmatch(detection_id):
             raise InvalidCandidateID("TDIC lookup requires a decimal candidate ID.")
         row = candidate_by_id(iter(self._snapshot()), detection_id)
+        if row is None:
+            row = self._details.get(detection_id)
         return row.model_copy(deep=True) if row is not None else None
+
+    @staticmethod
+    def detail_measurement(body: dict[str, JsonValue], so_id: int) -> WXTMeasurement:
+        """Validate identity before publishing the native document or its projection."""
+        row = _validate(WXTMeasurement, body.get("data"), "Malformed WXT detail.")
+        if row.so_id != so_id:
+            raise LiveEPError("invalid_response", "TDIC returned a different SO ID.")
+        return row
+
+    async def resolve_missing(self, detection_id: str) -> None:
+        """Resolve an older revision without changing latest-only snapshot enumeration."""
+        query = self._query
+        if (
+            query is None or not DECIMAL_ID.fullmatch(detection_id)
+            or not 1 <= int(detection_id) <= 2147483647
+            or self.get_candidate(detection_id) is not None
+        ):
+            return
+        body, evidence = await self.source_observation_detail(int(detection_id))
+        data = body["data"]
+        assert isinstance(data, dict)
+        context = self.context.model_copy(update={
+            "origin": evidence.source_url, "retrieved_at": evidence.retrieved_at,
+            "instrument": "WXT", "serializer": "TDICSourceObservation",
+        })
+        evidence.field_locator = "/data"
+        obs = normalize(SourceObservation.model_validate(data), context, self._resolver,
+                        api=evidence)
+        if obs.timing.obs_time is None or obs.provenance.quarantined:
+            raise LiveEPError("invalid_response", "Invalid WXT detail astrometry or time.")
+        if not query.start < obs.timing.obs_time < query.end:
+            return
+        if query.cone is not None:
+            loc = obs.localization
+            if loc.ra is None or loc.dec is None:
+                return
+            point = EquatorialPosition(ra_deg=loc.ra, dec_deg=loc.dec, frame="FK5_J2000")
+            if separation_arcsec(query.cone.center, point) > radius_in(query.cone, "arcsec"):
+                return
+        if len(self._details) >= 128:
+            self._details.pop(next(iter(self._details)))
+        self._details[detection_id] = obs
 
     async def search_candidates(self, query: CandidateQuery) -> WXTCandidateBatch:
         """Run a per-call TDIC query without replacing the connection's snapshot."""
@@ -524,6 +572,7 @@ class LiveEPProvider(AuthenticatedTDIC):
         body, evidence = await self._read(f"/ep/api/datacenter/source_observation/{so_id}")
         if not isinstance(body, dict):
             raise LiveEPError("invalid_response", "Expected a TDIC source observation object.")
+        self.detail_measurement(body, so_id)
         evidence.record_id = str(so_id)
         return body, evidence
 

@@ -18,6 +18,7 @@ from ep_mcp.adapters.live_ep import (
 from ep_mcp.adapters.tdic_login import _token
 from ep_mcp.config import ConfigurationError, parse_config
 from ep_mcp.http_transport import create_http_app, serve_http
+from ep_mcp.tools.registration import Publication
 
 ORIGIN = "https://ep.example.org"
 A, B = "a" * 43, "b" * 43
@@ -112,6 +113,11 @@ def test_restrict_ingress(tmp_path, monkeypatch):
 
 
 def test_lease_isolation(tmp_path, monkeypatch):
+    # Permit labeled mock replies in this test so each binding can prove which snapshot it sees.
+    monkeypatch.setattr(
+        Publication, "_withhold_synthetic", staticmethod(lambda reply, details: False)
+    )
+
     async def verify(credential):
         if credential.token.get_secret_value() not in ("mock1", "mock2"):
             raise LiveEPError("authentication", "rejected")
@@ -187,7 +193,9 @@ def test_lease_isolation(tmp_path, monkeypatch):
                 },
             }
             r = c.post("/mcp", headers=h, json=call)
-            assert r.json()["result"]["structuredContent"]["status"] == "ok"
+            body = r.json()["result"]["structuredContent"]
+            assert body["status"] == "ok" and body["synthetic"]
+            assert body["result"]["identity"]["id"] == str(100 + n)
             assert "mock" + str(n) not in r.text and key not in r.text
         stolen = sessions[0] | headers(B)
         assert c.post("/mcp", headers=stolen, json=call).status_code == 404

@@ -13,6 +13,7 @@ from ep_mcp.adapters.http import HttpPolicy
 from ep_mcp.adapters.mission_tables import (
     ErositaCatalogueProvider,
     RosatCoverageProvider,
+    RosatHeasarcProvider,
 )
 from ep_mcp.adapters.ned import NedProvider
 from ep_mcp.adapters.nadc import Search, prefer_nadc
@@ -26,6 +27,7 @@ from ep_mcp.models import ProviderOutcome, Record
 from ep_mcp.models.archive import (
     ArchiveQueryResult,
     ArchiveRecord,
+    CatalogueSourceCount,
     Cone,
     Counterpart,
     EventRecord,
@@ -182,7 +184,7 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
             ),
         )
 
-    policy = HttpPolicy(total_seconds=config.archive_timeout)
+    policy = HttpPolicy(total_seconds=config.archive_timeout * 0.8)
     simbad_page_timeout = min(15, config.archive_timeout / 3)
     simbad_policy = HttpPolicy(
         connect_seconds=min(5, simbad_page_timeout),
@@ -222,9 +224,24 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
             page_size=min(250, config.archive_gaia_rows),
             cone_timeout=0.55 * config.archive_timeout,
             fallback_to_aip=True,
+            screening_async=True,
         )
     )
-    rosat = await stack.enter_async_context(RosatProvider(limit=25, policy=policy))
+    rosat = await stack.enter_async_context(RosatProvider(
+        limit=25, policy=policy.model_copy(update={"total_seconds": config.archive_timeout * 0.30})
+    ))
+    rosat_heasarc = await stack.enter_async_context(RosatHeasarcProvider(
+        limit=25, policy=policy.model_copy(update={"total_seconds": config.archive_timeout * 0.25})
+    ))
+
+    async def rosat_catalogue(region: Cone) -> XRAY:
+        direct = await rosat.cone_search(region)
+        if direct.query_complete or direct.items or direct.outcome.status == "invalid_input":
+            return direct
+        fallback = await rosat_heasarc.cone_search(region)
+        fallback.evidence = direct.evidence + fallback.evidence
+        fallback.warnings += (f"VizieR 2RXS incomplete ({direct.outcome.detail or direct.outcome.status}).",)
+        return fallback
     erosita = await stack.enter_async_context(
         ErositaCatalogueProvider(
             limit=25,
@@ -248,7 +265,7 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
         )
 
     coverage = await stack.enter_async_context(RosatCoverageProvider(policy=policy))
-    gcn = await stack.enter_async_context(GcnProvider())
+    gcn = await stack.enter_async_context(GcnProvider(policy=policy.model_copy(update={"max_bytes": 150_000})))
     # Enter the point-query providers independently so the exit stack also cleans up
     # a partial startup.
     hiligt_rosat = await stack.enter_async_context(
@@ -266,9 +283,9 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
         )
 
     rosat_search = (
-        prefer_rosat(rosat.cone_search, config.archive_timeout)
+        prefer_rosat(rosat_catalogue, config.archive_timeout)
         if config.nadc_first
-        else rosat.cone_search
+        else rosat_catalogue
     )
     simbad_search: Search = simbad.cone_search
     ned_search: Search = ned.cone_search
@@ -304,8 +321,15 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
         ),
         setup.call("GCN Circulars", None, "search_events", EVENTS, circulars),
         public_live=True,
+        gaia_screening=CatalogueSearch(setup.call(
+            "Gaia", "DR3", "cone_search", CATALOGUE, gaia.screening_sources
+        )),
+        gaia_screening_count=setup.call(
+            "Gaia", "DR3", "screening_source_count", ArchiveQueryResult[CatalogueSourceCount],
+            gaia.screening_count,
+        ),
         direct_rosat=setup.call(
-            "ROSAT", "2RXS", "cone_search", XRAY, rosat.cone_search
+            "ROSAT", "2RXS", "cone_search", XRAY, rosat_catalogue
         ),
         wise_cache=QueryCache(config.archive_cache_seconds),
         nadc_first=config.nadc_first,

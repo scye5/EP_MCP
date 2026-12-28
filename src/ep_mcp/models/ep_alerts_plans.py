@@ -6,7 +6,7 @@ from typing import Annotated, Generic, Literal, Protocol, Self, TypeVar
 from pydantic import AwareDatetime, ConfigDict, Field, model_validator
 
 from ep_mcp.models import Epoch, Probability, Provenance, Record, Text
-from ep_mcp.models.archive import Cone, EquatorialPosition, TimeWindow
+from ep_mcp.models.archive import Cone, EquatorialPosition, Frame, NativeQuantity, TimeWindow
 from ep_mcp.models.ep_coverage import Instrument
 from ep_mcp.models.observation import NativeID, Nonnegative
 
@@ -30,6 +30,7 @@ class AlertUncertainty(Record):
     systematic_included: bool | None = None
     reported_radius: Nonnegative | None = None
     reported_unit: Literal["deg", "arcmin", "arcsec"] | None = None
+    reported_qualifier: Text | None = None
 
 
 class AlertSignificance(Record):
@@ -48,18 +49,27 @@ class AlertSignificanceThreshold(Record):
     unit: Text | None = None
 
 
-class EPAlert(Record):
+class _AlertRecord(Record):
     event_id: Text | None = None
     trigger_ids: tuple[Text, ...] = ()
     obs_id: Text | None = None
     revision: NativeID | None = None
     trigger_epoch: Epoch | None = None
     issued_epoch: Epoch | None = None
-    position: EquatorialPosition | None = None
     uncertainty: AlertUncertainty | None = None
     significance: AlertSignificance | None = None
     provenance: Provenance | None = None
     synthetic: bool
+
+
+class EPAlert(_AlertRecord):
+    position: EquatorialPosition | None = None
+
+
+class ReportedAlertPosition(Record):
+    ra_deg: Annotated[float, Field(ge=0, lt=360)]
+    dec_deg: Annotated[float, Field(ge=-90, le=90)]
+    frame: Frame | None = None
 
 
 class EPAlertSearch(Record):
@@ -157,12 +167,22 @@ class EPAlertLookup(Record):
         return self
 
 
-class PublishedEPAlert(EPAlert):
+class ReportedSignalToNoise(Record):
+    value: Nonnegative
+    unit: Literal["dimensionless"] = "dimensionless"
+    approximate: bool
+
+
+class PublishedEPAlert(_AlertRecord):
     model_config = ConfigDict(serialize_by_alias=True)
 
     source: AlertSource
     publication_id: Text
     subject: Text
+    position: ReportedAlertPosition | None = None
+    observation_start: Epoch | None = None
+    net_exposure: NativeQuantity | None = None
+    signal_to_noise: ReportedSignalToNoise | None = None
     so_id: NativeID | None = None
     id: NativeID | None = None
     uncertainty: AlertUncertainty | None = Field(
@@ -186,7 +206,7 @@ class EPAlertLookupResult(Record):
 
 
 class EPAlertUnavailable(Record):
-    """The EP Swagger contract currently supplies no alert operation."""
+    """No configured source for public WXT Notice search."""
 
     status: Literal["unsupported"] = "unsupported"
     items: None = None

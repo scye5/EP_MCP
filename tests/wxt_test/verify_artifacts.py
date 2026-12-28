@@ -59,13 +59,13 @@ def verify_run(run: Path, candidate_ids: set[str]) -> dict[str, object]:
                     report = json.loads(data)
                     validation_outcomes[report["outcome"]] += 1
                     findings = report["findings"]
-                    for field in (
-                        "flux_energy_band_kev",
-                        "pos_err_containment_probability",
+                    for field, expected in (
+                        ("flux_energy_band_kev", "inferred"),
+                        ("pos_err_containment_probability", "confirmed"),
                     ):
                         assert (
                             findings[f"metadata_fields.metadata.{field}"]["status"]
-                            == "inferred"
+                            == expected
                         )
                     assert findings["numerical_light_curve"]["status"] == "skipped"
                     assert findings["numerical_spectrum"]["status"] == "skipped"

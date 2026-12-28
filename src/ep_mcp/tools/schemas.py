@@ -13,6 +13,7 @@ from pydantic import (
     model_validator,
 )
 
+from ep_mcp.models.tdic import TDICSummary
 from ep_mcp.models import Digest, EnergyBand, Provenance, ProviderOutcome, Record
 from ep_mcp.models.archive import (
     ArchiveQueryResult,
@@ -227,6 +228,12 @@ class VetInput(AssociationInput):
 
 
 class ScreenInput(Record):
+    tdic_query: CandidateQuery | None = Field(
+        default=None, description="Authorized WXT discovery window and optional cone."
+    )
+    batch_size: int = Field(
+        default=5, ge=1, le=8, description="Maximum TDIC rows to assess before ranking."
+    )
     candidate_ids: list[Identifier] | None = Field(
         default=None,
         max_length=100,
@@ -370,8 +377,15 @@ class TransientCandidateSummary(Record):
         )
 
 
+class CandidateDiscoveryInput(CandidateQuery):
+    review_type: Annotated[str, StringConstraints(min_length=1, max_length=80)] | None = Field(
+        default=None,
+        description="Exact TDIC quick-tool type, applied locally to the authorized result.",
+    )
+
+
 class CandidateDiscoveryResult(Record):
-    query: CandidateQuery
+    query: CandidateDiscoveryInput
     access_state: LiveEPAvailability
     access_scope: Literal["authorized"] | None = None
     release: str | None = None
@@ -385,6 +399,7 @@ class CandidateDiscoveryResult(Record):
     truncated: bool | None = None
     submitted_cone: Cone | None = None
     provenance: Provenance | None = None
+    upstream_count: int | None = None
     returned_count: int | None = None
     quarantined_count: int | None = None
     missing_time_count: int | None = None
@@ -411,6 +426,7 @@ class HistoricalFluxSummary(Record):
 
 
 class DossierSummary(Record):
+    tdic: TDICSummary | None = None
     historical_flux_examples: list[HistoricalFluxSummary] = Field(default_factory=list, max_length=12)
     historical_flux_count: int = 0
     allwise_linked_groups: int | None = None
@@ -448,6 +464,7 @@ class DossierSummary(Record):
             if row.quantity == "energy_flux" and row.provenance
         ]
         return cls(
+            tdic=dossier.tdic.summary if dossier.tdic else None,
             historical_flux_examples=fluxes[:12],
             historical_flux_count=len(fluxes),
             allwise_linked_groups=dossier.infrared.linked_groups if dossier.infrared and dossier.allwise and dossier.allwise.status!="unavailable" else None,

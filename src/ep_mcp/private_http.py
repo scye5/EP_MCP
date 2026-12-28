@@ -181,7 +181,7 @@ class PrivateEndpoint:
         if (
             scope["scheme"] != "https"
             or not peer
-            or not any(peer in net for net in self.networks)
+            or (self.networks and not any(peer in net for net in self.networks))
             or len(hosts) != 1
             or hosts[0] not in self.hosts
             or (origins and (len(origins) != 1 or origins[0] not in self.origins))

@@ -19,7 +19,6 @@ from ep_mcp.adapters.tdic_login import account_command, load_session
 from ep_mcp.adapters.ep import (
     EmptyEPProvider,
     EPProvider,
-    FixtureEPProvider,
     OfflineEPProvider,
 )
 from ep_mcp.adapters.ep_auth import (
@@ -42,6 +41,7 @@ from ep_mcp.adapters.ep_observations import (
 )
 from ep_mcp.adapters.epsa import EPSAProvider
 from ep_mcp.adapters.gcn import GcnProvider
+from ep_mcp.adapters.wxt_notices import WxtNoticeSnapshot
 from ep_mcp.adapters.http import HttpPolicy
 from ep_mcp.adapters.live_ep import LiveEPError, LiveEPProvider, live_ep_availability
 from ep_mcp.adapters.runtime import open_archives
@@ -58,7 +58,6 @@ from ep_mcp.services.product_manifest import (
     ProductManifestService,
 )
 from ep_mcp.services.screening import (
-    FixtureScreeningRepository,
     ScreeningRepository,
     ScreeningService,
 )
@@ -126,8 +125,7 @@ async def _open_science(
         else:
             try:
                 coverage = OfflineEPCoverageProvider(
-                    config.ep_coverage_export_path,
-                    fixture=config.coverage_mode == "fixture" and config.fixture_allowed,
+                    config.ep_coverage_export_path
                 )
             except (OSError, ValueError) as exc:
                 raise ConfigurationError("Could not load the EP coverage export.") from exc
@@ -139,8 +137,7 @@ async def _open_science(
         else:
             try:
                 manifests = OfflineEPManifestProvider(
-                    config.ep_product_export_path,
-                    fixture=config.product_mode == "fixture" and config.fixture_allowed,
+                    config.ep_product_export_path
                 )
             except (OSError, ValueError, ProductManifestError) as exc:
                 raise ConfigurationError("Could not load the EP product manifest export.") from exc
@@ -175,7 +172,6 @@ async def _open_science(
             try:
                 observations = OfflineEPObservationProvider(
                     config.ep_observation_export_path,
-                    fixture=config.observation_mode == "fixture" and config.fixture_allowed,
                 )
             except (OSError, ValueError) as exc:
                 raise ConfigurationError("Could not load the EP observation export.") from exc
@@ -186,9 +182,7 @@ async def _open_science(
         local_mode: EPMode = "offline" if config.ep_mode == "live" else config.ep_mode
         try:
             local: OfflineEPProvider | None = None
-            if config.ep_mode == "fixture" and config.fixture_allowed:
-                local = FixtureEPProvider(resolver)
-            elif config.offline_record_path is not None:
+            if config.offline_record_path is not None:
                 local = OfflineEPProvider(config.offline_record_path, resolver)
             if local is not None:
                 ep, local_snapshot, synthetic_ep = local, True, local.context.synthetic
@@ -198,8 +192,7 @@ async def _open_science(
                     "Could not load the configured EP JSON export."
                 ) from exc
 
-        synthetic_fixture = config.ep_mode == "fixture" and config.fixture_allowed
-        if (synthetic_ep or manifests.synthetic or navigation.synthetic or coverage.synthetic) and not synthetic_fixture:
+        if synthetic_ep or manifests.synthetic or navigation.synthetic or coverage.synthetic:
             raise ConfigurationError("Synthetic sources are disabled.")
 
         live: LiveEPProvider | None = None
@@ -263,8 +256,8 @@ async def _open_science(
             )
         results = ResultStore()
         stack.callback(results.clear)
-        screening = ScreeningService(
-            screening_repository or FixtureScreeningRepository.bundled()
+        screening = (
+            ScreeningService(screening_repository) if screening_repository is not None else None
         )
         operations = Operations(
             CandidateInvestigationService(ep, resolver, archives, False),
@@ -278,6 +271,8 @@ async def _open_science(
             candidate_discovery_state=discovery_state,
             alert_lookup=alert_lookup,
             screening=screening,
+            wxt_notices=WxtNoticeSnapshot(config.ep_wxt_notices_path, synthetic=False)
+            if config.ep_wxt_notices_path else None,
         )
         live_access = None
         if live is not None:
@@ -291,6 +286,7 @@ async def _open_science(
                     ),
                     results=protected_results,
                     candidate_discovery=live,
+                    tdic_fxt=fxt_live,
                 ),
                 Publication(
                     config, protected_results, live.context.synthetic, secret=credential

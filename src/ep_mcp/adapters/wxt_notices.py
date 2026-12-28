@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -9,12 +10,29 @@ from uuid import uuid4
 from ep_mcp.models import Epoch, Localization, Provenance, ProviderOutcome
 from ep_mcp.models.archive import (
     ArchiveQueryResult,
+    Cone,
+    EquatorialPosition,
     EventRecord,
     ProviderCapabilities,
     TimeWindow,
 )
 
+from ep_mcp.models.ep_alerts_plans import AlertSignificanceThreshold
+from ep_mcp.services.coordinates import radius_in, separation_arcsec
+
 SCHEMA = "https://gcn.nasa.gov/schema/v7.3.0/gcn/notices/einstein_probe/wxt/alert.schema.json"
+
+
+def _finite_json_number(raw: str) -> float:
+    value = float(raw)
+    if not math.isfinite(value):
+        raise ValueError("Nonfinite notice number.")
+    return value
+
+
+SCHEMA_VERSIONS = ("v4.1.0", "v7.3.0", "v7.4.0")
+SUPPORTED_SCHEMAS = {SCHEMA.replace("/v7.3.0/", f"/{version}/") for version in SCHEMA_VERSIONS}
+SNR_METRICS = {"image_snr", "rate_snr"}
 
 
 class WxtNoticeSnapshot:
@@ -29,7 +47,7 @@ class WxtNoticeSnapshot:
             provider="GCN EP/WXT snapshot",
             operations=("search_events",),
             limitations=(
-                "Local authorized JSONL capture, v7.3.0; at most 1 MiB and 1000 lines",
+                f"Local JSONL capture, {', '.join(SCHEMA_VERSIONS)}; at most 1 MiB and 1000 lines",
             ),
         )
 
@@ -39,6 +57,8 @@ class WxtNoticeSnapshot:
         *,
         name: str | None = None,
         cursor: str | None = None,
+        cone: Cone | None = None,
+        significance: AlertSignificanceThreshold | None = None,
     ) -> ArchiveQueryResult[EventRecord]:
         result = ArchiveQueryResult[EventRecord](
             request_id=str(uuid4()),
@@ -49,31 +69,57 @@ class WxtNoticeSnapshot:
                 query={
                     "window": window.model_dump(mode="json") if window else None,
                     "id": name,
+                    "cone": cone.model_dump(mode="json") if cone else None,
+                    "significance": significance.model_dump(mode="json")
+                    if significance
+                    else None,
                     "snapshot": self.path.name,
                     "synthetic": self.synthetic,
                 },
             ),
         )
-        if cursor or (window is None and not name):
+        if cursor or (
+            window is None and not name and cone is None and significance is None
+        ):
             result.outcome.detail = (
-                "supply a trigger window or exact ID; snapshot queries have no cursor"
+                "supply a trigger window, exact ID, cone or SNR threshold; no cursor"
+            )
+            return result
+        if significance and (
+            significance.metric not in SNR_METRICS
+            or significance.unit not in (None, "dimensionless")
+            or not math.isfinite(significance.minimum)
+        ):
+            result.outcome.detail = (
+                "Use a finite image_snr or rate_snr threshold in dimensionless units."
             )
             return result
         warnings = []
+        missing_filter_fields = 0
+        radius = radius_in(cone, "arcsec") if cone else None
         try:
             with self.path.open("rb") as stream:
                 data = stream.read(1048577)
             lines = data.splitlines()
             if len(data) > 1048576 or len(lines) > 1000:
                 raise ValueError("snapshot exceeds input budget")
-        except (ValueError, OSError) as exc:
+        except (ValueError, OSError):
             result.outcome.status = "unavailable"
-            result.outcome.detail = str(exc)
+            result.outcome.detail = (
+                "Configured WXT snapshot is unreadable or exceeds the capture budget."
+            )
             return result
         for number, line in enumerate(lines, 1):
             try:
-                obj = json.loads(line)
-                if not isinstance(obj, dict) or obj.get("$schema") != SCHEMA:
+                obj = json.loads(
+                    line,
+                    parse_float=_finite_json_number,
+                    parse_constant=_finite_json_number,
+                )
+                if (
+                    not isinstance(obj, dict)
+                    or obj.get("$schema") not in SUPPORTED_SCHEMAS
+                ):
                     raise ValueError("unsupported notice schema")
                 ids = obj["id"]
                 if (
@@ -91,6 +137,8 @@ class WxtNoticeSnapshot:
                     continue
                 loc = None
                 if "ra" in obj and "dec" in obj:
+                    if any(type(obj[key]) not in (int, float) for key in ("ra", "dec")):
+                        raise ValueError("invalid position")
                     error = obj.get("ra_dec_error")
                     if isinstance(error, list) and not (
                         1 <= len(error) <= 3
@@ -121,15 +169,32 @@ class WxtNoticeSnapshot:
                             "systematic_included": obj.get(
                                 "systematic_included", False
                             ),
-                            "schema": SCHEMA,
+                            "schema": obj["$schema"],
                         },
                     )
+                if cone and radius is not None:
+                    if loc is None:
+                        missing_filter_fields += 1
+                        continue
+                    point = EquatorialPosition(
+                        ra_deg=loc.ra_deg, dec_deg=loc.dec_deg, frame="ICRS"
+                    )
+                    if separation_arcsec(cone.center, point) > radius:
+                        continue
+                if significance:
+                    snr = obj.get(significance.metric)
+                    if type(snr) not in (float, int) or not math.isfinite(snr):
+                        missing_filter_fields += 1
+                        continue
+                    if snr < significance.minimum:
+                        continue
                 digest = hashlib.sha256(line).hexdigest()
                 evidence = Provenance(
                     provider=self.capabilities().provider,
                     record_id=ids[0],
                     evidence_id=f"sha256:{digest}",
                     response_sha256=digest,
+                    source_url="https://gcn.nasa.gov/missions/einstein-probe",
                     retrieved_at=datetime.now(UTC),
                     field_locator=f"{self.path.name} line {number}",
                     extraction_method="synthetic JSONL fixture"
@@ -153,8 +218,12 @@ class WxtNoticeSnapshot:
                         provenance=[evidence],
                     )
                 )
-            except (ValueError, KeyError, TypeError) as exc:
-                warnings.append(f"Line {number}: {exc}")
+            except (ValueError, KeyError, TypeError, OverflowError):
+                warnings.append(f"Line {number}: invalid or unsupported WXT Notice.")
+        if missing_filter_fields:
+            warnings.append(
+                f"{missing_filter_fields} notice(s) lacked usable position or requested SNR."
+            )
         result.warnings = tuple(warnings)
         result.outcome.status = (
             "partial" if warnings else ("ok" if result.items else "empty")

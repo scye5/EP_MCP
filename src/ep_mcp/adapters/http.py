@@ -33,6 +33,7 @@ class ArchiveResponse:
     body: bytes
     status: int
     content_type: str
+    location: str | None = None
 
 
 class ArchiveHTTPError(Exception):
@@ -193,6 +194,10 @@ class ArchiveHTTP:
         """Run a documented read-only form query via POST."""
         return await self._response("POST", path, form_body=fields)
 
+    async def submit_tap_job(self, path: str, fields: Mapping[str, str]) -> ArchiveResponse:
+        """Submit a read-only TAP job once and return its redirect without following it."""
+        return await self._response("POST", path, form_body=fields, tap_job=True)
+
     async def _response(
         self,
         method: Literal["GET", "POST"],
@@ -204,6 +209,7 @@ class ArchiveHTTP:
         prefix_bytes: int | None = None,
         json_body: Mapping[str, JsonValue] | None = None,
         form_body: Mapping[str, str] | None = None,
+        tap_job: bool = False,
     ) -> ArchiveResponse:
         """Read one relative resource, respecting a shared start interval and cooldown."""
         url = httpx.URL(path)
@@ -231,6 +237,8 @@ class ArchiveHTTP:
                                 data=form_body,
                             ) as response:
                                 status = response.status_code
+                                if tap_job and status == 303:
+                                    return ArchiveResponse(b"", status, "", response.headers.get("Location"))
                                 if 200 <= status < 300:
                                     if response.headers.get(
                                         "content-encoding", "identity"
@@ -301,7 +309,7 @@ class ArchiveHTTP:
                             failure = ArchiveHTTPError("network", attempts, True, phase="read")
                         except httpx.TransportError:
                             failure = ArchiveHTTPError("network", attempts, True)
-                    if not failure.retryable or attempts > self.policy.retries:
+                    if tap_job or not failure.retryable or attempts > self.policy.retries:
                         raise failure
                     delay = max(
                         self.policy.backoff_seconds * 2 ** (attempts - 1),

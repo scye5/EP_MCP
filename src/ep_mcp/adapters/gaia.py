@@ -24,6 +24,7 @@ from ep_mcp.adapters.simbad import ENDPOINT as SIMBAD
 from ep_mcp.models import Epoch, Localization, Provenance, ProviderOutcome
 from ep_mcp.models.archive import (
     ArchiveQueryResult,
+    CatalogueSourceCount,
     Cone,
     Counterpart,
     EquatorialPosition,
@@ -35,6 +36,7 @@ from ep_mcp.services.coordinates import (
     separation_arcsec,
     transform,
 )
+from ep_mcp.models.screening import GAIA_DENSITY_G_LIMIT
 
 ESA = "https://gea.esac.esa.int/tap-server/tap/sync"
 AIP = "https://gaia.aip.de/tap/sync"
@@ -92,6 +94,22 @@ AIP_MOTION_UNITS = dict(
 )
 
 Result = ArchiveQueryResult[Counterpart]
+CountResult = ArchiveQueryResult[CatalogueSourceCount]
+SCREENING_UNITS = {
+    key: AIP_MOTION_UNITS[key]
+    for key in (
+        "source_id", "ref_epoch", "ra", "dec", "parallax", "parallax_error",
+        "phot_g_mean_mag", "bp_rp", "ruwe", "pmra", "pmdec", "ra_error", "dec_error",
+        "pmra_error", "pmdec_error", "ra_dec_corr", "ra_pmra_corr", "ra_pmdec_corr",
+        "dec_pmra_corr", "dec_pmdec_corr", "pmra_pmdec_corr",
+    )
+}
+SCREENING_SELECTION = (
+    f"g.phot_g_mean_mag <= {GAIA_DENSITY_G_LIMIT} AND "
+    + " AND ".join(f"g.{key} IS NOT NULL" for key in SCREENING_UNITS
+                   if key in {"pmra", "pmdec"} or key.endswith(("_error", "_corr"))
+                   and key != "parallax_error")
+)
 
 
 @dataclass(frozen=True)
@@ -134,7 +152,8 @@ def _rows(data: bytes, units: dict[str, str]) -> tuple[list[Row], bool]:
     for name, unit in reported_units.items():
         actual, expected = unit.replace(" ", ""), units[name]
         if actual != expected and not (
-            name in ("pmra", "pmdec") and {actual, expected} == {"mas/yr", "mas.yr**-1"}
+            name in ("pmra", "pmdec", "pmra_error", "pmdec_error")
+            and {actual, expected} == {"mas/yr", "mas.yr**-1"}
         ):
             raise ValueError(f"unexpected {name} unit")
     body = tables[0].find("{*}DATA/{*}TABLEDATA")
@@ -216,7 +235,7 @@ def _item(
     for key, value in values.items():
         if key.startswith("classprob_") and value is not None and not 0 <= value <= 1:
             raise ValueError("invalid DSC probability")
-    label = row["best_class_name"]
+    label = row.get("best_class_name")
     return Counterpart(
         name=f"Gaia DR3 {sid}",
         aliases=(str(sid),),
@@ -256,6 +275,7 @@ class GaiaProvider:
         policy: HttpPolicy | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         cone_timeout: float | None = None,
+        screening_async: bool = False,
     ):
         if type(limit) is not int or not 1 <= limit <= 6000:
             raise ValueError("limit must be 1 through 6000")
@@ -270,6 +290,7 @@ class GaiaProvider:
         self.fallback = fallback_to_aip and archive == "esa"
         self.policy, self.transport = policy, transport
         self.cone_timeout = cone_timeout
+        self.screening_async = screening_async
         self.endpoint = AIP if archive == "aip" else ESA
         self.limit = limit
         self.gaia = ArchiveHTTP(
@@ -316,12 +337,13 @@ class GaiaProvider:
 
     async def _tap(
         self,
-        result: Result,
+        result: Result | CountResult,
         adql: str,
         alias: bool = False,
         budget: int | None = None,
         *,
         id_page: bool = False,
+        units: dict[str, str] | None = None,
     ) -> list[Row] | None:
         endpoint = SIMBAD if alias else self.endpoint
         budget = self.limit if budget is None else budget
@@ -335,11 +357,18 @@ class GaiaProvider:
         field = "resolver_adql" if alias else "cone_adql" if id_page else "adql"
         result.outcome.query[field] = adql
         try:
-            data = await (self.simbad if alias else self.gaia).get(
-                "sync", params, xml_response=True
-            )
-            digest = sha256(data).hexdigest()
             url = endpoint + "?" + urlencode(params)
+            request_url = url
+            if units is not None and self.screening_async:
+                endpoint = ESA.removesuffix("/sync") + "/async"
+                result.endpoint = endpoint
+                data, url = await self._screening_tap_job(params)
+                request_url = endpoint + "?" + urlencode(params | {"PHASE": "RUN"})
+            else:
+                data = await (self.simbad if alias else self.gaia).get(
+                    "sync", params, xml_response=True
+                )
+            digest = sha256(data).hexdigest()
             result.evidence += (
                 Provenance(
                     evidence_id="sha256:" + digest,
@@ -350,13 +379,13 @@ class GaiaProvider:
                     field_locator="TABLE",
                     retrieved_at=datetime.now(UTC),
                     response_sha256=digest,
-                    request_sha256=sha256(url.encode()).hexdigest(),
+                    request_sha256=sha256(request_url.encode()).hexdigest(),
                     extraction_method="TAP TABLEDATA",
                 ),
             )
             rows, overflow = _rows(
                 data,
-                {"id": ""}
+                units if units is not None else {"id": ""}
                 if alias
                 else {"source_id": ""}
                 if id_page
@@ -377,6 +406,9 @@ class GaiaProvider:
                 "unavailable",
                 str(exc) or "TAP service error",
             )
+        except TimeoutError:
+            result.outcome.status = "unavailable"
+            result.outcome.detail = "Gaia TAP job exceeded the screening deadline."
         except (ValueError, ET.ParseError) as exc:
             result.outcome.status, result.outcome.detail = (
                 "partial",
@@ -384,6 +416,90 @@ class GaiaProvider:
             )
         result.outcome.detail = f"{endpoint}: {result.outcome.detail}"
         return None
+
+    async def _screening_tap_job(self, params: dict[str, str]) -> tuple[bytes, str]:
+        """Read the VOTable for one same-origin ESA UWS job within the request budget."""
+        base = ESA.removesuffix("/sync")
+        async with asyncio.timeout(self.gaia.policy.total_seconds):
+            submission = await self.gaia.submit_tap_job("async", params | {"PHASE": "RUN"})
+            location = submission.location or ""
+            match = re.fullmatch(re.escape(base) + r"/async/([A-Za-z0-9_-]+)", location)
+            if submission.status != 303 or match is None:
+                raise TapServiceError("Gaia TAP did not provide a valid same-origin job URL.")
+            path = f"async/{match[1]}"
+            while True:
+                phase = (await self.gaia.get(path + "/phase")).decode("ascii").strip()
+                if phase == "COMPLETED":
+                    result_path = path + "/results/result"
+                    return await self.gaia.get(result_path, xml_response=True), f"{base}/{result_path}"
+                if phase not in {"PENDING", "QUEUED", "EXECUTING"}:
+                    raise TapServiceError("Gaia TAP screening job did not complete.")
+                await asyncio.sleep(1)
+
+    @staticmethod
+    def _screening_where(region: Cone) -> str:
+        center = transform(region.center, "ICRS")
+        radius = radius_in(region, "deg")
+        if not 0 < radius <= 1:
+            raise ValueError("Gaia screening cone exceeds one degree")
+        return (
+            "1=CONTAINS(POINT('ICRS',g.ra,g.dec),"
+            f"CIRCLE('ICRS',{center.ra_deg},{center.dec_deg},{radius})) "
+            f"AND {SCREENING_SELECTION}"
+        )
+
+    async def screening_sources(self, region: Cone) -> Result:
+        result = self._result("cone_search", {"region": region.model_dump(mode="json")})
+        columns = ", ".join(f"g.{key}" for key in SCREENING_UNITS)
+        rows = await self._tap(
+            result,
+            f"SELECT TOP {self.limit + 1} {columns} FROM gaiadr3.gaia_source AS g "
+            f"WHERE {self._screening_where(region)}",
+            units=SCREENING_UNITS,
+        )
+        if rows is None:
+            return result
+        try:
+            result.items = [
+                _item(row.values, result.evidence[-1], None, None, reported_units=row.units)
+                for row in rows
+            ]
+            if len({item.provenance[0].record_id for item in result.items}) != len(rows):
+                raise ValueError("duplicate Gaia source IDs")
+        except ValueError as exc:
+            result.outcome.status = "partial"
+            result.outcome.detail = str(exc)
+            return result
+        result.outcome.status = "partial" if result.truncated else "ok" if rows else "empty"
+        return result
+
+    async def screening_count(self, region: Cone) -> CountResult:
+        result = CountResult(
+            request_id=str(uuid4()),
+            endpoint=self.endpoint,
+            query_limit=1,
+            outcome=ProviderOutcome(
+                provider="Gaia", release="DR3", operation="screening_source_count",
+                query={"region": region.model_dump(mode="json")}, status="invalid_input",
+            ),
+        )
+        rows = await self._tap(
+            result,
+            "SELECT COUNT(*) AS source_count FROM gaiadr3.gaia_source AS g "
+            f"WHERE {self._screening_where(region)}",
+            budget=1,
+            units={"source_count": ""},
+        )
+        if rows is None:
+            return result
+        value = rows[0].values["source_count"] if len(rows) == 1 else None
+        if result.truncated or value is None or not re.fullmatch(r"[0-9]{1,18}", value):
+            result.outcome.status = "partial"
+            result.outcome.detail = "Expected one complete Gaia source count."
+            return result
+        result.items = [CatalogueSourceCount(count=int(value), provenance=list(result.evidence))]
+        result.outcome.status = "ok"
+        return result
 
     async def resolve_name(self, name: str) -> Result:
         result = self._result("resolve_name", {})

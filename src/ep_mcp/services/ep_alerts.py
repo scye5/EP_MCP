@@ -8,7 +8,7 @@ from typing import Literal, cast
 from ep_mcp.adapters.atel import ATelProvider
 from ep_mcp.adapters.gcn import GcnProvider
 from ep_mcp.models import Epoch
-from ep_mcp.models.archive import EquatorialPosition, EventRecord
+from ep_mcp.models.archive import EventRecord, NativeQuantity
 from ep_mcp.models.ep_alerts_plans import (
     AlertSignificance,
     AlertSource,
@@ -17,18 +17,26 @@ from ep_mcp.models.ep_alerts_plans import (
     EPAlertLookupResult,
     EPAlertSourceResult,
     PublishedEPAlert,
+    ReportedAlertPosition,
+    ReportedSignalToNoise,
 )
 from ep_mcp.services.investigation import EventSearch
 
 NUMBER = r"[+-]?[0-9]{1,3}(?:\.[0-9]{1,12})?"
+DEGREE = r"(?:deg(?:rees?)?\b|°)"
 POSITION = re.compile(
-    rf"\bR\.?\s*A\.?\s*[:=]\s*({NUMBER})\s*(?:deg(?:rees?)?|°)\s*[,;]\s*"
-    rf"Dec\.?\s*[:=]\s*({NUMBER})\s*(?:deg(?:rees?)?|°)\s*\(?\s*(J2000|ICRS)\b\)?",
+    r"\bR\.?\s*A\.?\s*(?:\((?P<ra_frame>J2000|ICRS)\)\s*)?[:=]\s*"
+    rf"(?P<ra>{NUMBER})(?![\d.:])\s*(?P<ra_unit>{DEGREE})?"
+    r"(?:\s*[,;][ \t\r\n]*|[ \t]*\r?\n[ \t\r\n]*)"
+    r"Dec\.?\s*(?:\((?P<dec_frame>J2000|ICRS)\)\s*)?[:=]\s*"
+    rf"(?P<dec>{NUMBER})(?![\d:]|\.\d)(?:\s*(?P<dec_unit>{DEGREE}))?"
+    r"(?:\s*\(?\s*(?P<frame>J2000|ICRS)\b\)?)?",
     re.I,
 )
 RADIUS = re.compile(
-    rf"\b(?:uncertainty|error(?: radius)?)\s+of\s+({NUMBER})\s*(arcmin|arcsec|deg)\b"
-    r"\s*\(([^)]{1,150})\)",
+    r"(?:with\s+(?:an?\s+)?)?(?:uncertainty|error)(?P<radius_label>\s+radius)?\s+of\s+"
+    rf"(?P<value>{NUMBER})\s*(?P<unit>arcmin|arcsec|deg)\b"
+    r"(?P<in_radius>\s+in radius)?\s*\((?P<qualifier>[^)]{1,150})\)",
     re.I,
 )
 DETECTION_TIME = re.compile(
@@ -36,8 +44,28 @@ DETECTION_TIME = re.compile(
     r"(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?)\s*\(UTC\)",
     re.I,
 )
+SEXAGESIMAL_REPEAT = re.compile(
+    r"^,\s*which is\s+R\.?A\.?\s*=\s*[0-9:.]+\s*,\s*"
+    r"Dec\.?\s*=\s*[+-]?[0-9:.]+\s*(?:,|\s(?=with))\s*",
+    re.I,
+)
+OBSERVATION_START = re.compile(
+    r"\bobservation\s+(?:started|began)\s+(?:at|on)\s+"
+    r"(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})?)"
+    r"(?:\s*\((UTC)\s*(?:\)|,[^()\r\n]{1,120}\)))?",
+    re.I,
+)
+NET_EXPOSURE = re.compile(
+    r"\bnet exposure(?: time)?\s*(?:of|[:=])\s*([0-9]{1,9}(?:\.[0-9]{1,9})?)\s*(ks|s)\b",
+    re.I,
+)
 SIGNIFICANCE = re.compile(
     rf"\b(?:detection|image) significance\s*(?:of|[:=])\s*({NUMBER})\s*(?:sigma\b|σ)",
+    re.I,
+)
+SIGNAL_TO_NOISE = re.compile(
+    r"\b(?:S\s*/\s*N|signal[- ]to[- ]noise(?: ratio)?)\s*(?:of|[:=])?\s*"
+    rf"(?P<approx>approximately|about|around|~|≈)?\s*(?P<value>{NUMBER})(?![\d:]|\.\d|\s*(?:sigma\b|σ))",
     re.I,
 )
 IDENTIFIERS = {
@@ -56,44 +84,48 @@ def _epoch(value: str) -> Epoch:
 
 def _localization(
     body: str,
-) -> tuple[EquatorialPosition | None, AlertUncertainty | None]:
+) -> tuple[ReportedAlertPosition | None, AlertUncertainty | None]:
     matches = list(POSITION.finditer(body))
     if len(matches) != 1:
         return None, None
     match = matches[0]
-    ra, dec = float(match[1]), float(match[2])
-    if not (0 <= ra < 360 and -90 <= dec <= 90):
-        return None, None
-    position = EquatorialPosition(
-        ra_deg=ra,
-        dec_deg=dec,
-        frame="ICRS" if match[3].upper() == "ICRS" else "FK5_J2000",
-    )
-    radius = RADIUS.match(
-        body[match.end() :].lstrip(" ,;").removeprefix("with an ").removeprefix("with ")
-    )
+    ra, dec = float(match["ra"]), float(match["dec"])
+    frames = {match[key].upper() for key in ("ra_frame", "dec_frame", "frame") if match[key]}
     if (
-        radius is None
-        or float(radius[1]) < 0
-        or not re.search(r"\bradius\b", radius[3], re.I)
+        not (0 <= ra < 360 and -90 <= dec <= 90)
+        or len(frames) > 1
+        or (not frames and not (match["ra_unit"] and match["dec_unit"]))
     ):
+        return None, None
+    label = next(iter(frames), None)
+    position = ReportedAlertPosition(
+        ra_deg=ra, dec_deg=dec,
+        frame="ICRS" if label == "ICRS" else "FK5_J2000" if label == "J2000" else None,
+    )
+    tail = SEXAGESIMAL_REPEAT.sub("", body[match.end():], count=1)
+    radius = RADIUS.match(tail.lstrip(" ,;\t\r\n"))
+    if radius is None or float(radius["value"]) < 0:
         return position, None
-    unit = cast(Literal["deg", "arcmin", "arcsec"], radius[2].lower())
+    qualifier = radius["qualifier"]
+    if not (radius["radius_label"] or radius["in_radius"] or re.search(r"\bradius\b", qualifier, re.I)):
+        return position, None
+    unit = cast(Literal["deg", "arcmin", "arcsec"], radius["unit"].lower())
     confidence = re.search(
         r"\b(100|[0-9]{1,2}(?:\.[0-9]+)?)\s*%\s*(?:C\.?L\.?|confidence)\b",
-        radius[3],
+        qualifier,
         re.I,
     )
     systematic = (
-        True if re.search(r"\bstatistical and systematic\b", radius[3], re.I) else None
+        True if re.search(r"\bstatistical and systematic\b", qualifier, re.I) else None
     )
     scale = {"deg": 3600, "arcmin": 60, "arcsec": 1}[unit]
     return position, AlertUncertainty(
-        radius_arcsec=float(radius[1]) * scale,
-        reported_radius=float(radius[1]),
+        radius_arcsec=float(radius["value"]) * scale,
+        reported_radius=float(radius["value"]),
         reported_unit=unit,
         containment_probability=float(confidence[1]) / 100 if confidence else None,
         systematic_included=systematic,
+        reported_qualifier=qualifier,
     )
 
 
@@ -107,6 +139,39 @@ def _reported_detection(body: str) -> Epoch | None:
     except ValueError:
         return None
     return _epoch(value)
+
+
+def _observation_details(body: str) -> tuple[Epoch | None, NativeQuantity | None]:
+    starts = set(OBSERVATION_START.findall(body))
+    start = None
+    if len(starts) == 1:
+        raw, scale = starts.pop()
+        value = raw.replace(" ", "T")
+        try:
+            stamp = datetime.fromisoformat(value)
+        except ValueError:
+            pass
+        else:
+            if scale or stamp.utcoffset() == timedelta(0):
+                start = _epoch(value if stamp.tzinfo else value + "Z")
+            else:
+                start = Epoch(value=value, format="iso", scale=None)
+    exposures = {(float(value), unit.lower()) for value, unit in NET_EXPOSURE.findall(body)}
+    if len(exposures) == 1:
+        value, unit = exposures.pop()
+        return start, NativeQuantity(value=value, unit=unit)
+    return start, None
+
+
+def _signal_to_noise(body: str) -> ReportedSignalToNoise | None:
+    reported = {
+        (float(match["value"]), bool(match["approx"]))
+        for match in SIGNAL_TO_NOISE.finditer(body)
+    }
+    if len(reported) != 1:
+        return None
+    value, approximate = reported.pop()
+    return ReportedSignalToNoise(value=value, approximate=approximate) if value >= 0 else None
 
 
 def _publication(
@@ -138,6 +203,7 @@ def _publication(
         else raw.get("issued")
     )
     position, error = _localization(body)
+    start, exposure = _observation_details(body)
     values = set(SIGNIFICANCE.findall(body))
     significance = (
         AlertSignificance(
@@ -164,6 +230,9 @@ def _publication(
         so_id=identifiers.get("so_id"),
         id=identifiers.get("id"),
         position=position,
+        observation_start=start,
+        net_exposure=exposure,
+        signal_to_noise=_signal_to_noise(body),
         uncertainty=error,
         trigger_epoch=_reported_detection(body),
         issued_epoch=_epoch(issued) if isinstance(issued, str) else None,
@@ -193,7 +262,10 @@ class EPAlertLookupService:
             return EPAlertSourceResult(
                 source=source,
                 status="unsupported",
-                detail="TDIC token required. The FXT alert query and response schema are undocumented.",
+                detail=(
+                    "No verified native FXT alert endpoint, access contract or response schema. "
+                    "Use source gcn for published FXT Circulars."
+                ),
             )
         provider = self.gcn if source == "gcn" else self.atel
         if provider is None:

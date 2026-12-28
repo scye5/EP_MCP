@@ -60,6 +60,7 @@ def test_authorized_listing_and_local_id_lookup():
                     None,
                 )
             assert selected, "The window returned no usable SO ID."
+            await live.resolve_missing(selected)
             detail = ep.get_candidate(selected)
             assert detail is not None, (
                 "The selected SO ID is outside the current snapshot."
@@ -72,7 +73,9 @@ def test_authorized_listing_and_local_id_lookup():
                 detail.provenance.api is not None
                 and detail.provenance.api.response_sha256
             )
-            assert detail.provenance.context.serializer == "NotebookQuickToolSO"
+            assert detail.provenance.context.serializer in (
+                "NotebookQuickToolSO", "TDICSourceObservation"
+            )
             assert Observation.model_validate_json(detail.model_dump_json()) == detail
             assert detail.metadata["flux_statistic"].value is None
 
@@ -87,6 +90,7 @@ def test_authorized_wxt_observation_version_navigation():
                 pytest.skip(
                     "set EP_LIVE_EXPECTED_ID to a WXT detection with observation and CMOS metadata"
                 )
+            await live.resolve_missing(candidate_id)
             candidate = live.get_candidate(candidate_id)
             assert (
                 candidate is not None

@@ -8,11 +8,12 @@ from mcp.shared.memory import create_connected_server_and_client_session
 from ep_mcp.adapters.epsa import COLUMNS, EPSAProvider
 from ep_mcp.config import ServerConfig
 from ep_mcp.server import open_server
+from ep_mcp.tools.registration import Publication
 
 OBS_ID = "00000000001"
 
 
-def test_existing_tools_select_astroquery_only_when_requested(monkeypatch):
+def test_existing_tools_route_public_archive_queries(monkeypatch):
     queries = []
     data = Table(
         rows=[
@@ -43,9 +44,18 @@ def test_existing_tools_select_astroquery_only_when_requested(monkeypatch):
             timeout, concurrency, tap=tap, synthetic=True
         ),
     )
+    monkeypatch.setattr(
+        Publication, "_withhold_synthetic", staticmethod(lambda reply, details: False)
+    )
 
     async def run():
-        async with open_server(ServerConfig()) as server:
+        config = ServerConfig(
+            archive_mode="live",
+            ep_product_mode="offline",
+            ep_coverage_mode="offline",
+            ep_observation_mode="offline",
+        )
+        async with open_server(config) as server:
             async with create_connected_server_and_client_session(server) as session:
 
                 async def call(name, **args):
@@ -68,6 +78,9 @@ def test_existing_tools_select_astroquery_only_when_requested(monkeypatch):
                 )
                 assert detail["status"] == "ok"
                 assert f"obs_id = '{OBS_ID}'" in queries[-1]
+                automatic = await call("get_ep_observation", obs_id=OBS_ID)
+                assert automatic["status"] == "ok"
+                assert automatic["result"]["items"] == detail["result"]["items"]
 
                 product = await call(
                     "get_data_product_reference",
@@ -102,7 +115,7 @@ def test_existing_tools_select_astroquery_only_when_requested(monkeypatch):
                 ):
                     unsupported = await call(name, backend="astroquery", **args)
                     assert unsupported["status"] == "invalid_input"
-                assert len(queries) == 4
+                assert len(queries) == 5
 
     asyncio.run(run())
 

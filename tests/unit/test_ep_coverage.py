@@ -271,6 +271,6 @@ def test_offline_replay_and_uncaptured_query(tmp_path: Path):
 
 
 def test_coverage_mode_can_be_live_without_live_candidates():
-    config = parse_config(["--ep-mode", "fixture", "--ep-coverage-mode", "live"])
+    config = parse_config(["--ep-mode", "offline", "--ep-coverage-mode", "live"])
     assert config.coverage_mode == "live"
-    assert config.ep_mode == "fixture" and config.ep_query is None
+    assert config.ep_mode == "offline" and config.ep_query is None

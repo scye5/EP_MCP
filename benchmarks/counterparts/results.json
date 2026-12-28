@@ -9,7 +9,7 @@
             "NED//2MASS J23501524+2659381"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.018452457625955,
+          "log_density": -10.715040526378784,
           "measurements": [
             {
               "name": "2MASS J23501524+2659381",
@@ -26,7 +26,7 @@
             "WISEA J235014.24+265914.3"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.019882656187463,
+          "log_density": -10.716987185531947,
           "measurements": [
             {
               "name": "WISEA J235014.24+265914.3",
@@ -43,7 +43,7 @@
             "SIMBAD//18842262"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.020871239403412,
+          "log_density": -10.718332757131435,
           "measurements": [
             {
               "name": "SDSS J235014.24+265913.7",
@@ -60,7 +60,7 @@
             "WISEA J235015.53+265924.4"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.024953156723491,
+          "log_density": -10.72388870015043,
           "measurements": [
             {
               "name": "WISEA J235015.53+265924.4",
@@ -77,7 +77,7 @@
             "WISEA J235015.69+265937.4"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.028965399519954,
+          "log_density": -10.729349808401173,
           "measurements": [
             {
               "name": "WISEA J235015.69+265937.4",
@@ -94,7 +94,7 @@
             "WISEA J235012.61+265937.2"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.029105188080896,
+          "log_density": -10.729540076164676,
           "measurements": [
             {
               "name": "WISEA J235012.61+265937.2",
@@ -111,7 +111,7 @@
             "WISEA J235015.81+265950.4"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.04989527997537,
+          "log_density": -10.757837701243266,
           "measurements": [
             {
               "name": "WISEA J235015.81+265950.4",
@@ -128,7 +128,7 @@
             "WISEA J235016.27+265858.3"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.102909433090337,
+          "log_density": -10.829995854094195,
           "measurements": [
             {
               "name": "WISEA J235016.27+265858.3",
@@ -145,7 +145,7 @@
             "WISEA J235010.99+265946.0"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.10967742432049,
+          "log_density": -10.839207842157457,
           "measurements": [
             {
               "name": "WISEA J235010.99+265946.0",
@@ -162,7 +162,7 @@
             "WISEA J235011.72+270006.3"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.124513308777109,
+          "log_density": -10.859401129334522,
           "measurements": [
             {
               "name": "WISEA J235011.72+270006.3",
@@ -178,7 +178,7 @@
             "NED//GALEXASC J235011.66+265856.2"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.126867315903361,
+          "log_density": -10.8626051945897,
           "measurements": [
             {
               "name": "GALEXASC J235011.66+265856.2",
@@ -195,7 +195,7 @@
             "WISEA J235017.80+265933.8"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.129015842704433,
+          "log_density": -10.865529578291158,
           "measurements": [
             {
               "name": "WISEA J235017.80+265933.8",
@@ -212,7 +212,7 @@
             "WISEA J235017.87+265948.5"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.149268895206827,
+          "log_density": -10.893096233086082,
           "measurements": [
             {
               "name": "WISEA J235017.87+265948.5",
@@ -229,7 +229,7 @@
             "WISEA J235010.54+265907.7"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.155654175012595,
+          "log_density": -10.901787308377266,
           "measurements": [
             {
               "name": "WISEA J235010.54+265907.7",
@@ -246,7 +246,7 @@
             "WISEA J235014.44+265834.4"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.173893854236086,
+          "log_density": -10.926613538431463,
           "measurements": [
             {
               "name": "WISEA J235014.44+265834.4",
@@ -263,7 +263,7 @@
             "WISEA J235016.32+265839.1"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.190399027152123,
+          "log_density": -10.949078912678292,
           "measurements": [
             {
               "name": "WISEA J235016.32+265839.1",
@@ -280,7 +280,7 @@
             "WISEA J235010.22+265854.5"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.219084811293552,
+          "log_density": -10.988123452204125,
           "measurements": [
             {
               "name": "WISEA J235010.22+265854.5",
@@ -296,7 +296,7 @@
             "SIMBAD//1491926"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.565521339317465,
+          "log_density": -11.45966205979223,
           "measurements": [
             {
               "name": "2E 2347.5+2643",
@@ -312,7 +312,7 @@
             "SIMBAD//4026129"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.58795167805351,
+          "log_density": -11.490192243071847,
           "measurements": [
             {
               "name": "RX J2350.0+2659",
@@ -329,7 +329,7 @@
             "SIMBAD//1492364"
           ],
           "likelihood_ratio": null,
-          "log_density": -12.048774929124924,
+          "log_density": -12.117423890363494,
           "measurements": [
             {
               "name": "2MASS J23500365+2659151",
@@ -345,7 +345,7 @@
             "SIMBAD//1491924"
           ],
           "likelihood_ratio": null,
-          "log_density": -12.049956649690596,
+          "log_density": -12.119032343355657,
           "measurements": [
             {
               "name": "LEDA   85814",
@@ -362,7 +362,7 @@
             "SIMBAD//16067291"
           ],
           "likelihood_ratio": null,
-          "log_density": -12.159557126701996,
+          "log_density": -12.268210770398952,
           "measurements": [
             {
               "name": "Gaia DR3 2854461760576134016",
@@ -378,7 +378,7 @@
             "SIMBAD//1492376"
           ],
           "likelihood_ratio": null,
-          "log_density": -12.440565535473365,
+          "log_density": -12.650694437893314,
           "measurements": [
             {
               "name": "[LVO2003] J235003.3+265811",
@@ -395,7 +395,7 @@
             "SIMBAD//23289677"
           ],
           "likelihood_ratio": null,
-          "log_density": -12.61090405192359,
+          "log_density": -12.8825440852839,
           "measurements": [
             {
               "name": "Gaia DR3 2854461172164590080",
@@ -411,7 +411,7 @@
             "SIMBAD//6673892"
           ],
           "likelihood_ratio": null,
-          "log_density": -12.78768993858996,
+          "log_density": -13.123169319913124,
           "measurements": [
             {
               "name": "TYC 2255-761-1",
@@ -428,7 +428,7 @@
             "SIMBAD//18842231"
           ],
           "likelihood_ratio": null,
-          "log_density": -12.830340143997782,
+          "log_density": -13.181220988384883,
           "measurements": [
             {
               "name": "SDSS J235005.03+265709.5",
@@ -456,19 +456,17 @@
       "labelled_tp": 1,
       "localization": {
         "analysis_confidence": {
-          "assumptions": [
-            "pos_err_containment_probability"
-          ],
-          "evidence": "scientific_defaults.yaml v4 (project conventions)",
+          "assumptions": [],
+          "evidence": "Project maintainer confirmation of WXT reported pos_err (policy v5)",
           "inputs": [],
-          "status": "inferred",
+          "status": "confirmed",
           "value": 0.9
         },
-        "ep_sigma_arcsec": 97.85802637477778,
+        "ep_sigma_arcsec": 83.8783083212381,
         "published_confidence_at_reported_radius": 0.9,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v4 (project conventions))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v5 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -1891,7 +1889,7 @@
             "SIMBAD//28245406"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.00491254832624,
+          "log_density": -10.558625471735867,
           "measurements": [
             {
               "name": "EP 241101a",
@@ -1908,7 +1906,7 @@
             "WISEA J023104.78+224358.4"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.034956080549668,
+          "log_density": -10.60556849083497,
           "measurements": [
             {
               "name": "WISEA J023104.78+224358.4",
@@ -1925,7 +1923,7 @@
             "WISEA J023103.88+224417.7"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.046489934649225,
+          "log_density": -10.62359013786553,
           "measurements": [
             {
               "name": "WISEA J023103.88+224417.7",
@@ -1942,7 +1940,7 @@
             "WISEA J023105.00+224340.0"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.047467262839001,
+          "log_density": -10.625117213162055,
           "measurements": [
             {
               "name": "WISEA J023105.00+224340.0",
@@ -1959,7 +1957,7 @@
             "WISEA J023104.06+224317.3"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.075064511537493,
+          "log_density": -10.668237914253448,
           "measurements": [
             {
               "name": "WISEA J023104.06+224317.3",
@@ -1976,7 +1974,7 @@
             "WISEA J023101.82+224317.2"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.083416670135675,
+          "log_density": -10.681288162063108,
           "measurements": [
             {
               "name": "WISEA J023101.82+224317.2",
@@ -1993,7 +1991,7 @@
             "WISEA J023100.74+224412.4"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.084011095551869,
+          "log_density": -10.68221695177591,
           "measurements": [
             {
               "name": "WISEA J023100.74+224412.4",
@@ -2010,7 +2008,7 @@
             "WISEA J023101.28+224422.1"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.087258528102462,
+          "log_density": -10.687291065136211,
           "measurements": [
             {
               "name": "WISEA J023101.28+224422.1",
@@ -2027,7 +2025,7 @@
             "WISEA J023105.79+224415.3"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.105805732394993,
+          "log_density": -10.716271071843291,
           "measurements": [
             {
               "name": "WISEA J023105.79+224415.3",
@@ -2044,7 +2042,7 @@
             "WISEA J023102.48+224436.1"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.112751314843914,
+          "log_density": -10.727123544419731,
           "measurements": [
             {
               "name": "WISEA J023102.48+224436.1",
@@ -2061,7 +2059,7 @@
             "WISEA J023101.14+224314.3"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.116202172996477,
+          "log_density": -10.732515510283113,
           "measurements": [
             {
               "name": "WISEA J023101.14+224314.3",
@@ -2078,7 +2076,7 @@
             "WISEA J023059.57+224359.8"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.133724968063442,
+          "log_density": -10.759894877575244,
           "measurements": [
             {
               "name": "WISEA J023059.57+224359.8",
@@ -2095,7 +2093,7 @@
             "WISEA J023101.42+224305.1"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.14628596174526,
+          "log_density": -10.779521430203085,
           "measurements": [
             {
               "name": "WISEA J023101.42+224305.1",
@@ -2112,7 +2110,7 @@
             "WISEA J023102.87+224258.7"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.151426864495841,
+          "log_density": -10.787554090750866,
           "measurements": [
             {
               "name": "WISEA J023102.87+224258.7",
@@ -2129,7 +2127,7 @@
             "WISEA J023106.82+224333.9"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.158511771329364,
+          "log_density": -10.798624257678247,
           "measurements": [
             {
               "name": "WISEA J023106.82+224333.9",
@@ -2146,7 +2144,7 @@
             "WISEA J023059.52+224415.3"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.163138075596502,
+          "log_density": -10.805852858095651,
           "measurements": [
             {
               "name": "WISEA J023059.52+224415.3",
@@ -2163,7 +2161,7 @@
             "WISEA J023100.14+224433.4"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.184966116614325,
+          "log_density": -10.839959172185997,
           "measurements": [
             {
               "name": "WISEA J023100.14+224433.4",
@@ -2179,7 +2177,7 @@
             "SIMBAD//1496056"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.253080980287688,
+          "log_density": -10.946388646675627,
           "measurements": [
             {
               "name": "IRAS 02282+2229",
@@ -2195,7 +2193,7 @@
             "SIMBAD//17388211"
           ],
           "likelihood_ratio": null,
-          "log_density": -12.869151330979191,
+          "log_density": -13.471498569631102,
           "measurements": [
             {
               "name": "LAMOST J023103.43+224042.7",
@@ -2223,19 +2221,17 @@
       "labelled_tp": 0,
       "localization": {
         "analysis_confidence": {
-          "assumptions": [
-            "pos_err_containment_probability"
-          ],
-          "evidence": "scientific_defaults.yaml v4 (project conventions)",
+          "assumptions": [],
+          "evidence": "Project maintainer confirmation of WXT reported pos_err (policy v5)",
           "inputs": [],
-          "status": "inferred",
+          "status": "confirmed",
           "value": 0.9
         },
-        "ep_sigma_arcsec": 97.85802637477778,
+        "ep_sigma_arcsec": 78.28642109982222,
         "published_confidence_at_reported_radius": 0.9,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v4 (project conventions))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v5 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -2304,7 +2300,7 @@
             "WISEA J204548.32+140840.2"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.010368540576357,
+          "log_density": -10.704037417061276,
           "measurements": [
             {
               "name": "WISEA J204548.32+140840.2",
@@ -2320,7 +2316,7 @@
             "SIMBAD//4021238"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.014171425605356,
+          "log_density": -10.709213566128525,
           "measurements": [
             {
               "name": "LSPM J2045+1408",
@@ -2337,7 +2333,7 @@
             "WISEA J204548.52+140819.9"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.014493505815288,
+          "log_density": -10.709651953080932,
           "measurements": [
             {
               "name": "WISEA J204548.52+140819.9",
@@ -2354,7 +2350,7 @@
             "NED//2MASS J20454861+1408210"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.014524727941483,
+          "log_density": -10.70969444986381,
           "measurements": [
             {
               "name": "2MASS J20454861+1408210",
@@ -2371,7 +2367,7 @@
             "WISEA J204547.24+140843.0"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.018521481140588,
+          "log_density": -10.71513447505148,
           "measurements": [
             {
               "name": "WISEA J204547.24+140843.0",
@@ -2388,7 +2384,7 @@
             "WISEA J204547.25+140852.2"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.034204373949182,
+          "log_density": -10.736480634707622,
           "measurements": [
             {
               "name": "WISEA J204547.25+140852.2",
@@ -2405,7 +2401,7 @@
             "WISEA J204547.78+140805.4"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.040083632002457,
+          "log_density": -10.744482958169025,
           "measurements": [
             {
               "name": "WISEA J204547.78+140805.4",
@@ -2422,7 +2418,7 @@
             "WISEA J204549.90+140832.3"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.045066393739685,
+          "log_density": -10.751265050533584,
           "measurements": [
             {
               "name": "WISEA J204549.90+140832.3",
@@ -2439,7 +2435,7 @@
             "WISEA J204547.52+140908.8"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.081348056993017,
+          "log_density": -10.800648425517286,
           "measurements": [
             {
               "name": "WISEA J204547.52+140908.8",
@@ -2456,7 +2452,7 @@
             "WISEA J204547.18+140752.5"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.09001471605436,
+          "log_density": -10.812444711461893,
           "measurements": [
             {
               "name": "WISEA J204547.18+140752.5",
@@ -2473,7 +2469,7 @@
             "WISEA J204545.25+140822.0"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.092599297514779,
+          "log_density": -10.815962614005239,
           "measurements": [
             {
               "name": "WISEA J204545.25+140822.0",
@@ -2490,7 +2486,7 @@
             "WISEA J204551.02+140825.6"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.107859284722407,
+          "log_density": -10.836733152148955,
           "measurements": [
             {
               "name": "WISEA J204551.02+140825.6",
@@ -2507,7 +2503,7 @@
             "WISEA J204544.89+140829.2"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.111788642138121,
+          "log_density": -10.842081444187011,
           "measurements": [
             {
               "name": "WISEA J204544.89+140829.2",
@@ -2524,7 +2520,7 @@
             "WISEA J204550.01+140756.7"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.11189604922389,
+          "log_density": -10.842227637164864,
           "measurements": [
             {
               "name": "WISEA J204550.01+140756.7",
@@ -2541,7 +2537,7 @@
             "WISEA J204550.57+140900.7"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.123769527414057,
+          "log_density": -10.858388760257034,
           "measurements": [
             {
               "name": "WISEA J204550.57+140900.7",
@@ -2558,7 +2554,7 @@
             "WISEA J204544.89+140846.9"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.12475478911899,
+          "log_density": -10.85972981091097,
           "measurements": [
             {
               "name": "WISEA J204544.89+140846.9",
@@ -2575,7 +2571,7 @@
             "WISEA J204549.39+140746.3"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.13118405591444,
+          "log_density": -10.868480757382557,
           "measurements": [
             {
               "name": "WISEA J204549.39+140746.3",
@@ -2591,7 +2587,7 @@
             "SIMBAD//6511921"
           ],
           "likelihood_ratio": null,
-          "log_density": -11.830312886830026,
+          "log_density": -11.820072777239881,
           "measurements": [
             {
               "name": "TYC 1101-2414-1",
@@ -2608,7 +2604,7 @@
             "SIMBAD//29364968"
           ],
           "likelihood_ratio": null,
-          "log_density": -12.35655217761628,
+          "log_density": -12.536342923032283,
           "measurements": [
             {
               "name": "Gaia DR3 1762182033093767296",
@@ -2624,7 +2620,7 @@
             "SIMBAD//16165386"
           ],
           "likelihood_ratio": null,
-          "log_density": -12.386209636185217,
+          "log_density": -12.576710019417781,
           "measurements": [
             {
               "name": "GALEX J204549.0+140548",
@@ -2640,7 +2636,7 @@
             "SIMBAD//2757709"
           ],
           "likelihood_ratio": null,
-          "log_density": -13.089685020885733,
+          "log_density": -13.534218181926818,
           "measurements": [
             {
               "name": "LP  516-33",
@@ -2668,19 +2664,17 @@
       "labelled_tp": 0,
       "localization": {
         "analysis_confidence": {
-          "assumptions": [
-            "pos_err_containment_probability"
-          ],
-          "evidence": "scientific_defaults.yaml v4 (project conventions)",
+          "assumptions": [],
+          "evidence": "Project maintainer confirmation of WXT reported pos_err (policy v5)",
           "inputs": [],
-          "status": "inferred",
+          "status": "confirmed",
           "value": 0.9
         },
-        "ep_sigma_arcsec": 97.85802637477778,
+        "ep_sigma_arcsec": 83.8783083212381,
         "published_confidence_at_reported_radius": 0.9,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v4 (project conventions))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v5 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -2815,19 +2809,17 @@
       "labelled_tp": 1,
       "localization": {
         "analysis_confidence": {
-          "assumptions": [
-            "pos_err_containment_probability"
-          ],
-          "evidence": "scientific_defaults.yaml v4 (project conventions)",
+          "assumptions": [],
+          "evidence": "Project maintainer confirmation of WXT reported pos_err (policy v5)",
           "inputs": [],
-          "status": "inferred",
+          "status": "confirmed",
           "value": 0.9
         },
         "ep_sigma_arcsec": 97.85802637477778,
         "published_confidence_at_reported_radius": null,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v4 (project conventions))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v5 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -2951,19 +2943,17 @@
       "labelled_tp": 0,
       "localization": {
         "analysis_confidence": {
-          "assumptions": [
-            "pos_err_containment_probability"
-          ],
-          "evidence": "scientific_defaults.yaml v4 (project conventions)",
+          "assumptions": [],
+          "evidence": "Project maintainer confirmation of WXT reported pos_err (policy v5)",
           "inputs": [],
-          "status": "inferred",
+          "status": "confirmed",
           "value": 0.9
         },
         "ep_sigma_arcsec": 97.85802637477778,
         "published_confidence_at_reported_radius": null,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v4 (project conventions))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v5 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -3046,19 +3036,17 @@
       "labelled_tp": 0,
       "localization": {
         "analysis_confidence": {
-          "assumptions": [
-            "pos_err_containment_probability"
-          ],
-          "evidence": "scientific_defaults.yaml v4 (project conventions)",
+          "assumptions": [],
+          "evidence": "Project maintainer confirmation of WXT reported pos_err (policy v5)",
           "inputs": [],
-          "status": "inferred",
+          "status": "confirmed",
           "value": 0.9
         },
         "ep_sigma_arcsec": 97.85802637477778,
         "published_confidence_at_reported_radius": null,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v4 (project conventions))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v5 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -3141,19 +3129,17 @@
       "labelled_tp": 0,
       "localization": {
         "analysis_confidence": {
-          "assumptions": [
-            "pos_err_containment_probability"
-          ],
-          "evidence": "scientific_defaults.yaml v4 (project conventions)",
+          "assumptions": [],
+          "evidence": "Project maintainer confirmation of WXT reported pos_err (policy v5)",
           "inputs": [],
-          "status": "inferred",
+          "status": "confirmed",
           "value": 0.9
         },
         "ep_sigma_arcsec": 97.85802637477778,
         "published_confidence_at_reported_radius": null,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v4 (project conventions))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v5 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -3246,19 +3232,17 @@
       "labelled_tp": 1,
       "localization": {
         "analysis_confidence": {
-          "assumptions": [
-            "pos_err_containment_probability"
-          ],
-          "evidence": "scientific_defaults.yaml v4 (project conventions)",
+          "assumptions": [],
+          "evidence": "Project maintainer confirmation of WXT reported pos_err (policy v5)",
           "inputs": [],
-          "status": "inferred",
+          "status": "confirmed",
           "value": 0.9
         },
         "ep_sigma_arcsec": 97.85802637477778,
         "published_confidence_at_reported_radius": null,
         "reported_radius_arcsec": {
           "assumptions": [],
-          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v4 (project conventions))",
+          "evidence": "pos_err \u00d7 60 (scientific_defaults.yaml v5 (project conventions))",
           "inputs": [
             "localization.pos_err",
             "metadata.native_pos_err_unit"
@@ -3320,7 +3304,7 @@
   "dataset_id": "ep-m62-counterparts",
   "manifest_sha256": "bc8665a078f4a2898b25cf90d616ebc46f0efa7485b9f8d073788ae00d93a90a",
   "methodology": "M3.0-v1",
-  "policy_sha256": "038b199cc76e9f19f1a51469c990d76b3adb3babfb796629f15c3fa2d29f4646",
+  "policy_sha256": "19acb21b2095ad465dc8cc71a4f25cb1f56130b759951d1775dd7e1935a890b3",
   "published_gaia_audit": {
     "cartesian_model_residual_arcsec": 2.2363275104040352e-14,
     "case_id": "ep241109a",

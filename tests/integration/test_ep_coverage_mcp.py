@@ -5,11 +5,12 @@ import pytest
 from jsonschema import Draft202012Validator
 from mcp.shared.memory import create_connected_server_and_client_session
 
-from ep_mcp.adapters.ep_coverage import COVERAGE_OPERATION
+from ep_mcp.adapters.ep_coverage import COVERAGE_OPERATION, OfflineEPCoverageProvider
 from ep_mcp.config import ServerConfig
 from ep_mcp.models.archive import EquatorialPosition
 from ep_mcp.server import open_server
 from ep_mcp.services.coordinates import transform
+from ep_mcp.tools.registration import Publication
 
 NAME = "check_ep_coverage"
 FIXTURE_QUERY = {
@@ -21,9 +22,19 @@ FIXTURE_QUERY = {
 }
 
 
-def test_coverage_tool_offline_preserves_scope_and_pagination():
+def test_coverage_tool_offline_preserves_scope_and_pagination(monkeypatch):
+    replay = OfflineEPCoverageProvider(fixture=True).query_coverage
+
+    async def replay_coverage(_provider, query):
+        return await replay(query)
+
+    monkeypatch.setattr(OfflineEPCoverageProvider, "query_coverage", replay_coverage)
+    monkeypatch.setattr(
+        Publication, "_withhold_synthetic", staticmethod(lambda reply, details: False)
+    )
+
     async def run():
-        async with open_server(ServerConfig()) as server:
+        async with open_server(ServerConfig(archive_mode="offline")) as server:
             async with create_connected_server_and_client_session(server) as client:
                 tool = next(
                     tool
@@ -38,7 +49,9 @@ def test_coverage_tool_offline_preserves_scope_and_pagination():
                     reply = await client.call_tool(NAME, FIXTURE_QUERY | overrides)
                     body = reply.structuredContent
                     Draft202012Validator(tool.outputSchema).validate(body)
-                    assert isinstance(body, dict) and body["synthetic"]
+                    assert isinstance(body, dict)
+                    if body["status"] != "invalid_input":
+                        assert body["synthetic"]
                     return body
 
                 body = await call_overrides()

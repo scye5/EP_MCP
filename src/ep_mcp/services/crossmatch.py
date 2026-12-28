@@ -162,9 +162,16 @@ def evaluate_counterparts(
         return CrossmatchOutcome(summary=summary, matches=[], selected=[])
 
     if density_per_deg2 is None:
-        raise ValueError(
-            "local_density_per_deg2 is required when localization confidence is set"
+        summary = CrossmatchSummary(
+            base_source=base_source,
+            base_localization=base,
+            sigma_sys_arcsec=policy.sigma_sys_arcsec,
+            sigma_ep_arcsec=sigma_from_containment(base.radius_arcsec, confidence),
+            n_within_radius=None,
+            decision="density_unavailable",
+            assumptions=[*ASSUMPTIONS, "No selection-matched local source density was supplied."],
         )
+        return CrossmatchOutcome(summary=summary, matches=[], selected=[])
     base_position = EquatorialPosition(
         ra_deg=base.ra_deg, dec_deg=base.dec_deg, frame=base.frame
     )
@@ -175,6 +182,8 @@ def evaluate_counterparts(
 
     provisional: list[CounterpartMatch] = []
     for entry in entries:
+        if entry.pos_error_arcsec is None:
+            continue
         sigma_total = math.sqrt(
             sigma_ep**2 + entry.pos_error_arcsec**2 + policy.sigma_sys_arcsec**2
         )

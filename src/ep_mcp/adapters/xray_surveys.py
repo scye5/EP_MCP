@@ -209,6 +209,7 @@ class _Catalogue(_BoundedCatalogue):
             )
         except SurveyServiceError as exc:
             result.outcome.detail = str(exc)
+            result.outcome.retryable = str(exc) == "VizieR catalogue database unavailable"
         except (ValueError, ParseError) as exc:
             result.outcome.status, result.outcome.detail = (
                 "partial",

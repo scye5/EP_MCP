@@ -430,7 +430,7 @@ class Replay:
                 "numerical_light_curve": "skipped",
                 "numerical_spectrum": "skipped",
                 "metadata_fields.metadata.adopted_radius_arcsec": "policy_default",
-                "metadata_fields.metadata.pos_err_containment_probability": "inferred",
+                "metadata_fields.metadata.pos_err_containment_probability": "confirmed",
                 "metadata_fields.metadata.flux_energy_band_kev": "inferred",
                 "metadata_fields.metadata.flux_statistic": "unresolved",
                 "metadata_fields.metadata.flux_absorption": "unresolved",

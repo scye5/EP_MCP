@@ -112,11 +112,15 @@ def test_public_http_testing(monkeypatch):
         )
 
 
-def test_docker_policy(monkeypatch):
+@pytest.mark.parametrize("networks", [None, "", "127.0.0.1/32"])
+def test_docker_policy(monkeypatch, networks):
     monkeypatch.setenv(
         "EP_HTTP_TRUSTED_PROXY_ORIGINS", ORIGIN + ",https://159.226.170.75"
     )
-    monkeypatch.setenv("EP_HTTP_ALLOWED_NETWORKS", "127.0.0.1/32")
+    if networks is None:
+        monkeypatch.delenv("EP_HTTP_ALLOWED_NETWORKS", raising=False)
+    else:
+        monkeypatch.setenv("EP_HTTP_ALLOWED_NETWORKS", networks)
     args = [
         "--transport",
         "streamable-http",
@@ -139,6 +143,21 @@ def test_docker_policy(monkeypatch):
             c.get("/authorize", headers={"host": "127.0.0.1:30766"}).status_code == 403
         )
         assert c.post("/mcp").status_code == 401
+        assert c.get("/mcp").status_code == 401
+        assert c.delete("/mcp").status_code == 401
+        assert c.post("/mcp", headers={"authorization": "Bearer " + secrets.token_urlsafe(32)}).status_code == 401
+        assert c.get("/authorize", headers={"origin": "https://example.invalid"}).status_code == 403
+    with TestClient(
+        create_http_app(cfg), base_url=ORIGIN, client=("::1", 1234)
+    ) as c:
+        assert c.get("/authorize").status_code == (403 if networks else 200)
+        assert c.post("/mcp", headers={"x-forwarded-for": "127.0.0.1"}).status_code == (
+            403 if networks else 401
+        )
+    for invalid in ("0.0.0.0/0", "::/0", ",", "invalid"):
+        monkeypatch.setenv("EP_HTTP_ALLOWED_NETWORKS", invalid)
+        with pytest.raises(ConfigurationError):
+            parse_config(args)
 
 
 def test_public_host_from_image_defaults(monkeypatch):

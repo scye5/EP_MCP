@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, timedelta
@@ -14,6 +15,7 @@ from ep_mcp.models import EnergyBand, ProviderOutcome, Record
 from ep_mcp.models.archive import (
     ArchiveQueryResult,
     ArchiveRecord,
+    CatalogueSourceCount,
     Cone,
     Counterpart,
     EquatorialPosition,
@@ -27,6 +29,7 @@ from ep_mcp.models.archive import (
 from ep_mcp.models.observation import Observation
 from ep_mcp.models.remote_archive import ArchiveEvidence
 from ep_mcp.services.query_cache import QueryCache
+from ep_mcp.services.published_ep import notice_alias
 from ep_mcp.services.association import (
     AssociationResult,
     BackgroundDensity,
@@ -71,7 +74,7 @@ class ArchiveBudget:
 
 @dataclass(frozen=True)
 class ArchiveCall(Generic[P, T]):
-    """One operation with a deadline that includes waiting for a concurrency slot."""
+    """One archive operation with bounded queue and execution times."""
 
     capabilities: ProviderCapabilities
     operation: str
@@ -123,16 +126,20 @@ class ArchiveCall(Generic[P, T]):
             "operation": self.operation,
         }
         started = monotonic()
+        acquired = False
         try:
             async with asyncio.timeout(self.budget.seconds):
-                async with self.budget.slots:
-                    result = await self.invoke(params)
+                await self.budget.slots.acquire()
+                acquired = True
+            async with asyncio.timeout(self.budget.seconds):
+                result = await self.invoke(params)
         except TimeoutError:
             LOGGER.warning("archive_timeout", extra=diagnostic)
             result = self.skipped(
                 params.model_dump(mode="json"),
                 "unavailable",
-                "Archive operation exceeded the configured deadline.",
+                "Archive operation exceeded the configured deadline." if acquired
+                else "Archive concurrency queue exceeded the configured deadline.",
                 retryable=True,
             )
         except Exception:
@@ -142,6 +149,9 @@ class ArchiveCall(Generic[P, T]):
                 "unavailable",
                 "Archive adapter execution failed.",
             )
+        finally:
+            if acquired:
+                self.budget.slots.release()
         LOGGER.info(
             "archive_operation_completed",
             extra={
@@ -180,20 +190,26 @@ class Investigation:
     nadc_first: bool = False
     wise_cache: QueryCache[ArchiveEvidence] | None = None
     direct_rosat: ArchiveCall[Cone, XRayMeasurement] | None = None
+    gaia_screening: CatalogueSearch | None = None
+    gaia_screening_count: ArchiveCall[Cone, CatalogueSourceCount] | None = None
 
     async def catalogue(
         self,
         observation: Observation,
         search: SearchPolicy,
         background: BackgroundDensity | None,
+        *,
+        gaia: CatalogueSearch | None = None,
+        exclude: Callable[[Counterpart], bool] | None = None,
     ) -> AssociationResult:
         return await associate(
             observation,
             simbad=self.simbad,
             ned=self.ned,
-            gaia=self.gaia,
+            gaia=gaia or self.gaia,
             search=search,
             background=background,
+            exclude=exclude,
         )
 
     async def xray(self, region: Cone) -> list[ArchiveQueryResult[XRayMeasurement]]:
@@ -311,7 +327,17 @@ def observation_event(observation: Observation, *, fixture: bool) -> EventSearch
         and identity.id == "SIM-001"
     ):
         return EventSearch(name=identity.id)
-    for name in (identity.ep_name, identity.wxt_name, identity.src_name):
+    names = (identity.ep_name, identity.wxt_name, identity.src_name)
+    for name in names:
+        if name and re.fullmatch(r"EP\s*\d{6}[a-z]", name.strip(), re.IGNORECASE):
+            compact = name.strip().replace(" ", "")
+            return EventSearch(name=compact[:2].upper()+compact[2:].lower(), literal_name=True)
+    alias = notice_alias(observation)
+    if alias:
+        name, epoch, _ = alias
+        return EventSearch(name=name, literal_name=True, window=TimeWindow(
+            start=epoch-timedelta(hours=12), end=epoch+timedelta(days=14)))
+    for name in names:
         if name and name.strip() and name.isprintable() and len(name) <= 256:
             return EventSearch(name=name.strip(), literal_name=True)
     if observation.timing.obs_time:

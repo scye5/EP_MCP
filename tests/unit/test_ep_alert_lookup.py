@@ -323,7 +323,7 @@ def test_lookup_schema_accepts_numeric_ids_and_requires_a_selector():
 
 def test_registered_lookup_returns_typed_sources_without_network():
     async def check():
-        config = parse_config(["--ep-mode", "fixture", "--archive-mode", "fixture"])
+        config = parse_config(["--ep-mode", "offline", "--archive-mode", "offline"])
         async with open_server(config) as server:
             listed = await server.request_handlers[types.ListToolsRequest](
                 types.ListToolsRequest()
@@ -347,5 +347,103 @@ def test_registered_lookup_returns_typed_sources_without_network():
                 (source["source"], source["status"], source["items"])
                 for source in body["result"]["sources"]
             ] == [("gcn", "unavailable", None), ("ep_fxt", "unsupported", None)]
+            assert "access contract" in body["result"]["sources"][1]["detail"]
 
     asyncio.run(check())
+
+
+def test_fxt_report_preserves_unlabeled_frame_and_observation_fields():
+    from ep_mcp.models.archive import EventRecord
+    from ep_mcp.models import Provenance
+    from ep_mcp.services.ep_alerts import _publication
+
+    record = EventRecord(
+        name="Synthetic EP400412a FXT follow-up",
+        original={"body": (
+            "The observation started at 2040-04-12T11:50:01, with a net exposure time of 7.2 ks. "
+            "R.A. = 120.125 deg, Dec. = -9.25 deg, which is R.A. = 08:00:30, Dec. = -09:15:00, "
+            "with an uncertainty of 10 arcsec (radius, 90% C.L. statistical and systematic). "
+            "The flux is 3e-13 (90% C.L.); the source was clearly detected."
+        )},
+        provenance=[Provenance(provider="synthetic fixture", record_id="999", evidence_id="fixture",
+                               field_locator="body", extraction_method="synthetic", retrieved_at=STAMP)],
+    )
+    row = _publication(record, "gcn", EPAlertLookup(name="EP400412a"))
+    assert row is not None
+    assert row.position and row.position.ra_deg == 120.125 and row.position.dec_deg == -9.25
+    assert row.position.frame is None
+    assert row.uncertainty and row.uncertainty.radius_arcsec == 10
+    assert row.uncertainty.containment_probability == 0.90
+    assert row.uncertainty.systematic_included is True
+    assert row.uncertainty.reported_qualifier == "radius, 90% C.L. statistical and systematic"
+    assert row.observation_start and row.observation_start.value == "2040-04-12T11:50:01"
+    assert row.observation_start.scale is None
+    assert row.net_exposure and row.net_exposure.value == 7.2 and row.net_exposure.unit == "ks"
+    assert row.trigger_epoch is None and row.significance is None
+
+
+@pytest.mark.parametrize(
+    ("body", "ra", "dec", "radius", "systematic", "start", "snr"),
+    [
+        (
+            "R.A. = 80.11 deg, DEC = 5.1 deg (J2000) with an uncertainty of "
+            "10 arcsec in radius (90% C.L. statistical and systematic). "
+            "The observation started at 2040-04-12T17:44:27 (UTC), with an exposure time of 3020 seconds.",
+            80.11, 5.1, 10, True, "2040-04-12T17:44:27Z", None,
+        ),
+        (
+            "An X-ray source with a low S/N of approximately 3.5 at:\n"
+            "R.A. (J2000) = 292.1 deg\nDec. (J2000) = -21.5 deg\n"
+            "with an uncertainty radius of 11 arcsec in radius (90% confidence level). "
+            "The observation started at 2040-04-12T06:25:52Z, with a total exposure time of around 4.8 ks.",
+            292.1, -21.5, 11, None, "2040-04-12T06:25:52Z", 3.5,
+        ),
+        (
+            "R.A. = 339.1, DEC = 47.0 (J2000) with an uncertainty of 12 arcsec "
+            "(radius, 90% C.L. statistical and systematic). "
+            "The observation started at 2040-04-12T15:24:01 (UTC, T0+17.5 hours). "
+            "The effective exposure time is around 4.9 ks.",
+            339.1, 47.0, 12, True, "2040-04-12T15:24:01Z", None,
+        ),
+    ],
+)
+def test_fxt_followup_variants(body, ra, dec, radius, systematic, start, snr):
+    from ep_mcp.models import Provenance
+    from ep_mcp.models.archive import EventRecord
+    from ep_mcp.services.ep_alerts import _publication
+
+    row = _publication(
+        EventRecord(
+            name="Synthetic EP400412a",
+            original={"body": body},
+            provenance=[Provenance(
+                provider="synthetic fixture", record_id="999", evidence_id="fixture",
+                field_locator="body", extraction_method="synthetic", retrieved_at=STAMP,
+            )],
+        ),
+        "gcn",
+        EPAlertLookup(name="EP400412a"),
+    )
+    assert row and row.position and row.position.frame == "FK5_J2000"
+    assert (row.position.ra_deg, row.position.dec_deg) == (ra, dec)
+    assert row.uncertainty and row.uncertainty.radius_arcsec == radius
+    assert row.uncertainty.containment_probability == 0.9
+    assert row.uncertainty.systematic_included is systematic
+    assert row.observation_start and row.observation_start.value == start
+    assert row.observation_start.scale == "UTC"
+    assert row.net_exposure is None and row.significance is None
+    if snr is None:
+        assert row.signal_to_noise is None
+    else:
+        assert row.signal_to_noise and row.signal_to_noise.approximate
+        assert row.signal_to_noise.value == snr
+        assert row.signal_to_noise.unit == "dimensionless"
+
+
+def test_ambiguous_or_unqualified_coordinate_and_snr_pairs():
+    from ep_mcp.services.ep_alerts import _localization, _signal_to_noise
+
+    assert _localization("RA = 12.3, Dec = 5.1.")[0] is None
+    assert _localization("RA (ICRS) = 12 deg, Dec (J2000) = 5 deg")[0] is None
+    assert _signal_to_noise("S/N: 3.5; another detection with S/N: 5.1") is None
+    assert _signal_to_noise("S/N: 3.5 sigma") is None

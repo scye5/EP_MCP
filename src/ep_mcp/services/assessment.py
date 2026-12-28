@@ -9,6 +9,7 @@ from astropy.time import Time  # type: ignore[import-untyped]
 from pydantic import Field, model_validator
 
 from ep_mcp.models.remote_archive import ArchiveEvidence
+from ep_mcp.models.tdic import TDICEvidence
 from ep_mcp.models import (
     EnergyBand,
     Epoch,
@@ -320,6 +321,7 @@ class Variability(Record):
 
 
 class CandidateDossier(Record):
+    tdic: TDICEvidence | None = Field(default=None, exclude_if=lambda v: v is None)
     infrared: InfraredAssessment | None = Field(default=None, exclude_if=lambda v: v is None)
     allwise: ArchiveEvidence | None = Field(default=None, exclude_if=lambda value: value is None)
     policy: Literal["ep-assessment-v1"] = "ep-assessment-v1"
@@ -1005,7 +1007,7 @@ def reassess_dossier(
             if decision not in history:
                 history.append(decision)
         evidence = evidence.model_copy(update={"review_history": history})
-    return build_dossier(
+    updated = build_dossier(
         snapshot.association,
         allwise=snapshot.allwise,
         allwise_radius_arcsec=snapshot.infrared.radius_arcsec if snapshot.infrared else 3.0,
@@ -1015,3 +1017,5 @@ def reassess_dossier(
         counterpart_history=snapshot.counterpart_history,
         workflow_version=snapshot.workflow_version,
     )
+    updated.tdic = snapshot.tdic
+    return updated

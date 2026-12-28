@@ -1,6 +1,6 @@
 version: "1"
 ep:
-  default_mode: fixture
+  default_mode: offline
   mode_env: EP_PROVIDER_MODE
   modes:
     fixture:

@@ -19,7 +19,7 @@ from ep_mcp.services.metadata import (
     MeasurementMetadata,
     MetadataResolver,
 )
-from ep_mcp.services.normalize import normalize, payload_evidence_id
+from ep_mcp.services.normalize import native_key, normalize, payload_evidence_id
 
 RAW_FIELDS = {
     "identity.id": None,
@@ -92,6 +92,7 @@ def _audit(
     for target, default_unit in RAW_FIELDS.items():
         section, key = target.split(".")
         value = projected[section][key]
+        key = native_key(source.context, key)
         presence = _presence(payload, key)
         convention = REQUIRES_CONVENTION.get(target)
         convention_issue = issues.get(f"metadata.{convention}") if convention else None

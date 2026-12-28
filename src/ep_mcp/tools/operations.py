@@ -8,6 +8,10 @@ from ep_mcp.adapters.ep_coverage import EPCoverageProvider
 from ep_mcp.adapters.ep_observations import FXTObservationProvider, WXTNavigationProvider
 from ep_mcp.adapters.epsa import EPSAProvider, ROW_LIMIT
 from ep_mcp.adapters.live_ep import LiveEPError, LiveEPProvider
+from ep_mcp.adapters.wxt_notices import WxtNoticeSnapshot
+from ep_mcp.adapters.ep_observations import LiveFXTObservationProvider
+from ep_mcp.models.tdic import TDICEvidence
+from ep_mcp.services.tdic_context import collect_context
 from ep_mcp.models import Record
 from ep_mcp.models.archive import Cone, EventRecord, XRayMeasurement
 from ep_mcp.models.ep_alerts_plans import (
@@ -17,7 +21,6 @@ from ep_mcp.models.ep_alerts_plans import (
     EPAlertUnavailable,
 )
 from ep_mcp.models.ep_api import (
-    CandidateQuery,
     EPCapabilities,
     LiveEPAvailability,
     ProductManifestLookup,
@@ -56,12 +59,14 @@ from ep_mcp.services.history import HistoricalInvestigation
 from ep_mcp.services.measurement_report import validate_ep_measurements
 from ep_mcp.services.product_manifest import ProductManifestService
 from ep_mcp.services.screening import ScreeningInputError, ScreeningService
+from ep_mcp.services.tdic_screening import TDICScreeningResult, prepare_screening
 from ep_mcp.tools.schemas import (
     ArchiveBatch,
     ArchiveOutcome,
     AssessmentInput,
     AssessmentResult,
     AssociationInput,
+    CandidateDiscoveryInput,
     CandidateDiscoveryResult,
     CandidateInput,
     CandidateListInput,
@@ -111,6 +116,8 @@ class Operations:
     candidate_discovery_state: LiveEPAvailability = "disabled"
     alert_lookup: EPAlertLookupService = field(default_factory=EPAlertLookupService)
     screening: ScreeningService | None = None
+    tdic_fxt: LiveFXTObservationProvider | None = None
+    wxt_notices: WxtNoticeSnapshot | None = None
 
     @staticmethod
     def _epsa_reply(
@@ -151,7 +158,12 @@ class Operations:
     async def query_observation(
         self, args: EPObservationInput
     ) -> Payload[ObservationDetailResult | EPSALookup]:
-        if args.backend == "ep_openapi":
+        exact_obsid_lookup = (
+            args.obs_id is not None
+            and args.detnam is None
+            and "backend" not in args.model_fields_set
+        )
+        if args.backend == "ep_openapi" and not exact_obsid_lookup:
             return await self.observation_detail(args)
         if args.obs_id is None:
             return self._epsa_reply(
@@ -208,13 +220,24 @@ class Operations:
         return self._epsa_reply(lookup, scope)
 
     async def ep_alerts(
-        self, _args: EPAlertSearch
-    ) -> Payload[EPAlertUnavailable]:
+        self, args: EPAlertSearch
+    ) -> Payload[EPAlertUnavailable | ArchiveBatch[EventRecord]]:
+        if self.wxt_notices is None:
+            return Payload(
+                EPAlertUnavailable(),
+                status="unavailable",
+                warnings=["Configure --ep-wxt-notices-path with a public GCN WXT JSONL capture."],
+            )
+        page = await self.wxt_notices.search_events(
+            args.window, cone=args.cone, significance=args.significance,
+        )
+        state = page.outcome.status
         return Payload(
-            EPAlertUnavailable(),
-            status="unavailable",
-            synthetic=False,
-            warnings=["EP Swagger does not document a native alert query for this operation."],
+            ArchiveBatch[EventRecord](queries=[page]),
+            status=state if state in ("ok", "empty", "partial", "invalid_input") else "unavailable",
+            warnings=["Results cover the configured capture only.", *page.warnings],
+            outcomes=archive_outcomes([page]),
+            synthetic=self.wxt_notices.synthetic,
         )
 
     async def get_ep_alerts(self, args: EPAlertLookup) -> Payload[EPAlertLookupResult]:
@@ -232,7 +255,7 @@ class Operations:
         return Payload(result, status=status, synthetic=False)
 
     async def discover_candidates(
-        self, args: CandidateQuery
+        self, args: CandidateDiscoveryInput
     ) -> Payload[CandidateDiscoveryResult]:
         if self.candidate_discovery is None:
             return Payload(
@@ -251,6 +274,12 @@ class Operations:
             TransientCandidateSummary.from_observation(obs)
             for obs in batch.observations
         ]
+        upstream_count = len(items)
+        if args.review_type is not None:
+            items = [
+                item for item in items
+                if item.quick_tool_fields.get("type") == args.review_type
+            ]
         quarantined = sum(item.quarantined for item in items)
         missing_time = sum(item.observed_at is None for item in items)
         warnings = []
@@ -274,6 +303,7 @@ class Operations:
                 truncated=False,
                 submitted_cone=batch.submitted_cone,
                 provenance=batch.provenance,
+                upstream_count=upstream_count,
                 returned_count=len(items),
                 quarantined_count=quarantined,
                 missing_time_count=missing_time,
@@ -342,10 +372,12 @@ class Operations:
                 try:
                     body, evidence = await self.candidate_discovery.source_observation_detail(args.so_id)
                     result.source_observation = body
+                    result.measurement = self.candidate_discovery.detail_measurement(body, args.so_id)
+                    result.pos_err_unit = "arcmin"
                     result.provenance = evidence
                     result.status = "ok"
                     result.upstream_status = 200
-                    result.detail = "Native SO response. Scientific field completeness is unverified."
+                    result.detail = "Native WXT measurements and variability summary. Band and flux uncertainty confidence require verification."
                 except LiveEPError as exc:
                     result.status = "unavailable"
                     result.upstream_status = exc.status
@@ -536,6 +568,15 @@ class Operations:
             outcomes=archive_outcomes([query]),
         )
 
+    async def measurement_history(self, args: CandidateInput) -> Payload[TDICEvidence]:
+        if self.candidate_discovery is None:
+            return Payload(None, status="unavailable", warnings=["Live TDIC candidate required."])
+        target = self.investigation.get_candidate(args.candidate_id)
+        if target is None:
+            return Payload(None, status="empty")
+        context = await collect_context(target, self.candidate_discovery, self.tdic_fxt)
+        return Payload(context, status="partial" if context.summary.gaps else "ok")
+
     async def vet(self, args: VetInput) -> Payload[DossierSummary]:
         run = await self.investigation.investigate(
             candidate_id=args.candidate_id,
@@ -550,6 +591,15 @@ class Operations:
         if run is None:
             return Payload(None, status="empty")
         dossier = run.dossier
+        if self.candidate_discovery is not None and args.candidate_id is not None:
+            dossier.tdic = await collect_context(
+                dossier.association.observation, self.candidate_discovery, self.tdic_fxt
+            )
+            dossier.limitations.append(
+                "TDIC context is observational evidence only. Cone matches and file selectors "
+                "do not establish identity. Unverified flux bands and errors cannot support "
+                "cross-band ratios or significance claims."
+            )
         outcomes = archive_outcomes(dossier.association.queries)
         outcomes.extend(archive_outcomes(dossier.gcn_queries))
         if dossier.history:
@@ -557,8 +607,10 @@ class Operations:
             outcomes.extend(archive_outcomes(dossier.history.coverage))
         if dossier.counterpart_history:
             outcomes.extend(archive_outcomes(dossier.counterpart_history.measurements))
-        incomplete = dossier.association.region is None or bool(
-            dossier.counterpart_history and dossier.counterpart_history.warning
+        incomplete = (
+            bool(dossier.tdic and dossier.tdic.summary.gaps)
+            or dossier.association.region is None
+            or bool(dossier.counterpart_history and dossier.counterpart_history.warning)
         )
         return Payload(
             DossierSummary.from_investigation(run),
@@ -651,6 +703,8 @@ class Operations:
         )
 
     async def screen_candidates(self, args: ScreenInput) -> Payload[ScreeningReport]:
+        if args.tdic_query is not None:
+            return await self.screen_tdic_candidates(args)
         if self.screening is None:
             return Payload(
                 None,
@@ -673,6 +727,66 @@ class Operations:
             synthetic=run.report.synthetic,
             warnings=list(run.report.warnings),
             details=run,
+        )
+
+    async def screen_tdic_candidates(self, args: ScreenInput) -> Payload[ScreeningReport]:
+        if self.candidate_discovery is None or args.tdic_query is None:
+            return Payload(None, status="unavailable", synthetic=False, warnings=[
+                "TDIC WXT discovery requires an authorized API session.",
+            ])
+        try:
+            batch = await self.candidate_discovery.search_candidates(args.tdic_query)
+        except LiveEPError as exc:
+            self.candidate_discovery.record_failure(exc)
+            return Payload(None, status="unavailable", synthetic=False, warnings=[
+                f"TDIC WXT discovery failed ({exc.kind}).",
+            ])
+        screening, associations, failures, densities, excluded = await prepare_screening(
+            batch.observations, self.investigation.archives, self.investigation.resolver,
+            args.batch_size, args.candidate_ids,
+        )
+        run = screening.screen(
+            labels=args.labels, minimum_score=args.minimum_score, limit=args.limit
+        )
+        warnings = list(run.report.warnings)
+        if failures:
+            warnings.append("Some requested rows have insufficient input for evaluation; see the dossier.")
+        if any(density.sources_per_deg2 is None for density in densities.values()):
+            warnings.append(
+                "Some Gaia counts or matching cones are incomplete. Affected source densities "
+                "and counterpart probabilities are withheld."
+            )
+        outcomes = [
+            outcome for association in associations.values()
+            for outcome in archive_outcomes(association.queries)
+        ]
+        outcomes.extend(
+            outcome for density in densities.values() if density.count_query is not None
+            for outcome in archive_outcomes([density.count_query])
+        )
+        incomplete = failures or any(a.status == "incomplete_search" for a in associations.values()) or any(
+            density.sources_per_deg2 is None for density in densities.values()
+        )
+        return Payload(
+            run.report,
+            status="partial" if incomplete else "ok" if run.report.rows else "empty",
+            outcomes=outcomes,
+            synthetic=False,
+            warnings=warnings,
+            details=TDICScreeningResult(
+                report=run.report,
+                dossiers=run.dossiers,
+                discovery=batch.provenance,
+                discovered_count=len(batch.observations),
+                selected_count=len(associations) + sum(
+                    reason in {"unusable_wxt_position", "missing_reported_wxt_radius"}
+                    for reason in failures.values()
+                ),
+                insufficient_inputs=failures,
+                associations=associations,
+                gaia_density=densities,
+                excluded_ned_transients=excluded,
+            ),
         )
 
     async def stellar(self, args: AssessmentInput) -> Payload[AssessmentResult]:

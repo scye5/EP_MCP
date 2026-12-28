@@ -12,15 +12,19 @@ from mcp.shared.memory import create_connected_server_and_client_session
 from pydantic import AnyUrl, SecretStr
 
 from ep_mcp.adapters.ep_auth import EPCredential
+from ep_mcp.adapters.ep_coverage import OfflineEPCoverageProvider
 from ep_mcp.adapters.ep_observations import (
     LiveFXTObservationProvider,
     LiveWXTNavigationProvider,
+    OfflineEPObservationProvider,
 )
 from ep_mcp.adapters.http import HttpPolicy
 from ep_mcp.adapters.live_ep import AUTH_PATH, VERSIONS_PATH
-from ep_mcp.config import ServerConfig, parse_config
+from ep_mcp.config import ConfigurationError, ServerConfig, parse_config
+from ep_mcp.models.ep_observations import FXTSearchQuery, ObservationDetailQuery
 from ep_mcp.server import open_server
 from ep_mcp.services.ep_observations import FXT_POSITION_PATH, FXT_SOURCE_PATH
+from ep_mcp.tools.registration import Publication
 
 TOKEN = "synthetic-fxt-secret"
 OBS_ID = "00000000001"
@@ -81,14 +85,33 @@ def mock_fxt(monkeypatch, respond):
     monkeypatch.setattr("ep_mcp.server.LiveFXTObservationProvider", provider)
 
 
+@pytest.fixture
+def inspect_synthetic_replies(monkeypatch):
+    """Inspect labeled mock results in-process while keeping credential checks active."""
+    monkeypatch.setattr(
+        Publication, "_withhold_synthetic", staticmethod(lambda reply, details: False)
+    )
+
+
 async def call(client, tool, arguments):
     reply = await client.call_tool(tool, arguments)
     assert reply.structuredContent is not None
     return reply.structuredContent
 
 
-def test_fxt_only_role_and_time_queries_use_separate_paths(monkeypatch):
+def test_fxt_only_role_and_time_queries_use_separate_paths(
+    monkeypatch, inspect_synthetic_replies
+):
     requests = []
+    coverage = OfflineEPCoverageProvider(fixture=True)
+
+    # Keep the test coverage data labeled synthetic through the MCP response.
+    replay = coverage.query_coverage
+
+    async def replay_coverage(_provider, query):
+        return await replay(query)
+
+    monkeypatch.setattr(OfflineEPCoverageProvider, "query_coverage", replay_coverage)
 
     def respond(request):
         requests.append(request.url.path)
@@ -234,7 +257,9 @@ def test_fxt_only_role_and_time_queries_use_separate_paths(monkeypatch):
 
 
 @pytest.mark.parametrize("status", [200, 403])
-def test_fxt_authorization_failure_distinguishes_legacy_envelopes(monkeypatch, status):
+def test_fxt_authorization_failure_distinguishes_legacy_envelopes(
+    monkeypatch, inspect_synthetic_replies, status
+):
     seen = []
 
     def respond(request):
@@ -269,7 +294,9 @@ def test_fxt_authorization_failure_distinguishes_legacy_envelopes(monkeypatch, s
     )
 
 
-def test_large_fxt_result_resource_requires_current_fxt_role(monkeypatch):
+def test_large_fxt_result_resource_requires_current_fxt_role(
+    monkeypatch, inspect_synthetic_replies
+):
     permitted = True
 
     def respond(request):
@@ -319,6 +346,43 @@ def test_large_fxt_result_resource_requires_current_fxt_role(monkeypatch):
     asyncio.run(run())
 
 
+def test_mcp_withholds_synthetic_fxt_results(monkeypatch):
+    def respond(request):
+        if request.url.path == AUTH_PATH:
+            return auth("FXT_VIEW")
+        assert request.url.path == SOURCE_PATH
+        return notebook(
+            "source",
+            [
+                {
+                    "obs_id": OBS_ID,
+                    "record_id": 132,
+                    "record_type": "fxt_so",
+                    "source_id": SOURCE,
+                }
+            ],
+        )
+
+    mock_fxt(monkeypatch, respond)
+
+    async def run():
+        async with (
+            open_server(
+                ServerConfig(ep_observation_mode="live"),
+                credential=EPCredential(SecretStr(TOKEN)),
+            ) as server,
+            create_connected_server_and_client_session(server) as client,
+        ):
+            result = await call(
+                client, "search_fxt_observations", {"source_id": SOURCE}
+            )
+            assert result["status"] == "error" and result["synthetic"]
+            assert result["result"] is None and result["details"] is None
+            assert result["warnings"] == ["Synthetic result withheld."]
+
+    asyncio.run(run())
+
+
 def test_observation_detail_returns_same_origin_navigation_only(monkeypatch):
     requests = []
     link = "/ep/data_center/obsevation_data/detail?version=02"
@@ -339,13 +403,6 @@ def test_observation_detail_returns_same_origin_navigation_only(monkeypatch):
             json={"latest_version": 2, "all_versions": {"2": link, "5": "/ep/other"}},
         )
 
-    def navigator(**_):
-        return LiveWXTNavigationProvider(
-            policy=POLICY, transport=httpx.MockTransport(respond)
-        )
-
-    monkeypatch.setattr("ep_mcp.server.LiveWXTNavigationProvider", navigator)
-
     async def run():
         async with (
             open_server(ServerConfig(ep_observation_mode="live")) as server,
@@ -357,41 +414,42 @@ def test_observation_detail_returns_same_origin_navigation_only(monkeypatch):
             assert protected["result"]["status"] == "missing_credential"
             assert protected["result"]["source_observation"] is None
             assert not requests
-            assert (await call(client, "get_ep_observation", key))["result"][
+            native_key = key | {"backend": "ep_openapi"}
+            assert (await call(client, "get_ep_observation", native_key))["result"][
                 "missing_selectors"
             ] == ["instrument"]
             assert (
-                await call(client, "get_ep_observation", key | {"instrument": "WXT"})
+                await call(client, "get_ep_observation", native_key | {"instrument": "WXT"})
             )["result"]["missing_selectors"] == ["detnam"]
             assert (
-                await call(client, "get_ep_observation", key | {"instrument": "FXT"})
+                await call(client, "get_ep_observation", native_key | {"instrument": "FXT"})
             )["result"]["status"] == "metadata_unsupported"
             assert not requests
-            query = key | {"instrument": "WXT", "detnam": "1"}
-            response = await call(client, "get_ep_observation", query)
-            assert response["status"] == "partial" and response["synthetic"]
-            result = response["result"]
-            assert result["navigation_access_scope"] == "release_unverified"
-            assert result["navigation"]["latest_version"] == 2
-            assert result["navigation"]["all_versions"]["2"] == link
-            assert not result["complete_metadata_available"]
-            missing = await call(
-                client, "get_ep_observation", query | {"obs_id": "00000000002"}
-            )
-            assert (
-                missing["status"] == "empty"
-                and missing["result"]["upstream_status"] == 404
-            )
-            conflict = await call(
-                client, "get_ep_observation", query | {"obs_id": "00000000003"}
-            )
-            assert conflict["status"] == "unavailable"
-            assert conflict["result"]["status"] == "invalid_response"
-            assert conflict["result"]["navigation"] is None
             failed = await call(
                 client, "search_fxt_observations", {"source_id": SOURCE}
             )
             assert failed["result"]["status"] == "missing_credential"
+
+        async with LiveWXTNavigationProvider(
+            policy=POLICY, transport=httpx.MockTransport(respond)
+        ) as navigator:
+            query = ObservationDetailQuery(instrument="WXT", obs_id=OBS_ID, detnam="1")
+            result = await navigator.navigation(query)
+            assert result.status == "ok" and result.synthetic
+            assert result.navigation_access_scope == "release_unverified"
+            assert result.navigation is not None
+            assert result.navigation.latest_version == 2
+            assert result.navigation.all_versions["2"] == link
+            assert not result.complete_metadata_available
+            missing = await navigator.navigation(
+                query.model_copy(update={"obs_id": "00000000002"})
+            )
+            assert missing.status == "not_found" and missing.upstream_status == 404
+            conflict = await navigator.navigation(
+                query.model_copy(update={"obs_id": "00000000003"})
+            )
+            assert conflict.status == "invalid_response"
+            assert conflict.navigation is None
 
     asyncio.run(run())
     assert requests == [VERSIONS_PATH] * 3
@@ -399,47 +457,38 @@ def test_observation_detail_returns_same_origin_navigation_only(monkeypatch):
 
 @pytest.mark.parametrize("mode", ["fixture", "offline"])
 def test_observation_captures_are_labeled_and_support_both_operations(mode):
-    config = ServerConfig(
-        ep_observation_mode=mode,
-        ep_observation_export_path=(
-            Path(__file__).resolve().parents[2]
-            / "src/ep_mcp/adapters/data/synthetic_observations.json"
-        ),
+    export = (
+        Path(__file__).resolve().parents[2]
+        / "src/ep_mcp/adapters/data/synthetic_observations.json"
     )
 
     async def run():
-        async with (
-            open_server(config) as server,
-            create_connected_server_and_client_session(server) as client,
-        ):
-            source = await call(client, "search_fxt_observations", {"source_id": 1})
-            assert source["status"] == "ok" and source["synthetic"]
-            assert (
-                source["result"]["source"] == mode
-                and source["result"]["provenance"]["response_sha256"]
+        provider = OfflineEPObservationProvider(export, fixture=mode == "fixture")
+        source = await provider.search(FXTSearchQuery(source_id=1))
+        assert source.status == "ok" and source.synthetic and source.source == mode
+        assert source.provenance and source.provenance.response_sha256
+        assert source.observations is not None
+        flux = source.observations.source_measurements[0].flux
+        assert flux and flux.native_value == "1.23e-12"
+        version = await provider.navigation(
+            ObservationDetailQuery(
+                instrument="WXT", obs_id="00000000002", detnam="CMOS01"
             )
-            assert (
-                source["result"]["observations"]["source_measurements"][0]["flux"][
-                    "native_value"
-                ]
-                == "1.23e-12"
+        )
+        assert version.status == "ok" and version.synthetic and version.source == mode
+        absent = await provider.search(FXTSearchQuery(source_id=SOURCE))
+        assert absent.status == "not_captured" and absent.observations is None
+
+        if mode == "fixture":
+            with pytest.raises(ValueError, match="Synthetic modes are disabled"):
+                ServerConfig(ep_observation_mode=mode)
+        else:
+            config = ServerConfig(
+                ep_observation_mode=mode, ep_observation_export_path=export
             )
-            version = await call(
-                client,
-                "get_ep_observation",
-                {
-                    "instrument": "WXT",
-                    "obs_id": "00000000002",
-                    "detnam": "CMOS01",
-                },
-            )
-            assert version["status"] == "partial" and version["synthetic"]
-            assert version["result"]["source"] == mode
-            absent = await call(
-                client, "search_fxt_observations", {"source_id": SOURCE}
-            )
-            assert absent["result"]["status"] == "not_captured"
-            assert absent["result"]["observations"] is None
+            with pytest.raises(ConfigurationError, match="Synthetic sources are disabled"):
+                async with open_server(config):
+                    pytest.fail("The server accepted a synthetic observation export.")
 
     asyncio.run(run())
 
@@ -454,8 +503,6 @@ def test_live_public_fxt_pagination_and_wxt_navigation():
         args=[
             "-m",
             "ep_mcp",
-            "--ep-mode",
-            "fixture",
             "--ep-observation-mode",
             "live",
             "--ep-coverage-mode",

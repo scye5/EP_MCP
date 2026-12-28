@@ -20,13 +20,13 @@ uv run --frozen ep-mcp --transport streamable-http --http-bind-host 127.0.0.1 --
 
 ## Docker 部署
 
-在仓库根目录构建 Linux 容器镜像。镜像使用 Python 3.12 和 `uv.lock` 安装锁定依赖，不包含本地 EP 导出、测试结果和凭据。
+正式部署从 GHCR 拉取经审核发布的 `ghcr.io/scye5/ep-mcp:https`。发布、摘要核对和启动步骤见[多用户 HTTPS 部署指南](docs/private-https.md)。仅在开发时需要从源码构建本地镜像。
 
 ```sh
-docker build -t ep-mcp:runtime-local .
+docker build --target production -t ep-mcp:runtime-local .
 ```
 
-对外服务请使用[多用户 HTTPS 部署指南](docs/private-https.md)。容器默认使用个人 HTTPS 服务，须配置证书和客户端网段。Linux 下仅供本机测试时可共享主机网络，以下命令在宿主机 `127.0.0.1:8765` 提供公开档案查询。
+容器默认使用个人 HTTPS 服务，须配置证书并启用个人认证，来源 IP 限制可选。Linux 下仅供本机测试时可共享主机网络，以下命令在宿主机 `127.0.0.1:8765` 提供公开档案查询。
 
 ```sh
 docker run --rm --network host \
@@ -37,8 +37,6 @@ docker run --rm --network host \
 
 ```sh
 docker run --rm -i ep-mcp:runtime-local --transport stdio --ep-mode offline
-docker save -o ep-mcp-runtime.tar ep-mcp:runtime-local
-docker load -i ep-mcp-runtime.tar
 ```
 
 Altair 的 OCI 容器运行时和公网接入方式需按平台配置确认。

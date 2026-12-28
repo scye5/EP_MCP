@@ -250,7 +250,7 @@ def prefer_nadc(
             "catalogs": ["gaia_dr3" if provider == "Gaia" else provider.lower()],
         }
         try:
-            async with asyncio.timeout(min(15, timeout / 3)):
+            async with asyncio.timeout(min(10, timeout / 4)):
                 payload = await _request(args)
             result = _parse(payload, region, provider, limit, args)
             if provider != "Gaia":

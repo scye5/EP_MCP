@@ -20,17 +20,17 @@ uv run --frozen ep-mcp --transport streamable-http --http-bind-host 127.0.0.1 --
 
 ## Docker deployment
 
-Build a Linux image from the repository root using Python 3.12 and the locked dependencies. The image excludes local EP exports, test artifacts and credentials.
+For production, pull the reviewed release from `ghcr.io/scye5/ep-mcp:https`. See the [HTTPS guide](docs/private-https.md) for publication, digest verification and startup. For local development, build from source.
 
 ```sh
-docker build -t ep-mcp:runtime-local .
+docker build --target production -t ep-mcp:runtime-local .
 ```
 
-For external service see the [multi-user HTTPS deployment guide](docs/private-https.md). For local-only archive testing on Linux with host networking, run `docker run --rm --network host ep-mcp:runtime-local --transport streamable-http --http-bind-host 127.0.0.1 --http-public-archives`. For stdio, run `docker run --rm -i ep-mcp:runtime-local --transport stdio --ep-mode offline`.
+For local-only archive testing on Linux with host networking, run `docker run --rm --network host ep-mcp:runtime-local --transport streamable-http --http-bind-host 127.0.0.1 --http-public-archives`. For stdio, run `docker run --rm -i ep-mcp:runtime-local --transport stdio --ep-mode offline`.
 
-The container defaults to personal HTTPS with mandatory TLS and source networks. Binding to `0.0.0.0` requires a TLS certificate, private key and authentication. Never share a TDIC token across users.
+The container defaults to personal HTTPS with mandatory TLS, personal authentication and optional source IP restrictions. Binding to `0.0.0.0` requires a TLS certificate, private key and authentication. Never share a TDIC token across users.
 
-Transfer the image with `docker save -o ep-mcp-runtime.tar ep-mcp:runtime-local` and import it with `docker load -i ep-mcp-runtime.tar`. Cluster OCI runtime and routing availability depend on platform configuration.
+Cluster OCI runtime and routing availability depend on platform configuration.
 
 ## Prepare a candidate snapshot
 

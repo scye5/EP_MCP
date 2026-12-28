@@ -7,15 +7,21 @@ import logging
 import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Generic, Protocol, TypeVar
+from typing import Annotated, Generic, Literal, Protocol, TypeVar
 from uuid import uuid4
 
 from mcp import McpError, types
 from mcp.server.lowlevel.helper_types import ReadResourceContents
-from pydantic import AnyUrl, ValidationError
+from pydantic import AnyUrl, Field, TypeAdapter, ValidationError
 from pydantic.json_schema import JsonSchemaMode, JsonSchemaValue
 
 from ep_mcp.adapters.ep_auth import EPCredential
+from ep_mcp.adapters.tdic_processed import read_processed
+from ep_mcp.models.tdic import (
+    FirstObservation, LatestTA, MeasuredFXT, ProcessedProduct, ProcessedQuery,
+    ProductMetadataQuery, ResolveTarget,
+    RecentWXT, TAHistory, TDICRead, WXTHistory, WXTObservations, NoMatchHistory, TDICEvidence,
+)
 from ep_mcp.adapters.ep_observations import fxt_failure
 from ep_mcp.adapters.live_ep import AuthenticatedTDIC, LiveEPError, live_ep_availability
 from ep_mcp.config import EPMode, ServerConfig
@@ -29,7 +35,6 @@ from ep_mcp.models.ep_alerts_plans import (
     EPAlertUnavailable,
 )
 from ep_mcp.models.ep_api import (
-    CandidateQuery,
     EPCapabilities,
     LiveEPAvailability,
     ProductManifestLookup,
@@ -59,6 +64,7 @@ from ep_mcp.tools.schemas import (
     AssessmentInput,
     AssessmentResult,
     AssociationInput,
+    CandidateDiscoveryInput,
     CandidateDiscoveryResult,
     CandidateInput,
     CandidateListInput,
@@ -89,6 +95,7 @@ INVESTIGATION_TOOLS = {
     "assess_stellar_flare",
     "assess_agn",
     "vet_ep_candidate",
+    "get_ep_measurement_history",
     "validate_ep_measurements",
 }
 CANDIDATE_TOOLS = INVESTIGATION_TOOLS | {"get_ep_candidate"}
@@ -177,6 +184,15 @@ def _describe_partial_vetting(
         f"Incomplete queries ({len(incomplete)})",
         *incomplete,
     ]
+    if dossier.tdic:
+        context = dossier.tdic.summary
+        lines.append(
+            f"TDIC checked {context.audited_rows} measurement rows across query routes. "
+            f"{context.outside_search_radius} outside 210 arcsec. "
+            f"{context.missing_bands} without a reported flux band. "
+            f"{context.missing_error_definitions} reported errors lack a full definition."
+        )
+        lines.extend(f"TDIC {name} / {reason}" for name, reason in context.gaps.items())
     if counterpart and counterpart.warning:
         lines.append(f"Counterpart history: {counterpart.warning}")
     return "\n".join(lines)
@@ -237,6 +253,12 @@ class Publication:
     def mode(self) -> EPMode:
         return self.candidate_mode or self.config.ep_mode
 
+    @staticmethod
+    def _withhold_synthetic(reply: ToolReply[ResultT], details: Record | None) -> bool:
+        return reply.synthetic or _marked_synthetic(reply.model_dump()) or (
+            details is not None and _marked_synthetic(details.model_dump())
+        )
+
     def render(
         self, result_type: type[ToolReply[ResultT]], payload: Payload[ResultT],
         *, source: str | None = None,
@@ -280,18 +302,7 @@ class Publication:
                 warnings=["Result withheld because it contained credential material."],
             )
             payload = Payload(None)
-        # Demo C screening runs on the bundled, explicitly synthetic evaluation
-        # set; its synthetic flag is reported in the reply and must not hide
-        # the screening table itself. Local stdio fixture replays keep their
-        # synthetic flag and warnings; all other synthetic results stay withheld.
-        fixture_replay = (
-            self.config.ep_mode == "fixture" and self.config.fixture_allowed
-        )
-        if not isinstance(payload.result, ScreeningReport) and not fixture_replay and (
-            reply.synthetic
-            or _marked_synthetic(reply.model_dump())
-            or (payload.details and _marked_synthetic(payload.details.model_dump()))
-        ):
+        if self._withhold_synthetic(reply, payload.details):
             reply = result_type(request_id=reply.request_id, ep_mode=self.mode,
                                 archive_mode=self.config.archive_mode, status="error",
                                 synthetic=True, warnings=["Synthetic result withheld."])
@@ -448,6 +459,9 @@ class Tool(Generic[A, ResultT]):
         try:
             if live is not None:
                 await live.authorize()
+                candidate_id = arguments.get("candidate_id")
+                if isinstance(candidate_id, str) and operations.candidate_discovery:
+                    await operations.candidate_discovery.resolve_missing(candidate_id)
             payload = await self.run(operations, input_value)
             if live is not None:
                 if self.name in INVESTIGATION_TOOLS:
@@ -488,6 +502,81 @@ class Tool(Generic[A, ResultT]):
                 self.output_type,
                 Payload(None, status="error", warnings=["Tool execution failed."]),
             )
+
+
+ActionT = TypeVar("ActionT", bound=str)
+
+
+class ActionQuery(Record, Generic[ActionT, A]):
+    action: ActionT
+    query: A
+
+
+@dataclass(frozen=True)
+class ToolGroup:
+    description: str
+    actions: dict[str, str]
+    inputs: TypeAdapter
+    output: type[Record]
+
+    def definition(self, name: str) -> types.Tool:
+        schema = self.inputs.json_schema()
+        schema["type"] = "object"
+        return types.Tool(
+            name=name,
+            description=self.description,
+            inputSchema=schema,
+            outputSchema=_schema(self.output, mode="serialization"),
+            annotations=types.ToolAnnotations(
+                readOnlyHint=True, destructiveHint=False, idempotentHint=True,
+            ),
+        )
+
+
+TOOL_GROUPS = {
+    "get_ep_products": ToolGroup(
+        "Discover EP products (inventory), list references (manifest), recheck one controlled "
+        "product ID (metadata), or list and read authorized level-3 FITS (processed). "
+        "Select the action and supply its query object.",
+        {
+            "inventory": "get_data_inventory",
+            "manifest": "get_data_product_reference",
+            "metadata": "get_ep_product_metadata",
+            "processed": "get_ep_processed_product",
+        },
+        TypeAdapter(Annotated[
+            ActionQuery[Literal["inventory"], EPInventoryInput]
+            | ActionQuery[Literal["manifest"], EPProductInput]
+            | ActionQuery[Literal["metadata"], ProductMetadataQuery]
+            | ActionQuery[Literal["processed"], ProcessedProduct],
+            Field(discriminator="action"),
+        ]),
+        ToolReply[InventoryResult | EPSALookup | ProductManifestLookup | TDICRead],
+    ),
+    "get_ep_ta_reviews": ToolGroup(
+        "Read previous human reviews for one WXT SO (history) or bulk latest decisions "
+        "for up to 100 SO IDs (latest).",
+        {"history": "get_ta_history", "latest": "get_latest_ta_decisions"},
+        TypeAdapter(Annotated[
+            ActionQuery[Literal["history"], TAHistory]
+            | ActionQuery[Literal["latest"], LatestTA],
+            Field(discriminator="action"),
+        ]),
+        ToolReply[TDICRead],
+    ),
+    "search_ep_fxt": ToolGroup(
+        "Search FXT observation records and coverage (observations), or query actual "
+        "catalogue measurements with flux fields and cursor pagination (measurements).",
+        {"observations": "search_fxt_observations", "measurements": "search_measured_fxt_sources"},
+        TypeAdapter(Annotated[
+            ActionQuery[Literal["observations"], FXTSearchInput]
+            | ActionQuery[Literal["measurements"], MeasuredFXT],
+            Field(discriminator="action"),
+        ]),
+        ToolReply[FXTSearchResult | EPSALookup | TDICRead],
+    ),
+}
+LEGACY_ACTIONS = frozenset(action for group in TOOL_GROUPS.values() for action in group.actions.values())
 
 
 @dataclass
@@ -578,6 +667,29 @@ def build_tools(
     local_snapshot: bool = True,
     secret: EPCredential | None = None,
 ) -> ScienceTools:
+    async def processed(
+        selected: Operations, args: ProcessedQuery
+    ) -> Payload[TDICRead]:
+        use_fxt = isinstance(args, MeasuredFXT) or (
+            isinstance(args, ProcessedProduct) and args.instrument == "FXT"
+        )
+        if isinstance(args, (ProductMetadataQuery, ResolveTarget)):
+            access = discovery or fxt
+        else:
+            access = fxt if use_fxt else discovery
+        if access is None or selected is not access.operations:
+            return Payload(None, status="unavailable", warnings=["TDIC authorization required."])
+        try:
+            result = await read_processed(access.provider, args)
+        except LiveEPError as exc:
+            access.record_failure(exc)
+            return Payload(None, status="unavailable", warnings=[str(exc)])
+        if result.native.get("truncated"):
+            return Payload(result, status="partial", synthetic=result.synthetic,
+                           warnings=["Only a subset of WXT observation packages was returned."])
+        return Payload(result, status="ok" if result.native["data"] else "empty",
+                       synthetic=result.synthetic)
+
     def capabilities_snapshot() -> EPCapabilities:
         state = live.state if live else unavailable
         return EPCapabilities(
@@ -611,7 +723,7 @@ def build_tools(
             )
 
     async def candidate_discovery(
-        selected: Operations, args: CandidateQuery
+        selected: Operations, args: CandidateDiscoveryInput
     ) -> Payload[CandidateDiscoveryResult]:
         try:
             return await selected.discover_candidates(args)
@@ -674,11 +786,83 @@ def build_tools(
             ToolReply[FXTSearchResult | EPSALookup],
             fxt_search,
         ),
+        "list_pipeline_no_match_history": Tool(
+            "list_pipeline_no_match_history",
+            "Read historical WXT/SY01 pipeline no_match records by UTC observation start "
+            "in [start_time, end_time), up to 24 hours. Later reviews may differ.",
+            NoMatchHistory, ToolReply[TDICRead], processed,
+        ),
+        "search_wxt_observations": Tool(
+            "search_wxt_observations",
+            "Read WXT pointing metadata by source_id or field intersection in arcseconds. "
+            "Coverage alone supplies no detection or sensitivity. Check truncated and total.",
+            WXTObservations, ToolReply[TDICRead], processed,
+        ),
+        "get_ep_measurement_history": Tool(
+            "get_ep_measurement_history",
+            "Collect live WXT history, TA, FXT first pages, per-row flux metadata and "
+            "bounded level-3 numerical samples by candidate_id. Check gaps and association scope.",
+            CandidateInput, ToolReply[TDICEvidence], Operations.measurement_history,
+        ),
+        "search_wxt_history": Tool(
+            "search_wxt_history",
+            "Search latest WXT detections in an arcsecond cone, optionally strictly before "
+            "obs_time_before (timezone required). Empty does not establish an upper limit.",
+            WXTHistory, ToolReply[TDICRead], processed,
+        ),
+        "get_ta_history": Tool(
+            "get_ta_history",
+            "Read scientific TA review history by WXT so_id. Native update_date lacks timezone. "
+            "Use get_latest_ta_decisions for the latest human decision.",
+            TAHistory, ToolReply[TDICRead], processed,
+        ),
+        "get_ep_first_observation": Tool(
+            "get_ep_first_observation",
+            "Read cached first observation by TDIC source_id. Flare/burst sources may use "
+            "the first tagged observation. This does not establish physical onset.",
+            FirstObservation, ToolReply[TDICRead], processed,
+        ),
+        "resolve_ep_target": Tool(
+            "resolve_ep_target",
+            "Resolve a target name through TDIC. Return a catalogue Source ID when supplied "
+            "and distinguish proposal targets and coordinate-only results.",
+            ResolveTarget, ToolReply[TDICRead], processed,
+        ),
+        "get_ep_product_metadata": Tool(
+            "get_ep_product_metadata",
+            "Recheck archive access and resolve one controlled product_id from a TDIC manifest. "
+            "Returns metadata only.",
+            ProductMetadataQuery, ToolReply[TDICRead], processed,
+        ),
+        "get_ep_processed_product": Tool(
+            "get_ep_processed_product",
+            "List authorized level-3 light curves, spectra or ARF/RMF responses by exact observation, detector "
+            "and version (FXT HLver). Repeat with product_id from the same page to read "
+            "numeric LC/PHA rows or response energy-axis summaries. Each call fetches the file anew. "
+            "Matching these selectors alone cannot identify a source or flux fit.",
+            ProcessedProduct, ToolReply[TDICRead], processed,
+        ),
+        "list_recent_wxt_detections": Tool(
+            "list_recent_wxt_detections",
+            "Read one authorized incremental WXT page. created_after filters ingestion time.",
+            RecentWXT, ToolReply[TDICRead], processed,
+        ),
+        "get_latest_ta_decisions": Tool(
+            "get_latest_ta_decisions",
+            "Read latest human decisions for up to 100 SO IDs. Empty does not exclude review history.",
+            LatestTA, ToolReply[TDICRead], processed,
+        ),
+        "search_measured_fxt_sources": Tool(
+            "search_measured_fxt_sources",
+            "Read one FXT detection page by source_id or J2000 degrees and radius_arcsec. "
+            "Return native flux, errors and any measurement-specific metadata supplied by TDIC.",
+            MeasuredFXT, ToolReply[TDICRead], processed,
+        ),
         "get_ep_observation": Tool(
             "get_ep_observation",
             "Read authorized WXT source-observation detail by so_id. "
-            "Use obs_id and detector for WXT version navigation. Set backend='astroquery' "
-            "with obs_id to read public ESA archive metadata for FXT or WXT.",
+            "Use obs_id and detector for WXT version navigation. Use obs_id alone or "
+            "backend='astroquery' for public ESA archive metadata for FXT or WXT.",
             EPObservationInput,
             ToolReply[ObservationDetailResult | EPSALookup],
             Operations.query_observation,
@@ -686,16 +870,17 @@ def build_tools(
         "list_ep_transient_candidates": Tool(
             "list_ep_transient_candidates",
             "Query authorized WXT/SY01 candidate detections in a strict open UTC time window "
-            "of up to three days, with an optional sky cone.",
-            CandidateQuery,
+            "of up to three days, with an optional sky cone and exact TDIC review_type filter.",
+            CandidateDiscoveryInput,
             ToolReply[CandidateDiscoveryResult],
             candidate_discovery,
         ),
         "search_ep_alerts": Tool(
             "search_ep_alerts",
-            "Search native EP alerts. Currently unavailable through EP Swagger.",
+            "Search a configured capture of public GCN EP/WXT Notices by trigger time, "
+            "sky cone and dimensionless image_snr or rate_snr threshold.",
             EPAlertSearch,
-            ToolReply[EPAlertUnavailable],
+            ToolReply[EPAlertUnavailable | ArchiveBatch[EventRecord]],
             Operations.ep_alerts,
         ),
         "get_ep_alerts": Tool(
@@ -780,7 +965,7 @@ def build_tools(
         ),
         "vet_ep_candidate": Tool(
             "vet_ep_candidate",
-            "Investigate an EP candidate or supplied position. Live dossiers include AllWISE photometry and links to Gaia, SIMBAD and NED.",
+            "Investigate an EP candidate or supplied position. Live candidate_id queries include TDIC history, TA, FXT and processed product context alongside external archives.",
             VetInput,
             ToolReply[DossierSummary],
             Operations.vet,
@@ -790,17 +975,16 @@ def build_tools(
             "Screen EP Galactic transient candidates for XRB-like / CV-like evidence using "
             "Bayesian counterpart matching and versioned YAML rules. Returns a ranked table "
             "with labels, scores, missing evidence and a stored JSON dossier per source. "
-            "Fixture dataset is a synthetic replay, not live EP data.",
+            "Use tdic_query for authorized WXT candidates, or a configured real offline dataset.",
             ScreenInput,
             ToolReply[ScreeningReport],
             Operations.screen_candidates,
         ),
     }
     if publication.config.http_public_archives:
-        # Credential-free public HTTP exposure serves archive lookups only;
-        # bundled synthetic Demo C screening stays on local and web entries.
         tools.pop("screen_ep_candidates", None)
-    definitions = [tool.definition() for tool in tools.values()]
+    definitions = [tool.definition() for name, tool in tools.items() if name not in LEGACY_ACTIONS]
+    definitions.extend(group.definition(name) for name, group in TOOL_GROUPS.items())
 
     async def call_tool(
         name: str, arguments: dict[str, object]
@@ -817,6 +1001,20 @@ def build_tools(
         if _marked_synthetic(arguments):
             return publication.render(ToolReply[Record], Payload(
                 None, status="invalid_input", warnings=["Synthetic input is disabled."]))
+        group = TOOL_GROUPS.get(name)
+        if group is not None:
+            action, query = arguments.get("action"), arguments.get("query")
+            if (
+                set(arguments) != {"action", "query"} or not isinstance(action, str)
+                or action not in group.actions or not isinstance(query, dict)
+            ):
+                return publication.render(
+                    ToolReply[Record],
+                    Payload(None, status="invalid_input", warnings=[
+                        "Supply a supported action and its query object."
+                    ]),
+                )
+            name, arguments = group.actions[action], query
         if publication.config.archive_mode == "offline" and (
             arguments.get("backend") == "astroquery" or arguments.get("check_availability") is True
         ):
@@ -828,6 +1026,15 @@ def build_tools(
                 ToolReply[Record],
                 Payload(None, status="invalid_input", warnings=["Unknown tool."]),
             )
+        if name in {"resolve_ep_target", "get_ep_product_metadata"}:
+            access = discovery or fxt
+            if access is not None:
+                return await tool.execute(arguments, access.operations, access.publication)
+        if fxt is not None and (
+            name == "search_measured_fxt_sources"
+            or (name == "get_ep_processed_product" and arguments.get("instrument") == "FXT")
+        ):
+            return await tool.execute(arguments, fxt.operations, fxt.publication)
         if (
             name == "search_fxt_observations"
             and fxt is not None
@@ -835,8 +1042,26 @@ def build_tools(
             and arguments.get("backend", "ep_openapi") == "ep_openapi"
         ):
             return await tool.execute(arguments, fxt.operations, fxt.publication)
+        if discovery is not None and name == "screen_ep_candidates" and arguments.get("tdic_query") is not None:
+            try:
+                return await tool.execute(
+                    arguments, discovery.operations, discovery.publication, live=discovery
+                )
+            except LiveEPError as exc:
+                discovery.record_failure(exc)
+                return discovery.publication.render(
+                    ToolReply[ScreeningReport],
+                    Payload(None, status="unavailable", synthetic=False, warnings=[
+                        f"TDIC WXT screening requires active authorization ({exc.kind})."
+                    ]),
+                )
         if discovery is not None and (
-            name == "list_ep_transient_candidates"
+            name in {
+                "list_ep_transient_candidates", "list_recent_wxt_detections", "get_latest_ta_decisions",
+                "get_ta_history", "get_ep_first_observation", "search_wxt_history",
+                "search_wxt_observations", "list_pipeline_no_match_history",
+                "get_ep_processed_product",
+            }
             or (
                 name == "get_ep_observation"
                 and arguments.get("so_id") is not None

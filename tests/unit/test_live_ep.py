@@ -195,7 +195,9 @@ def test_snapshot_normalizes_through_provider_interface():
             for key in ("pos_err_containment_probability", "flux_energy_band_kev"):
                 assert (
                     row.metadata[key] == fixed.metadata[key]
-                    and row.metadata[key].status == "inferred"
+                    and row.metadata[key].status == (
+                        "confirmed" if key == "pos_err_containment_probability" else "inferred"
+                    )
                 )
             for key in (
                 "flux_statistic",
@@ -259,7 +261,7 @@ def test_candidate_id_is_stable_across_snapshot_retrievals():
                 assert type(one.provenance.payload["id"]) is int
                 assert one.metadata["candidate_id_persistence"].value is True
                 assert (
-                    "scientific_defaults.yaml v4"
+                    "scientific_defaults.yaml v5"
                     in one.metadata["candidate_id_persistence"].evidence
                 )
                 for alias in (one.identity.so_id, one.identity.source_id):

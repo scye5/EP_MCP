@@ -14,7 +14,7 @@ from ep_mcp.models.observation import SourceObservation
 from ep_mcp.services.assessment import reassess_dossier
 from ep_mcp.services.association import SearchPolicy
 from ep_mcp.services.candidate_investigation import CandidateInvestigationService
-from ep_mcp.services.investigation import GCN_DOSSIER_PAGE_LIMIT, EventSearch
+from ep_mcp.services.investigation import GCN_DOSSIER_PAGE_LIMIT, EventSearch, Investigation
 from ep_mcp.services.metadata import MetadataResolver
 from ep_mcp.services.normalize import normalize
 
@@ -23,6 +23,14 @@ def _resolver():
     return MetadataResolver(
         files("ep_mcp.services").joinpath("data/scientific_defaults.yaml")
     )
+
+
+async def _open_fixture_archives(stack: AsyncExitStack) -> Investigation:
+    # Exercise internal synthetic providers without enabling fixture mode in the server.
+    config = ServerConfig(archive_mode="offline").model_copy(
+        update={"archive_mode": "fixture"}
+    )
+    return await open_archives(config, stack)
 
 
 def test_gcn_literal_name_escapes_query_syntax():
@@ -47,7 +55,7 @@ def test_dossier_circular_pagination(
 ):
     async def run():
         async with AsyncExitStack() as stack:
-            archives = await open_archives(ServerConfig(), stack)
+            archives = await _open_fixture_archives(stack)
             first = await archives.gcn.run(EventSearch(name="SIM-001"))
             cursors = []
 
@@ -88,7 +96,7 @@ def test_ambiguity_and_exact_repeats_keep_distinct_evidence():
         policy = _resolver()
         ep = FixtureEPProvider(policy)
         async with AsyncExitStack() as stack:
-            archives = await open_archives(ServerConfig(), stack)
+            archives = await _open_fixture_archives(stack)
             simbad = archives.simbad.call
             rosat, *other_surveys = archives.surveys
 
@@ -220,7 +228,7 @@ def test_missing_metadata_preserves_dossier_and_qualified_gcn_context():
         policy = _resolver()
         ep = FixtureEPProvider(policy)
         async with AsyncExitStack() as stack:
-            archives = await open_archives(ServerConfig(), stack)
+            archives = await _open_fixture_archives(stack)
             service = CandidateInvestigationService(
                 ep, policy, archives, fixture_archives=True
             )
@@ -291,7 +299,7 @@ def test_unusable_catalogue_astrometry_preserves_other_archive_evidence():
         policy = _resolver()
         ep = FixtureEPProvider(policy)
         async with AsyncExitStack() as stack:
-            archives = await open_archives(ServerConfig(), stack)
+            archives = await _open_fixture_archives(stack)
 
             async def malformed_gaia(region):
                 result = await archives.gaia.call.run(region)
@@ -341,7 +349,7 @@ def test_archive_limits_independent_of_candidate_search_frame():
         policy = _resolver()
         ep = FixtureEPProvider(policy)
         async with AsyncExitStack() as stack:
-            archives = await open_archives(ServerConfig(), stack)
+            archives = await _open_fixture_archives(stack)
             service = CandidateInvestigationService(ep, policy, archives)
             for frame in ("ICRS", "FK5_J2000"):
                 result = await service.investigate(

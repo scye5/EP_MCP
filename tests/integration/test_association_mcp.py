@@ -135,8 +135,16 @@ def test_offline_mcp_association(isolated):
         (group,) = result.alternatives
         (candidate,) = group.measurements
         assert candidate.separation_arcsec == pytest.approx(90)
-        # Scale the observed offset by the adopted WXT containment radius.
-        assert candidate.mahalanobis_squared == pytest.approx(2 * (90 / 210) ** 2 * math.log(10))
+        # The search uses the adopted radius and padding. Scoring uses the
+        # reported 0.5 arcmin radius at 90% containment.
+        localization = result.observation.localization
+        assert localization.radius_arcsec is not None
+        assert localization.radius_arcsec.value == 210
+        assert localization.reported_radius_arcsec is not None
+        assert localization.reported_radius_arcsec.value == 30
+        assert result.observation.metadata["pos_err_containment_probability"].value == 0.9
+        assert candidate.score_basis == "ep_only"
+        assert candidate.mahalanobis_squared == pytest.approx(2 * (90 / 30) ** 2 * math.log(10))
         assert candidate.likelihood_ratio is None
     else:
         assert result.status == "ambiguous"

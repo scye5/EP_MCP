@@ -123,15 +123,23 @@ def test_erosita_cone_falls_back_to_published_main_catalogue():
 
     async def check():
         async with (
-            ErositaCatalogueProvider(transport=httpx.MockTransport(native), policy=HttpPolicy(retries=0)) as primary,
-            ErositaProvider(transport=httpx.MockTransport(vizier), policy=HttpPolicy(retries=0)) as fallback,
+            ErositaCatalogueProvider(
+                transport=httpx.MockTransport(native), policy=HttpPolicy(retries=0)
+            ) as primary,
+            ErositaProvider(
+                transport=httpx.MockTransport(vizier), policy=HttpPolicy(retries=0)
+            ) as fallback,
         ):
             region = Cone(center=POS, radius=90, unit="arcsec")
-            result = await prefer_erosita_catalogue(region, primary.cone_search, fallback.cone_search)
+            result = await prefer_erosita_catalogue(
+                region, primary.cone_search, fallback.cone_search
+            )
             assert result.outcome.operation == "cone_search"
             assert result.outcome.release == "DR1 eRASS1 main" and result.items
             assert "eRODat DR1_Main unavailable" in result.warnings[-1]
-            assert result.items[0].provenance[0].source_url.startswith("https://vizier.")
+            assert (
+                result.items[0].provenance[0].source_url.startswith("https://vizier.")
+            )
             assert result.items[0].band.high_kev == 2.3
 
     asyncio.run(check())
@@ -221,7 +229,10 @@ def test_nonfinite_dr1_limit_recovers_published_method_on_control_photometry():
         1.969419907103115e-13, rel=2e-6, abs=0
     )
     assert recovered.original["UL_S"] == "Infinity"
-    assert recovered.original["derived_UL_S"]["method_version"] == "erosita-dr1-source-map-limit-v1"
+    assert (
+        recovered.original["derived_UL_S"]["method_version"]
+        == "erosita-dr1-source-map-limit-v1"
+    )
     assert "derived from published aperture photometry" in recovered.quality_flags
     assert not result.query_complete and result.outcome.status == "partial"
 
@@ -327,3 +338,39 @@ def test_synthetic_rosat_fitted_index(signed_exponent):
     assert "Gammap" in requests[0].url.params["-out"].split(",")
     assert flux.photon_index == -signed_exponent and rate.photon_index is None
     assert flux.original["row"]["Gammap"] == str(signed_exponent)
+
+
+def test_heasarc_2rxs_count_rate_preserves_measurement_scope():
+    from ep_mcp.adapters.mission_tables import RosatHeasarcProvider
+
+    raw = b"""<VOTABLE><RESOURCE><INFO name="QUERY_STATUS" value="OK"/>
+    <TABLE><FIELD name="name"/><FIELD name="ra" unit="deg"/>
+    <FIELD name="dec" unit="deg"/><FIELD name="count_rate" unit="ct/s"/>
+    <FIELD name="count_rate_error" unit="ct/s"/><DATA><TABLEDATA>
+    <TR><TD>2RXS test</TD><TD>194</TD><TD>-5.7</TD><TD>0.4</TD><TD>0.03</TD></TR>
+    </TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>"""
+
+    def handle(request):
+        assert "FROM rass2rxs" in request.url.params["QUERY"]
+        return httpx.Response(200, content=raw)
+
+    async def query():
+        async with RosatHeasarcProvider(
+            transport=httpx.MockTransport(handle)
+        ) as client:
+            return await client.cone_search(Cone(center=POS, radius=210, unit="arcsec"))
+
+    result = asyncio.run(query())
+    assert result.outcome.status == "partial"
+    assert len(result.items) == 1
+    item = result.items[0]
+    assert item.quantity == "count_rate" and item.measurement.error_plus == 0.03
+    assert item.confidence is None
+
+
+def test_vizier_database_error_is_retryable():
+    raw = b'<VOTABLE><RESOURCE><INFO name="QUERY_STATUS" value="ERROR">Postgres connect error</INFO></RESOURCE></VOTABLE>'
+    result, _ = run(RosatProvider, raw)
+    assert result.outcome.status == "unavailable"
+    assert result.outcome.retryable is True
+    assert not result.items

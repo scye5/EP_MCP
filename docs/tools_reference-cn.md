@@ -4,13 +4,15 @@
 
 | 工具 | 用途 | 参数示例 |
 | --- | --- | --- |
+| `get_ep_products` | 盘点、产品清单、单文件复核或已处理产品读取 | `{"action":"metadata","query":{"product_id":"<清单返回的 ID>"}}` |
+| `get_ep_ta_reviews` | 查询单条 SO 的审核历史或批量最新决定 | `{"action":"history","query":{"so_id":581216}}` |
+| `search_ep_fxt` | 按观测或实测源查询 FXT | `{"action":"measurements","query":{"source_id":252160,"limit":20}}` |
 | `check_ep_coverage` | 检查指定天区位置是否落入公开归档的 FXT 或 WXT 观测视场 | `{"instrument":"FXT","ra_deg":2,"dec_deg":-4,"start_time":"2026-01-01T00:00:00Z","end_time":"2026-01-01T00:10:00Z"}` |
-| `get_data_product_reference` | 查询 EP 公开归档产品的元数据和内容链接 | `{"instrument":"WXT","obs_id":"00000000001","level":3,"detnam":"CMOS01","version":"01","product_type":"PHA"}` |
-| `search_fxt_observations` | 按位置或 EP 源 ID 搜索 FXT，或按位置与时间查询公开覆盖 | `{"source_id":1}` |
+| `resolve_ep_target` | 用 TDIC 解析目标名称，区分目录 Source、提案目标与仅坐标结果 | `{"name":"EP241021a"}` |
 | `get_ep_observation` | 用 SO ID 查询获授权的 WXT 候选体详情。使用 ObsID 与探测器可查询版本导航 | `{"so_id":3181276}` |
 | `list_ep_candidates` | 分页读取已处理快照，可按观测时间筛选 | `{"limit":2}` |
 | `list_ep_transient_candidates` | 按时间和可选天区锥形范围查询获授权的 WXT/SY01 探测候选 | `{"start":"2025-08-02T00:00:00Z","end":"2025-08-03T00:00:00Z","cone":{"center":{"ra_deg":303.321,"dec_deg":24.814,"frame":"FK5_J2000"},"radius":0.15,"unit":"deg"}}` |
-| `search_ep_alerts` | 搜索 EP 原生告警。当前 Swagger 契约未提供该操作 | `{"window":{"start":"2025-08-02T10:20:00Z","end":"2025-08-02T11:10:00Z"}}` |
+| `search_ep_alerts` | 查询服务端配置的公开 GCN EP/WXT Notices 快照，支持触发时间、天区锥和 SNR 下限 | `{"window":{"start":"2025-08-02T10:20:00Z","end":"2025-08-02T11:10:00Z"}}` |
 | `get_ep_alerts` | 按名称或 EP 标识符搜索公开 GCN Circular 和 ATel，可用 `window` 限定发布时间。使用 `--ep-alerts-live` 启用公开查询。 | `{"name":"EP250802a","window":{"start":"2025-08-02T00:00:00Z","end":"2025-08-09T00:00:00Z"}}` |
 | `get_ep_candidate` | 获取一条规范化检测记录及其溯源 | `{"candidate_id":"SIM-001"}` |
 | `validate_ep_measurements` | 验证元数据、产品引用、TA 记录及跨产品一致性 | `{"candidate_id":"SIM-001"}` |
@@ -21,7 +23,7 @@
 | `assess_stellar_flare` | 在恒星耀发假设下评估明确指定的对应源 | `{"candidate_id":"SIM-001","counterpart_id":"SIMBAD/synthetic-v1/synthetic-star-a"}` |
 | `assess_agn` | 在 AGN 假设下评估明确指定的对应源 | `{"candidate_id":"SIM-001","counterpart_id":"SIMBAD/synthetic-v1/synthetic-star-a"}` |
 | `vet_ep_candidate` | 执行综合调查并生成档案 | `{"candidate_id":"SIM-001"}` |
-| `screen_ep_candidates` | Demo C：以 WXT 软 X 射线告警为唯一输入，对 EP 银河系暂现源候选做贝叶斯对应体匹配与规则筛选，给出 XRB-like / CV-like 等标签、证据、缺失项与排序 | `{"labels":["XRB-like"],"minimum_score":50,"limit":10}` |
+| `screen_ep_candidates` | 批量筛选授权 TDIC WXT 源探测，复用档案对应体证据并返回逐条判定、缺失项与排序 | `{"tdic_query":{"start":"2024-03-15T20:00:00Z","end":"2024-03-16T00:00:00Z"},"batch_size":5}` |
 
 - 候选体列表可选接受 `window`，并返回本地分页游标。输入 `candidate_id` 用于选择活动快照中的一条检测记录。记录会分别保留 EP 的候选体源、SO、关联源和观测标识符。
 - 目录搜索和候选体核查接受候选体 ID、规范化 `observation` 或位置。对于独立提供的位置，需提供帧匹配的 `search`，并包含 `radius_override_arcsec` 和 `rationale`。包含填充范围在内的最大锥形搜索半径为 3,600 角秒。
@@ -69,7 +71,8 @@
 
 `screen_ep_candidates` 运行 Demo C 流水线：对每条 EP 候选源做贝叶斯对应体匹配（σ 合成、局部密度、P_chance、LR、P_id），提取 F00–F12 证据特征，再用版本化 YAML 规则（`src/ep_mcp/services/data/demo_c_rules.yaml`，v0.2）给出 `XRB-like`、`CV-like`、`ambiguous-type`、`insufficient`、`known-XRB`/`known-CV`、`excluded-AGN`、`excluded-flare` 标签、档位、证据与缺失项，并按 `rank_score` 排序。规则 0.2 要求 S1–S3 仅在匹配判定为 `reliable_unique` 时触发，非 `reliable_unique` 一律 `insufficient`。设计与规则说明见 [Demo C](demo_c-cn.md)。
 
-- 参数均可省略：`candidate_ids`（最多 100 条）、`labels`（按标签筛选）、`minimum_score`、`limit`（1–100）。省略 `candidate_ids` 时对内置的 30 条合成评测数据集 `demo-c-evaluation-v1` 运行。
+- `tdic_query` 接受与授权候选查询相同的整秒时间窗口和可选天区。可通过 `candidate_ids` 在返回的源探测中选取候选。`batch_size` 默认 5，最多 8，按候选查询返回顺序选择待评估记录。`labels`、`minimum_score` 和 `limit` 在评估后应用。省略 `tdic_query` 时，需要服务已注入真实离线数据集。
+- `details.uri` 包含 TDIC 查询证据和逐条 SIMBAD、NED、Gaia 位置关联结果。在线查询需要 `archive_mode=live`。局地密度用 0.25 平方度内的 Gaia DR3 聚合计数除以面积，计数与匹配使用同样的 `G ≤ 20`、自行及位置／自行协方差条件。计数或匹配锥不完整时，密度及匹配概率留空。NED 中明确对应暂现源自身的原始记录保留在档案查询证据中，排除清单另列。
 - `result` 为排名表（`rows` 含 `rank`、`candidate_id`、`label`、`tier`、`score`、`completeness`、`rank_score`、`key_evidence`、`reverse_evidence`、`missing_count`、`recommended_action`、`matched_entry_id`），并附 `label_counts` 与 `warnings`（含 `synthetic` 提示与规则版本）。
 - 逐源完整档案（特征、匹配候选、证据记录、缺失记录、判决理由、匹配假设）保存在 `details.uri` 指向的 JSON 中，结构为 `ScreeningResult`（`report` 加每源一份 `ScreeningDossier`）。
 - 当前数据为合成 fixture（`synthetic: true`），不代表真实 EP 观测；接入真实数据需在服务端替换 `ScreeningRepository` 并补齐 AllWISE、LAMOST、VSX 与光学时域等外部查询。阈值与权重为 v0.1 初始标定（规则 0.2 未改阈值，仅增加匹配质量门槛），尚待专家复核。
@@ -93,10 +96,28 @@
 | 工具 | ESA 查询条件 |
 | --- | --- |
 | `get_data_inventory` | `target_name`（忽略大小写的归档目标名称精确匹配）或 `obs_id`。每页最多 8 条，下一页使用 `next_offset`，最大偏移量为 100。 |
-| `get_data_product_reference` | `obs_id`、可选的 `instrument`，以及已记录的产品类型 `ARF`、`IMG`、`LC`、`PDS`、`PHA`、`RMF`。按 `page_size` 限制结果。精确匹配探测器、级别和版本使用 EP OpenAPI。 |
 | `get_ep_observation` | `obs_id` 和可选的 `instrument`。SO ID 详情和 WXT 版本导航使用 EP OpenAPI。 |
-| `search_fxt_observations` | `position` 和可选的 `radius_arcsec`，默认 60 角秒。锥形匹配使用产品中心坐标，默认上限 25 条，最多 100 条。EP 源 ID 与时段覆盖查询使用 EP OpenAPI。 |
 
 EPSA 返回 `items`、原生字段单位 `units`、截断状态和来源。若归档提供 ESA HTTPS 产品链接，可在 `items[].access_url` 读取。归档产品元数据的作用域为 `esa_public_product_metadata`。空结果仅表示该次归档查询没有匹配项。查询只读取元数据。
 
 每次查询的 `result.tables` 按观测号、仪器、探测器和选择版本分组。`markdown` 可直接展示“类型、Level、文件、大小”四列，`rows` 保留完整文件名与整数形式的字节数。缺少大小时显示“未提供”。表中只列本页实际返回的文件，空表不代表观测没有产品。
+
+### 统一查询入口
+
+统一工具用 action 指定操作，query 沿用此前工具的参数。旧工具名仍可直接调用，
+现有客户无需立即迁移。tools/list 现在展示统一入口。
+
+| 工具 | action | 原工具 |
+| --- | --- | --- |
+| get_ep_products | inventory | get_data_inventory |
+| get_ep_products | manifest | get_data_product_reference |
+| get_ep_products | metadata | get_ep_product_metadata |
+| get_ep_products | processed | get_ep_processed_product |
+| get_ep_ta_reviews | history | get_ta_history |
+| get_ep_ta_reviews | latest | get_latest_ta_decisions |
+| search_ep_fxt | observations | search_fxt_observations |
+| search_ep_fxt | measurements | search_measured_fxt_sources |
+
+各分支保留原权限、分页和返回字段。processed 给定文件 ID 时可读处理产品内容，
+metadata 只返回单文件元数据。FXT observations 分支的覆盖记录和 measurements
+分支的源测量分别采用各自的原有接口。

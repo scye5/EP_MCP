@@ -1,4 +1,4 @@
-version: "4"
+version: "5"
 source: project conventions
 conventions:
   candidate_id_persistence: true
@@ -13,9 +13,11 @@ conventions:
 wxt_conventions:
   native_pos_err_unit: arcmin
   adopted_radius_arcsec: 210
+verified_wxt:
+  evidence: "Project maintainer confirmation of WXT reported pos_err (policy v5)"
+  pos_err_containment_probability: 0.90
 inferred:
   WXT:
-    pos_err_containment_probability: 0.90
     flux_energy_band_kev: [0.1, 6.0]
 unknown:
   flux_statistic: null

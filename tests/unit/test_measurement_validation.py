@@ -111,8 +111,8 @@ def test_missing_null_blank_and_inferred_measurements_stay_distinct():
     ):
         assert checks[f"metadata.{field}"].value is None
         assert checks[f"metadata.{field}"].status == "unresolved"
-    assert checks["metadata.pos_err_containment_probability"].value is None
-    assert checks["metadata.pos_err_containment_probability"].inferred_value == 0.90
+    assert checks["metadata.pos_err_containment_probability"].value == 0.90
+    assert checks["metadata.pos_err_containment_probability"].inferred_value is None
     assert report.provenance.measurement_metadata["flux_energy_band_kev"] is None
     other = validate_ep_metadata(
         SourceObservation(), CONTEXT.model_copy(update={"instrument": "SY01"})

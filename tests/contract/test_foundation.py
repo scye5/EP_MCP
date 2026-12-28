@@ -24,14 +24,13 @@ def test_scientific_policy():
     policy = yaml.safe_load((ROOT / "config/scientific_defaults.yaml").read_text())
     bundled = ROOT / "src/ep_mcp/services/data/scientific_defaults.yaml"
     assert yaml.safe_load(bundled.read_text()) == policy
-    assert policy["version"] == "4"
+    assert policy["version"] == "5"
     assert policy["conventions"]["frac_flux"]["range"] == [0, 100]
     assert policy["wxt_conventions"] == {"adopted_radius_arcsec": 210, "native_pos_err_unit": "arcmin"}
     assert policy["conventions"]["candidate_id_persistence"] is True
+    assert policy["verified_wxt"]["pos_err_containment_probability"] == 0.90
     assert policy["inferred"] == {
         "WXT": {
-
-            "pos_err_containment_probability": 0.90,
             "flux_energy_band_kev": [0.1, 6.0],
         }
     }
@@ -40,8 +39,11 @@ def test_scientific_policy():
 
 def test_offline_bootstrap():
     config = yaml.safe_load((ROOT / "config/providers.yaml").read_text())["ep"]
-    env = dict(line.split("=", 1) for line in (ROOT / ".env.example").read_text().splitlines())
-    assert env[config["mode_env"]] == config["default_mode"] == "fixture"
+    env = dict(
+        line.split("=", 1) for line in (ROOT / ".env.example").read_text().splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    )
+    assert env[config["mode_env"]] == config["default_mode"] == "offline"
     fixture = config["modes"]["fixture"]
     assert fixture["synthetic"] is True
     assert json.loads((ROOT / fixture["candidate"]).read_text())["provider"] == "synthetic"

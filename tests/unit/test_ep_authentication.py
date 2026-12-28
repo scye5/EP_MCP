@@ -115,16 +115,17 @@ def test_default_and_explicit_live_without_injection_are_credential_free(monkeyp
     monkeypatch.setattr("ep_mcp.server.LiveEPProvider", unused)
 
     async def run():
-        async with open_server(parse_config(["--ep-mode", "fixture"])) as server:
+        async with open_server(parse_config(["--ep-mode", "offline"])) as server:
             async with create_connected_server_and_client_session(server) as client:
                 cap = await capabilities(client)
-                assert cap.candidate_mode == "fixture" and cap.local_candidate_snapshot
+                assert cap.candidate_mode == "offline" and not cap.local_candidate_snapshot
                 assert cap.live_candidate_metadata == "disabled"
                 assert (
                     cap.local_metadata_validation
                     and cap.anonymous_quick_look_validation
                 )
-                assert "SIM-001" in await available_ids(client)
+                reply = await client.call_tool("list_ep_candidates", {})
+                assert reply.structuredContent["status"] == "unavailable"
                 tools = {tool.name for tool in (await client.list_tools()).tools}
         async with open_server(config()) as server:
             async with create_connected_server_and_client_session(server) as client:
@@ -133,7 +134,8 @@ def test_default_and_explicit_live_without_injection_are_credential_free(monkeyp
                     cap.candidate_mode == "offline" and not cap.local_candidate_snapshot
                 )
                 assert cap.live_candidate_metadata == "missing_credential"
-                assert await available_ids(client) == []
+                reply = await client.call_tool("list_ep_candidates", {})
+                assert reply.structuredContent["status"] == "unavailable"
                 assert {
                     tool.name for tool in (await client.list_tools()).tools
                 } == tools

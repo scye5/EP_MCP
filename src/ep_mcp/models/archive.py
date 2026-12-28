@@ -78,6 +78,10 @@ class Counterpart(ArchiveRecord):
     separation_arcsec: Annotated[float, Field(ge=0, le=648000)] | None = None
 
 
+class CatalogueSourceCount(ArchiveRecord):
+    count: Annotated[int, Field(ge=0)]
+
+
 class NativeQuantity(Record):
     value: float
     unit: Text
@@ -188,7 +192,8 @@ class ArchiveQueryResult(Record, Generic[Item]):
 
 
 Operation = Literal[
-    "resolve_name", "cone_search", "query_history", "search_events", "query_coverage"
+    "resolve_name", "cone_search", "query_history", "search_events", "query_coverage",
+    "screening_source_count",
 ]
 
 

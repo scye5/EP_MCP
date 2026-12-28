@@ -6,7 +6,7 @@ from xml.etree import ElementTree as ET
 import httpx
 import pytest
 
-from ep_mcp.adapters.gaia import GaiaProvider
+from ep_mcp.adapters.gaia import SCREENING_UNITS, GaiaProvider
 from ep_mcp.adapters.http import HttpPolicy
 from ep_mcp.adapters.providers import CatalogueProvider
 from ep_mcp.models.archive import Cone, EquatorialPosition
@@ -418,3 +418,72 @@ def test_opt_in_aip_motion_covariance_projection():
     assert row.original["pmra_error"] == 1.3
     assert row.original["units"]["pmra_error"] == "mas.yr**-1"
     assert row.original["pmra_pmdec_corr"] == -0.2
+
+
+@pytest.mark.parametrize("overflow", [False, True])
+def test_screening_count_and_matching_share_selection(overflow):
+    filters = []
+
+    def handle(request):
+        adql = request.url.params["QUERY"]
+        filters.append(adql.split(" WHERE ", 1)[1].split(" ORDER BY ", 1)[0])
+        if "COUNT(*)" in adql:
+            units, values = {"source_count": ""}, {"source_count": "25"}
+        else:
+            units = SCREENING_UNITS
+            values = {"source_id": "123", "ra": "10", "dec": "0", "ref_epoch": "2016",
+                      "phot_g_mean_mag": "18"}
+        fields = "".join(f'<FIELD name="{key}" unit="{unit}"/>' for key, unit in units.items())
+        cells = "".join(f"<TD>{values.get(key, '')}</TD>" for key in units)
+        tail = (
+            '<INFO name="QUERY_STATUS" value="OVERFLOW"/>'
+            if overflow and "COUNT(*)" in adql else ""
+        )
+        return httpx.Response(200, content=(
+            '<VOTABLE><RESOURCE type="results"><INFO name="QUERY_STATUS" value="OK"/><TABLE>'
+            f"{fields}<DATA><TABLEDATA><TR>{cells}</TR></TABLEDATA></DATA></TABLE>"
+            f"{tail}</RESOURCE></VOTABLE>"
+        ))
+
+    async def run():
+        async with provider(handle, archive="aip") as gaia:
+            return await gaia.screening_sources(REGION), await gaia.screening_count(REGION)
+
+    sources, count = asyncio.run(run())
+    assert filters[0] == filters[1] and "phot_g_mean_mag <= 20" in filters[0]
+    assert sources.query_complete and len(sources.items) == 1
+    assert count.query_complete is not overflow
+    if overflow:
+        assert count.truncated and not count.items
+    else:
+        assert count.items[0].count == 25
+
+
+@pytest.mark.parametrize("status", [303, 503])
+def test_screening_async_job_submits_once_and_reads_esa_result(status):
+    requests = []
+    job = "/tap-server/tap/async/job-1"
+
+    def handle(request):
+        requests.append((request.method, request.url.path))
+        if request.method == "POST":
+            return httpx.Response(status, headers={"Location": f"https://gea.esac.esa.int{job}"})
+        if request.url.path.endswith("/phase"):
+            return httpx.Response(200, text="COMPLETED")
+        return httpx.Response(200, content=(
+            '<VOTABLE><RESOURCE type="results"><INFO name="QUERY_STATUS" value="OK"/>'
+            '<TABLE><FIELD name="source_count"/><DATA><TABLEDATA><TR><TD>9</TD></TR>'
+            '</TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>'
+        ))
+
+    async def run():
+        async with provider(handle, screening_async=True) as gaia:
+            return await gaia.screening_count(REGION)
+
+    count = asyncio.run(run())
+    assert requests[0] == ("POST", "/tap-server/tap/async")
+    if status == 503:
+        assert len(requests) == 1 and not count.query_complete
+    else:
+        assert requests[1:] == [("GET", job + "/phase"), ("GET", job + "/results/result")]
+        assert count.query_complete and count.items[0].count == 9

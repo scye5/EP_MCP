@@ -92,11 +92,8 @@ def test_workbook_against_native_cells():
             else:
                 assert actual == value
         assert row.products.lc_url.url != row.products.light_curve_url.url
-        for key in (
-            "pos_err_containment_probability",
-            "flux_energy_band_kev",
-        ):
-            assert row.metadata[key].status == "inferred" and row.metadata[key].evidence
+        assert row.metadata["pos_err_containment_probability"].status == "confirmed"
+        assert row.metadata["flux_energy_band_kev"].status == "inferred"
         for key in (
             "flux_statistic",
             "flux_absorption",

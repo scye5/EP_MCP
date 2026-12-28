@@ -3,6 +3,7 @@
 import asyncio
 import math
 import re
+from collections.abc import Callable
 from typing import Annotated, Literal
 
 import astropy.units as u  # type: ignore[import-untyped]
@@ -295,12 +296,14 @@ async def associate(
     gaia: CatalogueProvider,
     search: SearchPolicy,
     background: BackgroundDensity | None = None,
+    exclude: Callable[[Counterpart], bool] | None = None,
 ) -> AssociationResult:
     """Query all three bounded native cones and retain results in provider order."""
     region = association_region(observation, search)
     center = region.center
     loc = observation.localization
-    radius = loc.radius_arcsec.value if loc.radius_arcsec else None
+    reported = loc.reported_radius_arcsec
+    radius = reported.value if reported else None
     confidence = observation.metadata.get("pos_err_containment_probability")
     p = confidence.value if confidence else None
     var = _variance(radius, float(p) if isinstance(p, (int, float)) else None)
@@ -317,7 +320,7 @@ async def associate(
     estimates = []
     omitted = []
     for row in deduplicate_measurements(
-        row for query in queries for row in query.items
+        row for query in queries for row in query.items if exclude is None or not exclude(row)
     ):
         try:
             estimates.append(_estimate(row, center, epoch, var, background))

@@ -17,6 +17,7 @@ from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.shared.message import SessionMessage
 from starlette.applications import Starlette
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.responses import PlainTextResponse
 from starlette.routing import Route
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -117,7 +118,9 @@ def create_http_app(config: ServerConfig, *, access_token: str | None = None,
                 max_request_body_size=1024 * 1024,
             )
 
-        return private_app(config, factory)
+        app = private_app(config, factory)
+        app.add_middleware(GZipMiddleware, minimum_size=16384, compresslevel=4)
+        return app
     if (config.http_allow_real_offline_export or config.http_allow_live_ep or access_token is not None) and (
         access_token is None or not re.fullmatch(r"[A-Za-z0-9_-]{32,256}", access_token)
     ):
@@ -160,6 +163,7 @@ def create_http_app(config: ServerConfig, *, access_token: str | None = None,
         routes=[Route("/mcp", manager.asgi_app, methods=["GET", "POST", "DELETE"])],
         lifespan=lifespan,
     )
+    app.add_middleware(GZipMiddleware, minimum_size=16384, compresslevel=4)
     if config.http_public_test:
         app.add_middleware(PublicTestGuard, networks=config.http_allowed_network)
     if access_token is not None:

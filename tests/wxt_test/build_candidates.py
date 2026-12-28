@@ -5,6 +5,7 @@ import json
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Literal
 from zipfile import is_zipfile
 
 from ep_mcp.adapters.ep import Export
@@ -28,12 +29,18 @@ def write_json(path: Path, value: object) -> None:
     )
 
 
-def build(source: Path, output: Path, *, candidate_ids: set[str] | None = None) -> Path:
+def build(
+    source: Path,
+    output: Path,
+    *,
+    candidate_ids: set[str] | None = None,
+    serializer: Literal["native", "NotebookQuickToolSO", "unknown"] = "native",
+) -> Path:
     """Preserve source cells in the server's existing Export schema."""
     context = SourceContext(
         origin="Local WXT SO export, read for MCP testing",
         release=source.name,
-        serializer="native",
+        serializer=serializer,
         instrument="WXT",
         synthetic=False,
         retrieved_at=datetime.now(UTC),
@@ -103,5 +110,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=SHORTCUT)
     parser.add_argument("--output", type=Path, default=HERE)
+    parser.add_argument(
+        "--serializer", choices=("native", "NotebookQuickToolSO", "unknown"), default="native",
+        help="Use NotebookQuickToolSO for exports of quick-tool arcsecond values.",
+    )
     args = parser.parse_args()
-    build(args.source, args.output)
+    build(args.source, args.output, serializer=args.serializer)

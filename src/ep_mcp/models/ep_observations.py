@@ -6,6 +6,7 @@ from typing import Annotated, Literal, Self
 from pydantic import ConfigDict, Field, JsonValue, StringConstraints, field_validator, model_validator
 
 from ep_mcp.models import Provenance, Record, Text
+from ep_mcp.models.tdic import WXTMeasurement
 from ep_mcp.models.archive import EquatorialPosition, TimeWindow
 from ep_mcp.models.ep_api import Cursor, ObservationVersions
 from ep_mcp.models.ep_coverage import (
@@ -97,6 +98,16 @@ class FXTObservationRecord(Record):
     obs_start: str | None = None
     obs_end: str | None = None
     exp_time: Annotated[float, Field(ge=0)] | None = None
+    invalid_pointing_pair: list[Literal[-999]] | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def unavailable_pair(cls, data: object) -> object:
+        """Preserve the observed invalid pair without treating it as a sky position."""
+        if isinstance(data, dict) and data.get("pnt_ra") == data.get("pnt_dec") == -999:
+            return dict(data, pnt_ra=None, pnt_dec=None, invalid_pointing_pair=[-999,-999])
+        return data
+
     pnt_ra: Annotated[float, Field(ge=0, le=360)] | None = None
     pnt_dec: Annotated[float, Field(ge=-90, le=90)] | None = None
 
@@ -215,6 +226,8 @@ class ObservationDetailQuery(Record):
 
 
 class ObservationDetailResult(Record):
+    measurement: WXTMeasurement | None = None
+    pos_err_unit: Literal["arcmin"] | None = None
     source_observation: dict[str, JsonValue] | None = None
     query: ObservationDetailQuery
     source: ObservationMode

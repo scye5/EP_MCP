@@ -317,7 +317,7 @@ class PipelineMetadata(Record):
 class SourceContext(Record):
     origin: Text
     release: Text
-    serializer: Literal["native", "NotebookQuickToolSO", "unknown"]
+    serializer: Literal["native", "NotebookQuickToolSO", "TDICSourceObservation", "unknown"]
     retrieved_at: AwareDatetime
     synthetic: bool
     instrument: Text | None = None

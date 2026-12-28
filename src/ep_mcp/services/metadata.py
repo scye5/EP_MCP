@@ -28,6 +28,12 @@ DECLARED_METADATA = (
 )
 EXPOSURE_UNIT = "s"
 ARCSEC_PER_UNIT = {"arcsec": 1, "arcmin": 60, "deg": 3600}
+SERIALIZER_POS_ERR: dict[str, tuple[str | None, str]] = {
+    "NotebookQuickToolSO": ("arcsec", "TDIC 0.1.0 NotebookQuickToolSO.pos_err"),
+    "TDICSourceObservation": (
+        "arcmin", "TDIC WXT SO detail pos_err, cross-checked against the same SO in NotebookQuickToolSO"
+    ),
+}
 NUMERIC_EPOCH_FORMATS = frozenset({"jyear", "byear", "jd", "mjd"})
 TEXT_EPOCH_FORMATS = frozenset({"jyear_str", "byear_str", "iso", "isot"})
 
@@ -156,6 +162,8 @@ class MetadataResolver:
         self.wxt_conventions = policy.get(
             "wxt_conventions", policy.get("confirmed_wxt", {})
         )
+        verified = policy.get("verified_wxt")
+        self.verified_wxt = MeasurementMetadata(**verified) if verified else None
         self.unknown = policy["unknown"]
         self.wxt = MeasurementMetadata(
             evidence=self.source, **policy["inferred"]["WXT"]
@@ -196,18 +204,23 @@ class MetadataResolver:
             from_policy = key in self.wxt_conventions
             if from_policy:
                 default = self.wxt_conventions[key]
-            display_unit = (
-                key == "native_pos_err_unit"
-                and context.serializer == "NotebookQuickToolSO"
+            verified = self.verified_wxt
+            confirmed = verified is not None and getattr(verified, key) is not None
+            if confirmed:
+                default = getattr(verified, key)
+            serializer_unit, serializer_evidence = (
+                SERIALIZER_POS_ERR.get(context.serializer, (None, self.source))
+                if key == "native_pos_err_unit"
+                else (None, self.source)
             )
             default_applies = (
                 instrument == "WXT"
                 and default is not None
                 and (key != "native_pos_err_unit" or context.serializer == "native")
             )
-            if display_unit and value not in (None, "arcsec"):
+            if serializer_unit and value not in (None, serializer_unit):
                 issues["metadata." + key] = (
-                    "measurement conflicts with serializer arcseconds"
+                    f"measurement conflicts with serializer {serializer_unit}"
                 )
                 param = ScientificParameter[JsonValue](
                     value=None,
@@ -223,11 +236,15 @@ class MetadataResolver:
                 param = ScientificParameter(
                     value=value, status="confirmed", evidence=measurement.evidence
                 )
-            elif display_unit:
+            elif serializer_unit:
                 param = ScientificParameter(
-                    value="arcsec",
+                    value=serializer_unit,
                     status="confirmed",
-                    evidence="TDIC 0.1.0 NotebookQuickToolSO.pos_err",
+                    evidence=serializer_evidence,
+                )
+            elif default_applies and confirmed and verified:
+                param = ScientificParameter(
+                    value=default, status="confirmed", evidence=verified.evidence
                 )
             elif default_applies:
                 param = ScientificParameter(

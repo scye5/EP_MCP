@@ -58,6 +58,7 @@ class ServerConfig(Record):
     ep_observation_export_path: Path | None = None
     ep_candidate_discovery_live: bool = False
     ep_alerts_live: bool = False
+    ep_wxt_notices_path: Path | None = None
     atelparser_python: Path | None = None
     ep_query: CandidateQuery | None = None
     ep_timeout: Annotated[float, Field(gt=0, le=120)] = 25
@@ -116,30 +117,17 @@ class ServerConfig(Record):
     def personal_http(self) -> bool:
         return self.http_self_service or self.http_user_keys is not None
 
-    @property
-    def fixture_allowed(self) -> bool:
-        """Local stdio demos may replay bundled synthetic snapshots; HTTP profiles may not."""
-        return (
-            self.transport == "stdio"
-            and not self.http_public_archives
-            and not self.http_public_test
-            and not self.http_allow_live_ep
-            and not self.http_self_service
-            and self.http_user_keys is None
-        )
-
     @model_validator(mode="after")
     def compatible_modes(self) -> Self:
-        if "fixture" in (self.ep_mode, self.archive_mode, self.observation_mode, self.coverage_mode, self.product_mode) and not self.fixture_allowed:
+        if "fixture" in (self.ep_mode, self.archive_mode, self.observation_mode, self.coverage_mode, self.product_mode):
             raise ValueError("Synthetic modes are disabled.")
         if self.http_self_service and self.http_user_keys is not None:
             raise ValueError("Select self-service or the personal key list, not both.")
         if self.personal_http:
             if (not self.http_allow_live_ep or not self.http_trusted_proxy_origins
-                    or not self.http_allowed_network
                     or any((self.offline_record_path, self.ep_coverage_export_path,
                             self.ep_product_export_path, self.ep_observation_export_path))):
-                raise ValueError("User sessions require private live HTTP, HTTPS origins, source networks and no exports or fixtures.")
+                raise ValueError("User sessions require private live HTTP, HTTPS origins and no exports or fixtures.")
             if any(ip_network(net).prefixlen == 0 for net in self.http_allowed_network):
                 raise ValueError("Specify restricted source networks.")
         elif self.http_public_test:
@@ -241,7 +229,7 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
     parser.add_argument("--http-user-keys", type=Path, help="Personal MCP key SHA-256 digest file for native HTTPS")
     parser.add_argument("--http-self-service", action="store_true",
                         help="Enable browser-based TDIC authorization over native HTTPS")
-    parser.add_argument("--http-allowed-network", action="append", help="Allowed direct peer IP or CIDR (repeatable)")
+    parser.add_argument("--http-allowed-network", action="append", help="Direct peer IP or CIDR (repeatable, optional for personal HTTPS, required for HTTP tests)")
     parser.add_argument("--ep-mode", choices=("offline", "live"))
     parser.add_argument("--archive-mode", choices=("offline", "live"))
     parser.add_argument("--offline-record-path", type=Path)
@@ -263,6 +251,10 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
     parser.add_argument(
         "--ep-alerts-live", action="store_true",
         help="Enable public GCN and ATel queries independently of archive mode",
+    )
+    parser.add_argument(
+        "--ep-wxt-notices-path", type=Path,
+        help="Server-local JSONL capture of public GCN EP/WXT Notices",
     )
     parser.add_argument(
         "--atelparser-python", type=Path,
@@ -294,6 +286,7 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
     parser.add_argument("--archive-simbad-rows", type=int)
     parser.add_argument("--archive-gcn-pages", type=int)
     args = parser.parse_args(argv)
+    networks = os.getenv("EP_HTTP_ALLOWED_NETWORKS", "")
     ep_mode = args.ep_mode or os.getenv("EP_PROVIDER_MODE", "offline")
     archive_mode = args.archive_mode or os.getenv(
         "EP_ARCHIVE_MODE", "live" if args.transport == "streamable-http" else "offline"
@@ -313,8 +306,9 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
                 "http_allow_live_ep": args.http_allow_live_ep,
                 "http_user_keys": args.http_user_keys,
                 "http_self_service": args.http_self_service,
-                "http_allowed_network": tuple(args.http_allowed_network or
-                    [v.strip() for v in os.getenv("EP_HTTP_ALLOWED_NETWORKS", "").split(",") if v.strip()]),
+                "http_allowed_network": args.http_allowed_network or (
+                    tuple(v.strip() for v in networks.split(",")) if networks else ()
+                ),
                 "http_trusted_proxy_origins": args.http_trusted_proxy_origin
                 if args.http_trusted_proxy_origin is not None
                 else tuple(filter(None, (value.strip() for value in os.getenv("EP_HTTP_TRUSTED_PROXY_ORIGINS", "").split(",")))),
@@ -343,6 +337,7 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
                 or os.getenv("EP_OBSERVATION_EXPORT_PATH") or None,
                 "ep_candidate_discovery_live": args.ep_candidate_discovery_live,
                 "ep_alerts_live": args.ep_alerts_live,
+                "ep_wxt_notices_path": args.ep_wxt_notices_path or os.getenv("EP_WXT_NOTICES_PATH"),
                 "atelparser_python": args.atelparser_python
                 or os.getenv("EP_ATELPARSER_PYTHON") or None,
                 "scientific_defaults": args.scientific_defaults,

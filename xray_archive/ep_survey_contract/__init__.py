@@ -67,6 +67,10 @@ def survey_rows(data: bytes, survey: str) -> tuple[list[dict[str, str | None]], 
     for info in root.findall(".//{*}INFO"):
         value = info.get("value", "")
         if info.get("name", "").lower() == "error" or value.upper() == "ERROR":
+            diagnostics = " ".join(str(x.get("value", "")) + " " + (x.text or "")
+                                   for x in root.findall(".//{*}INFO")).lower()
+            if "database is not currently reachable" in diagnostics or "postgres connect error" in diagnostics:
+                raise SurveyServiceError("VizieR catalogue database unavailable")
             raise SurveyServiceError("VizieR service error")
         overflow |= value.upper() == "OVERFLOW"
     table = root.find(f".//{{*}}TABLE[@name='{table_name}']")

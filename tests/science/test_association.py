@@ -100,14 +100,22 @@ def test_single_and_ep_only_reference(ep):
     )
     assert out.status == "single_candidate"
     assert (
-        out.observation.metadata["pos_err_containment_probability"].status == "inferred"
+        out.observation.metadata["pos_err_containment_probability"].status == "confirmed"
     )
     r = out.alternatives[0].measurements[0]
     assert r.separation_arcsec == pytest.approx(60)
     assert r.catalogue_covariance_arcsec2 is None
     assert "EP-only" in r.assumptions[-1]
-    assert r.density_per_arcsec2 == pytest.approx(10 ** (-(60 / 210) ** 2) * math.log(10) / (math.pi * 210**2))
+    assert r.density_per_arcsec2 == pytest.approx(0.1 * math.log(10) / (math.pi * 60**2))
     assert r.likelihood_ratio == pytest.approx(1000 * r.density_per_arcsec2)
+
+
+def test_search_radius_alone_cannot_supply_a_score(ep):
+    ep.localization.reported_radius_arcsec = None
+    result = run(ep, source("SIMBAD", "synthetic", 10))
+    assert result.region.radius == 240
+    assert result.ep_sigma_arcsec is None
+    assert result.alternatives[0].measurements[0].density_per_arcsec2 is None
 
 
 def test_cross_ids_ambiguity_and_ranking(ep):
@@ -171,7 +179,7 @@ def test_motion_and_joint_covariance(ep):
         4 - 0.08 * dt + 0.04 * dt**2,
     )
     assert r.catalogue_covariance_arcsec2 == pytest.approx((a, b, c))
-    v = 210**2 / (2 * math.log(10))
+    v = 60**2 / (2 * math.log(10))
     det = (a + v) * (c + v) - b * b
     assert r.mahalanobis_squared == pytest.approx(
         (c + v) * r.separation_arcsec**2 / det

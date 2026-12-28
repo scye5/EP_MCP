@@ -84,3 +84,20 @@ Opt in to checks for the published WXT transient EP250802a with `EP_CANDIDATE_DI
 | `--ep-timeout` | `EP_LIVE_TIMEOUT` | 25 seconds per TDIC request including permitted retry, up to 120 |
 
 Live windows use timezone-aware ISO 8601 whole seconds and span at most three days. TDIC selects observations strictly between the bounds and the latest version per observation and CMOS. Run `ep-mcp login` in a terminal and enter your TDIC email and API password. Launch `ep-mcp --tdic-session --ep-mode live --archive-mode offline` with the explicit authorized window. Read `ep://capabilities` for effective access and restart the dedicated process to change the window or credential. [Security and access](../SECURITY.md)
+
+### Public WXT Notices capture
+
+Set `--ep-wxt-notices-path /path/wxt.jsonl` or `EP_WXT_NOTICES_PATH`
+to a server-local JSONL capture of `gcn.notices.einstein_probe.wxt.alert`
+with one original message payload per line. The tool reads this file without
+TDIC credentials. Use a read-only mount and the container path with Docker.
+
+`search_ep_alerts` combines an inclusive trigger time window, a celestial cone
+on the reported position, and an optional inclusive minimum `image_snr` or
+`rate_snr`. Supply the GCN definition with the statistic and use dimensionless
+units. A notice with missing position or SNR needed for the query yields a
+partial result. The archive scope is the configured snapshot. Each call reads
+up to 1 MiB and 1,000 lines of schema v4.1.0, v7.3.0 or v7.4.0.
+For known trigger IDs, the [Astro-COLIBRI notice archive](https://www.astro-colibri.science/apidoc)
+can supply the original JSON when available. Keep the retrieval URL with the capture.
+[NASA GCN Einstein Probe](https://gcn.nasa.gov/missions/einstein-probe)
