@@ -18,6 +18,7 @@ class EPCredential:
     token: SecretStr = field(repr=False)
     expires_at: datetime | None = None
     account_id: int | None = field(default=None, repr=False)
+    binding_permissions: frozenset[str] | None = None
 
     def __post_init__(self) -> None:
         token = self.token.get_secret_value()

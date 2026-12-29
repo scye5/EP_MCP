@@ -13,6 +13,7 @@ from ep_mcp.models.observation import (
     Observation,
     ProductField,
     ProductReference,
+    SourceContext,
 )
 
 TDIC_ORIGIN = "https://ep.bao.ac.cn"
@@ -44,15 +45,38 @@ def _native_id(value: JsonValue) -> NativeID | None:
     return None
 
 
+def so_id_evidence(
+    payload: dict[str, JsonValue], context: SourceContext,
+) -> tuple[str, JsonValue]:
+    """Prefer the native SO field, then documented aliases or corroborated EP links."""
+    explicit = payload.get("so_id")
+    if explicit is not None and not (isinstance(explicit, str) and not explicit.strip()):
+        return "so_id", explicit
+    candidate = _native_id(payload.get("id"))
+    if context.serializer == "NotebookQuickToolSO" and candidate is not None:
+        return "id", candidate
+    links: list[tuple[str, str]] = []
+    for field, patterns in (
+        ("ta_records_url", (TA_JSON,)),
+        ("records", (TA_PAGE, TA_JSON)),
+        ("url", (SO_PAGE,)),
+    ):
+        value = payload.get(field)
+        path = ep_link_path(value) if isinstance(value, str) else None
+        for pattern in patterns:
+            if path and (match := pattern.fullmatch(path)):
+                links.append((field, match[1]))
+                break
+    ids = {value for _, value in links}
+    if len(ids) == 1 and (len(links) > 1 or str(candidate) in ids):
+        return links[0]
+    return "so_id", explicit
+
+
 def snapshot_so_id(observation: Observation) -> NativeID | None:
-    """Return the explicit or serializer-documented SO key."""
-    payload = observation.provenance.payload
-    explicit = _native_id(payload.get("so_id"))
-    if explicit is not None:
-        return explicit
-    if observation.provenance.context.serializer == "NotebookQuickToolSO":
-        return _native_id(payload.get("id"))
-    return None
+    """Read the SO key from the retained row using the normalization rules."""
+    _, value = so_id_evidence(observation.provenance.payload, observation.provenance.context)
+    return _native_id(value)
 
 
 @dataclass(frozen=True)

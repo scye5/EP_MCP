@@ -119,8 +119,10 @@ def test_lease_isolation(tmp_path, monkeypatch):
     )
 
     async def verify(credential):
-        if credential.token.get_secret_value() not in ("mock1", "mock2"):
+        token = credential.token.get_secret_value()
+        if token not in ("mock1", "mock2"):
             raise LiveEPError("authentication", "rejected")
+        return private_http.VerifiedTDIC(int(token[-1]), ("WXT_ACCESS",))
 
     monkeypatch.setattr(private_http, "verify", verify)
 
@@ -167,7 +169,7 @@ def test_lease_isolation(tmp_path, monkeypatch):
         sessions = []
         for n, key in enumerate((A, B), 1):
             assert bind(c, key, "mock" + str(n)).status_code == 204
-            assert bind(c, key, "mock2").status_code == 409
+            assert bind(c, key, "mock" + str(n)).status_code == 409
             r = c.post("/mcp", headers=headers(key), json=INIT)
             assert r.status_code == 200
             h = headers(key) | {
@@ -220,7 +222,10 @@ def test_browser_grants(tmp_path, monkeypatch):
             200,
             json={
                 "authenticated": token.startswith("mock"),
-                "user": {"id": 1, "permissions": ["WXT_ACCESS"]},
+                "user": {
+                    "id": 2 if token == "mock2" else 1,
+                    "permissions": ["WXT_ACCESS"],
+                },
             },
         )
 
@@ -274,15 +279,49 @@ def test_browser_grants(tmp_path, monkeypatch):
         assert r.headers["cache-control"] == "no-store"
         key = r.text
         assert c.post("/mcp", headers=headers(A), json=INIT).status_code == 401
+        anonymous = {"accept": "application/json, text/event-stream"}
+        public_session = c.post("/mcp", headers=anonymous, json=INIT)
+        assert public_session.status_code == 200
+        public_headers = anonymous | {
+            "mcp-session-id": public_session.headers["mcp-session-id"],
+            "mcp-protocol-version": "2025-11-25",
+        }
+        assert c.post("/mcp", headers=public_headers, json={
+            "jsonrpc": "2.0", "method": "notifications/initialized",
+        }).status_code == 202
+        listed = c.post("/mcp", headers=public_headers, json={
+            "jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {},
+        }).json()["result"]["tools"]
+        tools = {item["name"]: item for item in listed}
+        assert {"search_archive_evidence", "get_ep_products", "search_ep_fxt"} <= tools.keys()
+        assert not {"get_ep_ta_reviews", "get_ep_candidate", "list_ep_transient_candidates"} & tools.keys()
+        assert "processed" not in str(tools["get_ep_products"]["inputSchema"])
+        for name, args, expected in (
+            ("get_runtime_config", {}, "ok"),
+            ("get_ep_products", {"action": "processed", "query": {}}, "invalid_input"),
+            ("get_ep_observation", {"so_id": "123"}, "unavailable"),
+        ):
+            reply = c.post("/mcp", headers=public_headers, json={
+                "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                "params": {"name": name, "arguments": args},
+            })
+            assert reply.json()["result"]["structuredContent"]["status"] == expected
+        assert c.post("/mcp", headers=public_headers | {"authorization": "Bearer " + key},
+                      json=INIT).status_code == 404
         session = c.post("/mcp", headers=headers(key), json=INIT)
         assert session.status_code == 200
+        assert c.delete("/mcp", headers=anonymous | {
+            "mcp-session-id": session.headers["mcp-session-id"],
+        }).status_code == 404
+        assert c.delete("/tdic-session").status_code == 401
+        assert c.post("/authorize", headers=h, content="mock1").status_code == 409
         other = c.post("/authorize", headers=h, content="mock2").text
         assert key != other and len(other) == 43
         stolen = headers(other) | {"mcp-session-id": session.headers["mcp-session-id"]}
         assert c.delete("/mcp", headers=stolen).status_code == 404
         assert c.delete("/tdic-session", headers=headers(key)).status_code == 204
         assert c.post("/mcp", headers=headers(key), json=INIT).status_code == 401
-        for _ in range(7):
+        for _ in range(6):
             assert c.post("/authorize", headers=h, content="invalid").status_code == 403
         assert c.post("/authorize", headers=h, content="mock").status_code == 429
 

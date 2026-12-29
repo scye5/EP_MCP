@@ -28,6 +28,12 @@ ProductInstrument = Literal["FXT", "WXT"]
 ProductLevel = Annotated[int, Field(ge=1, le=3, strict=True)]
 ProductType = Annotated[str, StringConstraints(pattern=r"^[A-Z0-9]{1,32}$")]
 ProductDetector = Annotated[str, StringConstraints(min_length=1, max_length=10)]
+PRODUCT_MANIFEST_SELECTORS = ("instrument", "level", "detnam", "version", "product_type")
+ManifestObsID = (
+    ObservationID
+    | Annotated[str, StringConstraints(pattern=r"^[0-9]{10}$")]
+    | Annotated[int, Field(ge=1_000_000_000, le=9_999_999_999, strict=True)]
+)
 PRODUCT_TYPES_BY_SELECTION: dict[tuple[ProductInstrument, int], frozenset[str]] = {
     ("FXT", 1): frozenset({"EVT"}),
     ("FXT", 2): frozenset({"EXPO", "EXPOPNG", "PDS", "PDSPNG", "IMG", "IMGPNG"}),
@@ -73,10 +79,11 @@ class EPCapabilities(Record):
     live_candidate_metadata: LiveEPAvailability
     local_candidate_snapshot: bool
     result_resource_discovery: str = (
-        "Detailed results are connection-scoped and may expire. Use resources/read "
-        "with the returned ep://results/ URI. resources/templates/list advertises "
-        "the templates. For large results use details.first_page_uri and follow next_uri, "
-        "concatenating page text in order. resources/list does not enumerate individual results."
+        "Detailed results are connection-scoped and may expire. For bounded transfer, "
+        "start with details.transfer.first_uri in resources/read and follow next_uri. "
+        "Base64-decode each data segment and zlib-decompress the concatenated bytes. "
+        "Use details.uri for one complete plain JSON response. "
+        "Discover compatible formats with resources/templates/list."
     )
     local_metadata_validation: Literal[True] = True
     anonymous_quick_look_validation: Literal[True] = True
@@ -169,7 +176,7 @@ class ProductReferenceQuery(Record):
     page_size: Annotated[int, Field(ge=1, le=100, strict=True)] = 20
     cursor: Cursor | None = None
 
-    @field_validator("obs_id", mode="before")
+    @field_validator("obs_id", mode="before", json_schema_input_type=ManifestObsID)
     @classmethod
     def recover_excel_obs_id(cls, value: object) -> object:
         if isinstance(value, (str, int)) and re.fullmatch(r"[0-9]{10}", str(value)):
@@ -178,7 +185,7 @@ class ProductReferenceQuery(Record):
 
     def missing_selectors(self) -> list[str]:
         return [
-            key for key in ("instrument", "level", "detnam", "version", "product_type")
+            key for key in PRODUCT_MANIFEST_SELECTORS
             if getattr(self, key) is None
         ]
 
@@ -196,10 +203,14 @@ class ProductManifestQuery(ProductReferenceQuery):
             raise ValueError("Use FXTA or FXTB for FXT.")
         if self.instrument == "WXT" and not re.fullmatch(r"CMOS[0-9]{1,2}", self.detnam):
             raise ValueError("Use the exact WXT CMOSnn detector name.")
-        if self.product_type not in PRODUCT_TYPES_BY_SELECTION.get(
-            (self.instrument, self.level), frozenset()
-        ):
-            raise ValueError("This product type is unsupported for the instrument and level.")
+        allowed = PRODUCT_TYPES_BY_SELECTION.get((self.instrument, self.level))
+        if allowed is None:
+            raise ValueError("WXT manifests use level 3.")
+        if self.product_type not in allowed:
+            raise ValueError(
+                f"Choose a supported product_type for {self.instrument} level {self.level}. "
+                f"Accepted codes are {', '.join(sorted(allowed))}."
+            )
         return self
 
 

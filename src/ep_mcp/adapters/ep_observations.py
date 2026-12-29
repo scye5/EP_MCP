@@ -67,6 +67,7 @@ class LiveFXTObservationProvider(AuthenticatedTDIC):
             expires_at=credential.expires_at,
         )
         self.pin_account(credential.account_id)
+        self.restrict_permissions(credential.binding_permissions)
 
     @property
     def synthetic(self) -> bool:

@@ -23,6 +23,12 @@ TOOLS = {
     "allwise": "query_allwise",
 }
 IRSA = "https://irsa.ipac.caltech.edu/TAP/"
+VIZIER_ALLWISE = "https://vizier.cfa.harvard.edu"
+VIZIER_ALLWISE_TABLE = "II/328/allwise"
+VIZIER_ALLWISE_COLUMNS = (
+    "AllWISE", "RAJ2000", "DEJ2000", "W1mag", "W2mag", "W3mag", "W4mag",
+    "e_W1mag", "e_W2mag", "e_W3mag", "e_W4mag", "qph", "ccf", "ex",
+)
 
 
 def _center(q: ArchiveLookup) -> EquatorialPosition:
@@ -73,6 +79,9 @@ def _wise(q: ArchiveLookup, rows: list[dict[str, Any]]) -> None:
             mag = row[f"w{band}_mag"]
             if mag is not None and not math.isfinite(mag):
                 raise ValueError("Invalid magnitude")
+            error = row.get(f"w{band}_error")
+            if error is not None and (not math.isfinite(error) or error < 0):
+                raise ValueError("Invalid magnitude uncertainty.")
         if not row["ph_qual"] or not row["cc_flags"]:
             raise ValueError("Missing AllWISE flags")
 
@@ -253,4 +262,70 @@ async def irsa(q: ArchiveLookup) -> ArchiveEvidence:
         status="partial" if len(rows) > 500 else "ok" if rows else "empty",
         retrieved_at=datetime.now(UTC),
         response_sha256=hashlib.sha256(raw).hexdigest(),
+    )
+
+
+def _vizier_wise_rows(q: ArchiveLookup, raw: bytes) -> list[dict[str, JsonValue]]:
+    """Map the verified VizieR mirror schema while retaining native positions and flags."""
+    lines = raw.decode("utf-8-sig").splitlines()
+    if f"#Name: {VIZIER_ALLWISE_TABLE}" not in lines or any(
+        line.startswith(("#ERROR", "#INFO	Error", "#INFO	QUERY_STATUS=ERROR"))
+        for line in lines
+    ):
+        raise ValueError("VizieR did not identify a successful AllWISE table.")
+    data = csv.reader((line for line in lines if line.strip() and not line.startswith("#")), delimiter="	")
+    if tuple(next(data, ())) != VIZIER_ALLWISE_COLUMNS:
+        raise ValueError("Unexpected VizieR AllWISE columns.")
+    if [v.strip() for v in next(data, ())][1:3] != ["deg", "deg"]:
+        raise ValueError("Unexpected VizieR AllWISE position units.")
+    if len(next(data, ())) != len(VIZIER_ALLWISE_COLUMNS):
+        raise ValueError("Missing VizieR AllWISE table separator.")
+    rows = []
+    for values in data:
+        row = dict(zip(VIZIER_ALLWISE_COLUMNS, (v.strip() for v in values), strict=True))
+        native = EquatorialPosition(
+            ra_deg=float(row["RAJ2000"]), dec_deg=float(row["DEJ2000"]), frame="FK5_J2000"
+        )
+        pos = transform(native, "ICRS")
+        values_out: dict[str, JsonValue] = {
+            "source_id": row["AllWISE"], "ra": pos.ra_deg, "dec": pos.dec_deg,
+            "native_position": native.model_dump(mode="json"),
+            "ph_qual": row["qph"], "cc_flags": row["ccf"], "ext_flg": row["ex"] or None,
+        }
+        for band in range(1, 5):
+            mag, error = row[f"W{band}mag"], row[f"e_W{band}mag"]
+            values_out[f"w{band}_mag"] = float(mag) if mag else None
+            values_out[f"w{band}_error"] = float(error) if error else None
+        rows.append(values_out)
+    _wise(q, rows)
+    return rows
+
+
+async def vizier_allwise(q: ArchiveLookup) -> ArchiveEvidence:
+    """Read the CDS AllWISE release mirror with an explicit column and row bound."""
+    assert q.radius_arcsec is not None
+    center = transform(q.position, "FK5_J2000")
+    parameters = {
+        "-source": VIZIER_ALLWISE_TABLE,
+        "-c": f"{center.ra_deg} {center.dec_deg:+}",
+        "-c.rs": str(q.radius_arcsec),
+        "-out": ",".join(VIZIER_ALLWISE_COLUMNS),
+        "-out.max": "501",
+    }
+    async with ArchiveHTTP(
+        VIZIER_ALLWISE, HttpPolicy(retries=0, connect_seconds=4, read_seconds=8, total_seconds=10),
+        accept_cookies=False,
+    ) as client:
+        raw = await client.get("/viz-bin/asu-tsv", parameters)
+    rows = _vizier_wise_rows(q, raw)
+    truncated = len(rows) > 500
+    warnings = ["CDS VizieR AllWISE mirror; photometry and contamination flags are retained."]
+    if truncated:
+        warnings.append("VizieR AllWISE results truncated at 500 rows.")
+    return ArchiveEvidence(
+        lookup=q, route="native", operation=VIZIER_ALLWISE_TABLE,
+        endpoint=VIZIER_ALLWISE + "/viz-bin/asu-tsv",
+        records=rows[:500], warnings=warnings,
+        status="partial" if truncated else "ok" if rows else "empty",
+        retrieved_at=datetime.now(UTC), response_sha256=hashlib.sha256(raw).hexdigest(),
     )

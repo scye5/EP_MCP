@@ -137,7 +137,7 @@ class ArchiveSetup:
 
 
 async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investigation:
-    """Own live clients for the duration of a stdio connection."""
+    """Own live clients and caches for one archive runtime."""
     setup = ArchiveSetup(config)
     if config.archive_mode != "live":
         return Investigation(
@@ -185,6 +185,12 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
         )
 
     policy = HttpPolicy(total_seconds=config.archive_timeout * 0.8)
+    history_policy = policy.model_copy(update={
+        "connect_seconds": min(5, config.archive_timeout / 5),
+        "read_seconds": min(18, config.archive_timeout * 0.5),
+        "total_seconds": min(25, config.archive_timeout * 0.8),
+        "retries": 1,
+    })
     simbad_page_timeout = min(15, config.archive_timeout / 3)
     simbad_policy = HttpPolicy(
         connect_seconds=min(5, simbad_page_timeout),
@@ -256,7 +262,7 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
     )
 
     async def nadc_erosita_search(region: Cone) -> XRAY:
-        return await nadc_erosita(region, 25, min(15, config.archive_timeout * 0.25))
+        return await nadc_erosita(region, 25, min(7, config.archive_timeout * 0.25))
 
     async def erosita_search(region: Cone) -> XRAY:
         return await prefer_erosita_catalogue(
@@ -265,17 +271,28 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
         )
 
     coverage = await stack.enter_async_context(RosatCoverageProvider(policy=policy))
-    gcn = await stack.enter_async_context(GcnProvider(policy=policy.model_copy(update={"max_bytes": 150_000})))
+    gcn = await stack.enter_async_context(GcnProvider(policy=policy.model_copy(update={
+        "max_bytes": 150_000, "connect_seconds": min(5, config.archive_timeout / 5),
+        "read_seconds": min(8, config.archive_timeout / 3),
+        "total_seconds": min(13, config.archive_timeout / 2), "retries": 1,
+    })))
     # Enter the point-query providers independently so the exit stack also cleans up
     # a partial startup.
     hiligt_rosat = await stack.enter_async_context(
-        HiligtProvider("RosatSurvey", policy=policy)
+        HiligtProvider("RosatSurvey", policy=history_policy)
     )
     hiligt_erosita = await stack.enter_async_context(
-        HiligtProvider("eROSITA", policy=policy)
+        HiligtProvider("eROSITA", policy=history_policy)
     )
-    hiligt_slew = await stack.enter_async_context(HiligtProvider("XMMslew", policy=policy))
-    native_limit = await stack.enter_async_context(ErositaLimitProvider(policy=policy.model_copy(update={"connect_seconds": min(15, config.archive_timeout / 3)})))
+    hiligt_slew = await stack.enter_async_context(HiligtProvider("XMMslew", policy=history_policy))
+    native_limit = await stack.enter_async_context(ErositaLimitProvider(
+        policy=history_policy.model_copy(update={
+            "connect_seconds": min(4, config.archive_timeout / 5),
+            "read_seconds": min(12, config.archive_timeout / 3),
+            "total_seconds": min(14, config.archive_timeout / 2),
+            "retries": 0,
+        })
+    ))
 
     async def circulars(params: EventSearch) -> ArchiveQueryResult[EventRecord]:
         return await gcn.search_events(
@@ -334,6 +351,7 @@ async def open_archives(config: ServerConfig, stack: AsyncExitStack) -> Investig
         wise_cache=QueryCache(config.archive_cache_seconds),
         nadc_first=config.nadc_first,
         gcn_page_limit=config.archive_gcn_pages,
+        gcn_context_seconds=min(26, config.archive_timeout),
     )
 
 
@@ -355,29 +373,29 @@ async def prefer_erosita_catalogue(
     vizier: Callable[[Cone], Awaitable[XRAY]],
     nadc: Callable[[Cone], Awaitable[XRAY]] | None = None,
 ) -> XRAY:
-    """Try eRODat, VizieR, then the optional NADC DR1 detection fallback."""
+    """Prefer validated NADC DR1 detections, then eRODat and VizieR."""
+    preferred = await nadc(region) if nadc is not None else None
+    if preferred is not None and preferred.items and preferred.query_complete:
+        return preferred
+
     primary = await native(region)
-    if primary.items or primary.outcome.status not in ("unavailable", "partial"):
-        return primary
-    fallback = await vizier(region)
-    fallback.evidence = primary.evidence + fallback.evidence
-    fallback.warnings += (
-        f"eRODat DR1_Main {primary.outcome.status} ({primary.outcome.detail or 'unspecified'}); queried the published VizieR DR1 main catalogue.",
-    )
-    if nadc is None or fallback.query_complete or fallback.items:
-        return fallback
-    alternate = await nadc(region)
-    if alternate.items:
-        alternate.evidence = fallback.evidence + alternate.evidence
-        alternate.warnings += fallback.warnings + (
-            f"VizieR DR1 Main incomplete ({fallback.outcome.detail or fallback.outcome.status}); queried NADC eROSITA.",
+    if not primary.items and primary.outcome.status in ("unavailable", "partial"):
+        fallback = await vizier(region)
+        fallback.evidence = primary.evidence + fallback.evidence
+        fallback.warnings += (
+            f"eRODat DR1_Main {primary.outcome.status} ({primary.outcome.detail or 'unspecified'}); queried the VizieR DR1 main catalogue.",
         )
-        return alternate
-    fallback.warnings += (
-        f"NADC eROSITA fallback unavailable ({alternate.outcome.detail or alternate.outcome.status}).",
-    )
-    fallback.evidence += alternate.evidence
-    return fallback
+        primary = fallback
+    if preferred is not None:
+        if preferred.items and not primary.query_complete and not primary.items:
+            preferred.evidence += primary.evidence
+            preferred.warnings += primary.warnings + ("Native eROSITA catalogues were incomplete.",)
+            return preferred
+        primary.evidence += preferred.evidence
+        primary.warnings += (
+            f"NADC eROSITA did not supply complete DR1 detections ({preferred.outcome.detail or preferred.outcome.status}); used native catalogues.",
+        )
+    return primary
 
 
 def _live_limit(

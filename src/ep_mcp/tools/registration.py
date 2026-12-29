@@ -7,6 +7,7 @@ import logging
 import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from functools import cache
 from typing import Annotated, Generic, Literal, Protocol, TypeVar
 from uuid import uuid4
 
@@ -79,7 +80,9 @@ from ep_mcp.tools.schemas import (
     MeasurementValidationInput,
     MeasurementValidationSummary,
     ReplyStatus,
+    TOOL_ERROR_STATUSES,
     ResultReference,
+    ResultTransfer,
     ResultT,
     ScreenInput,
     ToolReply,
@@ -115,6 +118,7 @@ CREDENTIAL_FIELDS = {
 A = TypeVar("A", bound=Record)
 
 
+@cache
 def _schema(
     model: type[Record], *, mode: JsonSchemaMode = "validation"
 ) -> JsonSchemaValue:
@@ -129,17 +133,86 @@ def _schema(
     return schema
 
 
+def _discovery_schema(schema: JsonSchemaValue) -> JsonSchemaValue:
+    """Omit display titles while preserving constraints and caller guidance."""
+    compact = {key: value for key, value in schema.items() if key != "title"}
+    for key in ("$defs", "properties", "patternProperties", "dependentSchemas"):
+        if key in schema:
+            compact[key] = {
+                name: _discovery_schema(child) for name, child in schema[key].items()
+            }
+    for key in ("anyOf", "allOf", "oneOf", "prefixItems"):
+        if key in schema:
+            compact[key] = [_discovery_schema(child) for child in schema[key]]
+    for key in (
+        "items", "additionalProperties", "propertyNames", "contains", "not", "if",
+        "then", "else", "unevaluatedItems", "unevaluatedProperties",
+    ):
+        if isinstance(schema.get(key), dict):
+            compact[key] = _discovery_schema(schema[key])
+    return compact
+
+
+def _discovery_tool(tool: types.Tool) -> types.Tool:
+    return tool.model_copy(update={
+        "inputSchema": _discovery_schema(tool.inputSchema),
+        "outputSchema": None,
+    })
+
+
 def _status(outcomes: list[ArchiveOutcome], *, has_result: bool) -> ReplyStatus:
     states = {entry.outcome.status for entry in outcomes}
     if not states:
         return "ok" if has_result else "empty"
-    if states <= {"ok", "empty", "nondetection"}:
+    if all(entry.query_complete for entry in outcomes):
         return "ok" if has_result and states - {"empty"} else "empty"
     if states & {"ok", "empty", "nondetection", "partial"}:
         return "partial"
     if states == {"invalid_input"}:
         return "invalid_input"
     return "unavailable"
+
+
+def _archive_label(entry: ArchiveOutcome) -> str:
+    outcome = entry.outcome
+    if outcome.release:
+        return f"{outcome.provider} {outcome.release}"
+    if outcome.provider == "HiLIGT":
+        parameters = outcome.query.get("parameters")
+        mission = parameters.get("mission") if isinstance(parameters, dict) else None
+        if isinstance(mission, str):
+            return f"HiLIGT {mission}"
+    return outcome.provider
+
+
+def _archive_gap(entry: ArchiveOutcome) -> str:
+    reasons = []
+    if entry.truncated:
+        reasons.append("Results were truncated.")
+    if entry.next_cursor is not None:
+        reasons.append("A continuation page remains.")
+    if entry.outcome.detail:
+        reasons.append(entry.outcome.detail)
+    reasons.extend(entry.warnings)
+    return " ".join(dict.fromkeys(reasons))[:360]
+
+
+def _archive_warnings(outcomes: list[ArchiveOutcome]) -> list[str]:
+    warnings = []
+    for entry in outcomes:
+        if entry.query_complete:
+            continue
+        outcome = entry.outcome
+        label = _archive_label(entry)
+        line = f"{label} / {outcome.operation}: {outcome.status}."
+        if detail := _archive_gap(entry):
+            line += f" {detail}"
+        warnings.append(line)
+    unique = list(dict.fromkeys(warnings))
+    limit = 10
+    if len(unique) > limit:
+        return [*unique[:limit], f"{len(unique) - limit} more gaps are listed in provider_outcomes."]
+    return unique
 
 
 def _describe_partial_vetting(
@@ -151,14 +224,7 @@ def _describe_partial_vetting(
     counterpart_count = len(counterpart.measurements) if counterpart else 0
     for index, entry in enumerate(outcomes):
         outcome = entry.outcome
-        label = outcome.provider
-        if outcome.release:
-            label += f" {outcome.release}"
-        elif outcome.provider == "HiLIGT":
-            parameters = outcome.query.get("parameters")
-            mission = parameters.get("mission") if isinstance(parameters, dict) else None
-            if isinstance(mission, str):
-                label += f" {mission}"
+        label = _archive_label(entry)
         if index >= len(outcomes) - counterpart_count:
             label += " (counterpart position)"
         line = (
@@ -168,16 +234,8 @@ def _describe_partial_vetting(
         if entry.query_complete:
             completed.append(f"{line}. {outcome.detail[:360]}" if outcome.detail else line)
             continue
-        reasons = []
-        if entry.truncated:
-            reasons.append("Results were truncated.")
-        if entry.next_cursor is not None:
-            reasons.append("A continuation page remains.")
-        if outcome.detail:
-            reasons.append(outcome.detail)
-        reasons.extend(entry.warnings)
-        detail = " ".join(dict.fromkeys(reasons)) or "No further diagnostic was reported."
-        incomplete.append(f"{line}. {detail[:360]}")
+        detail = _archive_gap(entry) or "No further diagnostic was reported."
+        incomplete.append(f"{line}. {detail}")
     lines = [
         f"Completed queries ({len(completed)})",
         *completed,
@@ -278,6 +336,15 @@ class Publication:
             warnings=payload.warnings,
             provider_outcomes=payload.outcomes,
         )
+        if reply.status in ("partial", "unavailable"):
+            reply.warnings = list(dict.fromkeys([
+                *_archive_warnings(reply.provider_outcomes), *reply.warnings,
+            ]))
+        if reply.status == "partial" and not reply.warnings:
+            LOGGER.warning("partial_result_missing_diagnostic")
+            reply.warnings.append(
+                "The result lacks a provider completion report. Its completeness could not be verified."
+            )
         if (
             reply.status == "partial"
             and isinstance(reply.result, DossierSummary)
@@ -339,12 +406,14 @@ class Publication:
                 self._reference(reply, payload.result)
             reply.result = None
             reply.warnings.append(
-                "Inline response limit exceeded. See details when available."
+                "Use resources/read on details.transfer.first_uri for the complete result."
+                if reply.details is not None
+                else "Inline response limit exceeded and no detailed snapshot is available."
             )
             if len(reply.model_dump_json().encode("utf-8")) > INLINE_BYTES:
                 _shorten_provider_diagnostics(reply)
         return types.CallToolResult(
-            isError=reply.status in ("invalid_input", "error"),
+            isError=reply.status in TOOL_ERROR_STATUSES,
             content=[types.TextContent(type="text", text=reply.model_dump_json())],
             structuredContent=reply.model_dump(mode="json"),
         )
@@ -364,6 +433,9 @@ class Publication:
                 uri=PREFIX + snapshot_id,
                 page_count=page_count(payload),
                 first_page_uri=f"{PREFIX}{snapshot_id}/pages/1",
+                chunk_count=self.store.chunk_count(snapshot_id),
+                first_chunk_uri=f"{PREFIX}{snapshot_id}/chunks/1",
+                transfer=ResultTransfer(**self.store.transfer_metadata(snapshot_id)),
             )
         else:
             if reply.status in ("ok", "empty"):
@@ -522,6 +594,11 @@ class ToolGroup:
     def definition(self, name: str) -> types.Tool:
         schema = self.inputs.json_schema()
         schema["type"] = "object"
+        schema.setdefault("required", ["action", "query"])
+        schema.setdefault("properties", {
+            "action": {"type": "string", "enum": list(self.actions)},
+            "query": {"type": "object"},
+        })
         return types.Tool(
             name=name,
             description=self.description,
@@ -537,7 +614,7 @@ TOOL_GROUPS = {
     "get_ep_products": ToolGroup(
         "Discover EP products (inventory), list references (manifest), recheck one controlled "
         "product ID (metadata), or list and read authorized level-3 FITS (processed). "
-        "Select the action and supply its query object.",
+        "Inventory takes one of target_name or obs_id. Use its selections to build an exact manifest query.",
         {
             "inventory": "get_data_inventory",
             "manifest": "get_data_product_reference",
@@ -566,7 +643,8 @@ TOOL_GROUPS = {
     ),
     "search_ep_fxt": ToolGroup(
         "Search FXT observation records and coverage (observations), or query actual "
-        "catalogue measurements with flux fields and cursor pagination (measurements).",
+        "catalogue measurements with flux fields and cursor pagination (measurements). "
+        "Public coverage takes position, window, and optional page_size or cursor.",
         {"observations": "search_fxt_observations", "measurements": "search_measured_fxt_sources"},
         TypeAdapter(Annotated[
             ActionQuery[Literal["observations"], FXTSearchInput]
@@ -577,6 +655,39 @@ TOOL_GROUPS = {
     ),
 }
 LEGACY_ACTIONS = frozenset(action for group in TOOL_GROUPS.values() for action in group.actions.values())
+
+PUBLIC_TOOLS = frozenset({
+    "check_ep_coverage",
+    "get_data_inventory", "get_data_product_reference",
+    "search_fxt_observations", "get_ep_observation",
+    "search_ep_alerts", "get_ep_alerts",
+    "validate_ep_measurements", "search_catalog_counterparts",
+    "search_archive_evidence", "search_xray_counterparts",
+    "get_historical_xray_constraints", "search_gcn_context",
+    "assess_stellar_flare", "assess_agn", "vet_ep_candidate",
+})
+PUBLIC_GROUPS = {
+    "get_ep_products": ToolGroup(
+        "Start with inventory using target_name or obs_id. Set backend='astroquery' to find "
+        "ObsIDs in ESA EPSA. EP inventory can filter by instrument, detector and version. "
+        "Copy a confirmed manifest_queries entry into action='manifest'.",
+        {"inventory": "get_data_inventory", "manifest": "get_data_product_reference"},
+        TypeAdapter(Annotated[
+            ActionQuery[Literal["inventory"], EPInventoryInput]
+            | ActionQuery[Literal["manifest"], EPProductInput],
+            Field(discriminator="action"),
+        ]),
+        ToolReply[InventoryResult | EPSALookup | ProductManifestLookup],
+    ),
+    "search_ep_fxt": ToolGroup(
+        "Use observations with position, window and optional page_size or cursor for EP point "
+        "coverage. Omit radius_arcsec with window. For an ESA FXT product cone search, set "
+        "backend='astroquery' and use position and optional radius_arcsec without window.",
+        {"observations": "search_fxt_observations"},
+        TypeAdapter(ActionQuery[Literal["observations"], FXTSearchInput]),
+        ToolReply[FXTSearchResult | EPSALookup],
+    ),
+}
 
 
 @dataclass
@@ -654,6 +765,7 @@ class ScienceTools:
     resources: Callable[[], Awaitable[list[types.Resource]]]
     templates: Callable[[], Awaitable[list[types.ResourceTemplate]]]
     live: LiveToolAccess | None
+    discovery_definitions: list[types.Tool] | None = None
 
 
 def build_tools(
@@ -981,10 +1093,25 @@ def build_tools(
             Operations.screen_candidates,
         ),
     }
-    if publication.config.http_public_archives:
-        tools.pop("screen_ep_candidates", None)
+    public = publication.config.http_public_archives
+    groups = PUBLIC_GROUPS if public else TOOL_GROUPS
+    if public:
+        tools = {name: tool for name, tool in tools.items() if name in PUBLIC_TOOLS}
     definitions = [tool.definition() for name, tool in tools.items() if name not in LEGACY_ACTIONS]
-    definitions.extend(group.definition(name) for name, group in TOOL_GROUPS.items())
+    if public:
+        for definition in definitions:
+            if definition.name in CANDIDATE_TOOLS:
+                definition.description = (
+                    f"{definition.description} For public sessions, use the supported "
+                    "coordinates or observation input. Candidate IDs require authorization."
+                )
+            elif definition.name == "get_ep_observation":
+                definition.description = (
+                    "Use an ObsID for ESA metadata. For WXT use a CMOS detector from "
+                    "check_ep_coverage and read navigation.all_versions. For FXT use "
+                    "get_ep_products inventory for detector and selection version."
+                )
+    definitions.extend(group.definition(name) for name, group in groups.items())
 
     async def call_tool(
         name: str, arguments: dict[str, object]
@@ -1001,20 +1128,38 @@ def build_tools(
         if _marked_synthetic(arguments):
             return publication.render(ToolReply[Record], Payload(
                 None, status="invalid_input", warnings=["Synthetic input is disabled."]))
-        group = TOOL_GROUPS.get(name)
+        group = groups.get(name)
         if group is not None:
             action, query = arguments.get("action"), arguments.get("query")
-            if (
-                set(arguments) != {"action", "query"} or not isinstance(action, str)
-                or action not in group.actions or not isinstance(query, dict)
-            ):
+            warnings = []
+            if not isinstance(action, str) or action not in group.actions:
+                allowed = ", ".join(group.actions)
+                field = "Missing action" if "action" not in arguments else "Invalid action"
+                warnings.append(f"{field}. Choose one of {allowed}.")
+            if not isinstance(query, dict):
+                field = "Missing query" if "query" not in arguments else "Invalid query"
+                warnings.append(f"{field}. Provide a JSON object with the selected action's parameters.")
+            if arguments.keys() - {"action", "query"}:
+                warnings.append("Put action parameters inside query. Only action and query belong at the top level.")
+            if warnings or not isinstance(action, str) or not isinstance(query, dict):
                 return publication.render(
                     ToolReply[Record],
-                    Payload(None, status="invalid_input", warnings=[
-                        "Supply a supported action and its query object."
-                    ]),
+                    Payload(None, status="invalid_input", warnings=warnings),
                 )
             name, arguments = group.actions[action], query
+        if public and (
+            (name in CANDIDATE_TOOLS and arguments.get("candidate_id") is not None)
+            or (name == "get_ep_observation" and arguments.get("so_id") is not None)
+            or (
+                name == "search_fxt_observations"
+                and arguments.get("window") is None
+                and arguments.get("backend") != "astroquery"
+            )
+        ):
+            return publication.render(ToolReply[Record], Payload(
+                None, status="unavailable",
+                warnings=["This query requires a separate authorized MCP session."],
+            ))
         if publication.config.archive_mode == "offline" and (
             arguments.get("backend") == "astroquery" or arguments.get("check_availability") is True
         ):
@@ -1112,9 +1257,25 @@ def build_tools(
                 mimeType="application/json",
             ),
             types.ResourceTemplate(
+                uriTemplate=PREFIX + "{snapshot_id}/transfer/{part}",
+                name="Bounded transfer of the complete EP result",
+                description=(
+                    "Start at details.transfer.first_uri. Follow next_uri until null. "
+                    "Base64-decode each data segment, concatenate compressed bytes in order, "
+                    "then zlib-decompress once to recover the original UTF-8 JSON."
+                ),
+                mimeType="application/json",
+            ),
+            types.ResourceTemplate(
                 uriTemplate=PREFIX + "{snapshot_id}/pages/{page}",
                 name="Detailed EP result page",
                 description="Read bounded pages starting at 1. Concatenate text in page order to reconstruct the original JSON; next_uri links to the next page.",
+                mimeType="application/json",
+            ),
+            types.ResourceTemplate(
+                uriTemplate=PREFIX + "{snapshot_id}/chunks/{chunk}",
+                name="Compressed EP result chunk",
+                description="Read in order, decode each base64 segment and concatenate. The resulting zlib stream reproduces the full JSON after decompression.",
                 mimeType="application/json",
             ),
         ]
@@ -1133,9 +1294,27 @@ def build_tools(
                 )
             ]
         match = re.fullmatch(
-            re.escape(PREFIX) + r"([0-9a-f]{32})(?:/pages/([1-9][0-9]{0,7}))?", str(uri)
+            re.escape(PREFIX) + r"([0-9a-f]{32})(?:/(pages|chunks|transfer)/([1-9][0-9]{0,7}))?", str(uri)
         )
-        payload = publication.store.read(match[1]) if match else None
+
+        def read_snapshot(store: ResultStore) -> str | None:
+            if match is None:
+                return None
+            try:
+                if match[2] == "transfer":
+                    part = store.transfer_part(match[1], int(match[3]))
+                    return json.dumps(part) if part is not None else None
+                if match[2] == "chunks":
+                    chunk = store.chunk(match[1], int(match[3]))
+                    return json.dumps(chunk) if chunk is not None else None
+                result = store.read(match[1])
+                if result is not None and match[2] == "pages":
+                    return json.dumps(result_page(result, match[1], int(match[3])), ensure_ascii=False)
+                return result
+            except ValueError as exc:
+                raise McpError(types.ErrorData(code=types.INVALID_PARAMS, message=str(exc))) from exc
+
+        payload = read_snapshot(publication.store)
         for protected in (live, fxt, discovery if discovery is not live else None):
             if (
                 match
@@ -1149,7 +1328,7 @@ def build_tools(
                 except LiveEPError:
                     pass
                 else:
-                    payload = protected.publication.store.read(match[1])
+                    payload = read_snapshot(protected.publication.store)
         if payload is None:
             raise McpError(
                 types.ErrorData(
@@ -1157,13 +1336,12 @@ def build_tools(
                     message="Result reference is unavailable.",
                 )
             )
-        if match and match[2]:
-            try:
-                payload = json.dumps(result_page(payload, match[1], int(match[2])), ensure_ascii=False)
-            except ValueError as exc:
-                raise McpError(types.ErrorData(code=types.INVALID_PARAMS, message=str(exc))) from exc
         return [ReadResourceContents(content=payload, mime_type="application/json")]
 
-    return ScienceTools(definitions, call_tool, read_resource, list_resources, templates, live)
+    discovery_definitions = [_discovery_tool(tool) for tool in definitions] if public else None
+    return ScienceTools(
+        definitions, call_tool, read_resource, list_resources, templates, live,
+        discovery_definitions=discovery_definitions,
+    )
 
 

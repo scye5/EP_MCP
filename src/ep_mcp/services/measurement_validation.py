@@ -12,6 +12,7 @@ from ep_mcp.models.metadata_validation import (
     MetadataValidationReport,
 )
 from ep_mcp.models.observation import Observation, SourceContext, SourceObservation
+from ep_mcp.services.ep_products import so_id_evidence
 from ep_mcp.services.metadata import (
     ARCSEC_PER_UNIT,
     DECLARED_METADATA,
@@ -93,6 +94,11 @@ def _audit(
         section, key = target.split(".")
         value = projected[section][key]
         key = native_key(source.context, key)
+        expected_native = payload.get(key)
+        derived_so = False
+        if target == "identity.so_id":
+            key, expected_native = so_id_evidence(payload, source.context)
+            derived_so = key in ("records", "ta_records_url", "url")
         presence = _presence(payload, key)
         convention = REQUIRES_CONVENTION.get(target)
         convention_issue = issues.get(f"metadata.{convention}") if convention else None
@@ -100,11 +106,11 @@ def _audit(
             convention_issue if presence == "present" else None
         )
         if target in IDENTIFIER_FIELDS and issue is None:
-            expected = str(payload[key]) if presence == "present" else None
+            expected = str(expected_native) if presence == "present" else None
             if (
                 value != expected
                 or presence == "present"
-                and type(payload[key]) not in (int, str)
+                and type(expected_native) not in (int, str)
             ):
                 issue = "normalized identifier disagrees with the original field"
         if source.locators.get(target) != (key if key in payload else None):
@@ -124,14 +130,15 @@ def _audit(
         checks[target] = MetadataCheck(
             status="invalid"
             if issue
-            else "confirmed"
+            else ("derived" if derived_so else "confirmed")
             if value is not None
             else "unresolved",
             presence=presence,
             value=value if issue is None else None,
             unit=unit,
             locator=f"payload.{key}" if key in payload else None,
-            evidence=issue or evidence,
+            evidence=issue or ("SO identifier corroborated by a recognized TDIC link in the source row."
+                               if derived_so else evidence),
         )
 
     keys = (

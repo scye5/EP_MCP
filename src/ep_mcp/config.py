@@ -44,6 +44,8 @@ class ServerConfig(Record):
     http_allow_live_ep: bool = False
     http_user_keys: Path | None = None
     http_self_service: bool = False
+    http_oauth: bool = False
+    http_audit_dir: Path | None = None
     http_allowed_network: tuple[str, ...] = ()
     ep_mode: EPMode = "offline"
     archive_mode: ArchiveMode = "live"
@@ -162,7 +164,7 @@ class ServerConfig(Record):
             raise ValueError("Choose a public, personal or owner-authorized HTTP profile.")
         if self.http_allow_real_offline_export and self.offline_record_path is None:
             raise ValueError("Real export mode requires --offline-record-path")
-        if self.ep_mode == "live" and self.ep_query is None:
+        if self.ep_mode == "live" and self.ep_query is None and not self.personal_http:
             raise ValueError("live EP mode requires an explicit candidate query")
         return self
 
@@ -306,6 +308,8 @@ def parse_config(argv: list[str] | None) -> ServerConfig:
                 "http_allow_live_ep": args.http_allow_live_ep,
                 "http_user_keys": args.http_user_keys,
                 "http_self_service": args.http_self_service,
+                "http_oauth": os.getenv("EP_HTTP_OAUTH", "false"),
+                "http_audit_dir": os.getenv("EP_HTTP_AUDIT_DIR") or None,
                 "http_allowed_network": args.http_allowed_network or (
                     tuple(v.strip() for v in networks.split(",")) if networks else ()
                 ),

@@ -14,6 +14,7 @@ from importlib.resources import files
 from mcp import types
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
+from ep_mcp.access_audit import AuditSession
 from ep_mcp.adapters.atel import ATelProvider
 from ep_mcp.adapters.tdic_login import account_command, load_session
 from ep_mcp.adapters.ep import (
@@ -51,6 +52,7 @@ from ep_mcp.models.ep_observations import ObservationStatus
 from ep_mcp.repositories.results import ResultStore
 from ep_mcp.services.candidate_investigation import CandidateInvestigationService
 from ep_mcp.services.ep_alerts import EPAlertLookupService
+from ep_mcp.services.investigation import Investigation
 from ep_mcp.services.metadata import MetadataResolver
 from ep_mcp.services.product_manifest import (
     ProductManifestError,
@@ -77,11 +79,12 @@ class JsonLogFormatter(logging.Formatter):
         }
         if record.name.startswith("ep_mcp"):
             entry["event"] = record.getMessage()
-            for key in ("ep_mode", "archive_mode", "provider", "operation", "reason", "release", "status"):
+            for key in ("ep_mode", "archive_mode", "provider", "operation", "reason", "release", "status",
+                        "actor", "binding", "outcome"):
                 value = getattr(record, key, None)
                 if isinstance(value, str):
                     entry[key] = value
-            for key in ("elapsed_seconds", "returned_count"):
+            for key in ("elapsed_seconds", "returned_count", "http_status"):
                 value = getattr(record, key, None)
                 if isinstance(value, (int, float)):
                     entry[key] = value
@@ -98,6 +101,7 @@ async def _open_science(
     credential: EPCredential | None = None,
     invalid_local_secret: bool = False,
     screening_repository: ScreeningRepository | None = None,
+    shared_public_archives: Investigation | None = None,
 ) -> AsyncIterator[ScienceTools]:
     """Each mode pair owns fresh providers, caches and protected result stores."""
     bound_secret = credential
@@ -111,8 +115,13 @@ async def _open_science(
             "Could not load the scientific defaults policy."
         ) from exc
     async with AsyncExitStack() as stack:
-        if config.http_public_archives or (config.http_allow_live_ep and config.ep_mode != "live") or (not config.live_candidate_discovery and config.observation_mode != "live"):
+        if config.http_public_archives or (
+            config.http_allow_live_ep and not config.personal_http and config.ep_mode != "live"
+        ) or (not config.live_candidate_discovery and config.observation_mode != "live"):
             credential = None
+        bindings = credential.binding_permissions if credential is not None else None
+        wxt_allowed = bindings is None or bool(bindings & {"WXT_ACCESS", "TA_TOOLS"})
+        fxt_allowed = bindings is None or bool(bindings & {"FXT_ACCESS", "FXT_VIEW"})
         coverage: EPCoverageProvider
         if config.coverage_mode == "live":
             coverage = await stack.enter_async_context(
@@ -156,7 +165,7 @@ async def _open_science(
                     )
                 )
             )
-            if credential is not None:
+            if credential is not None and fxt_allowed:
                 try:
                     fxt_live = await stack.enter_async_context(
                         LiveFXTObservationProvider(
@@ -203,14 +212,14 @@ async def _open_science(
         def pinned(provider: LiveEPProvider) -> LiveEPProvider:
             if credential is not None:
                 provider.pin_account(credential.account_id)
+                provider.restrict_permissions(credential.binding_permissions)
             return provider
 
-        if config.ep_mode == "live":
-            assert config.ep_query is not None
+        if config.ep_mode == "live" and config.ep_query is not None:
             state = (
                 "invalid_credential" if invalid_local_secret else "missing_credential"
             )
-            if credential is not None:
+            if credential is not None and wxt_allowed:
                 try:
                     live = await stack.enter_async_context(
                         pinned(LiveEPProvider(
@@ -229,7 +238,7 @@ async def _open_science(
             discovery_state = (
                 "invalid_credential" if invalid_local_secret else "missing_credential"
             )
-            if credential is not None:
+            if credential is not None and wxt_allowed:
                 try:
                     discovery_provider = await stack.enter_async_context(
                         pinned(LiveEPProvider(
@@ -242,7 +251,12 @@ async def _open_science(
                     )
                 except LiveEPError as exc:
                     discovery_state = live_ep_availability(exc)
-        archives = await open_archives(config, stack)
+        archives = (
+            shared_public_archives
+            if shared_public_archives is not None and config.http_public_archives
+            and config.archive_mode == "live" and credential is None
+            else await open_archives(config, stack)
+        )
         alert_lookup = EPAlertLookupService()
         if config.ep_alerts_live or config.archive_mode == "live":
             alert_policy = HttpPolicy(
@@ -334,6 +348,9 @@ async def open_server(
     invalid_local_secret: bool = False,
     screening_repository: ScreeningRepository | None = None,
     single_connection: bool = True,
+    shared_public_archives: Investigation | None = None,
+    audit: AuditSession | None = None,
+    oauth_origin: str | None = None,
 ) -> AsyncIterator[Server[object, types.ClientRequest]]:
     """Own a runtime for one MCP connection or a shared web application."""
     try:
@@ -353,6 +370,7 @@ async def open_server(
             credential=credential,
             invalid_local_secret=invalid_local_secret,
             screening_repository=screening_repository,
+            shared_public_archives=shared_public_archives,
         ) as tools:
             yield tools
 
@@ -376,10 +394,18 @@ async def open_server(
             instructions=(
                 "Use get_runtime_config for session modes and permissions. Before changing modes, "
                 "ask the user whether to clear or keep the current cache. Preserve provenance, "
-                "assumptions and provider outcomes. Read detailed JSON at the returned result URI."
+                "assumptions and provider outcomes. For large results, use resources/read "
+                "with details.transfer.first_uri and follow next_uri. Read details.uri for plain JSON."
+                + (
+                    " Public tools are available anonymously. To enable TDIC live mode, "
+                    "use the client's built-in MCP OAuth login for this connection. "
+                    f"Clients can also connect to {oauth_origin}/mcp/tdic to start OAuth. "
+                    "Browser consent is required once per TDIC binding."
+                    if oauth_origin and credential is None else ""
+                )
             ),
         )
-        runtime.register(server)
+        runtime.register(server, audit=audit, oauth_origin=oauth_origin)
         yield server
 
 

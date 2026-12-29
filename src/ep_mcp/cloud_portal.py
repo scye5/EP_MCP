@@ -15,13 +15,17 @@ box-shadow:0 16px 60px #102f4812}small{color:#08675e;font-weight:700;letter-spac
 h1{margin:8px 0 16px;font-size:26px}p{color:#425969}label{display:block;font-weight:600}
 button,input{font:inherit;padding:11px 14px;border-radius:8px}input{width:100%;border:1px solid #97a9b7;
 margin:6px 0 12px;font:15px/1.5 monospace}button{background:#08675e;color:white;border:none;cursor:pointer;
-margin:4px 4px 4px 0}button:disabled{opacity:.5}details{margin-top:20px}summary{cursor:pointer}
+margin:4px 4px 4px 0}button:disabled{opacity:.5}input.checkbox{width:auto}details{margin-top:20px}summary{cursor:pointer}
+.connect{padding:18px;border:1px solid #b9d6d0;border-radius:12px;background:#f1f8f6}
+.connect h2{margin:0;font-size:20px}.connect ol{padding-left:1.5em;margin:10px 0}
+.connect p{margin:8px 0}.connect input{background:white}
 .secondary{background:#ebf1f5;color:#173f5a}#status{color:#824313}code{overflow-wrap:anywhere}
 </style>
 <main>
 <small>EINSTEIN PROBE · MCP</small><h1>连接个人 TDIC 账号</h1>
 <p>请确认服务地址为 <code id="host"></code>。浏览器将邮箱和 API 密码直接发往 ep.bao.ac.cn。此服务会托管限时 Token，运营方可访问该 Token 和授权数据。</p>
 <div id="access">
+<label><input id="replace" type="checkbox" class="checkbox"> 替换旧授权（旧密钥和会话将失效）</label>
 <form id="login" autocomplete="off">
 <label for="email">TDIC 登录邮箱</label>
 <input id="email" type="email" required maxlength="320" autocomplete="off" spellcheck="false">
@@ -40,7 +44,7 @@ margin:4px 4px 4px 0}button:disabled{opacity:.5}details{margin-top:20px}summary{
 <label for="key">个人 MCP 密钥</label><input id="key" type="password" readonly autocomplete="off">
 <button id="copy">复制密钥</button><button id="show" class="secondary">显示密钥</button>
 <p>在客户端秘密存储中配置 Bearer 令牌，或使用 <code>X-EP-MCP-Access-Token</code> 请求头。
-密钥仅在此页显示一次，最长有效一小时。关页不会解除授权。</p>
+密钥仅在此页显示一次，最长有效一小时。每个 TDIC 账号可持有一项授权。关页不会解除授权。</p>
 <button id="stop" class="secondary">立即解除本次授权</button>
 </section>
 <p id="status" role="status"></p>
@@ -55,6 +59,7 @@ el('host').textContent=location.origin;
 el('url').value=location.origin+'/mcp';
 const opts={credentials:'omit',redirect:'error',cache:'no-store',mode:'same-origin'};
 const errors={401:'密钥无效或已过期。',403:'授权失败，请检查来源、TDIC Token 和账号权限。',
+409:'这个 TDIC 账号已有有效授权。如需找回访问，请勾选“替换旧授权”后重新验证。',
 429:'请求过多或服务已满，请稍后再试。',503:'TDIC 验证服务暂时不可用。'};
 async function issueTDIC(){
  const body=JSON.stringify({email:el('email').value.trim(),password:el('password').value});
@@ -82,9 +87,16 @@ async function authorize(event){
    say('未获得有效 Token，请检查 TDIC 登录信息和 API 权限。');return
  }
  requesting=false;say('正在验证 TDIC 授权…');
- const r=await fetch('/authorize',{...opts,method:'POST',headers:{'Content-Type':'application/octet-stream'},
+ const headers={'Content-Type':'application/octet-stream'};
+ if(el('replace').checked)headers['X-EP-Replace-Binding']='true';
+ const r=await fetch(location.pathname,{...opts,method:'POST',headers,
    body,signal:AbortSignal.timeout(25000)});
  if(r.status!==200){say(errors[r.status]||'授权失败。');return}
+ if(location.pathname.startsWith('/oauth/consent/')){
+   const result=await r.json();
+   location.assign(result.redirect_uri);
+   return;
+ }
  const key=await r.text();
  if(!/^[A-Za-z0-9_-]{43}$/.test(key))throw Error();
  el('key').value=key;el('access').hidden=true;el('result').hidden=false;el('manage').hidden=true;say('');
@@ -111,6 +123,7 @@ el('stop').onclick=()=>remove(el('key').value);
 el('revoke').onsubmit=e=>{e.preventDefault();remove(el('previous').value.trim());el('previous').value=''};
 function reset(){
  for(const id of ['key','previous','token','email','password'])el(id).value='';
+ el('replace').checked=false;
  el('key').type='password';el('show').textContent='显示密钥';
  el('result').hidden=true;el('access').hidden=false;el('manage').hidden=false;
 }
@@ -118,11 +131,66 @@ window.addEventListener('pagehide',reset);
 </script></html>"""
 
 
-def portal() -> HTMLResponse:
+_CONNECT = """<section class="connect" aria-labelledby="connect-title">
+<h2 id="connect-title">通过 MCP OAuth 授权</h2>
+<label for="oauth-url">受保护的 MCP 地址 · Streamable HTTP</label>
+<input id="oauth-url" readonly spellcheck="false">
+<ol>
+<li>在智能体客户端添加远程 MCP，填写上面的地址。已添加时可直接登录。</li>
+<li>在客户端选择 OAuth 登录或连接。客户端会打开浏览器，请用 TDIC 账号授权。</li>
+<li>浏览器完成授权后返回客户端。客户端会接收密钥，并在 TDIC 绑定有效期间续期。</li>
+</ol>
+<button id="copy-oauth-url" type="button" class="secondary">复制 MCP 地址</button>
+<button id="copy-oauth-instructions" type="button">复制接入指令给智能体</button>
+<p id="connect-status" role="status"></p>
+<details><summary>客户端需要支持什么？</summary>
+<p>需要支持 Streamable HTTP、MCP OAuth、动态客户端注册和本机回调。
+TDIC 绑定到期后，请在客户端重新登录。只使用公开工具时可直接连接匿名地址
+<code id="public-mcp-url"></code>。</p>
+</details>
+</section>"""
+
+_CONNECT_SCRIPT = """const oauthURL=location.origin+'/mcp/tdic';
+el('oauth-url').value=oauthURL;
+el('public-mcp-url').textContent=location.origin+'/mcp';
+const instructions=[
+ '请用当前客户端内置的 MCP OAuth 登录连接 '+oauthURL+'（Streamable HTTP）。',
+ '如果已添加这个地址，直接发起 OAuth 登录；否则先添加远程 MCP。',
+ '需要我操作浏览器时，说明正在等待 TDIC 授权。',
+ '如果当前客户端无法发起此流程，请直接说明缺少的能力并停止。',
+ '无需搜索配置文件、安装本地 MCP 或要求我提供密钥。'
+].join(' ');
+function copyConnectionText(button, text, success){
+ el(button).onclick=async()=>{
+  try{await navigator.clipboard.writeText(text);el('connect-status').textContent=success}
+  catch{
+   if(button==='copy-oauth-url')el('oauth-url').select();
+   el('connect-status').textContent=button==='copy-oauth-url'?'请复制已选中的 MCP 地址。':instructions;
+  }
+ };
+}
+copyConnectionText('copy-oauth-url',oauthURL,'已复制受保护的 MCP 地址。');
+copyConnectionText('copy-oauth-instructions',instructions,'已复制接入指令，可粘贴给智能体。');
+"""
+
+def portal(*, oauth: bool = False, connect: bool = False) -> HTMLResponse:
     """Allow the single official token endpoint alongside same-origin requests."""
     nonce = secrets.token_urlsafe(24)
+    page = _PAGE.replace("NONCE", nonce)
+    if oauth:
+        page = page.replace("登录并获取 MCP 密钥", "登录并授权智能体")
+        page = page.replace("验证并获取 MCP 密钥", "验证并授权智能体")
+        page = page.replace('id="replace" type="checkbox"', 'id="replace" type="checkbox" disabled')
+    elif connect:
+        page = page.replace(
+            '<p>请确认服务地址',
+            _CONNECT + '<details><summary>手动获取 Bearer 密钥</summary><p>请确认服务地址',
+        )
+        page = page.replace('</section>\n<p id="status"', '</section></details>\n<p id="status"')
+        page = page.replace("el('host').textContent=location.origin;",
+                            "el('host').textContent=location.origin;\n" + _CONNECT_SCRIPT)
     return HTMLResponse(
-        _PAGE.replace("NONCE", nonce),
+        page,
         headers={
             "Cache-Control": "no-store",
             "Referrer-Policy": "same-origin",

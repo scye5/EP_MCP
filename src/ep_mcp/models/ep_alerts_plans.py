@@ -208,7 +208,9 @@ class EPAlertLookupResult(Record):
 class EPAlertUnavailable(Record):
     """No configured source for public WXT Notice search."""
 
-    status: Literal["unsupported"] = "unsupported"
+    status: Literal["unavailable"] = "unavailable"
+    reason: Literal["notice_capture_not_configured"] = "notice_capture_not_configured"
+    alternatives: tuple[str, str] = ("get_ep_alerts", "search_gcn_context")
     items: None = None
 
 

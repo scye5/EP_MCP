@@ -1,5 +1,6 @@
 """Read one bounded page of NASA GCN Circulars per submission-window query."""
 
+import asyncio
 import hashlib
 import json
 import re
@@ -192,8 +193,8 @@ class GcnProvider:
             result.outcome.status = "unavailable"
             result.outcome.detail = str(exc)
             return result
-        warnings = []
-        for identifier in index.ids:
+        async def circular(identifier: str) -> EventRecord | str | None:
+            """Read one indexed circular; ArchiveHTTP still spaces request starts."""
             path = f"/circulars/{identifier}.json"
             try:
                 raw = await self.http.get(path)
@@ -207,19 +208,21 @@ class GcnProvider:
                     raise ValueError("invalid circular metadata")
                 submitted = datetime.fromtimestamp(record["createdOn"] / 1000, UTC)
                 if window is None or window.start <= submitted <= window.end:
-                    result.items.append(
-                        EventRecord(
-                            name=record["subject"],
-                            event_type="GCN Circular",
-                            qualification="Submission-time discovery; physical event epoch unresolved",
-                            original=record,
-                            provenance=[
-                                _source(identifier, path, raw, "circular JSON")
-                            ],
-                        )
+                    return EventRecord(
+                        name=record["subject"],
+                        event_type="GCN Circular",
+                        qualification="Submission-time discovery; physical event epoch unresolved",
+                        original=record,
+                        provenance=[_source(identifier, path, raw, "circular JSON")],
                     )
             except (ArchiveHTTPError, ValueError, OverflowError, OSError) as exc:
-                warnings.append(f"Circular {identifier}: {exc}")
+                return f"Circular {identifier}: {exc}"
+            return None
+
+        # Overlap slow detail reads without changing index order or rate limiting.
+        rows = await asyncio.gather(*(circular(identifier) for identifier in index.ids))
+        result.items = [row for row in rows if isinstance(row, EventRecord)]
+        warnings = [row for row in rows if isinstance(row, str)]
         result.warnings = tuple(warnings)
         result.outcome.status = (
             "partial"

@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from time import monotonic
 
 from ep_mcp.adapters import remote_archive as adapter
+from ep_mcp.adapters.http import ArchiveHTTPError
 from ep_mcp.adapters.nadc import failure_reason
 from ep_mcp.models.archive import ArchiveQueryResult, Cone, EventRecord, XRayMeasurement
 from ep_mcp.models.remote_archive import ArchiveEvidence, ArchiveLookup
@@ -14,12 +15,40 @@ from ep_mcp.services.investigation import EventSearch, Investigation
 LOGGER = logging.getLogger(__name__)
 
 
+def _failure(exc: Exception) -> str:
+    if isinstance(exc, ArchiveHTTPError):
+        status = f", HTTP {exc.status}" if exc.status is not None else ""
+        return f"{exc.kind}{status}"
+    return failure_reason(exc)
+
+
+async def _direct_allwise(q: ArchiveLookup, archives: Investigation) -> ArchiveEvidence:
+    notes = []
+    slots = archives.gcn.budget.slots
+    try:
+        async with asyncio.timeout(min(8, archives.gcn.budget.seconds / 3)), slots:
+            return await adapter.irsa(q)
+    except Exception as exc:
+        notes.append(f"IRSA AllWISE fallback ({_failure(exc)}).")
+    try:
+        async with asyncio.timeout(min(10, archives.gcn.budget.seconds / 2)), slots:
+            result = await adapter.vizier_allwise(q)
+        result.warnings[:0] = notes
+        return result
+    except Exception as exc:
+        notes.append(f"CDS VizieR AllWISE failed ({_failure(exc)}).")
+        return ArchiveEvidence(
+            lookup=q, route="native", operation=adapter.VIZIER_ALLWISE_TABLE,
+            endpoint=adapter.VIZIER_ALLWISE, records=[], warnings=notes,
+            status="unavailable", retrieved_at=datetime.now(UTC),
+        )
+
+
 async def _direct(q: ArchiveLookup, archives: Investigation) -> ArchiveEvidence:
     notes = []
     pages: list[ArchiveQueryResult[EventRecord] | ArchiveQueryResult[XRayMeasurement]]
     if q.dataset == "allwise":
-        async with archives.gcn.budget.slots:
-            return await adapter.irsa(q)
+        return await _direct_allwise(q, archives)
     if q.dataset == "alerts":
         if q.alert_from == "atel":
             return ArchiveEvidence(
@@ -64,6 +93,15 @@ async def _direct(q: ArchiveLookup, archives: Investigation) -> ArchiveEvidence:
         result.status = "unavailable"
     elif q.dataset != "alerts" and all(p.query_complete for p in pages):
         result.status = "ok" if any(p.items for p in pages) else "empty"
+    if result.status in ("partial", "unavailable"):
+        for page in pages:
+            if not page.query_complete:
+                outcome = page.outcome
+                provider = f"{outcome.provider} {outcome.release}" if outcome.release else outcome.provider
+                result.warnings.append(
+                    f"{provider} / {outcome.operation}: {outcome.status}. "
+                    f"{outcome.detail or 'The provider did not complete the query.'}"
+                )
     return result
 
 
@@ -77,9 +115,9 @@ async def lookup(q: ArchiveLookup, archives: Investigation) -> ArchiveEvidence:
         result = await archives.wise_cache.get(
             q.model_dump_json(),
             lambda: _lookup(q, archives),
-            lambda v: (
-                v.status in ("ok", "empty") or (v.route == "nadc" and bool(v.records))
-            ),
+            lambda v: v.status in ("ok", "empty"),
+            short_ttl=60,
+            retain_briefly=lambda v: v.status in ("partial", "unavailable"),
         )
     else:
         result = await _lookup(q, archives)
@@ -120,7 +158,8 @@ async def _lookup(q: ArchiveLookup, archives: Investigation) -> ArchiveEvidence:
         return result
     if archives.nadc_first:
         try:
-            async with asyncio.timeout(min(15, budget.seconds / 3)), budget.slots:
+            nadc_seconds = min(9 if q.dataset == "allwise" else 12, budget.seconds / 3)
+            async with asyncio.timeout(nadc_seconds), budget.slots:
                 return await adapter.remote(q)
         except Exception as exc:
             notes.append(
@@ -129,7 +168,7 @@ async def _lookup(q: ArchiveLookup, archives: Investigation) -> ArchiveEvidence:
     try:
         async with asyncio.timeout_at(deadline):
             result = await _direct(q, archives)
-        result.warnings.extend(notes)
+        result.warnings[:0] = notes
         return result
     except Exception as exc:
         return ArchiveEvidence(
@@ -138,7 +177,7 @@ async def _lookup(q: ArchiveLookup, archives: Investigation) -> ArchiveEvidence:
             operation=q.dataset,
             endpoint=adapter.IRSA if q.dataset == "allwise" else "direct archives",
             records=[],
-            warnings=[*notes, f"Direct lookup failed ({type(exc).__name__})"],
+            warnings=[*notes, f"Direct lookup failed ({_failure(exc)})"],
             status="unavailable",
             retrieved_at=datetime.now(UTC),
         )

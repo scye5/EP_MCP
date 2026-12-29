@@ -23,6 +23,8 @@ from ep_mcp.models.archive import (
     TimeWindow,
 )
 from ep_mcp.models.ep_api import (
+    PRODUCT_MANIFEST_SELECTORS,
+    PRODUCT_TYPES_BY_SELECTION,
     CandidateQuery,
     LiveEPAvailability,
     LiveEPErrorKind,
@@ -58,6 +60,7 @@ Radius = Annotated[float, Field(gt=0, le=3600, strict=True)]
 ResultT = TypeVar("ResultT", bound=Record)
 ItemT = TypeVar("ItemT", bound=ArchiveRecord)
 ReplyStatus = Literal["ok", "empty", "partial", "unavailable", "invalid_input", "error"]
+TOOL_ERROR_STATUSES = frozenset({"unavailable", "invalid_input", "error", "denied"})
 
 
 class EPQueryBackend(Record):
@@ -73,11 +76,79 @@ class EPInventoryInput(InventoryQuery, EPQueryBackend):
 
 
 class EPProductInput(ProductReferenceQuery, EPQueryBackend):
-    pass
+    model_config = ConfigDict(json_schema_extra={
+        "if": {"properties": {"backend": {"const": "ep_openapi"}}},
+        "then": {
+            "required": list(PRODUCT_MANIFEST_SELECTORS),
+            "properties": {"version": {"type": "string"}},
+            "oneOf": [
+                {"properties": {
+                    "instrument": {"const": instrument},
+                    "level": {"const": level},
+                    "detnam": (
+                        {"enum": ["FXTA", "FXTB"]} if instrument == "FXT"
+                        else {"type": "string", "pattern": r"^CMOS[0-9]{1,2}$"}
+                    ),
+                    "product_type": {"enum": sorted(types)},
+                }}
+                for (instrument, level), types in PRODUCT_TYPES_BY_SELECTION.items()
+            ],
+        },
+        "else": {"properties": {"cursor": {"type": "null"}}},
+    })
+
+    @model_validator(mode="before")
+    @classmethod
+    def require_manifest_selectors(cls, data: object) -> object:
+        if not isinstance(data, dict):
+            return data
+        backend = data.get("backend", "ep_openapi")
+        if backend not in ("ep_openapi", "astroquery"):
+            return data
+        fields = ("obs_id", *PRODUCT_MANIFEST_SELECTORS) if backend == "ep_openapi" else ("obs_id",)
+        missing = [f"query.{field}" for field in fields if data.get(field) is None]
+        if missing:
+            message = f"Missing required manifest fields: {', '.join(missing)}."
+            if backend == "ep_openapi":
+                message += (
+                    " Start with action='inventory' and an obs_id or target_name. "
+                    "Copy the selector combination from a matching selection or table row."
+                )
+            raise ValueError(message)
+        return data
 
 
 class FXTSearchInput(FXTSearchQuery, EPQueryBackend):
-    pass
+    model_config = ConfigDict(json_schema_extra={
+        "oneOf": [
+            {
+                "required": ["position", "window"],
+                "properties": {
+                    "position": {"type": "object"},
+                    "window": {"type": "object"},
+                    "backend": {"const": "ep_openapi"},
+                    **{key: {"type": "null"} for key in ("source_id", "radius_arcsec", "limit")},
+                },
+            },
+            {
+                "required": ["position"],
+                "properties": {
+                    "position": {"type": "object"},
+                    **{key: {"type": "null"} for key in ("source_id", "window", "page_size", "cursor")},
+                },
+            },
+            {
+                "required": ["source_id"],
+                "properties": {
+                    "source_id": {"type": "integer"},
+                    "backend": {"const": "ep_openapi"},
+                    **{key: {"type": "null"} for key in (
+                        "position", "window", "radius_arcsec", "page_size", "cursor",
+                    )},
+                },
+            },
+        ],
+    })
 
 
 class EPObservationInput(ObservationDetailQuery, EPQueryBackend):
@@ -533,12 +604,29 @@ def archive_outcomes(
     ]
 
 
+class ResultTransfer(Record):
+    """Bounded transfer of the original UTF-8 JSON snapshot."""
+
+    first_uri: str = Field(description="Start here with resources/read and follow next_uri until null.")
+    part_count: Annotated[int, Field(ge=1)]
+    encoding: Literal["zlib+base64"] = "zlib+base64"
+    compressed_bytes: Annotated[int, Field(ge=1)]
+    uncompressed_bytes: Annotated[int, Field(ge=1)]
+    sha256: Digest
+    compressed_sha256: Digest
+
+
 class ResultReference(Record):
     snapshot_id: SnapshotId
     uri: str
     media_type: Literal["application/json"] = "application/json"
     page_count: int = 1
     first_page_uri: str | None = None
+    chunk_count: int | None = None
+    first_chunk_uri: str | None = None
+    transfer: ResultTransfer | None = Field(
+        default=None, description="Preferred bounded transfer. Read first_uri and follow next_uri.",
+    )
 
 
 class ToolReply(Record, Generic[ResultT]):

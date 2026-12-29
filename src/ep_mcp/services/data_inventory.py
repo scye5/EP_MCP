@@ -1,31 +1,56 @@
 """Bounded inventory of metadata selections. No product content is read."""
 
+import re
 from collections.abc import Iterable
 from html import escape
-from typing import Self
+from typing import Annotated, Self
 
-from pydantic import Field, computed_field, model_validator
+from pydantic import ConfigDict, Field, StringConstraints, computed_field, model_validator
 
+from ep_mcp.adapters.ep_observations import WXTNavigationProvider
 from ep_mcp.models import Record, Text
 from ep_mcp.models.ep_api import (
     PRODUCT_TYPES_BY_SELECTION,
     ObservationID,
     ProductManifestLookup,
+    ProductInstrument,
+    Version,
     ProductReferenceQuery,
 )
+from ep_mcp.models.ep_observations import ObservationDetailQuery, ObservationDetailResult
 from ep_mcp.models.observation import Observation
 from ep_mcp.services.product_manifest import ProductManifestService
 
 
 class InventoryQuery(Record):
-    target_name: Text | None = Field(default=None, max_length=128)
-    obs_id: ObservationID | None = None
-    offset: int = Field(default=0, ge=0)
+    model_config = ConfigDict(json_schema_extra={
+        "oneOf": [
+            {"required": [field], "properties": {field: {"type": "string"}}}
+            for field in ("target_name", "obs_id")
+        ],
+    })
+
+    target_name: Text | None = Field(
+        default=None, max_length=128, description="EP target name. Use one identifier per query.",
+    )
+    obs_id: ObservationID | None = Field(
+        default=None, description="11-digit EP observation ID. Preserve leading zeros.",
+    )
+    instrument: ProductInstrument | None = None
+    detnam: Annotated[str, StringConstraints(pattern=r"^(FXT[AB]|CMOS[0-9]{1,2})$")] | None = None
+    version: Version | None = Field(default=None, description="Known exact EP selection version. Preserve leading zeros.")
+    offset: int = Field(default=0, ge=0, description="Use the returned next_offset to continue.")
 
     @model_validator(mode="after")
     def one_identifier(self) -> Self:
-        if (self.target_name is None) == (self.obs_id is None):
-            raise ValueError("Supply exactly one target_name or obs_id.")
+        if self.target_name is None and self.obs_id is None:
+            raise ValueError("Provide query.target_name or query.obs_id (one is required).")
+        if self.target_name is not None and self.obs_id is not None:
+            raise ValueError("query.target_name and query.obs_id are mutually exclusive. Remove one.")
+        if self.instrument and self.detnam and (
+            (self.instrument == "WXT") != self.detnam.startswith("CMOS")
+        ):
+            raise ValueError("Detector and instrument must agree. Use CMOSnn for WXT or FXTA/FXTB for FXT.")
         return self
 
 
@@ -78,7 +103,10 @@ class InventoryResult(Record):
     obs_ids: list[str]
     selections: list[ProductManifestLookup]
     next_offset: int | None
+    planned_selection_count: int
     scope: str
+    navigation: list[ObservationDetailResult] = Field(default_factory=list)
+    manifest_queries: list[ProductReferenceQuery] = Field(default_factory=list)
 
 
 # Maintainer-supplied observation associations, not evidence of file availability.
@@ -86,7 +114,8 @@ _REPORTED = {"06800000197": "05", "01709114858": "04"}
 
 
 async def inventory(
-    args: InventoryQuery, service: ProductManifestService, observations: Iterable[Observation]
+    args: InventoryQuery, service: ProductManifestService, observations: Iterable[Observation],
+    *, navigation_provider: WXTNavigationProvider | None = None,
 ) -> InventoryResult:
     ids = {args.obs_id} if args.obs_id else set()
     name = (args.target_name or "").strip().casefold()
@@ -103,6 +132,19 @@ async def inventory(
             ids.add(oid)
         if (obs.pipeline.detnam or "").startswith("CMOS") and obs.pipeline.version:
             wxt.add((oid, str(obs.pipeline.detnam), obs.pipeline.version))
+    navigation: list[ObservationDetailResult] = []
+    if args.obs_id and args.detnam and args.detnam.startswith("CMOS"):
+        if args.version:
+            wxt.add((args.obs_id, args.detnam, args.version))
+        elif navigation_provider is not None:
+            lookup = await navigation_provider.navigation(
+                ObservationDetailQuery(obs_id=args.obs_id, instrument="WXT", detnam=args.detnam)
+            )
+            navigation.append(lookup)
+            if lookup.navigation is not None:
+                for version in list(lookup.navigation.all_versions)[:32]:
+                    if re.fullmatch(r"[A-Za-z0-9_-]{1,16}", version):
+                        wxt.add((args.obs_id, args.detnam, version))
     provider = service.provider
     queries: list[ProductReferenceQuery] = []
     if provider.source != "live" and hasattr(provider, "captured_queries"):
@@ -110,7 +152,8 @@ async def inventory(
         scope = "Captured manifest pages only."
     else:
         for oid in sorted(ids):
-            versions = [_REPORTED[oid]] if oid in _REPORTED else ["01", "02", "03", "04", "05"]
+            versions = ([args.version] if args.version else
+                        [_REPORTED[oid]] if oid in _REPORTED else ["01", "02", "03", "04", "05"])
             for (instrument, level), types in PRODUCT_TYPES_BY_SELECTION.items():
                 pairs = (
                     [(d, version) for version in versions for d in ("FXTA", "FXTB")]
@@ -124,8 +167,14 @@ async def inventory(
                             version=version, product_type=code,
                         ))
         scope = ("FXT uses the reported version for the two EP241101a observations and "
-                 "probes 01 through 05 elsewhere. WXT requires snapshot detector/version metadata. "
-                 "Other versions and observations may exist.")
+                 "probes 01 through 05 elsewhere unless a version is supplied. WXT uses snapshot "
+                 "selectors or version navigation for a supplied ObsID and CMOS detector. "
+                 "Navigation is bounded to 32 version keys. Other versions and observations may exist.")
+    queries = [
+        q for q in queries if (args.instrument is None or q.instrument == args.instrument)
+        and (args.detnam is None or q.detnam == args.detnam)
+        and (args.version is None or q.version == args.version)
+    ]
     end = args.offset + 8
     rows = []
     for q in queries[args.offset:end]:
@@ -133,7 +182,15 @@ async def inventory(
         if rows[-1].upstream_status in (401, 403, 429):
             break
     following = args.offset + len(rows)
-    return InventoryResult(tables=product_tables(rows), obs_ids=sorted(ids), selections=rows, scope=scope,
-                           next_offset=following if following < len(queries) else None)
+    return InventoryResult(
+        tables=product_tables(rows),
+        obs_ids=sorted(ids),
+        selections=rows,
+        scope=scope,
+        planned_selection_count=len(queries),
+        next_offset=following if following < len(queries) else None,
+        navigation=navigation,
+        manifest_queries=[row.query for row in rows if row.manifest and row.manifest.items],
+    )
 
 

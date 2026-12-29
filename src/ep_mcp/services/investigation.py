@@ -112,7 +112,15 @@ class ArchiveCall(Generic[P, T]):
             return await self.cache.get(
                 params.model_dump_json(),
                 lambda: self._run(params),
-                lambda value: value.query_complete,
+                lambda value: value.query_complete or (
+                    self.operation == "search_events" and value.next_cursor is not None
+                    and value.outcome.status == "partial" and not value.warnings
+                ),
+                short_ttl=60,
+                retain_briefly=lambda value: (
+                    value.outcome.status == "unavailable" and value.outcome.retryable is not False
+                    or value.outcome.status == "partial" and bool(value.items)
+                ),
             )
         return await self._run(params)
 
@@ -131,7 +139,6 @@ class ArchiveCall(Generic[P, T]):
             async with asyncio.timeout(self.budget.seconds):
                 await self.budget.slots.acquire()
                 acquired = True
-            async with asyncio.timeout(self.budget.seconds):
                 result = await self.invoke(params)
         except TimeoutError:
             LOGGER.warning("archive_timeout", extra=diagnostic)
@@ -192,6 +199,7 @@ class Investigation:
     direct_rosat: ArchiveCall[Cone, XRayMeasurement] | None = None
     gaia_screening: CatalogueSearch | None = None
     gaia_screening_count: ArchiveCall[Cone, CatalogueSourceCount] | None = None
+    gcn_context_seconds: float = 30
 
     async def catalogue(
         self,
@@ -254,7 +262,15 @@ class Investigation:
                 "not_queried",
                 "Supply an event name or a Circular submission window.",
             )
-        first = await self.gcn.run(context)
+        deadline = asyncio.get_running_loop().time() + self.gcn_context_seconds
+        try:
+            async with asyncio.timeout_at(deadline):
+                first = await self.gcn.run(context)
+        except TimeoutError:
+            return self.gcn.skipped(
+                context.model_dump(mode="json"), "unavailable",
+                "GCN dossier deadline expired before the first page.", retryable=True,
+            )
         if first.next_cursor is None or first.outcome.status != "partial":
             return first
 
@@ -273,7 +289,13 @@ class Investigation:
                 result.warnings += ("GCN continuation cursor repeated.",)
                 break
             cursors.add(cursor)
-            page = await self.gcn.run(context.model_copy(update={"cursor": cursor}))
+            try:
+                async with asyncio.timeout_at(deadline):
+                    page = await self.gcn.run(context.model_copy(update={"cursor": cursor}))
+            except TimeoutError:
+                result.warnings += ("GCN dossier deadline reached; resume with the next_cursor.",)
+                result.outcome.retryable = True
+                break
             requests.append(
                 {
                     "request_id": page.request_id,

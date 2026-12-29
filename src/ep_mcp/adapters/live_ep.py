@@ -288,6 +288,11 @@ class AuthenticatedTDIC:
         if self._credential is None:
             raise LiveEPError("authentication", "TDIC authorization is unavailable.")
 
+    def restrict_permissions(self, permissions: frozenset[str] | None) -> None:
+        """Keep a personal lease within its initially verified grants."""
+        if permissions is not None:
+            self._permissions = tuple(role for role in self._permissions if role in permissions)
+
     def pin_account(self, account_id: int | None) -> None:
         """Reject a different TDIC identity when rebuilding a session's providers."""
         if account_id is not None:

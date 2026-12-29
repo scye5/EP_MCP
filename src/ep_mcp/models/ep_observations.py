@@ -37,8 +37,14 @@ WXTDetector = Annotated[str, StringConstraints(pattern=r"^(?:CMOS)?[0-9]{1,2}$")
 class FXTSearchQuery(Record):
     position: EquatorialPosition | None = None
     source_id: Annotated[int, Field(gt=0, strict=True)] | None = None
-    window: TimeWindow | None = None
-    radius_arcsec: Annotated[float, Field(ge=1, le=300, strict=True)] | None = None
+    window: TimeWindow | None = Field(
+        default=None,
+        description="Public EP point coverage, up to 30 days. Requires position.",
+    )
+    radius_arcsec: Annotated[float, Field(ge=1, le=300, strict=True)] | None = Field(
+        default=None,
+        description="Cone radius for a position search without a window.",
+    )
     limit: Annotated[int, Field(ge=1, le=1000, strict=True)] | None = None
     page_size: Annotated[int, Field(ge=1, le=100, strict=True)] | None = None
     cursor: Cursor | None = None
@@ -48,14 +54,17 @@ class FXTSearchQuery(Record):
         if (self.position is None) == (self.source_id is None):
             raise ValueError("Supply one position or EP source_id.")
         if self.window is not None:
-            if (
-                self.position is None
-                or self.radius_arcsec is not None
-                or self.limit is not None
-            ):
+            if self.position is None:
+                raise ValueError("Provide position instead of source_id for public time coverage.")
+            if self.radius_arcsec is not None:
                 raise ValueError(
-                    "Public time filtering requires a point position and uses page_size and cursor."
+                    "radius_arcsec cannot be used with window. Public EP coverage checks the "
+                    "supplied sky position only. Remove radius_arcsec and keep position, window "
+                    "and page_size. For a public cone query of ESA FXT product metadata, use "
+                    "backend='astroquery' with position and radius_arcsec and omit window."
                 )
+            if self.limit is not None:
+                raise ValueError("Use page_size instead of limit with a public coverage window.")
             try:
                 length = self.window.end.astimezone(UTC) - self.window.start.astimezone(
                     UTC

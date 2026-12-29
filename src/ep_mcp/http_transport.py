@@ -4,7 +4,7 @@ import hmac
 import os
 import re
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from ipaddress import ip_address, ip_network
 from urllib.parse import urlsplit
 
@@ -22,19 +22,28 @@ from starlette.responses import PlainTextResponse
 from starlette.routing import Route
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from ep_mcp.access_audit import AuditSession
 from ep_mcp.config import ConfigurationError, ServerConfig
 from ep_mcp.adapters.ep_auth import EPCredential
+from ep_mcp.adapters.runtime import open_archives
 from ep_mcp.server import open_server
+from ep_mcp.services.investigation import Investigation
 from ep_mcp.private_http import private_app
 
 
 class SessionServer(Server[object, types.ClientRequest]):
     """Create an independent EP service for each SDK-managed session."""
 
-    def __init__(self, config: ServerConfig, credential: EPCredential | None = None) -> None:
+    def __init__(
+        self, config: ServerConfig, credential: EPCredential | None = None,
+        *, audit: AuditSession | None = None, oauth_origin: str | None = None,
+    ) -> None:
         super().__init__("ep-mcp")
         self.config = config
         self.credential = credential
+        self.audit = audit
+        self.oauth_origin = oauth_origin
+        self.shared_public_archives: Investigation | None = None
 
     async def run(
         self,
@@ -46,7 +55,10 @@ class SessionServer(Server[object, types.ClientRequest]):
     ) -> None:
         # The manager owns transport sessions; EP owns each session's providers,
         # result store and tool registration. Use the actual service capabilities.
-        async with open_server(self.config, credential=self.credential) as server:
+        async with open_server(
+            self.config, credential=self.credential, shared_public_archives=self.shared_public_archives,
+            audit=self.audit, oauth_origin=self.oauth_origin,
+        ) as server:
             await server.run(
                 read_stream,
                 write_stream,
@@ -107,18 +119,64 @@ def create_http_app(config: ServerConfig, *, access_token: str | None = None,
         if access_token is not None or credential is not None:
             raise ConfigurationError("Personal HTTP sessions cannot use shared credentials.")
         origins = list(config.http_trusted_proxy_origins)
+        oauth_origin = origins[0] if config.http_self_service and config.http_oauth and origins else None
         hosts = [urlsplit(origin).netloc for origin in origins]
         hosts += [host + ":443" for host in hosts if ":" not in host]
 
-        def factory(bound: EPCredential) -> StreamableHTTPSessionManager:
+        def manager_for(
+            server: SessionServer, *, max_sessions: int
+        ) -> StreamableHTTPSessionManager:
             return StreamableHTTPSessionManager(
-                app=SessionServer(config, bound),
+                app=server,
                 security_settings=TransportSecuritySettings(allowed_hosts=hosts, allowed_origins=origins),
-                json_response=True, max_sessions=4, session_idle_timeout=300,
+                json_response=True, max_sessions=max_sessions, session_idle_timeout=300,
                 max_request_body_size=1024 * 1024,
             )
 
-        app = private_app(config, factory)
+        def factory(bound: EPCredential, audit: AuditSession) -> StreamableHTTPSessionManager:
+            return manager_for(
+                SessionServer(authorized, bound, audit=audit, oauth_origin=oauth_origin),
+                max_sessions=4,
+            )
+
+        authorized = config
+        public = None
+        public_server = None
+        if config.http_self_service:
+            authorized = ServerConfig.model_validate({
+                **config.model_dump(),
+                "ep_mode": "live",
+                "ep_candidate_discovery_live": True,
+            })
+            profile = ServerConfig.model_validate({
+                **config.model_dump(),
+                "http_self_service": False,
+                "http_allow_live_ep": False,
+                "http_public_archives": True,
+                "http_allowed_network": (),  # Enforced at the shared HTTPS ingress.
+                "ep_mode": "offline",
+                "ep_query": None,
+                "ep_candidate_discovery_live": False,
+                "ep_observation_mode": config.observation_mode,
+            })
+            public_server = SessionServer(profile, oauth_origin=oauth_origin)
+            public = manager_for(public_server, max_sessions=16)
+        app = private_app(config, factory, public=public)
+        if public_server is not None and public_server.config.archive_mode == "live":
+            original_lifespan = app.router.lifespan_context
+
+            @asynccontextmanager
+            async def public_archive_lifespan(app: Starlette) -> AsyncIterator[None]:
+                assert public_server is not None
+                async with AsyncExitStack() as stack:
+                    public_server.shared_public_archives = await open_archives(public_server.config, stack)
+                    try:
+                        async with original_lifespan(app):
+                            yield
+                    finally:
+                        public_server.shared_public_archives = None
+
+            app.router.lifespan_context = public_archive_lifespan
         app.add_middleware(GZipMiddleware, minimum_size=16384, compresslevel=4)
         return app
     if (config.http_allow_real_offline_export or config.http_allow_live_ep or access_token is not None) and (

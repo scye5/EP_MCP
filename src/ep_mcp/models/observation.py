@@ -100,7 +100,7 @@ class Identity(Record):
     )
     so_id: str | None = Field(
         default=None,
-        description="SourceObservation identifier when supplied separately.",
+        description="SourceObservation identifier from an explicit field, documented serializer, or corroborated TDIC link.",
     )
     source_id: str | None = None
     obs_id: str | None = None

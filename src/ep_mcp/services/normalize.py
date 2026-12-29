@@ -29,7 +29,7 @@ from ep_mcp.models.observation import (
     SourceObservation,
     Timing,
 )
-from ep_mcp.services.ep_products import bind_product_references
+from ep_mcp.services.ep_products import bind_product_references, so_id_evidence
 from ep_mcp.services.metadata import (
     ARCSEC_PER_UNIT,
     MeasurementMetadata,
@@ -111,11 +111,13 @@ def normalize(
         result = {}
         for key in model.model_fields:
             field = native_key(context, key)
+            value = payload.get(field)
+            if section == "identity" and key == "so_id":
+                field, value = so_id_evidence(payload, context)
             if key in {"radius_arcsec", "reported_radius_arcsec"} or field not in payload:
                 continue
             target = f"{section}.{key}"
             locators[target] = field
-            value = payload[field]
             if value is None or isinstance(value, str) and not value.strip():
                 continue
             try:

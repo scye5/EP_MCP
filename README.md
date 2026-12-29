@@ -51,6 +51,8 @@ uv run --frozen ep-mcp --help
 
 ## 文档
 
+支持 MCP OAuth 的客户端可通过[云端授权](docs/private-https.md#oauth)连接 EP MCP，无需手动写入 Token。
+
 - [测试版验证报告](docs/release-audit-cn.md)
 - [安装与使用](INSTALLATION-cn.md)
 - [工具和资源参考](docs/tools_reference-cn.md)
@@ -123,3 +125,157 @@ Quick-look references support visual review. Numerical conclusions depend on com
 - [Demo C XRB/CV screening (Chinese)](docs/demo_c-cn.md)
 - [Task set and metrics (Chinese)](docs/task_set-cn.md)
 - [Troubleshooting](docs/troubleshooting.md)
+
+### Anonymous MCP tool discovery
+
+The default anonymous `tools/list` response returns every tool with its input
+schema and annotations. Tool calls still return structured results. To include
+the complete schemas, send `"bao.ac.cn/ep-tool-output-schemas": true` in
+`params._meta`. To receive four tools per page, send
+`"bao.ac.cn/ep-tool-pages": true` in `params._meta`. These options can be
+combined. For subsequent pages send the returned `nextCursor` as
+`params.cursor`. Clients that support gzip can send `Accept-Encoding: gzip`.
+
+### Public FXT coverage and product selectors
+
+Use `search_ep_fxt` with `action="observations"` and a query containing
+`position` (including its frame) and `window`. The EP archive checks coverage
+at that point. Use `page_size` and the returned cursor to continue.
+For a cone of ESA FXT product metadata, set `backend="astroquery"` and pass
+`position` and `radius_arcsec` without a window.
+
+For `get_ep_products`, start with `action="inventory"` and provide exactly one
+of `query.target_name` and `query.obs_id`. Use `next_offset` to continue.
+Copy `obs_id`, `instrument`, `level`, `detnam`, `version` and `product_type`
+from a matching selection into a `manifest` query. The version is the archive
+selection version, including any leading zeros. An ESA metadata manifest
+with `backend="astroquery"` requires `obs_id` and uses inventory offsets
+for pagination.
+
+### MCP result states
+
+| Business status | MCP `isError` | Meaning |
+| --- | --- | --- |
+| `ok` | false | The requested result completed within the tool's scope. |
+| `empty` | false | The query completed with no matching rows in that scope. |
+| `partial` | false | Some results, pages, or evidence are usable. Read `warnings` for gaps, provider failures, or continuation. |
+| `unavailable` | true | The requested result could not be obtained from the selected source or access scope. |
+| `invalid_input`, `error` | true | Correct the request or inspect the reported execution failure. |
+
+Runtime access denials also set `isError`. Status and warnings are available in
+`structuredContent` and the JSON text content. Provider outcomes retain their
+own coverage, nondetection, and query completion metadata. An empty row set
+with unknown coverage leaves the coverage unknown.
+
+### Anonymous archive latency and fallback
+
+Anonymous HTTPS sessions share a process-local, size-bounded cache of exact
+public archive queries. EP credentials, candidate dossiers and result resources
+remain session-scoped. Complete results and validated GCN continuation pages
+use the configured archive cache TTL. Reusable partial results and transient
+failures may be held for at most 60 seconds and retain their original status,
+warnings and provenance. Set `EP_ARCHIVE_CACHE_SECONDS=0` to disable stored
+results. Concurrent identical requests can still share a single upstream call.
+
+NADC MCP is tried first for compatible catalogue operations and public AllWISE
+lookups. AllWISE can fall back to IRSA and then the CDS VizieR mirror. NASA GCN
+Circular keyword and submission-time searches use NASA's native archive, and
+formal historical limits retain the ESA HiLIGT and eROSITA routes. The NADC
+spatial alert search and unverified cached flux summaries have different scopes.
+
+GCN detail reads can overlap while observing the archive request spacing.
+Dossier pagination uses a shared time budget and keeps completed pages and
+the continuation cursor. Archive deadlines include queue time, and native
+eROSITA positional bounds use a short connection budget so upstream failures
+do not hold otherwise usable results.
+
+### Retrieve a complete detailed result
+
+For large results, start with `details.transfer.first_uri` in
+`resources/read` and follow `next_uri` until it is null. Each response
+carries up to 64 KiB of compressed bytes in its base64 `data` field, along
+with its one-based part number. Decode each part separately, concatenate
+the compressed bytes in order, and decompress the zlib stream once to
+recover the original UTF-8 JSON. `details.transfer` provides the number of
+parts, both byte sizes, and SHA-256 digests for the compressed stream and
+the recovered JSON.
+
+Clients that can accept the complete JSON response can read `details.uri`
+once. The existing `first_page_uri` text pages and `first_chunk_uri`
+compressed chunks remain available. Detailed results can only be read in
+the MCP session that created them and are subject to the result-store limits.
+
+### Personal TDIC access on the anonymous HTTPS deployment
+
+Open `/authorize` on the same HTTPS origin and use your own TDIC account or
+Token to obtain a personal Bearer key. Configure that key in the MCP client
+and keep the existing `/mcp` address. Without a key, the address offers the
+public tool catalogue. A rejected key never selects the anonymous namespace.
+
+Each TDIC account can hold one active binding for up to one hour. Its
+permissions are verified by TDIC, and protected operations recheck the
+required role within the verified binding scope. Reauthorize to add newly
+granted roles. A binding owns its own MCP sessions, provider credentials,
+and result resources. Send authenticated `GET /tdic-session` to see its
+expiry and permissions at binding. Use the authorization page or authenticated
+`DELETE /tdic-session` to revoke the binding. A server restart ends active
+bindings.
+
+Operators can set `EP_HTTP_AUDIT_DIR` to a private, persistent directory
+writable by the server UID. The service records binding lifecycle, access
+denials, tool outcomes and resource reads. Audit entries use an account
+pseudonym and a binding identifier, with no credentials, session secrets,
+resource URIs, arguments or result bodies.
+
+For OAuth-capable agents, add the HTTPS URL shown on the authorization page
+(the deployed MCP origin followed by /mcp/tdic) and start OAuth login from the
+agent. Use the browser to authorize with TDIC. Codex CLI example:
+
+    codex mcp add ep_tdic --url <HTTPS-MCP-URL>
+    codex mcp login ep_tdic --oauth-client-registration dcr
+
+Agents that support dynamic public client registration with a loopback
+callback can use the same URL. Agents can also use the existing Bearer flow.
+
+Clients already configured with the anonymous /mcp URL can use their
+built-in OAuth login on that same registration. The anonymous runtime
+configuration advertises both URLs. A fresh connection with a valid Bearer
+starts in live EP mode. It runs live queries with tool arguments and only
+loads a startup WXT snapshot when an explicit window is supplied. Anonymous
+connections retain their public tool list, and no tool invokes OAuth login.
+
+The account shares a single access Bearer across agents. OAuth access is
+issued for up to five minutes and can refresh while the underlying TDIC
+binding remains valid (up to one hour). When the binding expires, authorize
+again in the browser through the agent. An authenticated DELETE to /mcp/tdic
+with the Mcp-Session-Id header closes that MCP session. DELETE to
+/tdic-session revokes the account binding across all MCP sessions.
+
+To recover a lost MCP key, select the replacement checkbox on the authorization
+page and verify the same TDIC account again. API clients can send
+`X-EP-Replace-Binding: true` on the same-origin `POST /authorize` request.
+Successful replacement revokes the previous binding for that account, including
+its MCP sessions and result URIs. Other accounts keep their bindings.
+
+### Discover identifiers for public observations and products
+
+Use `get_ep_products` inventory with an EP target name or a known ObsID.
+The `astroquery` backend searches the ESA archive by target name or ObsID.
+Copy the exact returned ObsID, including leading zeros, into EP OpenAPI
+inventory. For FXT, use `instrument="FXT"` and optionally `detnam="FXTA"`
+or `"FXTB"`. A known version can further narrow the probes.
+
+For WXT, find a matching ObsID and its CMOS detector in the observed
+coverage results. Pass both to `get_ep_observation` with `instrument="WXT"`
+for the version keys, or pass them to inventory to perform this lookup first.
+Copy a confirmed `manifest_queries` entry into a manifest request. WXT version
+navigation and the existence of a catalogue row do not establish file access.
+If the WXT Notice capture is absent, `get_ep_alerts` and `search_gcn_context`
+can find related publications with their own query scopes.
+
+For candidate normalization, the explicit SO field takes precedence. The
+documented notebook serializer exposes its SO key as `id`. For other rows,
+a recognized TDIC link can supply the SO when it matches the candidate key,
+or when multiple supplied link fields agree. SO evidence is attributed to
+its source field. Candidate, association and observation identifiers remain
+distinct.

@@ -120,6 +120,25 @@ class Operations:
     wxt_notices: WxtNoticeSnapshot | None = None
 
     @staticmethod
+    def _coverage_warnings(lookup: CoverageLookup) -> list[str]:
+        warnings = [lookup.detail] if lookup.detail else []
+        page = lookup.coverage
+        if page is None:
+            return warnings
+        warnings.extend(page.warnings)
+        if page.missing_geometry_count:
+            warnings.append(
+                f"EP TDIC lacked detector geometry for {page.missing_geometry_count} records."
+            )
+        elif not page.result_complete:
+            warnings.append("EP TDIC reported incomplete coverage results for the requested point and window.")
+        if page.page.has_more:
+            warnings.append("EP TDIC has more coverage rows. Continue with the returned next_cursor.")
+        if page.coverage_status == "unknown":
+            warnings.append("EP TDIC reports unknown coverage at the requested point.")
+        return warnings
+
+    @staticmethod
     def _epsa_reply(
         lookup: EPSALookup, scope: str | None = None
     ) -> Payload[EPSALookup]:
@@ -130,6 +149,10 @@ class Operations:
             warnings.append(scope)
             if lookup.status == "ok":
                 lookup.status = "partial"
+        if lookup.next_offset is not None:
+            warnings.append("ESA EPSA has more product metadata. Continue in inventory with next_offset.")
+        elif lookup.truncated:
+            warnings.append("ESA EPSA product metadata were truncated at the requested row limit.")
         return Payload(
             lookup, status=lookup.status, synthetic=lookup.synthetic, warnings=warnings
         )
@@ -174,19 +197,29 @@ class Operations:
             )
         lookup = await self.epsa.search(obs_id=args.obs_id, instrument=args.instrument)
         scope = (
-            "EPSA returns product metadata by ObsID. Detector and version navigation use EP OpenAPI."
-            if args.detnam
-            else None
+            "ESA EPSA identifies observations and products by ObsID. For FXT detector/version "
+            "selectors, use get_ep_products action='inventory' with query.obs_id and instrument='FXT'. "
+            "For WXT, use the matching ObsID and CMOS detector from check_ep_coverage, "
+            "then request the version map with get_ep_observation."
         )
-        return self._epsa_reply(lookup, scope)
+        reply = self._epsa_reply(lookup, scope if args.detnam else None)
+        if not args.detnam:
+            reply.warnings.append(scope)
+        return reply
 
     async def query_inventory(
         self, args: EPInventoryInput
     ) -> Payload[InventoryResult | EPSALookup]:
         if args.backend == "ep_openapi":
             return await self.data_inventory(args)
+        if args.detnam is not None or args.version is not None:
+            return self._epsa_reply(EPSALookup(
+                status="invalid_input",
+                detail="Use EP OpenAPI inventory for exact detector and selection version filters.",
+            ))
         lookup = await self.epsa.search(
-            obs_id=args.obs_id, target_name=args.target_name, offset=args.offset, limit=8
+            obs_id=args.obs_id, target_name=args.target_name, instrument=args.instrument,
+            offset=args.offset, limit=8,
         )
         return self._epsa_reply(lookup)
 
@@ -226,7 +259,12 @@ class Operations:
             return Payload(
                 EPAlertUnavailable(),
                 status="unavailable",
-                warnings=["Configure --ep-wxt-notices-path with a public GCN WXT JSONL capture."],
+                warnings=[
+                    "This deployment has no public WXT Notice capture. "
+                    "Use get_ep_alerts with name for GCN/ATel publications, or search_gcn_context "
+                    "with name or window for GCN Circulars. These tools search publications and "
+                    "cannot reproduce the WXT Notice cone or significance filters."
+                ],
             )
         page = await self.wxt_notices.search_events(
             args.window, cone=args.cone, significance=args.significance,
@@ -252,7 +290,14 @@ class Operations:
             status = "ok" if "ok" in statuses else "empty"
         else:
             status = "partial"
-        return Payload(result, status=status, synthetic=False)
+        warnings = [
+            f"{source.source}: {source.status}. "
+            + ("Continue with its next_cursor. " if source.next_cursor is not None else "")
+            + (source.detail or "")
+            for source in result.sources
+            if source.status not in ("ok", "empty") or source.next_cursor is not None
+        ]
+        return Payload(result, status=status, synthetic=False, warnings=warnings)
 
     async def discover_candidates(
         self, args: CandidateDiscoveryInput
@@ -337,26 +382,22 @@ class Operations:
     @staticmethod
     def fxt_reply(lookup: FXTSearchResult) -> Payload[FXTSearchResult]:
         page = lookup.observations
-        coverage = lookup.coverage.coverage if lookup.coverage is not None else None
         status: ReplyStatus
+        warnings = [lookup.detail] if lookup.detail else []
         if page is not None:
-            if page.truncated or page.unclassified_records:
-                status = "partial"
-            else:
-                status = "ok" if page.count else "empty"
-        elif coverage is not None:
-            if not coverage.result_complete or coverage.page.has_more:
-                status = "partial"
-            else:
-                status = "ok" if coverage.items else "empty"
+            status = "partial" if page.truncated or page.unclassified_records else "ok" if page.count else "empty"
+            if page.truncated:
+                warnings.append("TDIC returned a limited subset of FXT observations. Increase limit to request more.")
+            if page.unclassified_records:
+                warnings.append(
+                    f"TDIC returned {len(page.unclassified_records)} FXT records without a verified record type."
+                )
+        elif lookup.coverage is not None:
+            warnings.extend(Operations._coverage_warnings(lookup.coverage))
+            status = Operations._coverage_status(lookup.coverage)
         else:
             status = "empty" if lookup.status == "not_found" else "unavailable"
-        return Payload(
-            lookup,
-            status=status,
-            synthetic=lookup.synthetic,
-            warnings=[lookup.detail] if lookup.detail else [],
-        )
+        return Payload(lookup, status=status, synthetic=lookup.synthetic, warnings=warnings)
 
     async def observation_detail(
         self, args: ObservationDetailQuery
@@ -387,7 +428,11 @@ class Operations:
         if args.instrument == "WXT" and args.detnam is not None:
             result = await source.navigation(args)
             if result.navigation is not None:
-                result.detail = "EP returned WXT version navigation only."
+                result.detail = (
+                    "Copy the exact version key from navigation.all_versions into get_ep_products "
+                    "inventory or manifest with this ObsID, instrument='WXT' and detector. "
+                    "Navigation alone does not establish public file availability."
+                )
         else:
             missing = (
                 ["instrument"] if args.instrument is None
@@ -405,10 +450,22 @@ class Operations:
                 ),
             )
         status: ReplyStatus
-        if result.status in ("ok", "missing_selectors", "metadata_unsupported"):
+        if result.status == "ok":
             status = "partial"
+        elif result.status == "missing_selectors":
+            status = "invalid_input"
+            result.detail = (
+                f"Missing observation selectors: {', '.join(result.missing_selectors)}. "
+                "For WXT use a CMOS detector from a matching ObsID in check_ep_coverage. "
+                "For FXT use get_ep_products inventory with the ObsID and instrument='FXT'."
+            )
         elif result.status == "not_found":
             status = "empty"
+            result.detail = (
+                f"{result.detail or 'No WXT version map was returned.'} "
+                "Check the exact ObsID and CMOS detector against check_ep_coverage. "
+                "Use backend='astroquery' for ESA ObsID metadata."
+            )
         else:
             status = "unavailable"
         return Payload(
@@ -419,40 +476,78 @@ class Operations:
         )
 
     async def data_inventory(self, args: InventoryQuery) -> Payload[InventoryResult]:
-        result = await inventory(args, self.product_manifests, self.investigation.ep.list_candidates())
-        return Payload(result, status='partial', synthetic=self.product_manifests.provider.synthetic)
+        result = await inventory(
+            args, self.product_manifests, self.investigation.ep.list_candidates(),
+            navigation_provider=self.wxt_navigation,
+        )
+        warnings = [result.scope]
+        warnings.extend(item.detail for item in result.navigation if item.detail)
+        if result.manifest_queries:
+            warnings.append("Copy a confirmed manifest_queries entry into get_ep_products action='manifest'.")
+        pages = [selection.manifest for selection in result.selections if selection.manifest is not None]
+        if not result.obs_ids:
+            status: ReplyStatus = "empty"
+            warnings.append("No ObsID matched the local target associations. Try inventory with backend='astroquery' and query.target_name. Copy an exact returned ObsID into EP OpenAPI inventory.")
+        elif not result.planned_selection_count:
+            status = "unavailable"
+            warnings.append("No EP TDIC manifest selectors were found. For WXT, find the CMOS detector through check_ep_coverage and retry inventory with instrument='WXT' and detnam.")
+        elif not result.selections:
+            status = "empty"
+            warnings.append("The requested offset is beyond the planned EP TDIC selections.")
+        elif not pages:
+            status = "unavailable"
+        elif result.tables or result.next_offset is not None or len(pages) != len(result.selections):
+            status = "partial"
+        else:
+            status = "empty"
+        if result.next_offset is not None:
+            warnings.append(f"EP TDIC has more inventory selections. Continue with query.offset={result.next_offset} (next_offset).")
+        if any(page.page.has_more for page in pages):
+            warnings.append("Some EP TDIC selections have more product pages. Use manifest with the selection's next_cursor.")
+        for selection in result.selections:
+            if selection.manifest is None:
+                query = selection.query
+                http = f" (HTTP {selection.upstream_status})" if selection.upstream_status is not None else ""
+                warning = (
+                    f"EP TDIC {query.obs_id} {query.detnam} version {query.version} "
+                    f"level {query.level} {query.product_type}: {selection.status}{http}."
+                )
+                if selection.detail:
+                    warning += f" {selection.detail}"
+                warnings.append(warning)
+        return Payload(result, status=status, synthetic=self.product_manifests.provider.synthetic, warnings=warnings)
 
     async def product_reference(self, args: ProductReferenceQuery) -> Payload[ProductManifestLookup]:
         lookup = await self.product_manifests.lookup(args)
         page = lookup.manifest
+        warnings = [lookup.detail] if lookup.detail else []
         status: ReplyStatus
-        if lookup.status == "missing_selectors":
-            status = "partial"
-        elif lookup.status == "invalid_selector":
+        if lookup.status in ("missing_selectors", "invalid_selector"):
             status = "invalid_input"
         elif page is None:
             status = "unavailable"
         elif page.page.has_more:
             status = "partial"
+            warnings.append("EP TDIC has more manifest products. Continue with the returned next_cursor.")
         else:
             status = "ok" if page.items else "empty"
-        return Payload(
-            lookup, status=status, synthetic=lookup.synthetic,
-            warnings=[lookup.detail] if lookup.detail else [],
-        )
+        return Payload(lookup, status=status, synthetic=lookup.synthetic, warnings=warnings)
+
+    @staticmethod
+    def _coverage_status(lookup: CoverageLookup) -> ReplyStatus:
+        page = lookup.coverage
+        if page is None:
+            return "invalid_input" if lookup.status == "invalid_request" else "unavailable"
+        if not page.result_complete or page.page.has_more:
+            return "partial"
+        return "ok" if page.items else "empty"
 
     async def coverage(self, args: CoverageQuery) -> Payload[CoverageLookup]:
         lookup = await self.ep_coverage.query_coverage(args)
-        page = lookup.coverage
-        status: ReplyStatus
-        if page is None:
-            status = "invalid_input" if lookup.status == "invalid_request" else "unavailable"
-        elif not page.result_complete or page.page.has_more:
-            status = "partial"
-        else:
-            status = "ok" if page.items else "empty"
-        warnings = [lookup.detail] if lookup.detail else []
-        return Payload(lookup, status=status, synthetic=lookup.synthetic, warnings=warnings)
+        return Payload(
+            lookup, status=self._coverage_status(lookup), synthetic=lookup.synthetic,
+            warnings=self._coverage_warnings(lookup),
+        )
 
     async def list_candidates(self, args: CandidateListInput) -> Payload[CandidatePage]:
         start = int(args.cursor or "0")
@@ -498,16 +593,31 @@ class Operations:
             manifest_query=args.product_manifest,
             manifest_service=self.product_manifests,
         )
+        warnings = []
+        if observation is None:
+            warnings.append("No candidate record was available from the selected EP source. Supply an observation or use an authorized session.")
+        else:
+            gaps = [
+                f"{name} ({finding.status})" for name, finding in report.findings.items()
+                if finding.status in ("unresolved", "inaccessible", "inconsistent")
+            ]
+            if gaps:
+                warnings.append(
+                    f"{len(gaps)} measurement checks require follow-up: {', '.join(gaps[:10])}. "
+                    "See findings in the validation report for the full list."
+                )
+            warnings.append(
+                "Numerical localization, light curve and spectrum validation require matched "
+                "processed products, calibration and exposure metadata."
+            )
         return Payload(
             MeasurementValidationSummary(
                 candidate_id=report.candidate_id,
                 outcome=report.outcome,
                 report_sha256=report.sha256(),
             ),
-            status="partial",
-            warnings=[
-                "No candidate record was available for the requested ID in this source."
-            ] if observation is None else [],
+            status="unavailable" if observation is None else "partial",
+            warnings=warnings,
             details=report,
             synthetic=True if report.synthetic else None,
         )
@@ -575,7 +685,11 @@ class Operations:
         if target is None:
             return Payload(None, status="empty")
         context = await collect_context(target, self.candidate_discovery, self.tdic_fxt)
-        return Payload(context, status="partial" if context.summary.gaps else "ok")
+        gaps = context.summary.gaps
+        return Payload(
+            context, status="partial" if gaps else "ok",
+            warnings=[f"TDIC {route}: {reason}" for route, reason in gaps.items()],
+        )
 
     async def vet(self, args: VetInput) -> Payload[DossierSummary]:
         run = await self.investigation.investigate(
@@ -607,11 +721,19 @@ class Operations:
             outcomes.extend(archive_outcomes(dossier.history.coverage))
         if dossier.counterpart_history:
             outcomes.extend(archive_outcomes(dossier.counterpart_history.measurements))
-        incomplete = (
-            bool(dossier.tdic and dossier.tdic.summary.gaps)
-            or dossier.association.region is None
-            or bool(dossier.counterpart_history and dossier.counterpart_history.warning)
-        )
+        warnings = []
+        if dossier.tdic:
+            warnings.extend(f"TDIC {route}: {reason}" for route, reason in dossier.tdic.summary.gaps.items())
+        if dossier.association.region is None:
+            warnings.append("The candidate lacks a usable position and search radius for counterpart queries.")
+        if dossier.counterpart_history and dossier.counterpart_history.warning:
+            warnings.append(f"Counterpart history: {dossier.counterpart_history.warning}")
+        wise = dossier.allwise
+        incomplete = bool(warnings) or (wise is not None and wise.status in ("partial", "unavailable"))
+        if wise:
+            warnings.extend(f"AllWISE: {note}" for note in wise.warnings)
+            if not wise.warnings and wise.status in ("partial", "unavailable"):
+                warnings.append(f"AllWISE via {wise.route}: {wise.status} catalogue evidence.")
         return Payload(
             DossierSummary.from_investigation(run),
             status=(
@@ -622,7 +744,7 @@ class Operations:
                 else None
             ),
             details=dossier,
-            warnings=[f"AllWISE: {note}" for note in dossier.allwise.warnings] if dossier.allwise else [],
+            warnings=warnings,
             outcomes=outcomes,
             synthetic=dossier.association.observation.provenance.context.synthetic or None,
         )

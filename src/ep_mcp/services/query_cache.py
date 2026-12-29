@@ -22,7 +22,8 @@ class QueryCache(Generic[T]):
         self.waiters: dict[str, int] = {}
 
     async def get(
-        self, key: str, fetch: Callable[[], Awaitable[T]], usable: Callable[[T], bool]
+        self, key: str, fetch: Callable[[], Awaitable[T]], usable: Callable[[T], bool],
+        *, short_ttl: float = 0, retain_briefly: Callable[[T], bool] | None = None,
     ) -> T:
         cached = self.entries.pop(key, None)
         if cached and cached[0] > self.clock():
@@ -31,10 +32,13 @@ class QueryCache(Generic[T]):
 
         async def load() -> T:
             value = await fetch()
-            if self.ttl and usable(value):
+            ttl = self.ttl if usable(value) else (
+                min(self.ttl, short_ttl) if retain_briefly is not None and retain_briefly(value) else 0
+            )
+            if ttl:
                 size = len(value.model_dump_json().encode())
                 if size <= 4_000_000:
-                    self.entries[key] = (self.clock() + self.ttl, value, size)
+                    self.entries[key] = (self.clock() + ttl, value, size)
                     while (
                         len(self.entries) > 32
                         or sum(v[2] for v in self.entries.values()) > 4_000_000
