@@ -1,19 +1,24 @@
 """Check five real WXT records on an authorized remote Streamable HTTP server.
 
-Set EP_MCP_URL and EP_HTTP_ACCESS_TOKEN, plus EP_SCOW_COOKIE with --scow for SCOW.
-The server must resolve the same IDs and use live archives. Only IDs are sent.
+Use --anonymous to send the first five normalized observations over HTTPS without credentials.
+For ID lookup set EP_MCP_URL and EP_HTTP_ACCESS_TOKEN, plus EP_SCOW_COOKIE with --scow for SCOW.
+ID mode sends only IDs. Both modes require live archives.
 Exit 1 indicates failed checks, 2 incomplete evidence, 0 checks completed.
 Review the saved reports before drawing scientific conclusions.
 """
 
 import argparse
 import asyncio
+import base64
 import hashlib
 import json
 import os
 import time
+import zlib
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import httpx
 from jsonschema import Draft202012Validator
@@ -122,16 +127,88 @@ def check_result(row: Json, name: str, body: Json, detail: Json) -> list[str]:
     return gaps
 
 
-async def read_detail(session: ClientSession, body: Json, path: Path) -> Json:
+async def read_detail(
+    session: ClientSession, body: Json, path: Path,
+    *, read_resource: Callable[[AnyUrl], Awaitable[types.ReadResourceResult]] | None = None,
+) -> Json:
     """Read the complete resource within the originating MCP session."""
-    if not body.get("details"):
+    reference = body.get("details")
+    if not reference:
         return {}
-    reply = await session.read_resource(AnyUrl(body["details"]["uri"]))
-    if len(reply.contents) != 1 or not hasattr(reply.contents[0], "text"):
-        raise CheckError("Expected one JSON resource")
-    raw = reply.contents[0].text.encode("utf-8")
     summary = body.get("result") or {}
     digest = summary.get("report_sha256") or summary.get("dossier_sha256")
+
+    async def read_text(uri: str) -> str:
+        reply = await (read_resource or session.read_resource)(AnyUrl(uri))
+        if len(reply.contents) != 1 or not hasattr(reply.contents[0], "text"):
+            raise CheckError("Expected one JSON resource")
+        return reply.contents[0].text
+
+    uri = reference["uri"]
+    page_count = reference.get("page_count", 1)
+    chunk_count = reference.get("chunk_count")
+    if page_count > 16 and chunk_count and reference.get("first_chunk_uri") == uri + "/chunks/1":
+        async def read_chunk(index: int) -> tuple[bytes, str]:
+            item = json.loads(await read_text(f"{uri}/chunks/{index}"))
+            next_uri = f"{uri}/chunks/{index + 1}" if index < chunk_count else None
+            if (
+                item.get("snapshot_id") != reference["snapshot_id"]
+                or item.get("chunk") != index
+                or item.get("chunk_count") != chunk_count
+                or item.get("next_uri") != next_uri
+                or item.get("encoding") != "zlib+base64"
+                or not isinstance(item.get("data"), str)
+                or not isinstance(item.get("compressed_sha256"), str)
+            ):
+                raise CheckError("Resource chunk metadata mismatch")
+            return base64.b64decode(item["data"], validate=True), item["compressed_sha256"]
+
+        encoded = bytearray()
+        compressed_digest = None
+        for start in range(1, chunk_count + 1, 4):
+            for chunk, chunk_digest in await asyncio.gather(
+                *(read_chunk(index) for index in range(start, min(start + 4, chunk_count + 1)))
+            ):
+                if compressed_digest and compressed_digest != chunk_digest:
+                    raise CheckError("Resource chunk checksum mismatch")
+                compressed_digest = chunk_digest
+                encoded.extend(chunk)
+        if hashlib.sha256(encoded).hexdigest() != compressed_digest:
+            raise CheckError("Compressed resource checksum mismatch")
+        inflater = zlib.decompressobj()
+        budget = 64 * 1024 * 1024
+        raw = inflater.decompress(encoded, budget + 1)
+        if len(raw) > budget or not inflater.eof or inflater.unused_data:
+            raise CheckError("Invalid or oversized compressed resource")
+    elif page_count > 16 and reference.get("first_page_uri") == uri + "/pages/1":
+        # Keep individual responses small while checking the same complete
+        # dossier as a whole-resource read. Limit parallel requests per session.
+        async def read_page(page: int) -> tuple[str, str]:
+            item = json.loads(await read_text(f"{uri}/pages/{page}"))
+            next_uri = f"{uri}/pages/{page + 1}" if page < page_count else None
+            if (
+                item.get("snapshot_id") != reference["snapshot_id"]
+                or item.get("page") != page
+                or item.get("page_count") != page_count
+                or item.get("next_uri") != next_uri
+                or not isinstance(item.get("text"), str)
+                or not isinstance(item.get("sha256"), str)
+            ):
+                raise CheckError("Resource page metadata mismatch")
+            return item["text"], item["sha256"]
+
+        parts: list[str] = []
+        for start in range(1, page_count + 1, 4):
+            for text, page_digest in await asyncio.gather(
+                *(read_page(page) for page in range(start, min(start + 4, page_count + 1)))
+            ):
+                if digest and digest != page_digest:
+                    raise CheckError("Resource page checksum mismatch")
+                digest = page_digest
+                parts.append(text)
+        raw = "".join(parts).encode("utf-8")
+    else:
+        raw = (await read_text(uri)).encode("utf-8")
     if digest and hashlib.sha256(raw).hexdigest() != digest:
         raise CheckError("Resource checksum mismatch")
     detail = json.loads(raw)
@@ -139,33 +216,95 @@ async def read_detail(session: ClientSession, body: Json, path: Path) -> Json:
     return detail
 
 
+async def read_rpc(
+    http: httpx.AsyncClient, url: str, session_id: str, protocol: str,
+    method: str, params: Json,
+) -> Json:
+    """Retry only read-only discovery and resource requests with incomplete transport."""
+    if method not in {"tools/list", "resources/read"}:
+        raise ValueError("Retried MCP request must be an archive read or discovery")
+    request_headers = {
+        "Mcp-Session-Id": session_id,
+        "MCP-Protocol-Version": protocol,
+        "Accept": "application/json, text/event-stream",
+    }
+    for attempt in range(3):
+        request_id = uuid4().hex
+        try:
+            async with asyncio.timeout(22):
+                reply = await http.post(url, headers=request_headers, json={
+                    "jsonrpc": "2.0", "id": request_id, "method": method, "params": params,
+                })
+        except (TimeoutError, httpx.TransportError) as exc:
+            if attempt == 2:
+                raise CheckError(f"{method} transport did not complete after 3 attempts") from exc
+            continue
+        reply.raise_for_status()
+        response = types.JSONRPCResponse.model_validate(reply.json())
+        if response.id != request_id:
+            raise CheckError(f"{method} returned a mismatched request ID")
+        return response.result
+    raise AssertionError("bounded retry exhausted")
+
+
 async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path,
-              *, live_ep: bool = False, direct: bool = False) -> int:
+              *, live_ep: bool = False, direct: bool = False,
+              observations: list[Json] | None = None) -> int:
+    required = TOOLS if observations is None else TOOLS[1:]
     failed = False
     incomplete = direct
     async with (
         httpx.AsyncClient(
-            headers=headers, trust_env=False, follow_redirects=False, timeout=300
+            headers=headers,
+            trust_env=False,
+            follow_redirects=False,
+            timeout=300,
+            # A slow public response can finish arriving after the peer's idle
+            # keep-alive interval. Use a fresh connection for each HTTP request
+            # while retaining the same MCP session and its result resources.
+            limits=httpx.Limits(max_keepalive_connections=0),
         ) as http,
         streamable_http_client(url, http_client=http) as streams,
         ClientSession(streams[0], streams[1]) as session,
     ):
         async with asyncio.timeout(90):
-            await session.initialize()
-            tools = {} if direct else {
-                tool.name: tool for tool in (await session.list_tools()).tools
-            }
+            initialized = await session.initialize()
+            await session.send_ping()
+            session_id = streams[2]()
+            if not session_id:
+                raise CheckError("MCP did not open a stateful session")
+            protocol = initialized.protocolVersion
+            tools: dict[str, types.Tool] = {}
+            if not direct:
+                params: Json = {"_meta": {"bao.ac.cn/ep-tool-pages": True}}
+                while True:
+                    listing = types.ListToolsResult.model_validate(
+                        await read_rpc(http, url, session_id, protocol, "tools/list", params)
+                    )
+                    tools.update((tool.name, tool) for tool in listing.tools)
+                    if not listing.nextCursor:
+                        break
+                    params = {"cursor": listing.nextCursor}
+
+        async def read_resource(uri: AnyUrl) -> types.ReadResourceResult:
+            return types.ReadResourceResult.model_validate(
+                await read_rpc(http, url, session_id, protocol, "resources/read", {"uri": str(uri)})
+            )
 
         async def call(name: str, arguments: Json) -> types.CallToolResult:
-            if not direct:
+            if not direct and observations is None:
                 return await session.call_tool(name, arguments)
             params = types.CallToolRequestParams(name=name, arguments=arguments)
             return await session.send_request(
                 types.ClientRequest(types.CallToolRequest(params=params)), types.CallToolResult
             )
 
-        if not direct and not set(TOOLS).issubset(tools):
+        if not direct and not set(required).issubset(tools):
             raise CheckError("Required EP tools unavailable")
+        if observations is not None:
+            if "get_ep_candidate" in tools:
+                raise CheckError("Unexpected protected candidate lookup in anonymous listing")
+            print("Anonymous initialization and discovery:", len(tools), "tools", flush=True)
         if live_ep:
             if not direct and "set_runtime_config" not in tools:
                 raise CheckError("Session mode switching unavailable")
@@ -184,17 +323,22 @@ async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path,
                     or state.get("live_snapshot") is not True):
                 raise CheckError("Live EP unavailable. Check TDIC permissions and authorized UTC window")
         with (output / "results.jsonl").open("x", encoding="utf-8") as report:
-            for row in rows:
-                for name in TOOLS:
+            for index, row in enumerate(rows):
+                arguments = ({"candidate_id": str(row["id"])} if observations is None
+                             else {"observation": observations[index]})
+                for name in required:
                     start = time.monotonic()
                     entry: Json = {"id": row["id"], "tool": name, "discovery_skipped": direct}
                     try:
                         async with asyncio.timeout(360):
-                            reply = await call(
-                                name, {"candidate_id": str(row["id"])}
-                            )
+                            reply = await call(name, arguments)
                             body = reply.structuredContent
                             if reply.isError or not body:
+                                if observations is not None:
+                                    entry["status"] = (body or {}).get("status")
+                                    entry["diagnostics"] = (body or {}).get("warnings") or [
+                                        item.text[:512] for item in reply.content if item.type == "text"
+                                    ]
                                 raise CheckError("MCP tool error")
                             if not direct and (schema := tools[name].outputSchema):
                                 Draft202012Validator(schema).validate(body)
@@ -209,7 +353,7 @@ async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path,
                                 )
                             entry.update(body)
                             path = output / f"{row['id']}-{name}.json"
-                            detail = await read_detail(session, body, path)
+                            detail = await read_detail(session, body, path, read_resource=read_resource)
                             gaps = check_result(row, name, body, detail)
                             if direct:
                                 gaps.append("Tool discovery and output schema verification skipped")
@@ -244,6 +388,8 @@ async def run(url: str, headers: dict[str, str], rows: list[Json], output: Path,
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default=os.getenv("EP_MCP_URL"))
+    parser.add_argument("--anonymous", action="store_true",
+                        help="Send five real observations to public tools without credentials")
     parser.add_argument("--direct", action="store_true",
                         help="Diagnose tools/list transfer failures. Skip discovery and schema checks, always report incomplete or failed.")
     parser.add_argument("--live-ep", action="store_true",
@@ -269,20 +415,43 @@ def main() -> int:
         parser.error(
             "Supply an authorized HTTPS MCP URL without credentials, query or fragment"
         )
-    token = os.getenv("EP_HTTP_ACCESS_TOKEN")
-    if not token:
-        parser.error("Set EP_HTTP_ACCESS_TOKEN")
-    headers = {"X-EP-MCP-Access-Token": token}
+    observations = None
+    headers = {}
+    if args.anonymous:
+        if args.scow or args.live_ep or args.direct:
+            parser.error("--anonymous requires public discovery without --live-ep, --direct or --scow")
+        from importlib.resources import files
+        from itertools import islice
+
+        from ep_mcp.adapters.ep import OfflineEPProvider
+        from ep_mcp.services.metadata import MetadataResolver
+
+        resolver = MetadataResolver(files("ep_mcp.services").joinpath("data/scientific_defaults.yaml"))
+        provider = OfflineEPProvider(args.export, resolver)
+        # The deployed strict parser rejects product-level retrieved_at strings.
+        # Keep the full observation provenance and product identifiers/URLs.
+        observations = [
+            obs.model_dump(mode="json", exclude={"products": {"__all__": {"provenance"}}})
+            for obs in islice(provider.list_candidates(), 5)
+        ]
+    else:
+        token = os.getenv("EP_HTTP_ACCESS_TOKEN")
+        if not token:
+            parser.error("Set EP_HTTP_ACCESS_TOKEN")
+        headers["X-EP-MCP-Access-Token"] = token
     if args.scow:
         cookie = os.getenv("EP_SCOW_COOKIE")
         if not cookie:
             parser.error("Set EP_SCOW_COOKIE for --scow")
         headers["Cookie"] = cookie
     rows = first_five(args.export)
+    if observations is not None:
+        for row, obs in zip(rows, observations, strict=True):
+            check_observation(row, obs)
     args.output.mkdir(parents=True, mode=0o700, exist_ok=False)
     try:
         return asyncio.run(run(str(url), headers, rows, args.output, live_ep=args.live_ep,
-                               direct=args.direct))
+                               direct=args.direct, observations=observations))
     except Exception as exc:
         while isinstance(exc, BaseExceptionGroup):
             exc = exc.exceptions[0]

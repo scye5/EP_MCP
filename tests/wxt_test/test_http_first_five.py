@@ -1,13 +1,98 @@
 """Check the remote runner against private, previously captured real WXT results."""
 
+import asyncio
+import hashlib
 import json
+import random
+from types import SimpleNamespace
 
 import pytest
+import httpx
 
-from run_http_first_five import HERE, TOOLS, CheckError, check_result, first_five
+from ep_mcp.repositories.results import ResultStore
+from run_http_first_five import HERE, TOOLS, CheckError, check_result, first_five, read_detail, read_rpc
 
 EXPORT = HERE / "candidates.json"
 pytestmark = pytest.mark.skipif(not EXPORT.exists(), reason="Private WXT export absent")
+
+
+@pytest.mark.parametrize("corrupt", [False, True])
+def test_read_detail_reassembles_and_verifies_pages(tmp_path, corrupt):
+    raw = json.dumps({"text": "探测" * 80}, ensure_ascii=False)
+    chunks = [raw[index:index + 10] for index in range(0, len(raw), 10)]
+    assert len(chunks) > 16
+    digest = hashlib.sha256(raw.encode()).hexdigest()
+    uri = "ep://results/example"
+    seen = []
+
+    class Session:
+        async def read_resource(self, requested):
+            page = int(str(requested).rsplit("/", 1)[1])
+            seen.append(page)
+            item = dict(
+                snapshot_id="example", page=page, page_count=len(chunks), sha256=digest,
+                text=chunks[page - 1] if not (corrupt and page == 3) else "corrupt",
+                next_uri=f"{uri}/pages/{page + 1}" if page < len(chunks) else None,
+            )
+            return SimpleNamespace(contents=[SimpleNamespace(text=json.dumps(item))])
+
+    body = {
+        "result": {"dossier_sha256": digest},
+        "details": {"uri": uri, "first_page_uri": uri + "/pages/1",
+                    "snapshot_id": "example", "page_count": len(chunks)},
+    }
+    output = tmp_path / "dossier.json"
+    if corrupt:
+        with pytest.raises(CheckError, match="Resource checksum mismatch"):
+            asyncio.run(read_detail(Session(), body, output))
+        assert not output.exists()
+    else:
+        assert asyncio.run(read_detail(Session(), body, output)) == json.loads(raw)
+        assert sorted(seen) == list(range(1, len(chunks) + 1))
+        assert output.read_text(encoding="utf-8") == raw
+
+
+def test_discovery_retries_an_incomplete_transport_in_the_same_session():
+    request_ids = []
+
+    async def handle(request):
+        assert request.headers["Mcp-Session-Id"] == "session"
+        data = json.loads(request.content)
+        assert data["method"] == "tools/list"
+        request_ids.append(data["id"])
+        if len(request_ids) == 1:
+            raise httpx.RemoteProtocolError("response ended early", request=request)
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": data["id"], "result": {"tools": []}})
+
+    async def check():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
+            return await read_rpc(client, "https://localhost/mcp", "session", "2025-11-25", "tools/list", {})
+
+    assert asyncio.run(check()) == {"tools": []}
+    assert len(set(request_ids)) == 2
+
+
+def test_read_detail_checks_and_reassembles_compressed_chunks(tmp_path):
+    payload = {"evidence": random.Random(0).randbytes(48_000).hex()}
+    raw = json.dumps(payload)
+    store = ResultStore()
+    snapshot_id = store.save(raw)
+    assert snapshot_id is not None and store.chunk_count(snapshot_id) > 1
+    uri = "ep://results/" + snapshot_id
+
+    class Session:
+        async def read_resource(self, requested):
+            index = int(str(requested).rsplit("/", 1)[1])
+            return SimpleNamespace(contents=[SimpleNamespace(text=json.dumps(store.chunk(snapshot_id, index)))])
+
+    body = {
+        "result": {"dossier_sha256": hashlib.sha256(raw.encode()).hexdigest()},
+        "details": {"uri": uri, "page_count": 24, "first_chunk_uri": uri + "/chunks/1",
+                    "chunk_count": store.chunk_count(snapshot_id), "snapshot_id": snapshot_id},
+    }
+    out = tmp_path / "dossier.json"
+    assert asyncio.run(read_detail(Session(), body, out)) == payload
+    assert out.read_text() == raw
 
 
 def test_selection() -> None:

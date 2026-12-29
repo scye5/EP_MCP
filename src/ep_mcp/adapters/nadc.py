@@ -233,6 +233,7 @@ def prefer_nadc(
     provider: Literal["SIMBAD", "NED", "Gaia"], native: Search, limit: int, timeout: float
 ) -> Search:
     """Reserve most of the shared archive deadline for direct access."""
+    nadc_timeout = min(15, timeout / 3)
 
     async def search(region: Cone) -> ArchiveQueryResult[Counterpart]:
         radius = radius_in(region, "arcsec")
@@ -250,7 +251,7 @@ def prefer_nadc(
             "catalogs": ["gaia_dr3" if provider == "Gaia" else provider.lower()],
         }
         try:
-            async with asyncio.timeout(min(10, timeout / 4)):
+            async with asyncio.timeout(nadc_timeout):
                 payload = await _request(args)
             result = _parse(payload, region, provider, limit, args)
             if provider != "Gaia":

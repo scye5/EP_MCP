@@ -141,3 +141,23 @@ def test_fallback(monkeypatch, fault):
     result = asyncio.run(nadc.prefer_nadc("NED", native, 100, 60)(REGION))
     native.assert_awaited_once_with(REGION)
     assert result is native.return_value and "fallback" in result.warnings[0]
+
+
+@pytest.mark.parametrize(("archive_timeout", "expected"), [(30, 10), (60, 15)])
+def test_simbad_reserves_documented_nadc_budget(monkeypatch, archive_timeout, expected):
+    request = AsyncMock(return_value=synthetic("simbad"))
+    native = AsyncMock()
+    monkeypatch.setattr(nadc, "_request", request)
+    observed = []
+    original_timeout = asyncio.timeout
+
+    def record_timeout(seconds):
+        observed.append(seconds)
+        return original_timeout(seconds)
+
+    monkeypatch.setattr(nadc.asyncio, "timeout", record_timeout)
+    result = asyncio.run(nadc.prefer_nadc("SIMBAD", native, 100, archive_timeout)(REGION))
+
+    assert observed == [expected]
+    assert result.endpoint == nadc.URL
+    native.assert_not_awaited()
