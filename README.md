@@ -10,6 +10,75 @@ EP MCP 为 MCP 客户端提供只读的爱因斯坦探针（Einstein Probe）数
 
 本地运行可通过 stdio 读取[示例快照](docs/examples/candidates.json)或获授权的导出文件。详见[安装与使用](INSTALLATION-cn.md)。
 
+## 系统架构
+
+```mermaid
+flowchart TB
+    remote["远程 MCP 客户端"] -->|"HTTPS · Streamable HTTP"| gateway["共享服务入口<br/>公开访问或个人授权"]
+    localClient["本地 MCP 客户端"] -->|"stdio"| processNode["本地专用进程"]
+
+    subgraph core["EP MCP · 只读服务"]
+        session["会话管理<br/>权限、运行模式与快照"]
+        tools["MCP 工具与资源<br/>参数校验与调用分发"]
+        store[("会话结果存储<br/>报告与分页资源")]
+        science["科学服务<br/>测量验证、对应源匹配、历史约束与假设评估"]
+        ep["EP 数据适配器"]
+        archive["外部档案适配器"]
+        session --> tools
+        tools <-->|"保存与读取"| store
+        tools --> science
+        tools -->|"观测与产品查询"| ep
+        science --> ep
+        science --> archive
+    end
+
+    gateway --> session
+    processNode --> session
+    ep --> exports["获授权的本地导出"]
+    ep --> providers["TDIC · EP OpenAPI<br/>ESA EPSA"]
+    archive --> catalogs["星表与通报<br/>SIMBAD · NED · Gaia<br/>AllWISE · GCN · ATel"]
+    archive --> xray["X 射线档案<br/>HiLIGT · ROSAT · eROSITA"]
+
+    classDef main fill:#17365d,stroke:#17365d,color:#fff
+    classDef adapter fill:#e8f5f2,stroke:#398477,color:#123e38
+    classDef resource fill:#f4f1fa,stroke:#8872ad,color:#42335e
+    class session,tools,science main
+    class ep,archive adapter
+    class store,exports,providers,catalogs,xray resource
+```
+
+远程服务与本地进程共用同一套核心组件。EP 数据和外部档案可分别配置访问模式，例如读取本地候选体快照，同时在线查询公开星表。[实现说明](IMPLEMENTATION.md)
+
+
+## 候选体核查流程
+
+```mermaid
+flowchart TD
+    client(["MCP 客户端"]) --> vet["vet_ep_candidate<br/>候选体 ID、标准化观测或天球坐标"]
+    vet --> target["解析目标，检查坐标与搜索半径"]
+    target --> cat["对应源匹配<br/>SIMBAD · NED · Gaia"]
+    target --> xray["历史 X 射线探测与上限<br/>HiLIGT · ROSAT · eROSITA"]
+    target --> gcn["事件与后随观测<br/>GCN 通报"]
+    target -. 在线补充 .-> ir["红外测光<br/>AllWISE"]
+    cat --> review["综合证据，评估恒星耀发与 AGN 假设"]
+    xray --> review
+    gcn --> review
+    ir --> review
+    review --> report["核查报告<br/>候选对应源、证据来源、不确定性与缺项"]
+    tdic["已授权的 TDIC 记录<br/>WXT · TA · FXT"] -. 按需补充 .-> report
+    report --> read(["同一会话读取详情并人工复核"])
+
+    classDef main fill:#17365d,stroke:#17365d,color:#fff
+    classDef evidence fill:#e8f5f2,stroke:#398477,color:#123e38
+    classDef extra fill:#f4f1fa,stroke:#8872ad,color:#42335e
+    class vet,review,report main
+    class cat,xray,gcn evidence
+    class ir,tdic extra
+```
+
+各档案查询并行执行。若坐标或搜索半径不可用，服务会跳过空间查询，仍尝试检索 GCN 通报。需要逐项核对测量时，可单独调用 `validate_ep_measurements`。
+
+
 ## 从一个问题开始
 
 | 想了解什么 | 可直接发给客户端的请求 |
