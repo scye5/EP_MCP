@@ -1,10 +1,12 @@
 # 配置
 
+共享 HTTPS 服务请先看[个人授权与会话模式](private-https.md)。匿名会话可查询公开档案。个人授权后，新会话默认使用实时 EP，按需指定 WXT 快照时间窗。以下启动参数供本地用户和部署者使用。
+
 ## AllWISE 颜色与对应体
 
 在线调用 `vet_ep_candidate` 时，`allwise_radius_arcsec` 指每个 Gaia、SIMBAD、NED 位置附近的红外检索半径，默认 3″，可设为大于 0 且不超过 30″。这是项目检索窗口，不代表置信区间。完整档案的 `infrared.sources` 给出颜色、误差和质量问题，`allwise.records` 保留原始行。通过 `assess_agn` 和 `assess_stellar_flare` 可读取 `hypothesis.infrared_matches`。同一红外源可出现在多个组，`ambiguous` 标明多重关联，`wise_designation` 提醒可能重复收录。自行、历元差及搜索圈边缘均会影响关联。详见[科学评估与文献判据](ASSESSMENT.md)。
 
-## 日常查证与缓存（2026-12-18 路由决策）
+## 日常查证与缓存
 
 `vet_ep_candidate` 在档案模式为 live 且目标可定位时，用相同的搜索圈并行查询 AllWISE。摘要中的 allwise_count、allwise_route、allwise_status 表示源数、路径与完整性。不可用时数量为 null。完整记录在 dossier.allwise 中。红外源是补充证据，不加入关联排名或自动 AGN 分类。NADC 缺少完整性声明时标为 partial，失败或空表时转 IRSA。
 
@@ -33,7 +35,6 @@ ROSAT 2RXS 优先读取 NADC 计数率，再由 VizieR 提供能量流量。按�
 
 检查 `route`、`status` 和 `warnings`。空结果、异常、超时和已知截断会触发直连。可用但完备性未知的摘要标为 partial。NADC 和 IRSA 的 records 是结果行，native 的 records 是原有档案响应，具体条目在各自的 items 中。坐标比较采用 ICRS 假设。正式上限仍用 get_historical_xray_constraints。
 
-路由决策（2026-12-18）采用独立查询入口，保留原有完整查证的流量、置信度和检索范围。可通过 `uv run python benchmarks/compare_nadc.py --live --rounds 3` 显式发起配对测试。每行输出一组 JSON。两条路径独立计时，NADC 失败不会计作直连成功。
 
 使用 `--archive-mode live` 时，SIMBAD 和 NED 锥形搜索默认先把坐标、半径和星表名发送到 [NADC MCP](https://nadc.china-vo.org/ai/mcp)。如坐标不宜发送到 NADC，请在启动环境设置 `EP_NADC_FIRST=false` 并重启，以保留原有直连方式。档案模式为 offline 时不访问 NADC。候选体模式 `--ep-mode offline` 本身不会关闭在线档案查询。
 
@@ -51,7 +52,7 @@ ROSAT 2RXS 优先读取 NADC 计数率，再由 VizieR 提供能量流量。按�
 
 本人授权的 TDIC 实时服务可使用 `ep-mcp --transport streamable-http --http-allow-live-ep --ep-mode live --archive-mode live`，并按下方配置查询窗口。启动前须分别注入 `EP_HTTP_ACCESS_TOKEN` 和 `EP_TDIC_TOKEN`。每个 MCP 会话独立初始化同一服务拥有者授权的 TDIC provider 和结果存储。仅限经拥有者授权使用该 TDIC 数据的客户端，公开托管服务应使用公共档案配置。私有 HTTP 接受标准 `Authorization: Bearer <EP_HTTP_ACCESS_TOKEN>` 或原 `X-EP-MCP-Access-Token` 请求头。SCOW 临时代理仍需要平台会话认证；由 NADC 管理的公共 HTTPS 路由才可提供无需 SCOW Cookie 的 URL 接入。
 
-## 星表路由决策记录（2026-12-18）
+## 星表查询路径
 
 采用 `query_counterpart_candidates` 分别请求 simbad 和 ned。相比单表工具，它返回每个星表的完整性、条数和截断标志。仅接受完整、非空且通过范围和字段检查的结果。空表交由原生接口复核。超时、异常、截断或超过本地行数限制也会回退，在 warnings 中记录原因类别。NADC 最多使用档案超时的三分之一，上限 15 秒。endpoint 和 evidence 标识实际来源。
 
@@ -59,7 +60,7 @@ ROSAT 2RXS 优先读取 NADC 计数率，再由 VizieR 提供能量流量。按�
 
 受信任的本地 MCP 客户端会启动一个专用 stdio 进程。命令行标志优先于对应的环境设置。启动器直接向进程提供环境设置。公开档案查询需要网络连接。
 
-候选体模式默认为 `offline`。Docker 和 HTTP 默认使用 `live` 外部档案，本地 stdio 默认使用 `offline` 档案。未挂载真实导出时不提供本地候选体。公开查询可能将坐标、名称和时间窗发送到外部服务。无网络授权时请使用 `--archive-mode offline`。通过 [会话工具](private-https.md) 查看和切换当前模式。
+本地候选体模式默认为 `offline`。Docker 和 HTTP 默认使用 `live` 外部档案，本地 stdio 默认使用 `offline` 档案。未挂载真实导出时不提供本地候选体。公开查询可能将坐标、名称和时间窗发送到外部服务。无网络授权时请使用 `--archive-mode offline`。通过 [会话工具](private-https.md) 查看和切换当前模式。
 
 只有在联合处理并向公共存档传输数据已获授权时，才添加 `--archive-mode live --archive-timeout 30 --archive-concurrency 8`。为确保运行可复现，请记录运行模式、导出文件修订版和检索日期、本地策略版本、参数及结果摘要。
 
@@ -92,11 +93,11 @@ ROSAT 2RXS 优先读取 NADC 计数率，再由 VizieR 提供能量流量。按�
 | `--ep-observation-mode` | `EP_OBSERVATION_MODE` | 默认沿用 EP 模式，控制 FXT 搜索和 WXT 版本导航 |
 | `--ep-observation-export-path` | `EP_OBSERVATION_EXPORT_PATH` | 可选的离线观测查询 JSON 导出文件 |
 | `--ep-candidate-discovery-live` | | 启用无需启动快照的获授权 WXT 候选体查询 |
-| `--offline-record-path` | `EP_OFFLINE_RECORD_PATH` | 离线 EP 模式下必填；实时 EP 模式下可选的回退数据 |
+| `--offline-record-path` | `EP_OFFLINE_RECORD_PATH` | 本地快照路径。公开档案服务不加载本地导出 |
 | `--archive-timeout` | `EP_ARCHIVE_TIMEOUT` | 每次存档操作 30 秒，包含排队时间；上限 120 秒 |
 | `--archive-concurrency` | `EP_ARCHIVE_CONCURRENCY` | 每个进程最多并行执行 8 次存档操作；允许范围为 1–32 |
 | `--scientific-defaults` |  | 随附的带版本元数据策略。仅在获授权时使用本地 YAML 策略 |
-| `--ep-start-time`、`--ep-end-time` | `EP_LIVE_START_TIME`、`EP_LIVE_END_TIME` | 实时 EP 模式下必填 |
+| `--ep-start-time`、`--ep-end-time` | `EP_LIVE_START_TIME`、`EP_LIVE_END_TIME` | 本地实时 EP 启动必填，个人 HTTPS 会话按需指定 |
 | `--ep-ra`、`--ep-dec`、`--ep-radius-deg` |  | 可选的实时锥形查询，需同时提供，单位为 FK5 J2000 度 |
 | `--ep-timeout` | `EP_LIVE_TIMEOUT` | 每次 TDIC 请求 25 秒，包含允许的重试；上限 120 秒 |
 

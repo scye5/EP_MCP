@@ -1,36 +1,25 @@
-# Install and connect EP MCP
+# Connect to EP MCP
 
-> [!NOTE]
-> You can also give your local agent the repository URL and ask it to follow this guide.
+## Remote access
 
-Run these commands from the repository root, which contains `pyproject.toml` and `uv.lock`. The first install needs access to the package index or an existing uv cache. The installed executable is `.venv/bin/ep-mcp` on Linux and macOS and `.venv\Scripts\ep-mcp.exe` on Windows. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+Add the Streamable HTTP URL in the [HTTPS guide](docs/private-https.md) to your client. Public queries need no local installation or login. For TDIC, use OAuth or a personal Bearer key. Open a fresh session and check permissions with `get_runtime_config`.
+
+Try `get_ep_products` with this public inventory query
+
+```json
+{"action":"inventory","query":{"target_name":"EP241101a"}}
+```
+
+Use a returned `manifest_queries` entry as `query` with `action="manifest"`. Preserve leading zeros in ObsIDs and versions. [Tool reference](docs/tools_reference.md)
+
+## Local installation
+
+Install [uv](https://docs.astral.sh/uv/) and run these commands from the repository root.
 
 ```sh
 uv sync --frozen --python 3.12
 uv run --frozen ep-mcp --help
 ```
-
-## Streamable HTTP
-
-Use [personal HTTPS access and session modes](docs/private-https.md) for cloud access. For loopback-only public archive queries run the following command.
-
-```sh
-uv run --frozen ep-mcp --transport streamable-http --http-bind-host 127.0.0.1 --http-public-archives
-```
-
-## Docker deployment
-
-For production, pull the reviewed release from `ghcr.io/scye5/ep-mcp:https`. See the [HTTPS guide](docs/private-https.md) for publication, digest verification and startup. For local development, build from source.
-
-```sh
-docker build --target production -t ep-mcp:runtime-local .
-```
-
-For local-only archive testing on Linux with host networking, run `docker run --rm --network host ep-mcp:runtime-local --transport streamable-http --http-bind-host 127.0.0.1 --http-public-archives`. For stdio, run `docker run --rm -i ep-mcp:runtime-local --transport stdio --ep-mode offline`.
-
-The container defaults to personal HTTPS with mandatory TLS, personal authentication and optional source IP restrictions. Binding to `0.0.0.0` requires a TLS certificate, private key and authentication. Never share a TDIC token across users.
-
-Cluster OCI runtime and routing availability depend on platform configuration.
 
 ## Prepare a candidate snapshot
 
@@ -52,11 +41,10 @@ uv run --frozen python examples/convert_candidates.py /path/to/wxt_so.csv --outp
 
 For an XLSX with multiple worksheets, pass `--sheet "WXT"` using the actual worksheet name. Repeat `--candidate-id` to select specific records. The converter preserves native cell values and identifiers and checks that the selected EP `id` values are valid and unique. Use `--origin` and `--release` to supply the source and data release. [Conversion script](examples/convert_candidates.py)
 
-## Connect a client
 
-The tutorial uses `--ep-mode offline` to load the five real records and `--archive-mode live` to query public archives. Reading the snapshot requires no EP account or TDIC credentials. Archive requests send coordinates, names, or time ranges. To check the import alone, set `--archive-mode offline` and run the list, retrieval, and measurement tools. [Configuration](docs/configuration.md) · [Security and access](SECURITY.md)
+## Configure a local stdio client
 
-In a client that supports stdio MCP servers, use the following configuration with absolute paths to the executable and snapshot. On Windows, escape backslashes in JSON. For your own table, point the last argument at the generated `candidates.json` and restart the server.
+This example reads the local snapshot and sends coordinates, names or time windows to live archives. Set `--archive-mode` to `offline` to check the import alone. Replace both paths with absolute paths. On Windows use `.venv\\Scripts\\ep-mcp.exe` and escape backslashes in JSON.
 
 ```json
 {
@@ -73,77 +61,13 @@ In a client that supports stdio MCP servers, use the following configuration wit
 }
 ```
 
-- **DeepSeek Harness** Add a stdio server in MCP server management and enter the name, command, and separate arguments above. [Harness MCP configuration](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/mcp/mcp-manager/README.md)
-- **Codex** Add a local stdio server in MCP settings. With Codex CLI, run the command for your operating system from the repository root. [Codex MCP](https://developers.openai.com/codex/mcp)
+## Check the example snapshot
 
-**Linux / macOS**
-
-```sh
-codex mcp add ep-mcp -- "$PWD/.venv/bin/ep-mcp" --ep-mode offline --archive-mode live --offline-record-path "$PWD/docs/examples/candidates.json"
-```
-
-**Windows PowerShell**
-
-```powershell
-codex mcp add ep-mcp -- (Resolve-Path '.venv\Scripts\ep-mcp.exe').Path --ep-mode offline --archive-mode live --offline-record-path (Resolve-Path 'docs/examples/candidates.json').Path
-```
-
-## Run the tools and check their results
-
-Read `ep://capabilities` and confirm that EP mode is `offline` and archive mode is `live`. The snapshot investigation examples use HD 14784 (`3181374`). The results show an example of a completed live investigation. Archive contents and availability can change. [Tools and resources](docs/tools_reference.md)
-
-Append the following options for the live queries below. For restricted queries, run `ep-mcp login` (`uv run ep-mcp login` from source) as the same OS user in the same environment as the stdio server. Enter your TDIC email and API password, add `--tdic-session` to the stdio arguments and reconnect. Public queries need no login. [Credential management](SECURITY.md)
-
-~~~text
---ep-product-mode live --ep-coverage-mode live --ep-observation-mode live --ep-candidate-discovery-live
-~~~
-
-The public FXT examples use FRB 20190520B. Pass the ObsID as a string. Coordinates and times come from the light curve FITS header, with ICRS coordinates for the coverage query. The four windows belong to one observation. The same detector and version also returned level 3 IMG, ARF and RMF and level 2 PDS references. [FXT sample](docs/examples/fxt_cand.json)
-
-| Tool | Input | Result |
+| Tool | Input | Inspect |
 | --- | --- | --- |
-| `list_ep_candidates` | `{"limit":2}` | Returns the first two candidate IDs in the snapshot, including `3181374`. |
-| `get_ep_candidate` | `{"candidate_id":"3181374"}` | Returns the HD 14784 WXT record with the default 210″ search radius. |
-| `validate_ep_measurements` | `{"candidate_id":"3181374"}` | Returns a measurement report that identifies supplied fields, missing fields, and applicable defaults. |
-| `search_catalog_counterparts` | `{"candidate_id":"3181374"}` | Returns SIMBAD, NED, and Gaia alternatives and their separations. |
-| `search_xray_counterparts` | Position input below | Searches ROSAT 2RXS and eROSITA DR1 Main. This run returned ROSAT detections. |
-| `get_historical_xray_constraints` | Position input below | Returns the HiLIGT ROSAT historical measurements and the archives' coverage information. |
-| `search_gcn_context` | `{"name":"HD 14784","literal_name":true}` | The source-name phrase search completed with no matching circulars in this run. |
-| `assess_stellar_flare` | `{"candidate_id":"3181374","counterpart_id":"HD 14784"}` | Uses the identifier from the catalogue response for a conditional assessment. This run returned `insufficient_evidence`. |
-| `assess_agn` | `{"candidate_id":"3181374","counterpart_id":"HD 14784"}` | Assesses the AGN host and transient separately. The activity assessment returned `insufficient_evidence`. |
-| `vet_ep_candidate` | `{"candidate_id":"3181374","gcn":{"name":"HD 14784","literal_name":true}}` | This run returned `ok` with `query_complete: true` for all ten archive queries. |
-| `get_data_inventory` | `{"target_name":"EP241101a"}` | Lists accessible product metadata by name or ObsID without downloading files. See the inventory guide below. |
-| `get_data_product_reference` | `{"instrument":"FXT","obs_id":"06800001704","level":3,"detnam":"FXTA","version":"01","product_type":"LC"}` | `ok`, HTTP 200. One light curve with `result.manifest.items[0].download_url`. The download returned HTTP 200 and 89,280 bytes. |
-| `check_ep_coverage` | `{"instrument":"FXT","ra_deg":240.51778435664144,"dec_deg":-11.28814766792375,"start_time":"2026-08-14T10:30:22.890Z","end_time":"2026-08-14T11:17:01.844Z"}` | `ok`, `covered`. One distinct ObsID, four windows, 2798.954 s of combined wall time. |
-| `search_fxt_observations` | `{"position":{"ra_deg":240.5177917,"dec_deg":-11.2881441,"frame":"FK5_J2000"},"window":{"start":"2026-08-14T10:30:22.890Z","end":"2026-08-14T11:17:01.844Z"}}` | `ok`. Recovered `06800001704`, with versions `01` and `02` for both FXTA and FXTB. `result_complete=true`. |
-| `get_ep_observation` | `{"so_id":3181276}` | Without a credential, returns `unavailable / missing_credential`. SO detail requires TDIC. The authorized response fields await verification. |
-| `list_ep_transient_candidates` | `{"start":"2026-11-26T21:50:00Z","end":"2026-11-26T22:10:00Z","cone":{"center":{"ra_deg":35.546,"dec_deg":-0.629,"frame":"FK5_J2000"},"radius":0.1,"unit":"deg"}}` | EP261126a. Without a local TDIC credential the tool returns `unavailable` before sending a candidate query. A direct anonymous API request returned HTTP 403. |
-| `search_ep_alerts` | `{"window":{"start":"2025-08-02T10:20:00Z","end":"2025-08-02T11:10:00Z"},"cone":{"center":{"ra_deg":303.321,"dec_deg":24.814,"frame":"FK5_J2000"},"radius":0.1,"unit":"deg"}}` | EP250802a. Registered tool returns `unavailable`, `result.status=unsupported`, and `items=null`. Swagger has no documented native alert search. |
-| `get_ep_alerts` | `{"obs_id":"06800000790"}` | WXT ObsID of EP250802a. Use `--ep-alerts-live` for public GCN Circular and ATel lookups. The native TDIC FXT source reports `unsupported`. |
-| `get_ep_observation_plan` | — | Unregistered. No MCP arguments are available. The Swagger coverage endpoint rejected `mode=planned` with HTTP 422. |
-
-Use this position input for both X-ray lookup tools.
-
-```json
-{"position":{"ra_deg":35.879,"dec_deg":22.452,"frame":"FK5_J2000"},"radius_arcsec":210}
-```
-
-**Measurement bands and missing fields.** The candidates in the tutorial snapshot have measurement bands within an overall range of 0.1–6.0 keV. Each flux measurement has its own band, given by the corresponding data and metadata. The snapshot omits individual measurement bands, so the bundled configuration applies the 0.1–6.0 keV WXT default and labels it `inferred`. Check the actual measurement bands before comparing fluxes quantitatively. Optional fields may be absent. Missing flux limits flux comparisons, for example, while supplied coordinates and a search radius still allow archive searches. A `partial` measurement report describes the scope of `validate_ep_measurements`. The archive investigation reports its own status.
-
-Read `details.uri` in the same MCP connection to inspect the full report and its provenance. Check each archive's status and `query_complete` in `provider_outcomes`. A completed query can return `empty`, as the GCN query did in this example.
-
-### Browse products by target name or ObsID
-
-Call `get_data_inventory` with one of the following inputs. The tool supplies the level, detector, version and product type selectors.
-
-- Use `{"target_name":"EP241101a"}` to look up the two linked observations.
-- Use `{"obs_id":"06800000197"}` to inspect one observation. Pass the 11-digit ObsID as a string to preserve leading zeros.
-
-Check `result.obs_ids` for matched observations, then read `result.tables`. Each table groups files by ObsID, instrument, detector and version. Display its `markdown` field for the **type, level, filename and size** columns, or read `rows` for full filenames and numeric byte counts. A missing byte count is null in the row.
-
-Each call checks up to eight selector combinations. If `result.next_offset` is 8, continue with `{"target_name":"EP241101a","offset":8}`. Use each returned offset until it is null. If an individual selection has `manifest.page.has_more`, call `get_data_product_reference` with that selection and pass `manifest.page.next_cursor` as `cursor` to read the remaining files for it.
-
-Private snapshot lookups require an authorized data source.
+| `list_ep_candidates` | `{"limit":2}` | Candidate IDs and pagination |
+| `validate_ep_measurements` | `{"candidate_id":"3181374"}` | Measurements, missing fields and defaults for HD 14784 |
+| `vet_ep_candidate` | `{"candidate_id":"3181374","gcn":{"name":"HD 14784","literal_name":true}}` | Alternatives, historical constraints, reports and gaps |
 
 ### Save and read the full dossier
 
@@ -154,6 +78,22 @@ uv run --frozen python examples/vet_candidate.py docs/examples/candidates.json 3
 ```
 
 Open `data/hd14784-dossier.json` to inspect the evidence. Use `association` for candidate counterparts, `history` for X-ray measurements and coverage, `gcn_queries` for circular searches, and `hypotheses` and `limitations` for assessments and their constraints. The script also prints the MCP status and output path. A `partial` dossier still contains the evidence obtained and diagnostics for unfinished queries. [Example client](examples/vet_candidate.py)
+
+
+## Docker deployment
+
+For production, pull the reviewed release from `ghcr.io/scye5/ep-mcp:https`. See the [HTTPS guide](docs/private-https.md) for publication, digest verification and startup. For local development, build from source.
+
+```sh
+docker build --target production -t ep-mcp:runtime-local .
+```
+
+For local-only archive testing on Linux with host networking, run `docker run --rm --network host ep-mcp:runtime-local --transport streamable-http --http-bind-host 127.0.0.1 --http-public-archives`. For stdio, run `docker run --rm -i ep-mcp:runtime-local --transport stdio --ep-mode offline`.
+
+The container defaults to personal HTTPS with mandatory TLS, personal authentication and optional source IP restrictions. Binding to `0.0.0.0` requires a TLS certificate, private key and authentication. Never share a TDIC token across users.
+
+Cluster OCI runtime and routing availability depend on platform configuration.
+
 
 ## Use MCP Inspector
 

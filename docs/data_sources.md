@@ -3,6 +3,10 @@
 | Source                                                | Role in the workflow                                                                                                      |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Einstein Probe TDIC or authorized local export        | Processed candidate and observation metadata, identifiers, flux and localization fields, and quick-look and TA references |
+| EP OpenAPI and ESA EPSA | Public coverage, product metadata and references within each service’s scope |
+| AllWISE | Infrared colours and quality flags. Colours alone cannot identify an AGN |
+| NADC | Query route for selected catalogues and alerts. Check route and completeness warnings |
+| ATel | Astronomical reports and publication times |
 | SIMBAD (CDS)                                          | Identifiers, reported object classifications, coordinates and bibliographic provenance                                    |
 | NED (NASA/IPAC)                                       | Extragalactic alternatives, classification and redshift where available                                                   |
 | Gaia DR3 and the associated EDR3 distance catalogue   | Astrometry, proper motion, variability and conditional distance evidence                                                  |

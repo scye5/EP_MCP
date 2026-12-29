@@ -1,5 +1,7 @@
 # Configuration
 
+For hosted HTTPS, see [authorization and session modes](private-https.md). Anonymous sessions can query public archives. Personal sessions start in live EP mode with an optional WXT snapshot window. The launch settings below apply to local users and operators.
+
 In live archive mode, spatial vetting includes AllWISE as supplemental evidence in dossier.allwise. Its records do not determine associations or AGN identity. For ROSAT 2RXS, NADC supplies count rates and VizieR supplies energy fluxes. Matched rows retain the native FK5 J2000 to ICRS transformation and both sources. Conflicts fall back to VizieR. Counts alone remain partial when the supplement fails.
 
 Live archive operations and AllWISE share concurrent identical requests within one server instance. Completed results retain their original provenance for `EP_ARCHIVE_CACHE_SECONDS` (default 300, range 0–3600). Zero disables reuse after completion. Each operation holds up to 32 entries and 4 MB of serialized data. Service failures are not cached. A validated nonempty AllWISE response retains its completeness warning.
@@ -24,7 +26,7 @@ The server calls `query_counterpart_candidates` separately for each catalogue. E
 
 A trusted local MCP client starts one dedicated stdio process. Command-line flags take precedence over their matching environment settings. The launcher supplies environment settings directly to the process. Live archives require network access.
 
-EP defaults to `offline`. Docker and HTTP default to `live` archives. Local stdio defaults to `offline` archives. Without a real export there is no local snapshot. Live queries may send names, coordinates and times to external providers. Select `--archive-mode offline` when archive queries are not authorized. See [session controls](private-https.md).
+Local EP access defaults to `offline`. Docker and HTTP default to `live` archives. Local stdio defaults to `offline` archives. Without a real export there is no local snapshot. Live queries may send names, coordinates and times to external providers. Select `--archive-mode offline` when archive queries are not authorized. See [session controls](private-https.md).
 
 Add `--archive-mode live --archive-timeout 30 --archive-concurrency 8` when joint processing and transmission to public archives are authorized. For reproducible runs, record the mode, export revision and retrieval date, local policy version, arguments and result digest.
 
@@ -42,7 +44,7 @@ Opt in to live integration checks with `EP_COVERAGE_LIVE=1 uv run pytest -s test
 
 ## Public EP product manifests
 
-Launch `uv run --frozen ep-mcp --ep-product-mode live` to enable anonymous manifest metadata for both `get_data_product_reference` and the optional `product_manifest` input of `validate_ep_measurements`. Product mode defaults to archive mode and is independent of candidate access. Use `--ep-product-mode offline --ep-product-export-path PATH` to replay exact public pages from a capture. Uncaptured selectors or cursors return `not_captured`. [Synthetic capture format](../src/ep_mcp/adapters/data/synthetic_manifests.json)
+Launch `uv run --frozen ep-mcp --ep-product-mode live` to enable anonymous manifest metadata for both `get_ep_products` (`manifest`) and the optional `product_manifest` input of `validate_ep_measurements`. Product mode defaults to archive mode and is independent of candidate access. Use `--ep-product-mode offline --ep-product-export-path PATH` to replay exact public pages from a capture. Uncaptured selectors or cursors return `not_captured`. [Synthetic capture format](../src/ep_mcp/adapters/data/synthetic_manifests.json)
 
 Opt in to a live check with `EP_PRODUCT_LIVE=1 uv run pytest -s tests/integration/test_ep_manifest_mcp.py -k live_anonymous`.
 
@@ -75,11 +77,11 @@ Opt in to checks for the published WXT transient EP250802a with `EP_CANDIDATE_DI
 | `--ep-observation-mode` | `EP_OBSERVATION_MODE` | Defaults to EP mode. Controls FXT notebook search and WXT version navigation |
 | `--ep-observation-export-path` | `EP_OBSERVATION_EXPORT_PATH` | Optional JSON capture for offline observation replay |
 | `--ep-candidate-discovery-live` | | Enable authorized per-request WXT discovery without a startup candidate snapshot |
-| `--offline-record-path` | `EP_OFFLINE_RECORD_PATH` | Required for offline EP. Optional fallback in live EP |
+| `--offline-record-path` | `EP_OFFLINE_RECORD_PATH` | Local snapshot path. Public archive sessions use no local export |
 | `--archive-timeout` | `EP_ARCHIVE_TIMEOUT` | 30 seconds per archive operation including queue time, up to 120 |
 | `--archive-concurrency` | `EP_ARCHIVE_CONCURRENCY` | 8 concurrent archive operations per process, allowed range 1–32 |
 | `--scientific-defaults` | | Bundled versioned metadata policy. Use a local YAML policy only when authorized |
-| `--ep-start-time`, `--ep-end-time` | `EP_LIVE_START_TIME`, `EP_LIVE_END_TIME` | Required in live EP mode |
+| `--ep-start-time`, `--ep-end-time` | `EP_LIVE_START_TIME`, `EP_LIVE_END_TIME` | Required for local live EP startup. Optional for personal HTTPS |
 | `--ep-ra`, `--ep-dec`, `--ep-radius-deg` | | Optional live cone, supplied together in FK5 J2000 degrees |
 | `--ep-timeout` | `EP_LIVE_TIMEOUT` | 25 seconds per TDIC request including permitted retry, up to 120 |
 

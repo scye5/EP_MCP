@@ -17,6 +17,8 @@
 自部署时使用 Docker 的 `production` 目标，配置唯一的 HTTPS 来源和 TLS 证书，并设置
 `EP_HTTP_OAUTH=true`。云端部署同时保留 `/authorize` 的手动 Bearer 授权。
 
+[桌面客户端授权助手](tdic-agent-authorization.md)可为 Codex、DeepSeek Harness 和 Hermes 配置个人密钥。使用前请核对脚本的目标服务地址。
+
 ## 备用方式 · 手动 Bearer 授权
 
 只使用公开档案时，直接将 HTTPS `/mcp` 地址添加到支持 Streamable HTTP 的客户端，无需打开授权页。容器启动后即可接受连接。客户端为每次新会话发送 `initialize`，然后用 `tools/list` 发现公开工具。公开会话可查询坐标、覆盖、公开目录及产品引用。混合工具只执行公开查询分支，受保护的候选体、TA 记录和已处理科学产品仍需要授权。
@@ -64,7 +66,7 @@ docker inspect ep-mcp-private --format '{{range .Config.Env}}{{println .}}{{end}
 
 ## 会话模式与缓存
 
-默认候选体模式为 `offline`，外部档案为 `live`。个人授权实例不加载共享候选体文件，因此初始会话没有本地快照，可直接按坐标查询公共档案。TDIC 登录本身不会自动查询私有候选体。档案联网时仅提交已获准向第三方披露的坐标、时间和名称。
+匿名会话默认使用 `ep_mode=offline` 和 `archive_mode=live`。个人授权后的新会话默认使用 `ep_mode=live`。个人授权实例不加载共享候选体文件，因此初始会话没有本地快照，可直接按坐标查询公共档案。TDIC 登录本身不会自动查询私有候选体。档案联网时仅提交已获准向第三方披露的坐标、时间和名称。
 
 | MCP 工具 | 可以对智能体说的话 |
 | --- | --- |
@@ -76,9 +78,9 @@ docker inspect ep-mcp-private --format '{{range .Config.Env}}{{println .}}{{end}
 
 科学响应的 `configured_ep_mode` 表示会话设置，`ep_mode` 表示实际路由，`archive_mode` 表示档案模式。`data_sources`、`provider_outcomes` 和原始 provenance 记录来源与状态。没有可用快照时返回 unavailable，不能当作未探测。
 
-## 测试链路中的大响应
+## 读取大结果
 
-验收客户端可通过 `tools/list` 的 `params._meta["bao.ac.cn/ep-tool-pages"]=true` 请求分页，并按 `nextCursor` 读完整工具定义。大型结果优先从 `details.transfer.first_uri` 读取压缩分块，旧客户端也可使用 `details.first_chunk_uri`。逐块 Base64 解码并按序拼接，核对压缩流 SHA-256 后用 zlib 解压，再按摘要中的 SHA-256 核对完整 JSON。整份结果和原有 JSON 文本分页仍可使用。
+客户端可通过 `tools/list` 的 `params._meta["bao.ac.cn/ep-tool-pages"]=true` 请求分页，并按 `nextCursor` 读完整工具定义。大型结果优先从 `details.transfer.first_uri` 读取压缩分块，也可使用 `details.first_chunk_uri`。逐块 Base64 解码并按序拼接，核对压缩流 SHA-256 后用 zlib 解压，再按摘要中的 SHA-256 核对完整 JSON。也可读取 `details.uri` 或按 `details.first_page_uri` 分页读取文本。
 
 ## 管理员部署
 

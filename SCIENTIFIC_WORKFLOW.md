@@ -1,4 +1,4 @@
-# Scientific vetting specification
+# Scientific vetting workflow
 
 ## 1. Workflow
 
@@ -26,7 +26,7 @@ GCN, SIMBAD/NED and survey searches are baseline steps for every candidate; do n
 
 ## 2. Localization and association
 
-Normalize positions to ICRS degrees, preserve epoch, error shape, confidence level, statistical/systematic components and original values. Search a region derived from the stated localization and catalogue uncertainties, not a universal fixed radius. If uncertainty is absent, require an explicitly labeled configured search radius. For stars, propagate reliable Gaia proper motions (and, where relevant, parallax/radial velocity) to the EP epoch with uncertainty propagation. For extended galaxies, preserve angular extent and nuclear position separately.
+EP coordinates use equatorial J2000 degrees. Preserve the original frame, epoch and uncertainties when transforming catalogue positions. [Policy v5](config/scientific_defaults.yaml) assigns 90% containment to reported WXT `pos_err`. The separate default search radius of 210 arcseconds has no containment probability. For stars, propagate reliable Gaia proper motions (and, where relevant, parallax/radial velocity) to the EP epoch with uncertainty propagation. For extended galaxies, preserve angular extent and nuclear position separately.
 
 For small offsets, form the tangent-plane displacement vector $\Delta x$ and combined covariance $C = C_{\text{EP}} + C_{\text{catalogue}}$ under independent errors. Calculate $D^2=\Delta x^T C^{-1}\Delta x$. For a circular 2D Gaussian, $r_p=\sigma \sqrt{-2\ln (1-p)}$; never interpret $r_{90}$ directly as a one-dimensional sigma. Use spherical separations for general geometry and a probability map if one exists. A position likelihood density is $\exp[-D^2/2]/(2\pi \sqrt{\rm{det} C})$; dividing by local background density gives a positional likelihood ratio, not a posterior probability. Report assumptions, local density estimation and ranking ambiguity. No fabricated uncertainties or posterior probabilities.
 

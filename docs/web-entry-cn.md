@@ -1,8 +1,8 @@
 # 网页与 HTTP MCP 入口（ep-mcp-web）
 
-本入口在原有 stdio MCP 服务之外新增一条可上传、可公网访问的形态：同一进程里提供浏览器页面、只读 JSON API 和 MCP Streamable HTTP 端点。原有 `ep-mcp` stdio 服务、23 个工具与报告产物保持不变。
+`ep-mcp-web` 提供合成数据演示页面、JSON API 和 MCP Streamable HTTP 入口。查询真实观测请使用[共享 HTTPS 服务](private-https.md)。
 
-## 新增文件
+## 入口文件
 
 | 路径 | 作用 |
 | --- | --- |
@@ -26,17 +26,17 @@
 
 ## 页面内容
 
-- 顶部概览：23 个 MCP 工具、30 条合成评测案例、1006 行真实 WXT 表对照、24 条任务集。
+- 顶部概览：MCP 工具、30 条合成评测案例、1006 行真实 WXT 表对照、24 条任务集。
 - Demo C 筛选：按标签筛选与返回数量下拉，点击“运行筛选”后通过内存 MCP 会话调用 `screen_ep_candidates`；展示排名、标签、档位、得分、完整度、匹配判定、P_chance、P_id 与建议动作；点击任意一行展开支持/反向证据与匹配元数据。
 - 接入区：显示当前站点下的 MCP 端点地址、MCP 客户端配置片段与 JSON API 列表。
-- 工具清单：23 个工具的名称、描述与输入 JSON Schema，可搜索展开。
+- 工具清单：工具的名称、描述与输入 JSON Schema，可搜索展开。
 
 ## HTTP JSON API
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | POST | `/api/screen` | 将 JSON 请求体交给 `screen_ep_candidates`；字段为 `candidate_ids`、`labels`、`minimum_score`、`limit`，空对象等价于全量筛选。非法输入返回 400 与 `error: invalid_input` |
-| GET | `/api/tools` | 23 个 MCP 工具的名称、描述、`input_schema` |
+| GET | `/api/tools` | MCP 工具的名称、描述、`input_schema` |
 | GET | `/api/meta` | 服务版本、传输方式、模式、数据集编号/版本、规则版本、案例数 |
 | GET | `/healthz` | 健康检查，返回 `{"status":"ok"}` |
 | POST | `/mcp` | MCP Streamable HTTP（JSON-RPC）；GET/DELETE 用于流式通知与会话结束 |
@@ -64,7 +64,7 @@ curl -s -X POST http://127.0.0.1:8000/api/screen \
 }
 ```
 
-不同客户端对传输类型的字段名略有差异（如 `url`、`type: "http"`、`type: "streamableHttp"`），按所用客户端文档填写即可。工具清单与本地 stdio 版一致，共 23 个，含 `screen_ep_candidates`。会话内先调用 `screen_ep_candidates`，再按返回的 `details.uri` 读取档案；`details.uri` 的存储与会话生命周期绑定。
+不同客户端对传输类型的字段名略有差异（如 `url`、`type: "http"`、`type: "streamableHttp"`），按所用客户端文档填写即可。会话内先调用 `screen_ep_candidates`，再按返回的 `details.uri` 读取档案；`details.uri` 的存储与会话生命周期绑定。
 
 官方 Python 客户端等价写法：
 
@@ -115,10 +115,9 @@ ep-mcp-web --host 0.0.0.0 --port 8000
 .venv\Scripts\python.exe -m pytest tests/integration/test_web.py -q
 ```
 
-实测 5 passed：页面与元数据、工具清单、`/api/screen` 全量与过滤、非法输入 400、启动真实 uvicorn 后经 MCP Streamable HTTP 握手、列工具、调用 `screen_ep_candidates` 并读取档案资源。
 
 ## 边界
 
 - 固定 fixture 模式，不提供真实 EP 在线筛选；真实 WXT 源表除耀发外多为 `insufficient`（缺实测局地密度与硬度/光变/光谱），按已确认的 `confidence=0.90` 补值后的对照见 `benchmarks/demo_c/filled_comparison_report.md`。
 - `/mcp` 为 stateful 会话，单进程内保存会话与结果存储，多副本部署时需会话粘滞。
-- 页面与 API 不接收凭据，也不暴露 `live` 或外网查询开关；需要 live 模式时仍用 stdio 版 `ep-mcp` 的配置方式。
+- 页面与 API 不接收凭据，也不暴露 `live` 或外网查询开关；实时查询请使用 `ep-mcp`。

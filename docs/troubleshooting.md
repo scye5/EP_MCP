@@ -2,9 +2,10 @@
 
 | Symptom | What to check |
 | --- | --- |
+| Only public tools appear remotely | Check the endpoint and OAuth or Bearer authorization. Reconnect and call `tools/list`. [Renew an expired binding](private-https.md). |
 | uv or the executable is missing | Run the installation commands from the checkout. Use the absolute executable path in the client's configuration and the appropriate `.venv` scripts directory for your platform. |
 | The terminal appears idle or the client cannot initialize | The process waits for MCP messages over stdio. Configure the client to launch it directly. Read JSON diagnostics from stderr. |
-| An offline export fails at startup | Check the absolute file path, file permissions and `context` and `records` structure against the bundled synthetic export. |
+| An offline export fails at startup | Check the absolute file path, file permissions and `context` and `records` structure against the [example snapshot](examples/candidates.json). |
 | Live startup reports a configuration error | Verify both bounds are timezone-aware whole seconds and span a positive interval of at most three days. If supplying a cone, supply all three fields. |
 | Optional TDIC access is missing, expired, revoked or denied | Read `ep://capabilities`. Use an authorized offline export or fixture mode. For renewed access, restart through the trusted local launcher with the renewed authorization. |
 | A result says `partial` or `unavailable` | Inspect each provider's outcome and archive mode. A timeout, restricted reference, row cap or missing matching input can leave useful evidence alongside an incomplete result. |

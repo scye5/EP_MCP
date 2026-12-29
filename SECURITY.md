@@ -1,5 +1,11 @@
 # Security and data access
 
+## Shared HTTPS service
+
+Enter TDIC credentials only on a trusted authorization page. Use client OAuth or a personal Bearer key. Keep secrets out of prompts. Closing a session can leave the account binding active. Revoke all linked sessions on the authorization page or with authenticated `DELETE /tdic-session`. [Access guide](docs/private-https.md)
+
+## Local operation
+
 EP defaults to offline. Docker and HTTP default to live archives, local stdio to offline archives. Offline exports, local metadata and product-reference validation, and anonymous quick-look HEAD checks also work without EP credentials. `ep://capabilities` reports the effective candidate source, whether a local snapshot is present, and the current state of optional live candidate metadata.
 
 ## Local credential injection
